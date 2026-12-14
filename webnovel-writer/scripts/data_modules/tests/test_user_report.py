@@ -180,7 +180,7 @@ def test_render_write_report_commit_rejected(tmp_path: Path) -> None:
 
     assert report["overall_status"] == "needs_user"
     titles = [item["title"] for item in report["issues"]["must_handle"]]
-    assert "本章事实没有通过提交" in titles
+    assert "Dữ kiện chương chưa được chấp nhận khi lưu" in titles
 
 
 def test_render_write_report_projection_failed(tmp_path: Path) -> None:
@@ -196,7 +196,7 @@ def test_render_write_report_projection_failed(tmp_path: Path) -> None:
     report = build_user_report(tmp_path, stage="write", chapter=1)
 
     assert report["overall_status"] == "needs_user"
-    assert any(item["title"] == "故事资料更新失败" for item in report["issues"]["must_handle"])
+    assert any(item["title"] == "Cập nhật tư liệu cốt truyện thất bại" for item in report["issues"]["must_handle"])
 
 
 def test_render_write_report_projection_retry_success_is_auto_handled(tmp_path: Path) -> None:
