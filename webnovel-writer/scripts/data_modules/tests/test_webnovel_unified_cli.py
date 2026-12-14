@@ -669,7 +669,7 @@ def test_where_reports_empty_workspace_without_traceback(monkeypatch, tmp_path, 
 
     captured = capsys.readouterr()
     assert int(exc.value.code or 0) == 1
-    assert "还没有激活的书项目" in captured.err
+    assert "chưa có dự án truyện đang kích hoạt" in captured.err
     assert "Traceback" not in captured.err
 
 
@@ -692,7 +692,7 @@ def test_preflight_reports_empty_workspace_without_traceback(monkeypatch, tmp_pa
     report = json.loads(captured.out)
     assert int(exc.value.code or 0) == 1
     assert report["ok"] is False
-    assert "还没有激活的书项目" in report["project_root_error"]
+    assert "chưa có dự án truyện đang kích hoạt" in report["project_root_error"]
     assert "Traceback" not in captured.err
 
 
