@@ -245,7 +245,7 @@ class TestOutputFormat:
             "--genre", "玄幻",
         )
         row = next(r for r in out["data"]["results"] if r["编号"] == "NR-001")
-        assert row["内容摘要"] == "玄幻角色命名要保留修仙感与古风意象，避免现代日常姓名直接套入。"
+        assert row["内容摘要"] == "Đặt tên nhân vật huyền huyễn cần giữ chất tu tiên và ý tượng cổ phong, tránh bê nguyên họ tên hiện đại đời thường vào truyện."
 
     def test_data_envelope_fields(self):
         """Data envelope has query, skill, genre, total, results."""
