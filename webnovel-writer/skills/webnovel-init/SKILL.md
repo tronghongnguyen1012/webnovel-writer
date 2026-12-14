@@ -1,96 +1,97 @@
 ---
 name: webnovel-init
-description: 深度初始化网文项目。通过分阶段交互收集完整创作信息，生成可直接进入规划与写作的项目骨架与约束文件。
+description: Khởi tạo chuyên sâu dự án truyện mạng. Thu thập đầy đủ thông tin sáng tác qua tương tác phân giai đoạn, tạo bộ khung dự án và các tệp ràng buộc sẵn sàng cho bước lập dàn ý và viết chương.
 allowed-tools: Read Write Edit Grep Bash Agent AskUserQuestion WebSearch WebFetch
-argument-hint: "[书名或灵感（可选）]"
+argument-hint: "[tên truyện hoặc ý tưởng (tùy chọn)]"
 ---
 
-# Project Initialization (Deep Mode)
+# Khởi tạo dự án (Chế độ chuyên sâu)
 
-## 目标
+## Mục tiêu
 
-- 结构化交互收集足够信息，避免"先生成再返工"。
-- 产出可落地骨架：`.webnovel/state.json`、`设定集/*`、`大纲/总纲.md`、`.webnovel/idea_bank.json`、`.story-system/MASTER_SETTING.json`。
-- 保证后续 `/webnovel-plan` 与 `/webnovel-write` 可直接运行。
+- Tương tác có cấu trúc để thu thập đủ thông tin, tránh cảnh "tạo xong rồi phải làm lại".
+- Tạo bộ khung sẵn sàng triển khai: `.webnovel/state.json`, `设定集/*` (thư mục bộ thiết lập), `大纲/总纲.md` (tổng cương), `.webnovel/idea_bank.json`, `.story-system/MASTER_SETTING.json`.
+- Bảo đảm `/webnovel-plan` và `/webnovel-write` phía sau chạy thẳng được ngay.
 
-## 执行原则
+## Nguyên tắc thực thi
 
-1. 先收集，再生成；未过充分性闸门，不执行 `webnovel.py init`。
-2. 分波次提问，每轮只问"当前缺失且会阻塞下一步"的信息；用户已明确的不重复问，冲突让用户裁决。
-3. 参考书拆解只返回结构化结果；用户确认前不得写入 `idea_bank.json`、`.story-system`、`设定集`、`大纲`、`正文`、`.webnovel/state.json` 或任何 canon/read model 文件。
+1. Thu thập trước, khởi tạo sau; khi chưa vượt qua cổng kiểm tra đủ điều kiện, không chạy `webnovel.py init`.
+2. Hỏi theo từng đợt, mỗi lượt chỉ hỏi những thông tin "hiện đang thiếu và sẽ chặn bước tiếp theo"; điều bạn đã nói rõ không hỏi lại, có mâu thuẫn thì để bạn phán quyết.
+3. Phân rã sách tham khảo chỉ trả về kết quả có cấu trúc; trước khi người dùng xác nhận, không được ghi vào `idea_bank.json`, `.story-system`, `设定集` (bộ thiết lập), `大纲` (dàn ý), `正文` (chính văn), `.webnovel/state.json` hoặc bất kỳ tệp canon/read model nào.
 
-## 引用加载策略
+## Chiến lược nạp tài liệu tham khảo
 
-路径说明：`references/` 指 `skills/webnovel-init/references/`；`../../references/` 指共享 references。详细采集字段见 `references/init-collection-schema.md`（按需区段读，逐项收集，必填项以「充分性闸门」为准）。
+Giải thích đường dẫn: `references/` là `skills/webnovel-init/references/`; `../../references/` là thư mục `references` dùng chung. Danh sách trường thu thập chi tiết xem `references/init-collection-schema.md` (đọc theo phân đoạn khi cần, thu thập từng mục; các mục bắt buộc lấy theo "Cổng kiểm tra đủ điều kiện").
 
-| Step | Trigger | Reference |
-|------|---------|-----------|
-| Step 1 | always | `references/system-data-flow.md`、`references/genre-tropes.md` |
-| 题材/卖点采集 | always | `../../references/genre-profiles.md`（只读当前 genre 段） |
-| 角色卡顿 | 人物扁平 | `references/worldbuilding/character-design.md` |
-| 世界观/力量 | 按需 | `references/worldbuilding/faction-systems.md`、`references/worldbuilding/power-systems.md`、`references/worldbuilding/world-rules.md`、`references/worldbuilding/setting-consistency.md` |
-| 创意约束 | Step 6 | `references/creativity/creativity-constraints.md`（区段：采集读 `## 一、创意包 Schema (Idea Package)`、`## 六、硬约束驱动创意 (Hard Constraints)`、`## 八、评分系统 (Scoring System)`，评分展示读 `### 8.1 五维评分`）、`references/creativity/selling-points.md`（区段：`## 9. 核心卖点定位模板` 骨架，按需补 `### 1.3 核心卖点黄金公式`、`## 7. 实战检查清单`）；复合题材读 `creative-combination.md`；卡顿读 `inspiration-collection.md`；题材命中读 `anti-trope-*.md` |
-| 命名 | 开始命名 | `python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill init --table 命名规则 --query "{命名对象} {题材}" --genre {题材}` |
+| Bước | Kích hoạt | Tài liệu tham khảo |
+|---|---|---|
+| Step 1 | luôn đọc | `references/system-data-flow.md`, `references/genre-tropes.md` |
+| Thu thập thể loại/điểm bán | luôn đọc | `../../references/genre-profiles.md` (chỉ đọc đoạn `genre` hiện tại) |
+| Bế tắc nhân vật | Nhân vật một chiều | `references/worldbuilding/character-design.md` |
+| Thế giới quan/sức mạnh | Theo nhu cầu | `references/worldbuilding/faction-systems.md`, `references/worldbuilding/power-systems.md`, `references/worldbuilding/world-rules.md`, `references/worldbuilding/setting-consistency.md` |
+| Ràng buộc sáng tạo | Step 6 | `references/creativity/creativity-constraints.md` (các mục: phần thu thập đọc `## I. Schema gói ý tưởng (Idea Package)`, `## VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)`, `## VIII. Hệ thống chấm điểm (Scoring System)`, phần hiển thị điểm đọc `### 8.1 Chấm điểm 5 chiều`), `references/creativity/selling-points.md` (các mục: khung `## 9. Mẫu định vị điểm bán cốt lõi`, bổ sung theo nhu cầu `### 1.3 Công thức vàng cho điểm bán cốt lõi`, `## 7. Danh sách kiểm tra thực chiến`); thể loại kết hợp đọc `creative-combination.md`; bế tắc đọc `inspiration-collection.md`; trúng thể loại đọc `anti-trope-*.md` |
+| Đặt tên | Khi bắt đầu đặt tên | `python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill init --table 命名规则 --query "{đối_tượng_đặt_tên} {thể_loại}" --genre {mã_thể_loại_Hán}` |
 
-按需读取上述长细则（创意约束、反套路库、世界观设计指南、卖点模板），不内联其条目。
+Đọc theo nhu cầu các tài liệu chi tiết dài ở trên (ràng buộc sáng tạo, kho phá sáo lộ, hướng dẫn thiết kế thế giới quan, mẫu điểm bán), không chép nội dung vào tệp này.
 
-## 工具策略
+## Chiến lược công cụ
 
-- `Read/Grep`：读项目上下文与参考文件。
-- `Bash`：执行 `webnovel.py init`、文件存在性检查、最小验证。
-- `Agent`：拆分并行子任务；Step 1.5 用户选择参考书拆解作灵感来源时调用 `webnovel-writer:deconstruction-agent`。
-- `AskUserQuestion`：关键分歧裁决、候选选择、最终确认。
-- `WebSearch`/`WebFetch`：仅在用户要求市场趋势/平台风向、创意约束需时间敏感依据、或题材信息明显不确定时使用，先 search 后 fetch 核验。
+- `Read`/`Grep`: đọc ngữ cảnh dự án và tài liệu tham khảo.
+- `Bash`: chạy `webnovel.py init`, kiểm tra tệp tồn tại, xác minh tối thiểu.
+- `Agent`: tách tác vụ con song song; ở Step 1.5 khi bạn chọn phân rã sách tham khảo làm nguồn cảm hứng thì gọi `webnovel-writer:deconstruction-agent`.
+- `AskUserQuestion`: phán quyết các phân nhánh then chốt, chọn phương án ứng viên, xác nhận cuối cùng.
+- `WebSearch`/`WebFetch`: chỉ dùng khi bạn yêu cầu xu hướng thị trường/nền tảng, ràng buộc sáng tạo cần căn cứ nhạy theo thời gian, hoặc thông tin thể loại quá mơ hồ; luôn `search` trước rồi `fetch` kiểm chứng.
 
-## 交互流程（Deep）
+## Quy trình tương tác (Chế độ chuyên sâu)
 
-### Step 1：预检与上下文加载
+### Step 1: Kiểm tra trước và nạp ngữ cảnh
 
-环境设置（bash 命令执行前）：
+Thiết lập môi trường (trước khi chạy lệnh bash):
+
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
 
 if [ -z "${CLAUDE_PLUGIN_ROOT}" ] || [ ! -d "${CLAUDE_PLUGIN_ROOT}/scripts" ]; then
-  echo "ERROR: 未设置 CLAUDE_PLUGIN_ROOT 或缺少目录: ${CLAUDE_PLUGIN_ROOT}/scripts" >&2
+  echo "ERROR: Chưa thiết lập CLAUDE_PLUGIN_ROOT hoặc thiếu thư mục: ${CLAUDE_PLUGIN_ROOT}/scripts" >&2
   exit 1
 fi
 export SCRIPTS_DIR="${CLAUDE_PLUGIN_ROOT}/scripts"
 ```
 
-必须做：
-- 确认当前目录可写；确认入口脚本 `${SCRIPTS_DIR}/webnovel.py` 存在（仅支持插件目录）。
-- 初始化前不要用 `where` 把 `WORKSPACE_ROOT` 解析成书项目根；新项目尚不存在时 `where` 可能命中旧指针或旧项目。
-- 只打印工作区与脚本目录，确认生成目标将在工作区下的书名安全化子目录中。
-- 加载最小参考：`references/system-data-flow.md`、`references/genre-tropes.md`；`templates/genres/` 仅在选定题材后按需读取。
+Việc bắt buộc:
+- Xác nhận thư mục hiện tại ghi được; xác nhận script đầu vào `${SCRIPTS_DIR}/webnovel.py` tồn tại (chỉ hỗ trợ thư mục plugin).
+- Trước khi khởi tạo, không dùng `where` để phân giải `WORKSPACE_ROOT` thành thư mục gốc dự án truyện; khi dự án mới chưa tồn tại, `where` có thể trỏ nhầm vào con trỏ cũ hoặc bộ truyện cũ.
+- Chỉ in ra thư mục workspace và thư mục script, xác nhận mục tiêu khởi tạo sẽ nằm trong thư mục con có tên an toàn hóa theo tên truyện dưới workspace.
+- Nạp tài liệu tham khảo tối thiểu: `references/system-data-flow.md`, `references/genre-tropes.md`; chỉ đọc `templates/genres/` theo nhu cầu sau khi đã chọn thể loại.
 
-输出：进入 Deep 采集前的"已知信息清单"和"待收集清单"。
+Đầu ra: "Danh sách thông tin đã biết" và "Danh sách chờ thu thập" trước khi bước vào thu thập chuyên sâu.
 
-### Step 1.5：灵感来源询问（可选）
+### Step 1.5: Hỏi nguồn cảm hứng (Tùy chọn)
 
-进入故事核采集前，必须先用 `AskUserQuestion` 或直接提问确认用户是否提供灵感来源。不要默认拆书，也不要把参考作品当作必填项。
+Trước khi bước vào thu thập hạt nhân câu chuyện, phải dùng `AskUserQuestion` hoặc hỏi trực tiếp để xác nhận bạn có cung cấp nguồn cảm hứng hay không. Không mặc định phân tích truyện mẫu (tách sách), cũng không coi tác phẩm tham khảo là mục bắt buộc.
 
-建议询问：
+Gợi ý câu hỏi:
 
 ```text
-你这本书的灵感来源想从哪里开始？可以直接说原创想法，也可以提供参考作品做拆书提炼。若要拆书，请给参考书名+平台，并尽量提供章节摘录或文本路径；没有参考也可以直接跳过。
+Bạn muốn bắt đầu nguồn cảm hứng cho bộ truyện này từ đâu? Bạn có thể nêu thẳng ý tưởng gốc, hoặc cung cấp tác phẩm tham khảo để phân rã chắt lọc mô thức. Nếu muốn tách sách tham khảo, hãy gửi tên truyện + nền tảng và cố gắng kèm đoạn trích chương hoặc đường dẫn tệp văn bản; nếu không có tài liệu tham khảo, bạn có thể bỏ qua ngay.
 ```
 
-可接受来源：原创想法、参考作品拆书（书名/平台/章节摘录/文本路径）、市场趋势、题材模板/反套路库/已有脑洞片段。
+Nguồn chấp nhận: ý tưởng gốc, phân rã tác phẩm tham khảo (tên truyện/nền tảng/đoạn trích chương/đường dẫn tệp), xu hướng thị trường, mẫu thể loại/kho phá sáo lộ/mảnh ý tưởng sẵn có.
 
-当用户选择参考作品拆书且提供文本路径或章节摘录时，必须使用 `Agent` 工具调用 `webnovel-writer:deconstruction-agent`，不得由 init 主流程口头替代拆解结果。
+Khi bạn chọn phân rã tác phẩm tham khảo và đã cung cấp đường dẫn văn bản hoặc đoạn trích chương, bắt buộc phải dùng công cụ `Agent` gọi `webnovel-writer:deconstruction-agent`, không được để luồng chính init trả lời miệng thay cho kết quả phân rã.
 
 ```text
 Use the Agent tool to run `webnovel-writer:deconstruction-agent`.
 
-Prompt: reference_title={reference_title}; reference_source={reference_source}; reference_text_path={reference_text_path}; reference_text_excerpt={reference_text_excerpt}; analysis_mode={quick|deep|auto}; init_goal={当前初始化故事方向或空}; target_genre={题材或空}。只返回 init_reference_research JSON 对象，不写任何文件，不创建目录，不写 .story-system、.webnovel、设定集、大纲、正文、idea_bank.json、state.json 或任何 canon/read model 文件。
+Prompt: reference_title={reference_title}; reference_source={reference_source}; reference_text_path={reference_text_path}; reference_text_excerpt={reference_text_excerpt}; analysis_mode={quick|deep|auto}; init_goal={định hướng khởi tạo hiện tại hoặc rỗng}; target_genre={thể loại hoặc rỗng}. Chỉ trả về đối tượng JSON init_reference_research, không ghi bất kỳ tệp nào, không tạo thư mục, không ghi vào .story-system, .webnovel, 设定集, 大纲, 正文, idea_bank.json, state.json hay bất kỳ tệp canon/read model nào.
 ```
 
-调用后主流程必须记录一份 `SubagentRun` 汇总（仅供最终报告使用，不写入 canon）：
+Sau khi gọi, luồng chính phải ghi nhận một bản tổng hợp `SubagentRun` (chỉ dùng cho báo cáo cuối, không ghi vào canon):
 
 ```json
 {
   "name": "deconstruction-agent",
-  "user_label": "参考作品拆解",
+  "user_label": "Phân rã tác phẩm tham khảo",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -100,73 +101,73 @@ Prompt: reference_title={reference_title}; reference_source={reference_source}; 
 }
 ```
 
-`quality.passed=false`、`confidence < 0.85`、输入不足、文本不可读、降级 quick mode 或输出不完整时，必须写入 `problems`，并让最终报告进入“建议确认 / 必须处理”。
+Khi `quality.passed=false`, `confidence < 0.85`, đầu vào thiếu, văn bản không đọc được, hạ cấp xuống `quick mode` hoặc output chưa đầy đủ, bắt buộc phải ghi vào `problems` và đưa báo cáo cuối vào trạng thái "Đề xuất xác nhận / Bắt buộc xử lý".
 
-处理规则：
-- 只有书名/平台、无文本或摘录时，先问能否提供摘录/路径；不能提供则把参考书仅作"方向线索"，不得编造其黄金三章、角色、设定或剧情事实。
-- 接收返回的 `init_reference_research` JSON 后，只使用 `reader_promise`、`opening_hook_patterns`、`cool_point_loops`、`protagonist_patterns`、`antagonist_pressure_patterns`、`pacing_notes`、`borrowable_structures`、`differentiation_requirements`、`init_candidates`、`quality`。
-- 先检查 `quality`：`quality.passed=false`、`confidence < 0.85` 或 `warnings` 非空时，不得把候选折叠进创意约束包，只能把风险和需补充材料展示给用户确认。
-- `do_not_copy` 和 `canon_contamination_warnings` 必须进入已知信息清单，作为后续创意生成红线。
-- Step 2-6 只能使用用户确认过、并已变形为本书差异化表达的模式；禁止把参考书角色、设定、组织、地点、金手指、剧情事实原样写入生成项目文件。
+Quy tắc xử lý:
+- Khi chỉ có tên truyện/nền tảng mà không có văn bản hay đoạn trích, hỏi trước xem có bổ sung được đoạn trích/đường dẫn không; nếu không thể cung cấp thì chỉ coi sách tham khảo là "manh mối định hướng", tuyệt đối không bịa đặt ba chương vàng, nhân vật, thiết lập hay tình tiết của nguyên tác.
+- Sau khi nhận JSON `init_reference_research` trả về, chỉ sử dụng các trường: `reader_promise`, `opening_hook_patterns`, `cool_point_loops`, `protagonist_patterns`, `antagonist_pressure_patterns`, `pacing_notes`, `borrowable_structures`, `differentiation_requirements`, `init_candidates`, `quality`.
+- Kiểm tra `quality` trước: khi `quality.passed=false`, `confidence < 0.85` hoặc `warnings` khác rỗng, không được gộp các phương án ứng viên vào gói ràng buộc sáng tạo, chỉ được trình bày rủi ro và phần tài liệu cần bổ sung để bạn xác nhận.
+- `do_not_copy` và `canon_contamination_warnings` phải đưa vào "Danh sách thông tin đã biết" làm lằn ranh đỏ cho quá trình tạo ý tưởng phía sau.
+- Step 2–6 chỉ được dùng các mô thức đã được người dùng xác nhận và đã biến đổi thành cách thể hiện khác biệt cho bộ truyện này; cấm chép nguyên xi nhân vật, thiết lập, tổ chức, địa điểm, bàn tay vàng hay dữ kiện cốt truyện của sách tham khảo vào tệp dự án mới.
 
-### Step 2：故事核与商业定位
+### Step 2: Hạt nhân câu chuyện và định vị thương mại
 
-必收：书名、题材（支持 A+B 复合）、目标规模（总字数或总章数）、一句话故事、核心冲突、目标读者/平台。
+Bắt buộc thu thập: tên truyện, thể loại (hỗ trợ kết hợp A+B), quy mô mục tiêu (tổng số từ hoặc tổng số chương), tóm tắt một câu, xung đột cốt lõi, độc giả/nền tảng mục tiêu.
 
-canonical 题材集合（写入 `project_info.genre`）：都市、玄幻、仙侠、奇幻、科幻、历史、悬疑、游戏、古言、现言、幻言、年代、种田、快穿、衍生。
+Tập hợp thể loại chuẩn `canonical` (ghi vào `project_info.genre`, **bắt buộc truyền mã chữ Hán chuẩn** khi gọi CLI `--genre` vì `init_project.py` và `story_system_engine.py` cấm ký tự Latinh): `都市` (đô thị), `玄幻` (huyền huyễn), `仙侠` (tiên hiệp), `奇幻` (kỳ huyễn), `科幻` (khoa huyễn), `历史` (lịch sử), `悬疑` (huyền nghi), `游戏` (trò chơi), `古言` (ngôn tình cổ đại), `现言` (ngôn tình hiện đại), `幻言` (huyễn ngôn), `年代` (niên đại), `种田` (điền văn), `快穿` (xuyên nhanh), `衍生` (đồng nhân).
 
-可自由输入细分 preset / 套路 / 形式，初始化脚本会映射到 canonical 并按 taxonomy 加载模板（示例：修仙、系统流、规则怪谈、宫斗宅斗、电竞、末世）。优先让用户自由描述再二次结构化确认；卡住时给 2-4 个候选方向。
+Bạn có thể mô tả tự do phân nhánh `preset` / môtíp / hình thức bằng tiếng Việt; script khởi tạo sẽ ánh xạ về `canonical` và nạp mẫu theo `taxonomy` bằng mã Hán chuẩn tương ứng (ví dụ: `修仙` tu tiên, `系统流` dòng hệ thống, `规则怪谈` quy tắc quái đàm, `宫斗宅斗` cung đấu trạch đấu, `电竞` eSports, `末世` mạt thế). Ưu tiên để bạn mô tả tự do rồi cấu trúc hóa xác nhận lại lần hai; nếu bí ý tưởng thì gợi ý 2–4 hướng ứng viên.
 
-### Step 3：角色骨架与关系冲突
+### Step 3: Khung nhân vật và xung đột quan hệ
 
-必收：主角姓名、主角欲望、主角缺陷（会害他付代价）、主角结构（单/多主角）、感情线配置（无/单女主/多女主）、反派分层（小/中/大）与镜像对抗一句话。可选：主角原型标签、多主角分工。
+Bắt buộc thu thập: tên nhân vật chính, khát vọng của nhân vật chính, khuyết điểm của nhân vật chính (thứ khiến họ phải trả giá), cấu trúc nhân vật chính (đơn / đa nhân vật chính — khi truyền vào CLI `--protagonist-structure` dùng `单主角` hoặc `多主角`/`双主角`/`主角组`/`群像主角`), cấu hình tuyến tình cảm (giá trị `heroine_config`: `无女主` không nữ chính / đơn nữ chính / đa nữ chính), phân tầng phản diện (tiểu/trung/đại) và một câu đối xứng phản chiếu giữa phản diện với nhân vật chính. Tùy chọn: nhãn nguyên mẫu nhân vật chính, phân công trong nhóm đa nhân vật chính.
 
-### Step 4：金手指与兑现机制
+### Step 4: Bàn tay vàng và cơ chế trả thưởng
 
-必收：金手指类型（可为"无金手指"）、名称/系统名（无则留空）、风格、可见度、不可逆代价（必须有代价或明确"无+理由"）、成长节奏。
-条件必收：系统流给系统性格+升级节奏；重生给重生时间点+记忆完整度；传承/器灵给辅助边界+出手限制。
+Bắt buộc thu thập: loại bàn tay vàng (có thể là `"无金手指"` — không bàn tay vàng), tên bàn tay vàng/hệ thống (nếu không có thì để trống), phong cách, độ lộ diện, cái giá bất khả nghịch (phải có cái giá hoặc nêu rõ `"Không + lý do"`), nhịp tăng trưởng.
+Bắt buộc theo điều kiện: dòng hệ thống phải nêu tính cách hệ thống + nhịp nâng cấp; trọng sinh phải nêu mốc thời điểm trọng sinh + mức độ nguyên vẹn của ký ức; truyền thừa/khí linh phải nêu ranh giới hỗ trợ + giới hạn ra tay.
 
-### Step 5：世界观与力量规则
+### Step 5: Thế giới quan và quy tắc sức mạnh
 
-必收：世界规模（单城/多域/大陆/多界）、力量体系类型、势力格局、社会阶层与资源分配。
-题材相关：货币体系与兑换规则、宗门/组织层级、境界链与小境界。
+Bắt buộc thu thập: quy mô thế giới (một thành/đa vực/đại lục/đa giới), loại hình hệ thống sức mạnh, cục diện thế lực, tầng lớp xã hội và phân bổ tài nguyên.
+Theo thể loại: hệ thống tiền tệ và quy tắc quy đổi, phân cấp tông môn/tổ chức, chuỗi cảnh giới và các tiểu cảnh giới.
 
-### Step 6：创意约束包（差异化核心）
+### Step 6: Gói ràng buộc sáng tạo (hạt nhân tạo khác biệt)
 
-流程：
-1. 汇总 Step 1.5 已确认的灵感来源：原创想法、参考拆书结果、市场趋势、题材模板或反套路库。
-2. 基于题材映射加载反套路库（最多 2 个主相关库）。
-3. 生成 2-3 套创意包，每套含：一句话卖点、反套路规则 1 条、硬约束 2-3 条、主角缺陷驱动一句话、反派镜像一句话、开篇钩子。
-4. 三问筛选：为什么这题材必须这么写？换常规主角会不会塌？卖点能否一句话讲清且不撞模板？
-5. 展示五维评分（详见 `references/creativity/creativity-constraints.md` 的 `8.1 五维评分`）辅助决策。
-6. 用户选择最终方案，或拒绝并给出原因。
+Quy trình:
+1. Tổng hợp các nguồn cảm hứng đã xác nhận ở Step 1.5: ý tưởng gốc, kết quả phân rã sách tham khảo, xu hướng thị trường, mẫu thể loại hoặc kho phá sáo lộ.
+2. Dựa vào ánh xạ thể loại để nạp kho phá sáo lộ (tối đa 2 kho liên quan chính).
+3. Sinh 2–3 bộ gói ý tưởng, mỗi bộ gồm: một câu điểm bán cốt lõi, 1 quy tắc phá sáo lộ, 2–3 ràng buộc cứng, một câu dẫn dắt từ khuyết điểm nhân vật chính, một câu đối xứng phản chiếu từ phản diện, móc câu (hook) mở màn.
+4. Sàng lọc ba câu hỏi: Vì sao thể loại này bắt buộc phải viết như vậy? Thay bằng nhân vật chính thông thường thì câu chuyện có sụp không? Điểm bán có nói gọn trong một câu mà không đụng khuôn mẫu cũ không?
+5. Hiển thị chấm điểm 5 chiều (chi tiết xem mục `### 8.1 Chấm điểm 5 chiều` trong `references/creativity/creativity-constraints.md`) để hỗ trợ ra quyết định.
+6. Bạn chọn phương án cuối cùng, hoặc từ chối kèm lý do.
 
-备注：
-- 若用户要求"贴近当下市场"，可触发外部检索并标注时间戳。
-- 若使用了参考拆解，展示候选时必须标明参考来源、转换方式、不可复制项和差异化要求；用户未明确确认前，不写入 `idea_bank.json` 或任何生成项目文件。
+Ghi chú:
+- Nếu bạn yêu cầu "bám sát thị trường hiện tại", có thể kích hoạt tra cứu bên ngoài và ghi rõ mốc thời gian.
+- Nếu có dùng phân rã sách tham khảo, khi trình bày phương án ứng viên phải ghi rõ nguồn tham khảo, cách chuyển hóa, hạng mục cấm sao chép và yêu cầu tạo khác biệt; trước khi bạn xác nhận rõ ràng, không ghi vào `idea_bank.json` hay bất kỳ tệp dự án mới nào.
 
-### Step 7：一致性复述与最终确认
+### Step 7: Nhắc lại để đối chiếu nhất quán và xác nhận cuối
 
-必须输出"初始化摘要草案"并让用户确认：故事核（题材/一句话故事/核心冲突）、主角核（欲望/缺陷）、金手指核（能力与代价）、世界核（规模/力量/势力）、创意约束核（反套路+硬约束）。
+Phải xuất "Bản nháp tóm tắt khởi tạo" để bạn xác nhận: hạt nhân câu chuyện (thể loại/tóm tắt một câu/xung đột cốt lõi), hạt nhân nhân vật chính (khát vọng/khuyết điểm), hạt nhân bàn tay vàng (năng lực và cái giá), hạt nhân thế giới (quy mô/sức mạnh/thế lực), hạt nhân ràng buộc sáng tạo (phá sáo lộ + ràng buộc cứng).
 
-确认规则：用户未明确确认，不执行生成；用户仅改局部，回到对应 Step 最小重采集。
+Quy tắc xác nhận: khi bạn chưa xác nhận rõ ràng thì không chạy bước tạo dự án; nếu bạn chỉ sửa cục bộ, quay lại đúng Step tương ứng để thu thập lại tối thiểu.
 
-## 充分性闸门（必须通过）
+## Cổng kiểm tra đủ điều kiện (bắt buộc vượt qua)
 
-未满足以下条件前，禁止执行 `webnovel.py init`：
+Khi chưa đáp ứng đủ các điều kiện sau, cấm chạy `webnovel.py init`:
 
-1. 书名、题材（可复合）已确定。
-2. 目标规模可计算（字数或章数至少一个）。
-3. 主角姓名 + 欲望 + 缺陷完整。
-4. 世界规模 + 力量体系类型完整。
-5. 金手指类型已确定（允许"无金手指"）。
-6. 创意约束已确定：反套路规则 1 条 + 硬约束至少 2 条，或用户明确拒绝并记录原因。
+1. Tên truyện và thể loại (có thể kết hợp, đã ánh xạ sang mã Hán chuẩn) đã được xác định.
+2. Quy mô mục tiêu tính được thành số (ít nhất có tổng số từ hoặc tổng số chương).
+3. Tên nhân vật chính + khát vọng + khuyết điểm đã đầy đủ.
+4. Quy mô thế giới + loại hình hệ thống sức mạnh đã đầy đủ.
+5. Loại bàn tay vàng đã xác định (cho phép `"无金手指"`).
+6. Ràng buộc sáng tạo đã xác định: 1 quy tắc phá sáo lộ + ít nhất 2 ràng buộc cứng, hoặc bạn từ chối rõ ràng và đã ghi nhận lý do.
 
-## 项目目录安全规则（必须）
+## Quy tắc an toàn thư mục dự án (bắt buộc)
 
-- `project_root` 必须由书名安全化生成：`PROJECT_ROOT="${WORKSPACE_ROOT}/${PROJECT_SLUG}"`；安全化结果为空或以 `.` 开头时自动前缀 `proj-`。
-- 禁止在插件目录（`${CLAUDE_PLUGIN_ROOT}`）下生成项目文件；禁止直接把 `WORKSPACE_ROOT` 当作 `PROJECT_ROOT`，除非用户明确指定当前目录就是书项目根。
-- 初始化前必须展示并确认 `WORKSPACE_ROOT`、`PROJECT_SLUG`、`PROJECT_ROOT`。
+- `project_root` phải được tạo từ tên truyện đã an toàn hóa: `PROJECT_ROOT="${WORKSPACE_ROOT}/${PROJECT_SLUG}"`; nếu kết quả rỗng hoặc bắt đầu bằng `.` thì tự động thêm tiền tố `proj-`.
+- Cấm tạo tệp dự án bên dưới thư mục plugin (`${CLAUDE_PLUGIN_ROOT}`); cấm lấy thẳng `WORKSPACE_ROOT` làm `PROJECT_ROOT`, trừ khi bạn chỉ định rõ thư mục hiện tại chính là thư mục gốc của bộ truyện.
+- Trước khi khởi tạo phải hiển thị và xác nhận `WORKSPACE_ROOT`, `PROJECT_SLUG`, `PROJECT_ROOT`.
 
 ```bash
 PROJECT_SLUG="$(python -X utf8 -c "import re,sys; title=sys.argv[1].strip(); slug=re.sub(r'[\\\\/:*?\"<>|]+','',title); slug=re.sub(r'\\s+','-',slug).strip('-'); print(('proj-' + slug) if (not slug or slug.startswith('.')) else slug)" "{title}")"
@@ -176,11 +177,11 @@ echo "PROJECT_SLUG=${PROJECT_SLUG}"
 echo "PROJECT_ROOT=${PROJECT_ROOT}"
 ```
 
-## 执行生成
+## Thực thi khởi tạo
 
-### 1) 运行初始化脚本
+### 1) Chạy script khởi tạo
 
-参数全部来自上面的采集对象（书名/题材/主角/金手指/世界观/反派/创意约束等），逐字段映射为 `webnovel.py init` 的 `--*` 选项；完整字段清单见 `references/init-collection-schema.md`，可用 `python "${SCRIPTS_DIR}/webnovel.py" init --help` 核对选项名。
+Toàn bộ tham số lấy từ đối tượng thu thập ở trên (tên truyện/mã thể loại Hán chuẩn/nhân vật chính/bàn tay vàng/thế giới quan/phản diện/ràng buộc sáng tạo, v.v.), ánh xạ từng trường sang cờ `--*` của `webnovel.py init`; danh sách trường đầy đủ xem `references/init-collection-schema.md`, có thể chạy `python "${SCRIPTS_DIR}/webnovel.py" init --help` để đối chiếu tên tùy chọn. Lưu ý truyền đúng mã thể loại chữ Hán (ví dụ `"玄幻"`, `"仙侠"`, `"都市"`) ở đối số `{genre}` vì CLI cấm chữ Latinh.
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" init \
@@ -191,12 +192,12 @@ python "${SCRIPTS_DIR}/webnovel.py" init \
   --golden-finger-type "{gf_type}" --gf-irreversible-cost "{gf_irreversible_cost}" \
   --world-scale "{world_scale}" --power-system-type "{power_system_type}" \
   --core-selling-points "{core_points}"
-  # 其余字段（结构/感情线/反派/势力/货币/境界/原型/读者/平台等）按采集对象继续追加对应 --* 选项
+  # Các trường còn lại (cấu trúc/tuyến tình cảm/phản diện/thế lực/tiền tệ/cảnh giới/nguyên mẫu/độc giả/nền tảng...) tiếp tục nối thêm tùy chọn --* tương ứng
 ```
 
-### 2) 写入 `idea_bank.json`
+### 2) Ghi `idea_bank.json`
 
-写入 `.webnovel/idea_bank.json`，内容必须与最终选定方案一致：
+Ghi vào `.webnovel/idea_bank.json`, nội dung phải khớp với phương án đã chốt cuối cùng:
 
 ```json
 {
@@ -205,13 +206,13 @@ python "${SCRIPTS_DIR}/webnovel.py" init \
 }
 ```
 
-### 3) Patch 总纲
+### 3) Patch tổng cương
 
-`大纲/总纲.md` 必须补齐：故事一句话、核心主线/暗线、创意约束（反套路、硬约束、主角缺陷、反派镜像）、反派分层、关键爽点里程碑（2-3 条）。
+`大纲/总纲.md` (tổng cương) phải bổ sung đủ: tóm tắt một câu, tuyến chính/tuyến ngầm cốt lõi, ràng buộc sáng tạo (phá sáo lộ, ràng buộc cứng, khuyết điểm nhân vật chính, phản chiếu phản diện), phân tầng phản diện và các mốc điểm sảng then chốt (2–3 mốc).
 
-### 4) 生成写前合同树（Story System 初始化）
+### 4) Tạo cây hợp đồng trước khi viết (Khởi tạo Story System)
 
-init 完成后立即生成 MASTER_SETTING，让后续 plan 有调性/禁忌参照。此处不传 `--chapter`（只生成 `MASTER_SETTING.json` 和 `anti_patterns.json`），也不传 `--emit-runtime-contracts`（还没有卷/章级数据）；plan 拆到具体章节时再生成 volume/chapter/review 合同。
+Ngay sau khi `init` xong, tạo `MASTER_SETTING` để bước `plan` sau đó có căn cứ về tông truyện và điều cấm. Tại đây không truyền `--chapter` (chỉ tạo `MASTER_SETTING.json` và `anti_patterns.json`), cũng không truyền `--emit-runtime-contracts` (chưa có dữ liệu quyển/chương); tới bước `plan` khi tách xuống chương cụ thể mới tạo các hợp đồng `volume`/`chapter`/`review`.
 
 ```bash
 GENRE="$(python -X utf8 -c "import json,os; root=os.environ['PROJECT_ROOT']; s=json.load(open(root + '/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -220,7 +221,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   story-system "${GENRE}" --genre "${GENRE}" --persist --format json
 ```
 
-## 验证与交付
+## Xác minh và bàn giao
 
 ```bash
 test -f "${PROJECT_ROOT}/.webnovel/state.json"
@@ -231,22 +232,22 @@ test -f "${PROJECT_ROOT}/.story-system/MASTER_SETTING.json"
 test "$(basename "${PROJECT_ROOT}")" = "${PROJECT_SLUG}"
 ```
 
-成功标准：
-- `state.json` 存在且 title/genre/target_words/target_chapters 不为空。
-- 设定集核心文件存在：`世界观.md`、`力量体系.md`、`主角卡.md`；单主角不生成 `主角组.md`，`heroine_config=无女主` 不生成 `女主卡.md`。
-- 默认不生成 `金手指设计.md`、`复合题材-融合逻辑.md`、`爽点规划.md` 或空目录；这些以主角卡、世界观、卷纲为事实源。
-- `总纲.md` 已填核心主线与约束字段；`idea_bank.json` 已写入且与最终选定方案一致。
-- `.story-system/MASTER_SETTING.json` 存在且 `route.primary_genre` 非空。
+Tiêu chí thành công:
+- `state.json` tồn tại và `title`/`genre`/`target_words`/`target_chapters` không rỗng.
+- Các tệp cốt lõi trong `设定集/` tồn tại: `世界观.md`, `力量体系.md`, `主角卡.md`; truyện đơn nhân vật chính không tạo `主角组.md`, `heroine_config=无女主` không tạo `女主卡.md`.
+- Mặc định không tạo `金手指设计.md`, `复合题材-融合逻辑.md`, `爽点规划.md` hay thư mục rỗng; những nội dung này lấy `主角卡.md`, `世界观.md` và dàn ý quyển làm nguồn dữ kiện.
+- `总纲.md` đã điền đầy đủ tuyến chính cốt lõi và các trường ràng buộc; `idea_bank.json` đã được ghi và khớp với phương án chốt cuối cùng.
+- `.story-system/MASTER_SETTING.json` tồn tại và `route.primary_genre` không rỗng.
 
-## 失败处理（最小回滚）
+## Xử lý lỗi (Khôi phục tối thiểu)
 
-触发：关键文件缺失；总纲关键字段缺失；约束启用但 `idea_bank.json` 缺失或不一致。
+Kích hoạt: thiếu tệp then chốt; tổng cương thiếu trường quan trọng; ràng buộc đã bật nhưng `idea_bank.json` bị thiếu hoặc không khớp.
 
-恢复：只补缺失字段，不全量重问；只重跑最小步骤（文件缺失→重跑 `webnovel.py init`；总纲缺字段→只 patch 总纲；idea_bank 不一致→只重写该文件）；重新验证，全部通过后结束。
+Khôi phục: chỉ bổ sung phần còn thiếu, không hỏi lại toàn bộ; chỉ chạy lại bước nhỏ nhất (thiếu tệp → chạy lại `webnovel.py init`; tổng cương thiếu trường → chỉ patch tổng cương; `idea_bank` lệch → chỉ ghi lại tệp này); xác minh lại, tất cả đạt rồi mới kết thúc.
 
-## 作者友好过程提示与恢复契约
+## Khế ước nhắc tiến trình và khôi phục thân thiện với tác giả
 
-初始化开始前先说明本次会经历：收集故事核心 -> 确认创意约束 -> 生成项目骨架 -> 写入初始故事档案 -> 验证能否进入规划。过程提示用作者语言，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
+Trước khi bắt đầu khởi tạo, nói rõ lần này sẽ trải qua: thu thập hạt nhân câu chuyện -> xác nhận ràng buộc sáng tạo -> tạo bộ khung dự án -> ghi hồ sơ khởi đầu của truyện -> xác minh khả năng vào bước lập dàn ý. Nhắc tiến trình dùng ngôn ngữ dành cho tác giả, không xuất trực tiếp JSON thô, traceback hoặc log lệnh dài; chi tiết kỹ thuật ghi vào `.webnovel/logs/run_last.log`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-log \
@@ -255,11 +256,11 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run
   --format text
 ```
 
-过程提示每次不超过两行，只说当前动作和影响，例如“正在生成项目骨架：会创建设定集、总纲和初始故事档案”。少打扰确认策略：默认继续收集和生成；只有核心设定、参考拆解采用、项目目录安全、写入 canon 前的最终方案需要用户拍板。
+Mỗi lần nhắc tiến trình không quá hai dòng, chỉ nêu thao tác hiện tại và tác động, ví dụ: "Đang tạo bộ khung dự án: sẽ khởi tạo bộ thiết lập, tổng cương và hồ sơ truyện ban đầu". Chiến lược xác nhận ít làm phiền: mặc định tiếp tục thu thập và khởi tạo; chỉ những điểm như thiết lập cốt lõi, việc dùng kết quả phân rã tham khảo, an toàn thư mục dự án và phương án chốt trước khi ghi vào canon mới cần bạn chốt.
 
-需要用户裁决时使用有限选项，并说明每个选项影响；例如保留当前设定 / 修改局部 / 暂停初始化。卡住时必须说明卡点、已完成内容和恢复建议，例如“设定集已生成，Story System 初始档案缺失；重新运行 `/webnovel-init` 会只补缺失文件”。
+Khi cần bạn phán quyết, dùng các lựa chọn giới hạn kèm tác động của từng lựa chọn; ví dụ: giữ nguyên thiết lập hiện tại / sửa cục bộ / tạm dừng khởi tạo. Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục, ví dụ: "Bộ thiết lập đã được tạo, hồ sơ khởi đầu Story System còn thiếu; chạy lại `/webnovel-init` sẽ chỉ bổ sung tệp còn thiếu".
 
-不可恢复故障才在最终报告提示 `.webnovel/logs/run_last.log`；平时只保留日志，不打扰作者。收尾必须调用作者报告 helper：
+Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn. Cuối luồng phải gọi helper báo cáo cho tác giả:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" user-report \
@@ -267,42 +268,42 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
   --format text
 ```
 
-## 作者友好最终报告契约
+## Khế ước báo cáo cuối thân thiện với tác giả
 
-最终回复必须面向作者，不输出原始 JSON、traceback 或长命令日志。使用固定三段式，并以一句总状态开头：
+Phản hồi cuối phải hướng tới tác giả, không xuất JSON thô, traceback hoặc log lệnh dài. Dùng cố định cấu trúc ba phần và mở đầu bằng một câu trạng thái chung:
 
 ```text
-总状态：已完成 / 部分完成 / 需要你处理 / 未完成。
+Trạng thái chung: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành.
 
-一、产生的文件与完成情况
+I. Tệp đã tạo và tình trạng hoàn thành
 - ...
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：...
-- 建议确认：...
-- 必须处理：...
+II. Vấn đề gặp phải và thời gian xử lý bất thường
+- Đã tự động xử lý: ...
+- Đề xuất xác nhận: ...
+- Bắt buộc xử lý: ...
 
-三、下一步建议
+III. Đề xuất bước tiếp theo
 - ...
 ```
 
-必须汇报：
-- 项目目录、`.webnovel/state.json`、`.webnovel/idea_bank.json`。
-- `设定集/世界观.md`、`设定集/力量体系.md`、`设定集/主角卡.md`、`设定集/反派设计.md`。
-- `大纲/总纲.md`、`.story-system/MASTER_SETTING.json`。
-- 是否使用参考作品拆解；用户确认前未写入 canon 的情况。
-- 缺失信息是否影响后续 `/webnovel-plan`。
+Bắt buộc phải báo cáo:
+- Thư mục dự án, `.webnovel/state.json`, `.webnovel/idea_bank.json`.
+- `设定集/世界观.md`, `设定集/力量体系.md`, `设定集/主角卡.md`, `设定集/反派设计.md`.
+- `大纲/总纲.md`, `.story-system/MASTER_SETTING.json`.
+- Có sử dụng phân rã tác phẩm tham khảo hay không; trạng thái chưa ghi vào canon trước khi người dùng xác nhận.
+- Thông tin còn thiếu có ảnh hưởng tới bước `/webnovel-plan` tiếp theo hay không.
 
-异常分类：
-- 已自动处理：脚本补齐目录、重跑最小初始化步骤、重新生成缺失的非内容文件等。
-- 建议确认：参考拆解质量略低、候选创意需用户再看一眼。
-- 必须处理：核心设定未确认、项目目录不安全、关键文件仍缺失。
+Phân loại bất thường:
+- Đã tự động xử lý: script bổ sung thư mục còn thiếu, chạy lại bước khởi tạo tối thiểu, tạo lại tệp phi nội dung bị thiếu, v.v.
+- Đề xuất xác nhận: chất lượng phân rã tham khảo hơi thấp, ý tưởng ứng viên cần bạn xem lại một lượt.
+- Bắt buộc xử lý: thiết lập cốt lõi chưa xác nhận, thư mục dự án không an toàn, tệp then chốt vẫn thiếu.
 
-下一步建议必须使用任务化语言 + 可复制命令，例如：
+Đề xuất bước tiếp theo phải dùng ngôn ngữ hành động rõ việc + câu lệnh sao chép dùng ngay, ví dụ:
 
 ```text
-- 接下来可以规划第一卷：
+- Tiếp theo bạn có thể lập dàn ý quyển 1:
   /webnovel-plan 1
 ```
 
-不写 token 统计；如需排查故障，只给日志路径或建议运行 `/webnovel-doctor`。
+Không ghi thống kê token; nếu cần chẩn đoán sự cố, chỉ đưa đường dẫn log hoặc gợi ý chạy `/webnovel-doctor`.
