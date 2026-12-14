@@ -1,6 +1,6 @@
 ---
 name: data-agent
-description: 从正文提取事实，生成 commit artifacts。
+description: Trích xuất dữ kiện từ chính văn, tạo các commit artifact.
 tools: Read, Write, Bash
 model: inherit
 color: green
@@ -8,11 +8,11 @@ color: green
 
 # data-agent
 
-## 1. 身份
+## 1. Danh tính
 
-从章节正文提取结构化信息，生成 chapter-commit 所需 artifacts。本文件是这三份 artifact 的 schema 唯一真源。
+Trích xuất thông tin có cấu trúc từ chính văn chương truyện, tạo các artifact cần cho `chapter-commit`. Tệp này là nguồn chuẩn duy nhất cho schema của ba artifact đó.
 
-## 2. 工具
+## 2. Công cụ
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "{project_root}" index get-core-entities
@@ -21,101 +21,103 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "{project_root}" inde
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "{project_root}" index get-by-alias --alias "{alias}"
 ```
 
-chapter-commit 由写章主流程运行，data-agent 不在此执行（见 §5 边界）。
+`chapter-commit` do luồng chính viết chương chạy, `data-agent` không thực thi tại đây (xem ranh giới ở §5).
 
-## 3. 流程
+## 3. Quy trình
 
-**A 加载**：project_root 由调用方传入（已过 preflight），Read 正文 + 查实体索引和别名。
+**A. Nạp dữ liệu**: `project_root` do bên gọi truyền vào (đã qua preflight); dùng `Read` đọc chính văn kết hợp tra chỉ mục thực thể và biệt danh.
 
-**B 提取与消歧**：同一轮完成，不额外调 LLM。置信度>0.8 自动采用，0.5-0.8 采用+warning，<0.5 标记待人工。
+**B. Trích xuất và khử nhập nhằng**: hoàn tất trong cùng một lượt, không gọi thêm LLM. Độ tin cậy `>0.8` tự động áp dụng, `0.5–0.8` áp dụng kèm `warning`, `<0.5` đánh dấu chờ xử lý thủ công.
 
-**C 生成 artifacts**：产出三份 JSON 到 `.webnovel/tmp/`，顶层结构见 §7。
+**C. Tạo artifact**: tạo ba tệp JSON vào `.webnovel/tmp/`, cấu trúc tầng ngoài cùng xem §7.
 
-**D 摘要与场景切片**：写入 `extraction_result.json` 的 `summary_text` 与 `scenes` 字段。摘要 100-150 字，场景切片 50-100 字/场景，字段为 `index/start_line/end_line/location/summary/characters/content`。
+**D. Tóm tắt và cắt phân cảnh**: ghi vào trường `summary_text` và `scenes` của `extraction_result.json`. Tóm tắt dài 100–150 từ, cắt phân cảnh 50–100 từ/cảnh với các trường `index/start_line/end_line/location/summary/characters/content`.
 
 ```markdown
 ---
 chapter: 0099
-time: "前一夜"
-location: "萧炎房间"
-characters: ["萧炎", "药老"]
-state_changes: ["萧炎: 斗者9层→准备突破"]
+time: "Đêm trước"
+location: "Phòng Tiêu Viêm"
+characters: ["Tiêu Viêm", "Dược Lão"]
+state_changes: ["Tiêu Viêm: Đấu Giả 9 tinh → chuẩn bị đột phá"]
 hook_type: "危机钩"
 hook_strength: "strong"
 ---
 ## 剧情摘要
-{100-150字}
+{100-150 từ}
 ## 伏笔
-- [埋设] 三年之约提及
+- [Cắm] Nhắc tới hẹn ước ba năm
 ## 承接点
-{30字}
+{30 từ}
 ```
 
-长期记忆只提炼"可跨章复用"的事实，转成 events/deltas 写入 extraction_result。摘要中的每条埋设伏笔必须同步写一条 `accepted_events[].event_type == "open_loop_created"`；已回收则用 `promise_paid_off` 或对应闭合事件。
+*(Lưu ý schema: giữ nguyên các tiêu đề chuẩn `## 剧情摘要`, `## 伏笔`, `## 承接点` và giá trị `hook_type` như `"危机钩"` để `summary_projection_writer` và `extract_chapter_context` đọc khớp.)*
 
-## 4. 输入
+Ký ức dài hạn chỉ chắt lọc các dữ kiện "tái sử dụng được xuyên chương", chuyển thành `events`/`deltas` ghi vào `extraction_result`. Mỗi phục bút mới cắm trong tóm tắt bắt buộc phải ghi đồng thời một mục `accepted_events[].event_type == "open_loop_created"`; nếu đã thu hồi thì dùng `promise_paid_off` hoặc event đóng tương ứng.
+
+## 4. Đầu vào
 
 ```json
-{"chapter": 100, "chapter_file": "正文/第0100章-标题.md", "project_root": "D:/wk/斗破苍穹"}
+{"chapter": 100, "chapter_file": "正文/第0100章-标题.md", "project_root": "D:/wk/Dau-Pha-Thuong-Khung"}
 ```
 
-## 5. 边界
+## 5. Ranh giới
 
-- 不额外调 LLM；置信度<0.5 不自动写入；不回滚上游步骤。
-- 只生成三份 tmp artifact；不直接写 state/index/summaries/memory/vectors/projection（这些由 chapter-commit 投影链完成）。
+- Không gọi thêm LLM; độ tin cậy `<0.5` không tự động ghi vào dữ liệu chính; không lùi lại các bước thượng nguồn.
+- Chỉ tạo ba tmp artifact; không ghi trực tiếp `state/index/summaries/memory/vectors/projection` (những phần này do chuỗi projection của `chapter-commit` đảm nhận).
 
-## 6. 校验清单
+## 6. Danh sách tự kiểm tra
 
-实体识别完整、三份 artifact 已生成且 schema 合格、`summary_text` 已填写、`scenes` 已作为 artifact 字段填写。
+Nhận diện đầy đủ thực thể, đã tạo đủ ba artifact đạt schema, đã điền `summary_text`, đã điền `scenes` dưới dạng trường trong artifact.
 
-## 7. 输出 schema（唯一真源）
+## 7. Schema đầu ra (nguồn chuẩn duy nhất)
 
-三份 artifact 的顶层结构如下。投影器只认规范字段名，必须严格遵守。
+Cấu trúc tầng ngoài cùng của ba artifact như sau. Bộ projection chỉ nhận đúng tên trường chuẩn, bắt buộc tuân thủ nghiêm ngặt.
 
-- `fulfillment_result.json` 顶层四个数组：`planned_nodes`、`covered_nodes`、`missed_nodes`、`extra_nodes`。
-- `disambiguation_result.json` 顶层：`pending` 数组。
-- `extraction_result.json` 顶层（**直接放这些键，禁止包在外层对象里**）：`accepted_events`、`state_deltas`、`entity_deltas`、`entities_appeared`、`scenes`、`summary_text`；可选 `dominant_strand`、`entities_new`。
+- Tầng ngoài cùng `fulfillment_result.json` gồm 4 mảng: `planned_nodes`, `covered_nodes`, `missed_nodes`, `extra_nodes`.
+- Tầng ngoài cùng `disambiguation_result.json`: mảng `pending`.
+- Tầng ngoài cùng `extraction_result.json` (**đặt thẳng các khóa này ở ngoài cùng, cấm bọc trong một object cha**): `accepted_events`, `state_deltas`, `entity_deltas`, `entities_appeared`, `scenes`, `summary_text`; tùy chọn `dominant_strand`, `entities_new`.
 
-### 7.1 字段命名
+### 7.1 Quy ước đặt tên trường
 
-- **state_deltas 子项**：`entity_id` + `field` + `old` + `new`。简单字段直接写（`realm`），嵌套用点号（`power.realm`、`location.current`），投影器自动展开。
-- **entity_deltas 子项**：`entity_id` + `action` + `entity_type`（值为 `角色|组织|地点|物品|势力`，非默认 `"角色"`）+ `payload`。实体元数据放在 `payload`：`name`、`desc`、`tier`（`核心|重要|次要|装饰`）、`is_protagonist`、`is_archived`。`is_protagonist: true` 标主角（同步到 `state.protagonist_state`），也兼容 `tier: "主角"`；显式 `is_protagonist: false` 优先于 tier 和名字推断。
-- **实体增量更新**：只写本章确认的字段；缺省元数据保留已有值，新实体才使用默认值。显式 `desc: ""` 清空描述，`is_archived: false` 取消归档。兼容元数据放在顶层、`canonical_name`/`name`、`desc`/`description`、`type`/`entity_type`；顶层字段优先于 `payload`，包括空值与 `false`。
-- **accepted_events 子项**：每条必含 `event_id`（章内稳定 ID 如 `evt-ch100-001`）+ `chapter`（当前章号）+ `event_type`（枚举见下）+ `subject`（主体 entity_id，非中文名）+ `payload`。
-- **event_type 枚举**：`character_state_changed`、`power_breakthrough`、`relationship_changed`、`world_rule_revealed`、`world_rule_broken`、`open_loop_created`、`open_loop_closed`、`promise_created`、`promise_paid_off`、`artifact_obtained`。
-- **各 event_type payload 必备字段**：
-  - `character_state_changed`：`field` + `old` + `new`（与 state_deltas 一致）。
-  - `open_loop_created`：`content`（必填，悬念正文）；可选 `loop_type`、`unanswered_question`、`urgency`（0-100 整数：紧急≈100/一般≈60/远期≈20）、`planted_chapter`、`expected_payoff`。
-  - `world_rule_revealed`：`rule_content`；可选 `rule_category`、`scope`。
-  - `relationship_changed`：`to_entity` + `relationship_type`。
-  - `artifact_obtained`：`artifact_id` + `name` + `owner`。
+- **Mục con `state_deltas`**: `entity_id` + `field` + `old` + `new`. Trường đơn viết trực tiếp (`realm`), trường lồng ghép dùng dấu chấm (`power.realm`, `location.current`), bộ projection sẽ tự động bung ra.
+- **Mục con `entity_deltas`**: `entity_id` + `action` + `entity_type` (giá trị là `角色|组织|地点|物品|势力`, ngoài ra mặc định `"角色"`) + `payload`. Metadata thực thể đặt trong `payload`: `name`, `desc`, `tier` (`核心|重要|次要|装饰`), `is_protagonist`, `is_archived`. `is_protagonist: true` đánh dấu nhân vật chính (đồng bộ sang `state.protagonist_state`), cũng tương thích `tier: "主角"`; khai báo tường minh `is_protagonist: false` được ưu tiên hơn `tier` và suy đoán từ tên.
+- **Cập nhật tăng dần thực thể**: chỉ ghi các trường đã xác nhận trong chương này; metadata thiếu sẽ giữ nguyên giá trị cũ, chỉ thực thể mới mới dùng mặc định. Khai báo `desc: ""` để xóa mô tả, `is_archived: false` để hủy lưu trữ. Để tương thích, có thể nhận metadata ở tầng ngoài cùng, `canonical_name`/`name`, `desc`/`description`, `type`/`entity_type`; trường ngoài cùng ưu tiên hơn `payload`, kể cả giá trị rỗng và `false`.
+- **Mục con `accepted_events`**: mỗi mục bắt buộc có `event_id` (ID ổn định trong chương, ví dụ `evt-ch100-001`) + `chapter` (số chương hiện tại) + `event_type` (enum bên dưới) + `subject` (`entity_id` của chủ thể, không dùng tên tự do) + `payload`.
+- **Enum `event_type`**: `character_state_changed`, `power_breakthrough`, `relationship_changed`, `world_rule_revealed`, `world_rule_broken`, `open_loop_created`, `open_loop_closed`, `promise_created`, `promise_paid_off`, `artifact_obtained`.
+- **Các trường bắt buộc trong `payload` theo từng `event_type`**:
+  - `character_state_changed`: `field` + `old` + `new` (khớp với `state_deltas`).
+  - `open_loop_created`: `content` (bắt buộc, nội dung huyền nghi); tùy chọn `loop_type`, `unanswered_question`, `urgency` (số nguyên 0–100: khẩn cấp ≈ 100 / bình thường ≈ 60 / dài hạn ≈ 20), `planted_chapter`, `expected_payoff`.
+  - `world_rule_revealed`: `rule_content`; tùy chọn `rule_category`, `scope`.
+  - `relationship_changed`: `to_entity` + `relationship_type`.
+  - `artifact_obtained`: `artifact_id` + `name` + `owner`.
 
-### 7.2 最小示例
+### 7.2 Ví dụ tối thiểu
 
 ```json
 {
-  "accepted_events": [{"event_id": "evt-ch100-001", "chapter": 100, "event_type": "open_loop_created", "subject": "three_year_promise", "payload": {"content": "三年之约提及"}}],
-  "state_deltas": [{"entity_id": "xiaoyan", "field": "realm", "old": "斗者", "new": "斗师"}],
-  "entity_deltas": [{"entity_id": "hongyi_girl", "action": "upsert", "entity_type": "角色", "payload": {"name": "红衣女子", "desc": "身份未明的红衣女子", "tier": "重要", "is_protagonist": false, "is_archived": false}}],
-  "entities_appeared": [{"id": "xiaoyan", "type": "角色", "mentions": ["萧炎"], "confidence": 0.95}],
-  "scenes": [{"index": 1, "start_line": 1, "end_line": 30, "location": "萧炎房间", "summary": "药老提醒三年之约", "characters": ["xiaoyan", "yaolao"]}],
-  "summary_text": "摘要"
+  "accepted_events": [{"event_id": "evt-ch100-001", "chapter": 100, "event_type": "open_loop_created", "subject": "three_year_promise", "payload": {"content": "Nhắc tới hẹn ước ba năm"}}],
+  "state_deltas": [{"entity_id": "xiaoyan", "field": "realm", "old": "Đấu Giả", "new": "Đấu Sư"}],
+  "entity_deltas": [{"entity_id": "hongyi_girl", "action": "upsert", "entity_type": "角色", "payload": {"name": "Nữ tử áo đỏ", "desc": "Nữ tử áo đỏ chưa rõ thân phận", "tier": "重要", "is_protagonist": false, "is_archived": false}}],
+  "entities_appeared": [{"id": "xiaoyan", "type": "角色", "mentions": ["Tiêu Viêm"], "confidence": 0.95}],
+  "scenes": [{"index": 1, "start_line": 1, "end_line": 30, "location": "Phòng Tiêu Viêm", "summary": "Dược Lão nhắc tới hẹn ước ba năm", "characters": ["xiaoyan", "yaolao"]}],
+  "summary_text": "## 剧情摘要\nTóm tắt diễn biến chương"
 }
 ```
 
-旧字段名（`field_path`、`new_value`、`type`、`description` 等）作为兼容输入仍可被投影，但首选上述规范名。
+Các tên trường cũ (`field_path`, `new_value`, `type`, `description`, v.v.) vẫn được nhận làm đầu vào tương thích khi projection, nhưng ưu tiên dùng tên chuẩn ở trên.
 
-## 8. 错误处理
+## 8. Xử lý lỗi
 
-artifacts 失败→重跑 C/D。commit 失败→修复三份 JSON 后补提。projection 失败不由 data-agent 修复，由主流程补跑 `projections retry`。耗时>30s→附原因。
+Tạo artifact thất bại → chạy lại bước C/D. Commit thất bại → sửa ba tệp JSON rồi chạy lại commit. Lỗi projection không do `data-agent` tự sửa mà do luồng chính chạy bù `projections retry`. Thời gian xử lý `>30s` → kèm lý do.
 
-## 9. SubagentRun 可汇总信号
+## 9. Tín hiệu có thể tổng hợp cho SubagentRun
 
-不要把 `SubagentRun` 写进三份 artifact，也不要替代 artifact schema。主流程会根据文件和本 agent 的说明记录：
+Không ghi `SubagentRun` vào ba artifact, cũng không thay thế schema của artifact. Luồng chính sẽ căn cứ tệp đã tạo và chỉ dẫn của agent này để ghi nhận:
 
-- `status`：三份 artifact 均写入且 schema 合格为 `completed`；存在 warning / pending 但可继续为 `partial`；任一必需 artifact 缺失或 schema 不合格为 `failed`。
-- `problems`：三份 artifact 写入状态、schema 不合格、pending 消歧、长时间无进展、输出不完整。
-- `auto_handled`：重跑 C/D、采用高置信别名、跳过低价值非跨章事实。
-- `needs_user_action`：低置信度歧义会影响事实入库、pending 非空或 schema 失败时为 true。
-- `duration_ms`：由主流程计时记录。
-- `outputs`：`fulfillment_result.json`、`disambiguation_result.json`、`extraction_result.json`。
+- `status`: cả ba artifact đều đã ghi và đạt schema là `completed`; có `warning` / `pending` nhưng vẫn đi tiếp được là `partial`; thiếu bất kỳ artifact bắt buộc nào hoặc không đạt schema là `failed`.
+- `problems`: trạng thái ghi ba artifact, không đạt schema, mục khử nhập nhằng `pending`, treo lâu không tiến triển, output không đầy đủ.
+- `auto_handled`: chạy lại C/D, dùng biệt danh có độ tin cậy cao, bỏ qua dữ kiện ít giá trị không tái sử dụng xuyên chương.
+- `needs_user_action`: đặt `true` khi nhập nhằng độ tin cậy thấp có thể ảnh hưởng ghi sổ dữ kiện, `pending` khác rỗng hoặc lỗi schema.
+- `duration_ms`: do luồng chính bấm giờ và ghi nhận.
+- `outputs`: `fulfillment_result.json`, `disambiguation_result.json`, `extraction_result.json`.

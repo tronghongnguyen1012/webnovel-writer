@@ -1,16 +1,16 @@
 ---
 name: webnovel-learn
-description: 从当前会话提取成功写作模式并写入 project_memory.json
+description: Rút trích mô thức viết thành công từ phiên trò chuyện hiện tại và ghi vào `project_memory.json`.
 allowed-tools: Read Bash
-argument-hint: "[要记住的写作经验]"
+argument-hint: "[kinh nghiệm viết cần ghi nhớ]"
 ---
 
 # /webnovel-learn
 
-## Project Root Guard（必须先确认）
+## Bảo vệ thư mục gốc dự án (phải xác nhận trước)
 
-- 必须在项目根目录执行（需存在 `.webnovel/state.json`）
-- 用统一入口解析项目根，避免写错目录：
+- Phải thực thi tại thư mục gốc dự án (cần có `.webnovel/state.json`)
+- Dùng đầu vào thống nhất để phân giải thư mục gốc dự án, tránh ghi nhầm thư mục:
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -18,39 +18,39 @@ export SCRIPTS_DIR="${CLAUDE_PLUGIN_ROOT:?}/scripts"
 export PROJECT_ROOT="$(python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${WORKSPACE_ROOT}" where)"
 ```
 
-## 目标
+## Mục tiêu
 
-提取可复用的写作模式（钩子/节奏/对话/微兑现等），追加到 `.webnovel/project_memory.json`。
+Rút trích các mô thức viết tái sử dụng được (móc câu / nhịp truyện / đối thoại / vi trả thưởng...) và nối thêm vào `.webnovel/project_memory.json`.
 
-## 执行流程
+## Quy trình thực thi
 
-1. 读取 `"$PROJECT_ROOT/.webnovel/state.json"` 的 `progress.current_chapter` 作为当前章节号；缺失则用 `source_chapter: null`，不阻断。
-2. 解析用户输入（`/webnovel-learn` 后的经验文本；为空则取本次对话中用户认可的写法），归类 `pattern_type`（hook/pacing/dialogue/payoff/emotion/format/other，无法归类用 `other`）。
-3. 调用 `project-memory add-pattern` 写入，不得手写或拼接 JSON：
+1. Đọc `progress.current_chapter` trong `"$PROJECT_ROOT/.webnovel/state.json"` làm số chương hiện tại; nếu thiếu thì dùng `source_chapter: null`, không chặn quy trình.
+2. Phân tích đầu vào của bạn (phần kinh nghiệm sau lệnh `/webnovel-learn`; nếu rỗng thì lấy cách viết được bạn đồng ý trong phiên trò chuyện này), phân loại `pattern_type` (`hook`/`pacing`/`dialogue`/`payoff`/`emotion`/`format`/`other`, không xếp được thì dùng `other`).
+3. Gọi `project-memory add-pattern` để ghi vào dữ liệu, không được tự viết tay hay ghép chuỗi JSON:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" project-memory add-pattern \
   --pattern-type "{pattern_type}" \
-  --description "{用户输入或提炼后的完整描述}" \
-  --category "{分类，可空}" \
+  --description "{đầu vào của bạn hoặc mô tả đầy đủ đã chắt lọc}" \
+  --category "{phân loại, có thể để trống}" \
   --importance "{high|medium|low}"
 ```
 
-## 约束
+## Ràng buộc
 
-- 不删除旧记录，仅追加。
-- 追加前扫描已有 `patterns`；`pattern_type` + `description` 完全相同则跳过并告知用户，部分相似不去重。
-- 禁止使用 `Write` 或手工编辑 `.webnovel/project_memory.json`。
+- Không xóa bản ghi cũ, chỉ nối thêm.
+- Trước khi nối thêm, quét các `patterns` đã có; nếu trùng hệt cả `pattern_type` + `description` thì bỏ qua và báo cho bạn, chỉ giống một phần thì không khử trùng lặp.
+- Cấm dùng `Write` hoặc sửa thủ công `.webnovel/project_memory.json`.
 
-## 成功标准
+## Tiêu chí thành công
 
-- `project_memory.json` 存在且格式合法，新 pattern 已追加到 `patterns` 数组。
-- 输出包含 `status: success` 和完整 `learned` 对象。
+- `project_memory.json` tồn tại và đúng định dạng hợp lệ, `pattern` mới đã được nối vào mảng `patterns`.
+- Đầu ra có `status: success` và đối tượng `learned` đầy đủ.
 
-## 失败恢复
+## Khôi phục khi lỗi
 
-| 故障 | 恢复方式 |
-|------|---------|
-| `project_memory.json` 不存在 | 脚本自动初始化 `{"patterns": []}` 后继续 |
-| JSON 解析失败 | 不写入脏数据，告知用户文件损坏并建议手动修复 |
-| `state.json` 缺失无法取章节号 | 用 `source_chapter: null`，不阻断 |
+| Sự cố | Cách khôi phục |
+|---|---|
+| `project_memory.json` không tồn tại | Script tự động khởi tạo `{"patterns": []}` rồi tiếp tục |
+| Lỗi phân tích JSON | Không ghi dữ liệu lỗi, thông báo tệp hỏng và gợi ý bạn tự sửa thủ công |
+| Thiếu `state.json` không lấy được số chương | Dùng `source_chapter: null`, không chặn quy trình |

@@ -1,26 +1,26 @@
 ---
 name: webnovel-dashboard
-description: 启动只读小说管理面板，查看项目状态、实体图谱与章节内容。
+description: Khởi chạy bảng điều khiển quản lý tiểu thuyết chỉ đọc để xem tiến độ dự án, đồ thị thực thể và nội dung chương truyện.
 allowed-tools: Bash Read
 ---
 
 # Webnovel Dashboard
 
-## 目标
+## Mục tiêu
 
-- 在本地启动只读 Web 面板，查看创作进度、设定词典、关系图谱、章节内容与追读力数据。
-- 暴露 Story Runtime 主链状态：`/api/story-runtime/health`、latest commit、fallback 情况。
-- 可监听 `.webnovel/` 变化，但不修改任何项目文件。
+- Khởi chạy bảng điều khiển Web chỉ đọc ở máy cục bộ để xem tiến độ sáng tác, từ điển thiết lập, đồ thị quan hệ, nội dung chương (`正文/`, `大纲/`, `设定集/`) và dữ liệu sức hút đọc tiếp.
+- Hiển thị trạng thái luồng chính Story Runtime: `/api/story-runtime/health`, `latest commit` và tình trạng `fallback`.
+- Theo dõi thay đổi trong `.webnovel/`, nhưng không sửa đổi bất kỳ tệp dự án nào.
 
-## 执行流程
+## Quy trình thực thi
 
-### Step 1：确认环境与模块目录
+### Step 1: Xác nhận môi trường và thư mục mô-đun
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
 
 if [ -z "${CLAUDE_PLUGIN_ROOT}" ] || [ ! -d "${CLAUDE_PLUGIN_ROOT}/dashboard" ]; then
-  echo "ERROR: 未找到 dashboard 模块: ${CLAUDE_PLUGIN_ROOT}/dashboard" >&2
+  echo "ERROR: Không tìm thấy mô-đun dashboard: ${CLAUDE_PLUGIN_ROOT}/dashboard" >&2
   exit 1
 fi
 
@@ -28,16 +28,16 @@ export DASHBOARD_DIR="${CLAUDE_PLUGIN_ROOT}/dashboard"
 export SCRIPTS_DIR="${CLAUDE_PLUGIN_ROOT}/scripts"
 ```
 
-### Step 2：解析项目根目录
+### Step 2: Phân giải thư mục gốc dự án
 
 ```bash
 export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WORKSPACE_ROOT}" where)"
-echo "项目路径: ${PROJECT_ROOT}"
+echo "Đường dẫn dự án: ${PROJECT_ROOT}"
 ```
 
-`PROJECT_ROOT` 必须解析成功。
+`PROJECT_ROOT` bắt buộc phải phân giải thành công.
 
-### Step 3：校验前端产物与依赖
+### Step 3: Kiểm tra sản phẩm build frontend và thư viện phụ thuộc
 
 ```bash
 if [ -n "${PYTHONPATH:-}" ]; then
@@ -47,42 +47,42 @@ else
 fi
 
 if [ ! -f "${DASHBOARD_DIR}/frontend/dist/index.html" ]; then
-  echo "ERROR: 缺少前端构建产物 ${DASHBOARD_DIR}/frontend/dist/index.html（dist 应随插件打包，确认插件完整安装）" >&2
+  echo "ERROR: Thiếu sản phẩm build frontend ${DASHBOARD_DIR}/frontend/dist/index.html (dist phải được đóng gói kèm plugin, hãy kiểm tra cài đặt plugin đầy đủ)" >&2
   exit 1
 fi
 ```
 
-不默认安装依赖。仅当 Step 4 因缺依赖启动失败时，提示用户手动执行：
+Không mặc định cài thêm gói phụ thuộc. Chỉ khi Step 4 khởi chạy thất bại do thiếu thư viện mới gợi ý bạn tự chạy thủ công:
 
 ```bash
 python -m pip install -r "${DASHBOARD_DIR}/requirements.txt"
 ```
 
-### Step 4：启动 Dashboard
+### Step 4: Khởi chạy Dashboard
 
 ```bash
 python -m dashboard.server --project-root "${PROJECT_ROOT}"
 ```
 
-不自动打开浏览器时加 `--no-browser`；自定义端口加 `--port 9000`。
+Nếu không muốn tự động mở trình duyệt thì thêm `--no-browser`; nếu muốn đổi cổng thì thêm `--port 9000`.
 
-启动后优先确认接口可用：`/api/story-runtime/health`、`/api/preflight`。
+Sau khi khởi chạy, ưu tiên kiểm tra các endpoint sẵn sàng: `/api/story-runtime/health`, `/api/preflight`.
 
-## 成功标准
+## Tiêu chí thành công
 
-- Dashboard 进程已启动并输出可访问 URL；页面显示项目数据（章节列表、实体图谱等）。
+- Tiến trình Dashboard đã chạy và in ra URL truy cập được; trang web hiển thị dữ liệu dự án (danh sách chương, đồ thị thực thể, v.v.).
 
-## 失败恢复
+## Khôi phục khi lỗi
 
-| 故障 | 恢复方式 |
-|------|---------|
-| 启动报缺依赖 | 手动 `pip install -r "${DASHBOARD_DIR}/requirements.txt"`，检查 Python 版本与网络 |
-| 前端 `dist/` 缺失 | 确认插件完整安装，dist 应随插件打包 |
-| 项目根解析失败 | 检查 `.webnovel/state.json` 是否存在，确认 `WORKSPACE_ROOT` 正确 |
-| 端口占用 | 用 `--port <其他端口>` 或关闭占用进程 |
-| 页面空白/数据缺失 | 确认 `.webnovel/` 下有 state.json、index.db 等数据文件 |
+| Sự cố | Cách khôi phục |
+|---|---|
+| Khởi chạy báo thiếu thư viện | Chạy thủ công `pip install -r "${DASHBOARD_DIR}/requirements.txt"`, kiểm tra phiên bản Python và mạng |
+| Thiếu `dist/` frontend | Kiểm tra gói plugin đã cài đầy đủ chưa; `dist` phải đi kèm plugin |
+| Phân giải thư mục gốc dự án thất bại | Kiểm tra `.webnovel/state.json` có tồn tại không và `WORKSPACE_ROOT` có đúng không |
+| Cổng bị chiếm | Dùng `--port <cổng_khác>` hoặc tắt tiến trình đang chiếm cổng |
+| Trang trắng / thiếu dữ liệu | Kiểm tra trong `.webnovel/` đã có `state.json`, `index.db` và các tệp dữ liệu chưa |
 
-## 安全边界
+## Ranh giới an toàn
 
-- 纯只读面板，不提供修改接口，不修改任何项目文件。
-- 文件访问限制在 `PROJECT_ROOT` 范围内，默认仅监听 localhost。
+- Bảng điều khiển thuần chỉ đọc, không cung cấp API chỉnh sửa, không sửa bất kỳ tệp dự án nào.
+- Phạm vi truy cập tệp bị giới hạn trong `PROJECT_ROOT`, mặc định chỉ lắng nghe trên `localhost`.

@@ -1,17 +1,17 @@
 ---
 name: webnovel-query
-description: 查询项目设定、角色、力量体系、势力、伏笔等信息。支持紧急度分析与金手指状态查询。
+description: Tra cứu thông tin dự án như bộ thiết lập, nhân vật, hệ thống sức mạnh, thế lực, phục bút. Hỗ trợ phân tích mức độ khẩn cấp và kiểm tra trạng thái bàn tay vàng.
 allowed-tools: Read Grep Bash
-argument-hint: "[查询词，如 角色名/伏笔/境界]"
+argument-hint: "[từ khóa tra cứu, ví dụ: tên nhân vật/phục bút/cảnh giới]"
 ---
 
-# Information Query Skill
+# Skill tra cứu thông tin (Information Query)
 
-## Use when
+## Khi nào kích hoạt
 
-用户询问关于故事设定、角色、力量体系、势力、伏笔、金手指、节奏等项目内信息时触发。
+Kích hoạt khi bạn hỏi thông tin nội bộ của dự án như thiết lập truyện, nhân vật, hệ thống sức mạnh, thế lực, phục bút, bàn tay vàng hay nhịp truyện.
 
-## 项目根保护
+## Bảo vệ thư mục gốc dự án
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -20,94 +20,94 @@ export SKILL_ROOT="${CLAUDE_PLUGIN_ROOT}/skills/webnovel-query"
 export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WORKSPACE_ROOT}" where)"
 ```
 
-- `PROJECT_ROOT` 必须包含 `.webnovel/state.json`
-- **禁止**在 `${CLAUDE_PLUGIN_ROOT}/` 下读取或写入项目文件
+- `PROJECT_ROOT` bắt buộc phải có `.webnovel/state.json`
+- **Cấm** đọc hoặc ghi tệp dự án bên dưới `${CLAUDE_PLUGIN_ROOT}/`
 
-## 查询分类 → 最窄工具
+## Phân loại truy vấn → Công cụ hẹp nhất
 
-先识别查询类型，再用下表最窄工具。不默认全量加载，只在综合 / 跨多类型查询时用 `memory-contract load-context`。
+Nhận diện loại truy vấn trước, rồi dùng công cụ hẹp nhất trong bảng dưới đây. Không mặc định nạp toàn bộ dữ liệu; chỉ dùng `memory-contract load-context` cho truy vấn tổng hợp / đa loại.
 
-| 查询类型 | 关键词 | 最窄工具 |
-|---------|--------|---------|
-| 角色历史状态 | 某角色在第N章时 / 时间点状态 / 境界变化 | `knowledge query-entity-state` |
-| 实体关系 | 关系 / 敌友 / 师徒 / 阵营归属 | `knowledge query-relationships` |
-| 世界规则 | 力量规则 / 设定铁律 / 境界体系约束 | `memory-contract query-rules` |
-| 伏笔 / open loop | 伏笔 / 紧急伏笔 / 未闭合悬念 | `memory-contract get-open-loops` |
-| 综合 / 复杂 | 跨多类型、需要时间线 + 长期记忆联合 | `memory-contract load-context` |
-| 静态设定 | 角色卡 / 力量体系 / 世界观 / 势力 / 标签格式 | `Grep` + `Read` 设定集 |
+| Loại truy vấn | Từ khóa | Công cụ hẹp nhất |
+|---|---|---|
+| Trạng thái lịch sử nhân vật | Nhân vật X ở chương thứ N / trạng thái theo mốc thời gian / biến đổi cảnh giới | `knowledge query-entity-state` |
+| Quan hệ thực thể | Quan hệ / thù bạn / sư đồ / phe phái trực thuộc | `knowledge query-relationships` |
+| Quy tắc thế giới | Quy tắc sức mạnh / thiết luật thiết lập / ràng buộc hệ thống cảnh giới | `memory-contract query-rules` |
+| Phục bút / open loop | Phục bút / phục bút khẩn cấp / huyền nghi chưa khép | `memory-contract get-open-loops` |
+| Tổng hợp / phức tạp | Xuyên nhiều loại, cần kết hợp dòng thời gian + ký ức dài hạn | `memory-contract load-context` |
+| Thiết lập tĩnh | Hồ sơ nhân vật / hệ thống sức mạnh / thế giới quan / thế lực / định dạng nhãn | `Grep` + `Read` `设定集/` (bộ thiết lập) |
 
-## 引用加载策略
+## Chiến lược nạp tài liệu tham khảo
 
-按查询类型按需加载，先识别再加载。路径说明：`references/` 指 skill 私有 `skills/webnovel-query/references/`；`../../references/` 指共享 references。
+Nạp theo nhu cầu dựa trên loại truy vấn; nhận diện trước rồi mới nạp. Giải thích đường dẫn: `references/` là thư mục riêng của skill `skills/webnovel-query/references/`; `../../references/` là thư mục `references` dùng chung.
 
-| 查询类型 | Reference | 实际路径 |
-|---------|-----------|---------|
-| 数据流 / 优先级 | 数据流规范 | `${SKILL_ROOT}/references/system-data-flow.md` |
-| 伏笔分析 | 伏笔分析 | `${SKILL_ROOT}/references/advanced/foreshadowing.md` |
-| 节奏分析 | Strand 模式 | `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md` |
-| 格式查询 | 标签规范 | `${SKILL_ROOT}/references/tag-specification.md` |
+| Loại truy vấn | Tài liệu tham khảo | Đường dẫn thực tế |
+|---|---|---|
+| Luồng dữ liệu / độ ưu tiên | Quy chuẩn luồng dữ liệu | `${SKILL_ROOT}/references/system-data-flow.md` |
+| Phân tích phục bút | Phân tích phục bút | `${SKILL_ROOT}/references/advanced/foreshadowing.md` |
+| Phân tích nhịp truyện | Mô hình Strand | `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md` |
+| Tra cứu định dạng | Quy chuẩn nhãn | `${SKILL_ROOT}/references/tag-specification.md` |
 
-不得同时加载两个以上 reference，除非用户请求明确跨多类型。
+Không được nạp cùng lúc từ hai `reference` trở lên, trừ khi yêu cầu của bạn rõ ràng trải rộng qua nhiều loại.
 
-## 查询流程
+## Quy trình tra cứu
 
-1. **识别查询类型**：按「查询分类 → 最窄工具」表匹配关键词。
-2. **按优先级定位写前真源**（写前真源 → 写后真源 → 投影层）：
-   1. `.story-system/MASTER_SETTING.json` - 全书主设定（题材、调性、核心禁忌）
-   2. `.story-system/volumes/*.json` - 卷级合同（本卷目标、节奏策略）
-   3. `.story-system/chapters/*.json` - 章级合同（本章焦点、动态上下文）
-   4. latest accepted `.story-system/commits/chapter_XXX.commit.json` - 写后事实（已发布章节的定稿状态）
-   5. `memory-contract` 系列查询 - 记忆编排结果（长期记忆、伏笔、时间线）
-   6. `.webnovel/state.json` / `index.db` - 投影层（仅 fallback / read-model，类比网文后台的"角色卡"、"章节列表"）
+1. **Nhận diện loại truy vấn**: đối chiếu từ khóa theo bảng "Phân loại truy vấn → Công cụ hẹp nhất".
+2. **Định vị nguồn chuẩn trước khi viết theo thứ tự ưu tiên** (nguồn chuẩn trước khi viết → nguồn chuẩn sau khi viết → tầng chiếu):
+   1. `.story-system/MASTER_SETTING.json` — thiết lập chủ đạo toàn truyện (thể loại, tông giọng, điều cấm cốt lõi)
+   2. `.story-system/volumes/*.json` — hợp đồng cấp quyển (mục tiêu quyển này, chiến lược nhịp truyện)
+   3. `.story-system/chapters/*.json` — hợp đồng cấp chương (trọng tâm chương này, ngữ cảnh động)
+   4. `.story-system/commits/chapter_XXX.commit.json` được `accepted` gần nhất — dữ kiện sau khi viết (trạng thái định bản của chương đã xuất bản)
+   5. Bộ lệnh truy vấn `memory-contract` — kết quả điều phối ký ức (ký ức dài hạn, phục bút, dòng thời gian)
+   6. `.webnovel/state.json` / `index.db` — tầng chiếu (`projection`, chỉ làm `fallback` / `read-model`, tương tự mục "hồ sơ nhân vật" và "danh sách chương" ở hậu trường)
 
-   **优先级说明**：
-   - 写前真源（1-3）：作者开写前必须遵守的"大纲、设定、禁区"
-   - 写后真源（4）：已发布章节的"定稿状态"，不可篡改
-   - 投影层（5-6）：从写后真源自动生成的"查询视图"，方便快速检索
+   **Giải thích thứ tự ưu tiên**:
+   - Nguồn chuẩn trước khi viết (1–3): "dàn ý, thiết lập, vùng cấm" mà tác giả phải tuân thủ trước khi đặt bút viết
+   - Nguồn chuẩn sau khi viết (4): "trạng thái định bản" của các chương đã xuất bản, không thể sửa đổi tùy tiện
+   - Tầng chiếu (5–6): "góc nhìn tra cứu" được sinh tự động từ nguồn chuẩn sau khi viết để tìm kiếm nhanh
 
-3. **调用最窄工具检索**：按类型只调用所需命令，不默认全量 `load-context`。
+3. **Gọi công cụ hẹp nhất để truy xuất**: chỉ gọi lệnh cần thiết theo đúng loại, không mặc định chạy toàn lượng `load-context`.
 
 ```bash
-# 角色历史状态：某实体在指定章节时的状态
+# Trạng thái lịch sử nhân vật: trạng thái của một thực thể tại chương chỉ định
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-entity-state --entity "{entity_id}" --at-chapter {N}
 
-# 实体关系：某实体在指定章节时的所有关系
+# Quan hệ thực thể: toàn bộ quan hệ của một thực thể tại chương chỉ định
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-relationships --entity "{entity_id}" --at-chapter {N}
 
-# 世界规则
+# Quy tắc thế giới
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" memory-contract query-rules --chapter {chapter_num}
 
-# 伏笔 / open loop
+# Phục bút / open loop
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" memory-contract get-open-loops
 
-# 仅综合 / 复杂查询：需要时间线 + 长期记忆联合时才用
+# Chỉ dùng cho truy vấn tổng hợp / phức tạp: khi cần kết hợp dòng thời gian + ký ức dài hạn
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" memory-contract load-context --chapter {chapter_num}
 ```
 
-   静态设定（角色卡 / 力量体系 / 世界观 / 标签格式）直接用 `Grep` 定位行号再 `Read` 取片段，不经 memory-contract。
+   Với thiết lập tĩnh (hồ sơ nhân vật / hệ thống sức mạnh / thế giới quan / định dạng nhãn), dùng thẳng `Grep` định vị số dòng rồi `Read` lấy đúng đoạn, không qua `memory-contract`.
 
-4. **格式化输出**：按下方模板输出。
+4. **Định dạng đầu ra**: xuất theo mẫu dưới đây.
 
-## 输出格式
+## Định dạng đầu ra
 
 ```markdown
-# 查询结果：{关键词}
+# Kết quả tra cứu: {từ khóa}
 
-## 概要
-- **匹配类型**: {type}
-- **数据源**: {实际命中的真源 / 投影层}
-- **匹配数量**: X 条
+## Tóm tắt
+- **Loại khớp**: {type}
+- **Nguồn dữ liệu**: {nguồn chuẩn / tầng chiếu thực tế khớp được}
+- **Số mục khớp**: X mục
 
-## 详细信息
-{结构化数据，含文件路径和行号}
+## Thông tin chi tiết
+{dữ liệu có cấu trúc, kèm đường dẫn tệp và số dòng}
 
-## 数据一致性检查
-{state.json 与静态文件的差异，若无差异则省略}
+## Kiểm tra tính nhất quán dữ liệu
+{khác biệt giữa state.json và các tệp tĩnh; bỏ qua mục này nếu không có chênh lệch}
 ```
 
-## 边界与失败恢复
+## Ranh giới và khôi phục khi lỗi
 
-- 只读操作，不修改任何项目文件
-- 若数据源缺失，明确告知用户缺少什么文件
-- 若查询无匹配，返回空结果并建议检查范围
-- 若 `.story-system/` 合同与 accepted commit 缺失，必须显式说明当前查询已降级到 legacy fallback
+- Thao tác chỉ đọc, không sửa bất kỳ tệp dự án nào
+- Nếu thiếu nguồn dữ liệu, báo rõ cho bạn biết đang thiếu tệp nào
+- Nếu tra cứu không có kết quả khớp, trả về kết quả rỗng và gợi ý kiểm tra lại phạm vi tìm kiếm
+- Nếu hợp đồng `.story-system/` và `accepted commit` bị thiếu, bắt buộc phải nêu rõ truy vấn hiện tại đã hạ cấp xuống `legacy fallback`

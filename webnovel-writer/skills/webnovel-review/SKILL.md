@@ -1,28 +1,28 @@
 ---
 name: webnovel-review
-description: 使用审查 Agent 评估章节质量，生成报告并写回审查指标。
+description: Dùng agent thẩm định để đánh giá chất lượng chương truyện, xuất báo cáo thẩm định và ghi chỉ số kiểm tra vào cơ sở dữ liệu.
 allowed-tools: Read Grep Write Edit Bash Agent AskUserQuestion
-argument-hint: "[章号或范围，如 5 或 1-5]"
+argument-hint: "[số chương hoặc phạm vi, ví dụ 5 hoặc 1-5]"
 ---
 
-# Quality Review Skill
+# Skill thẩm định chất lượng (Quality Review)
 
-## 目标
+## Mục tiêu
 
-- 解析真实书项目根，调度统一 `reviewer` 完成结构化审查并落库。
-- 主链事实以 `.story-system/reviews/chapter_{NNN}.review.json` 与 latest accepted `CHAPTER_COMMIT` 为准；`.webnovel/state.json` 仅为兼容投影。
-- 有 `blocking=true` 问题时交用户裁决。
+- Phân giải đúng thư mục gốc của dự án truyện thực tế, điều phối `reviewer` thống nhất để thẩm định có cấu trúc và lưu kết quả vào hệ thống.
+- Dữ kiện luồng chính lấy `.story-system/reviews/chapter_{NNN}.review.json` và `CHAPTER_COMMIT` được `accepted` gần nhất làm chuẩn; `.webnovel/state.json` chỉ là bản chiếu (projection) để tương thích.
+- Khi có vấn đề `blocking=true`, đưa ra để bạn phán quyết.
 
-## 红线
+## Lằn ranh đỏ
 
-- 必须通过 `Agent` 工具调用 `reviewer`，禁止主流程伪造结论或口头总结代替 subagent 输出。
-- reviewer 只返回严格 JSON；主流程负责把返回值写入 `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`，随后由 `review-pipeline` 覆盖为标准 review_result artifact。
-- 报告与 metrics 只由 `review-pipeline --save-metrics` 产出；主流程不伪造 `overall_score`。
-- 项目根不合法 / 缺 `.webnovel/state.json` / 缺待审正文 → 阻断。
+- Phải gọi `reviewer` thông qua công cụ `Agent`; cấm luồng chính tự bịa kết luận hoặc tóm tắt miệng thay cho output của subagent.
+- `reviewer` chỉ trả về JSON đúng chuẩn; luồng chính chịu trách nhiệm ghi giá trị trả về vào `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`, sau đó `review-pipeline` ghi đè thành artifact `review_result` chuẩn.
+- Báo cáo và `metrics` chỉ được tạo bởi `review-pipeline --save-metrics`; luồng chính không tự bịa `overall_score`.
+- Thư mục gốc dự án không hợp lệ / thiếu `.webnovel/state.json` / thiếu chính văn cần thẩm định → chặn ngay.
 
-## 执行流程
+## Quy trình thực thi
 
-### Step 1：解析项目根
+### Step 1: Phân giải thư mục gốc dự án
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -30,11 +30,11 @@ export SCRIPTS_DIR="${CLAUDE_PLUGIN_ROOT}/scripts"
 export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WORKSPACE_ROOT}" where)"
 ```
 
-`PROJECT_ROOT` 必须包含 `.webnovel/state.json`，否则阻断。
+`PROJECT_ROOT` bắt buộc phải có `.webnovel/state.json`, nếu không thì chặn ngay.
 
-### Step 2：目标章缺合同时刷新 runtime 合同
+### Step 2: Làm mới hợp đồng runtime khi chương mục tiêu thiếu hợp đồng
 
-目标章缺 runtime 合同时，先用详细大纲的真实本章目标刷新（`CHAPTER_GOAL` 禁止 `{章纲目标}` / `第N章章纲目标` 占位文本）：
+Khi chương mục tiêu thiếu hợp đồng runtime, trước hết tách mục tiêu chương thực tế từ dàn ý chi tiết để làm mới (`CHAPTER_GOAL` cấm dùng văn bản giữ chỗ như `{章纲目标}` / `第N章章纲目标`; mã thể loại `GENRE` đọc từ `state.json` là mã chữ Hán chuẩn như `玄幻`, `仙侠`):
 
 ```bash
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -43,42 +43,42 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   story-system "${CHAPTER_GOAL}" --genre "${GENRE}" --chapter {chapter_num} --persist --emit-runtime-contracts --format both
 ```
 
-### Step 3：按需加载参考
+### Step 3: Nạp tài liệu tham khảo theo nhu cầu
 
-| Trigger | Reference |
-|---------|-----------|
-| always | `../../references/shared/core-constraints.md` |
-| always | `../../references/review-schema.md` |
-| 审查涉及爽点或钩子 | `../../references/shared/cool-points-guide.md` |
-| 审查涉及多线交织 | `../../references/shared/strand-weave-pattern.md` |
-| blocking issue 需用户裁决 (Step 8) | `../../references/review/blocking-override-guidelines.md` |
+| Kích hoạt | Tài liệu tham khảo |
+|---|---|
+| luôn đọc | `../../references/shared/core-constraints.md` |
+| luôn đọc | `../../references/review-schema.md` |
+| Thẩm định liên quan điểm sảng hoặc móc câu | `../../references/shared/cool-points-guide.md` |
+| Thẩm định liên quan đan xen đa tuyến | `../../references/shared/strand-weave-pattern.md` |
+| Cần bạn phán quyết `blocking issue` (Step 8) | `../../references/review/blocking-override-guidelines.md` |
 
-### Step 4：加载投影状态与待审正文
+### Step 4: Nạp trạng thái chiếu và chính văn cần thẩm định
 
 ```bash
 cat "${PROJECT_ROOT}/.webnovel/state.json"
 ```
 
-确认当前章节号与对应正文文件；缺正文或缺兼容状态文件立即阻断。
+Xác nhận số chương hiện tại và tệp chính văn tương ứng (`正文/`); thiếu chính văn hoặc thiếu tệp trạng thái tương thích thì chặn ngay lập tức.
 
-### Step 5：调用统一审查 Agent
+### Step 5: Gọi Agent thẩm định thống nhất
 
-必须通过 `Agent` 工具调用 `reviewer`。审查方法与维度细则由 reviewer 自带，本 Skill 不展开。
+Phải gọi `reviewer` thông qua công cụ `Agent`. Phương pháp và chi tiết các chiều kiểm tra đã nằm sẵn trong `reviewer`, Skill này không nhắc lại.
 
 ```text
 Use the Agent tool to run `webnovel-writer:reviewer`.
 
-Prompt: chapter={chapter_num}; chapter_file={chapter_file}; project_root=${PROJECT_ROOT}; scripts_dir=${SCRIPTS_DIR}。严格输出 reviewer schema JSON，不评分，不口头总结。
+Prompt: chapter={chapter_num}; chapter_file={chapter_file}; project_root=${PROJECT_ROOT}; scripts_dir=${SCRIPTS_DIR}. Chỉ xuất đúng JSON theo reviewer schema, không chấm điểm, không tóm tắt bằng lời.
 ```
 
-reviewer 返回后，主流程把严格 JSON 写入 `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`（reviewer 不持 Write，是这份 artifact 的非写入方）。`review-pipeline` 必须把同一路径覆盖为标准 review_result artifact（含 `blocking_count`）。
+Sau khi `reviewer` trả về, luồng chính ghi JSON đúng chuẩn vào `${PROJECT_ROOT}/.webnovel/tmp/review_results.json` (`reviewer` không giữ `Write`, là bên không ghi trực tiếp artifact này). `review-pipeline` bắt buộc phải ghi đè chính đường dẫn đó thành artifact `review_result` chuẩn (có `blocking_count`).
 
-调用后主流程必须记录 `SubagentRun` 汇总（仅供最终报告使用）：
+Sau khi gọi, luồng chính phải ghi nhận tổng hợp `SubagentRun` (chỉ dùng cho báo cáo cuối):
 
 ```json
 {
   "name": "reviewer",
-  "user_label": "写作检查",
+  "user_label": "Kiểm tra bản viết",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -88,9 +88,9 @@ reviewer 返回后，主流程把严格 JSON 写入 `${PROJECT_ROOT}/.webnovel/t
 }
 ```
 
-reviewer 跳过、失败、输出不完整、正文为空、维度跳过、blocking issue 或耗时异常，必须写入 `problems` / `auto_handled`，不得在最终报告中静默。
+Khi `reviewer` bị bỏ qua, thất bại, output không đầy đủ, chính văn trống, bỏ qua chiều kiểm tra, có `blocking issue` hoặc thời gian xử lý bất thường, phải ghi vào `problems` / `auto_handled`, không được bỏ qua im lặng trong báo cáo cuối.
 
-### Step 6：生成报告并落库
+### Step 6: Tạo báo cáo và lưu vào cơ sở dữ liệu
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" review-pipeline \
@@ -101,34 +101,34 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rev
   --save-metrics
 ```
 
-`review-pipeline --save-metrics` 同时完成报告生成、`review_metrics.json` 输出、`review_metrics` 表写入。阻断判断以 review_results 中的 `blocking=true` 为准。
+`review-pipeline --save-metrics` đồng thời tạo báo cáo trong `审查报告/` (thư mục báo cáo thẩm định), xuất `review_metrics.json` và ghi vào bảng `review_metrics`. Phán đoán có gây chặn hay không căn cứ theo `blocking=true` trong `review_results`.
 
-### Step 7：写入兼容审查记录
+### Step 7: Ghi bản ghi thẩm định tương thích
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" update-state -- --add-review "{chapter_num}-{chapter_num}" "审查报告/第{chapter_num}章审查报告.md"
 ```
 
-兼容投影 / read model，不是写后事实真源。
+Đây chỉ là bản chiếu tương thích / read model, không phải nguồn chuẩn dữ kiện sau khi viết.
 
-### Step 8：处理阻断
+### Step 8: Xử lý vấn đề gây chặn
 
-存在任意 `blocking=true` 问题时，用 `AskUserQuestion` 让用户裁决：
+Khi có bất kỳ vấn đề `blocking=true` nào, dùng `AskUserQuestion` để bạn phán quyết:
 
-- 立即修复：输出返工清单，仅在用户明确授权下做最小修改。
-- 仅保存报告，稍后处理：保留报告与指标记录，结束流程。
+- Sửa ngay: xuất danh sách cần chỉnh sửa, chỉ sửa tối thiểu khi được bạn cho phép rõ ràng.
+- Chỉ lưu báo cáo, xử lý sau: giữ nguyên báo cáo và bản ghi chỉ số, kết thúc quy trình.
 
-## 成功标准
+## Tiêu chí thành công
 
-1. 已解析真实书项目根。
-2. 已通过 `reviewer` 输出结构化问题 JSON，落盘到 `.webnovel/tmp/review_results.json`。
-3. 审查报告已生成，`review_metrics` 已写入 `index.db`，`review_metrics.json` 已输出。
-4. 审查记录已写入 `.webnovel/state.json` 兼容投影。
-5. 存在阻断问题时，用户已明确选择处理策略。
+1. Đã phân giải đúng thư mục gốc của dự án truyện thực tế.
+2. Đã xuất JSON vấn đề có cấu trúc qua `reviewer` và lưu xuống `.webnovel/tmp/review_results.json`.
+3. Đã tạo báo cáo thẩm định (`审查报告/`), ghi `review_metrics` vào `index.db` và xuất `review_metrics.json`.
+4. Đã ghi bản ghi thẩm định vào bản chiếu tương thích `.webnovel/state.json`.
+5. Khi có vấn đề gây chặn, bạn đã chọn rõ phương án xử lý.
 
-## 作者友好过程提示与恢复契约
+## Khế ước nhắc tiến trình và khôi phục thân thiện với tác giả
 
-审查开始前先说明本次会经历：定位待审正文 -> 刷新缺失合同 -> 写作检查 -> 生成报告和指标 -> 处理阻断裁决。过程提示用作者语言，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
+Trước khi bắt đầu thẩm định, nói rõ lần này sẽ đi qua: định vị chính văn cần thẩm định -> làm mới hợp đồng còn thiếu -> kiểm tra bản viết -> tạo báo cáo và chỉ số -> xử lý phán quyết vấn đề gây chặn. Nhắc tiến trình dùng ngôn ngữ dành cho tác giả, không xuất trực tiếp JSON thô, traceback hoặc log lệnh dài; chi tiết kỹ thuật ghi vào `.webnovel/logs/run_last.log`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-log \
@@ -137,11 +137,11 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run
   --format text
 ```
 
-过程提示每次不超过两行，只说当前动作和影响，例如“正在生成审查报告：会把阻断问题和最值得改的建议放到顶部”。少打扰确认策略：无阻断时不询问；存在 blocking issue、缺待审正文、用户要求是否立即修改时才询问。
+Mỗi lần nhắc tiến trình không quá hai dòng, chỉ nêu thao tác hiện tại và tác động, ví dụ: "Đang tạo báo cáo thẩm định: sẽ đưa các vấn đề gây chặn và gợi ý đáng sửa nhất lên đầu báo cáo". Chiến lược xác nhận ít làm phiền: không hỏi khi không có vấn đề gây chặn; chỉ hỏi khi có `blocking issue`, thiếu chính văn cần thẩm định hoặc cần xác nhận xem bạn có muốn sửa ngay không.
 
-需要用户裁决时使用有限选项，并说明影响；例如立即修复 / 仅保存报告稍后处理 / 放弃本次审查。卡住时必须说明卡点、已完成内容和恢复建议，例如“reviewer 结果已保存，metrics 落库失败；重新运行 `/webnovel-review {chapter_num}` 会从报告落库继续”。
+Khi cần bạn phán quyết, dùng các lựa chọn giới hạn kèm tác động; ví dụ: sửa ngay / chỉ lưu báo cáo xử lý sau / hủy bỏ lần thẩm định này. Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục, ví dụ: "Kết quả của `reviewer` đã được lưu, bước lưu `metrics` vào cơ sở dữ liệu thất bại; chạy lại `/webnovel-review {chapter_num}` sẽ tiếp tục từ bước lưu báo cáo".
 
-不可恢复故障才在最终报告提示 `.webnovel/logs/run_last.log`；平时只保留日志，不打扰作者。收尾必须调用作者报告 helper：
+Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn. Cuối luồng phải gọi helper báo cáo cho tác giả:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" user-report \
@@ -150,49 +150,49 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
   --format text
 ```
 
-## 作者友好最终报告契约
+## Khế ước báo cáo cuối thân thiện với tác giả
 
-最终回复必须面向作者，不输出原始 JSON、traceback 或长命令日志。使用固定三段式，并以一句总状态开头：
+Phản hồi cuối phải hướng tới tác giả, không xuất JSON thô, traceback hoặc log lệnh dài. Dùng cố định cấu trúc ba phần và mở đầu bằng một câu trạng thái chung:
 
 ```text
-总状态：已完成 / 部分完成 / 需要你处理 / 未完成。
+Trạng thái chung: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành.
 
-一、产生的文件与完成情况
+I. Tệp đã tạo và tình trạng hoàn thành
 - ...
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：...
-- 建议确认：...
-- 必须处理：...
+II. Vấn đề gặp phải và thời gian xử lý bất thường
+- Đã tự động xử lý: ...
+- Đề xuất xác nhận: ...
+- Bắt buộc xử lý: ...
 
-三、下一步建议
+III. Đề xuất bước tiếp theo
 - ...
 ```
 
-必须汇报：
-- 审查报告文件。
-- `.webnovel/tmp/review_results.json`。
-- `.webnovel/tmp/review_metrics.json`。
-- `review_metrics` 是否落库。
-- 阻断问题数量。
-- 用户裁决状态。
-- 如果无阻断，明确可以继续写作。
+Bắt buộc phải báo cáo:
+- Tệp báo cáo thẩm định.
+- `.webnovel/tmp/review_results.json`.
+- `.webnovel/tmp/review_metrics.json`.
+- `review_metrics` đã được lưu vào cơ sở dữ liệu hay chưa.
+- Số lượng vấn đề gây chặn.
+- Trạng thái phán quyết của bạn.
+- Nếu không có vấn đề gây chặn, khẳng định rõ có thể tiếp tục viết chương sau.
 
-状态规则：
-- 有 blocking 问题且用户未选择处理策略时，最终状态为“需要你处理”。
-- 只保存报告、稍后处理时，最终状态为“需要你处理”或“部分完成”。
-- reviewer 跳过、失败或输出不完整时，最终状态不得写“已完成”。
+Quy tắc trạng thái:
+- Khi có vấn đề `blocking` mà bạn chưa chọn phương án xử lý, trạng thái cuối là "Cần bạn xử lý".
+- Khi chỉ lưu báo cáo để xử lý sau, trạng thái cuối là "Cần bạn xử lý" hoặc "Hoàn thành một phần".
+- Khi `reviewer` bị bỏ qua, thất bại hoặc output không đầy đủ, trạng thái cuối không được ghi "Đã hoàn thành".
 
-异常分类：
-- 已自动处理：重复生成报告、覆盖本次旧审查中间文件、成功补写 metrics。
-- 建议确认：非阻断但高收益修改建议、命名或设定细节建议看一眼。
-- 必须处理：blocking issue、缺待审正文、reviewer 输出不完整、metrics 落库失败。
+Phân loại bất thường:
+- Đã tự động xử lý: tạo lại báo cáo, ghi đè tệp trung gian thẩm định cũ của lần này, ghi bù `metrics` thành công.
+- Đề xuất xác nhận: gợi ý sửa không gây chặn nhưng hiệu quả cao, chi tiết đặt tên hoặc thiết lập nên xem lại một lượt.
+- Bắt buộc xử lý: `blocking issue`, thiếu chính văn cần thẩm định, output của `reviewer` không đầy đủ, lưu `metrics` thất bại.
 
-下一步建议必须使用任务化语言 + 可复制命令，例如：
+Đề xuất bước tiếp theo phải dùng ngôn ngữ hành động rõ việc + câu lệnh sao chép dùng ngay, ví dụ:
 
 ```text
-- 审查无阻断，可以继续写下一章：
+- Thẩm định không có lỗi gây chặn, bạn có thể viết tiếp chương sau:
   /webnovel-write {next_chapter}
 ```
 
-不写 token 统计；如需排查故障，只给日志路径或建议运行 `/webnovel-doctor`。
+Không ghi thống kê token; nếu cần chẩn đoán sự cố, chỉ đưa đường dẫn log hoặc gợi ý chạy `/webnovel-doctor`.
