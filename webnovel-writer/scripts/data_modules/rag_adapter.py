@@ -99,15 +99,15 @@ class RAGAdapter:
                     self._rebuild_vectors_table(cursor, existing_cols)
                     conn.commit()
                 logger.warning(
-                    "vectors 表结构已迁移（备份: %s）",
+                    "Đã di trú cấu trúc bảng vectors (sao lưu: %s)",
                     str(backup_path),
                 )
             except Exception:
                 try:
                     self._restore_vector_db_from_backup(backup_path)
-                    logger.error("vectors 表迁移失败，已从备份恢复: %s", str(backup_path))
+                    logger.error("Di trú bảng vectors thất bại, đã khôi phục từ bản sao lưu: %s", str(backup_path))
                 except Exception as restore_exc:
-                    logger.exception("vectors 表迁移失败，且恢复备份失败: %s", restore_exc)
+                    logger.exception("Di trú bảng vectors thất bại và khôi phục bản sao lưu cũng thất bại: %s", restore_exc)
                 raise
 
         with self._get_conn() as conn:
@@ -139,7 +139,7 @@ class RAGAdapter:
     def _backup_vector_db(self, reason: str) -> Path:
         db_path = Path(self.config.vector_db)
         if not db_path.exists():
-            raise FileNotFoundError(f"vectors.db 不存在: {db_path}")
+            raise FileNotFoundError(f"vectors.db không tồn tại: {db_path}")
         backup_dir = self.config.webnovel_dir / "backups"
         backup_dir.mkdir(parents=True, exist_ok=True)
         timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
@@ -1395,7 +1395,7 @@ def main():
     from .cli_args import normalize_global_project_root, load_json_arg
 
     parser = argparse.ArgumentParser(description="RAG Adapter CLI")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
 
     subparsers = parser.add_subparsers(dest="command")
 
@@ -1405,8 +1405,8 @@ def main():
     # 写入索引
     index_parser = subparsers.add_parser("index-chapter")
     index_parser.add_argument("--chapter", type=int, required=True)
-    index_parser.add_argument("--scenes", required=True, help="JSON 格式的场景列表")
-    index_parser.add_argument("--summary", required=False, help="章节摘要文本")
+    index_parser.add_argument("--scenes", required=True, help="Danh sách cảnh định dạng JSON")
+    index_parser.add_argument("--summary", required=False, help="Văn bản tóm tắt chương")
 
     # 搜索
     search_parser = subparsers.add_parser("search")
@@ -1421,7 +1421,7 @@ def main():
     search_parser.add_argument(
         "--center-entities",
         required=False,
-        help="中心实体列表（JSON 数组或逗号分隔）",
+        help="Danh sách thực thể trung tâm (mảng JSON hoặc phân tách bằng dấu phẩy)",
     )
 
     argv = normalize_global_project_root(sys.argv[1:])
@@ -1572,7 +1572,7 @@ def main():
             emit_success(payload, message="search_results")
 
     else:
-        emit_error("UNKNOWN_COMMAND", "未指定有效命令", suggestion="请查看 --help")
+        emit_error("UNKNOWN_COMMAND", "Chưa chỉ định lệnh hợp lệ", suggestion="Hãy xem --help")
 
 
 if __name__ == "__main__":
