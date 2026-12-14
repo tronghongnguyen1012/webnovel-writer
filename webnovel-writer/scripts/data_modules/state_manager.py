@@ -418,7 +418,7 @@ class StateManager:
                 return {"saved": True, "sqlite_sync_ok": sqlite_sync_ok}
 
         except filelock.Timeout:
-            raise RuntimeError("无法获取 state.json 文件锁，请稍后重试")
+            raise RuntimeError("Không thể lấy khóa tệp state.json, vui lòng thử lại sau")
 
     def _sync_to_sqlite(self) -> bool:
         """同步待处理数据到 SQLite（v5.1 引入，v5.4 沿用）"""
@@ -683,7 +683,7 @@ class StateManager:
         valid_statuses = set(self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS])
         if status not in valid_statuses:
             raise ValueError(
-                f"无效状态: {status}，有效值: {self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS]}"
+                f"Trạng thái không hợp lệ: {status}, giá trị hợp lệ: {self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS]}"
             )
 
         current = self.get_chapter_status(chapter)
@@ -692,7 +692,7 @@ class StateManager:
             new_idx = self._chapter_status_rank(status)
             if new_idx < current_idx:
                 raise ValueError(
-                    f"章节 {chapter} 状态不可回退: {current} -> {status}"
+                    f"Trạng thái chương {chapter} không thể quay lui: {current} -> {status}"
                 )
             if new_idx == current_idx:
                 return  # 幂等
@@ -1101,11 +1101,11 @@ class StateManager:
                 self._state.setdefault("disambiguation_warnings", []).append(record)
                 self._pending_disambiguation_warnings.append(record)
                 chosen_part = f" → {chosen_id}" if chosen_id else ""
-                warnings.append(f"消歧警告: {mention}{chosen_part} (confidence: {confidence:.2f})")
+                warnings.append(f"Cảnh báo phân giải đồng âm: {mention}{chosen_part} (confidence: {confidence:.2f})")
             else:
                 self._state.setdefault("disambiguation_pending", []).append(record)
                 self._pending_disambiguation_pending.append(record)
-                warnings.append(f"消歧需人工确认: {mention} (confidence: {confidence:.2f})")
+                warnings.append(f"Phân giải đồng âm cần xác nhận thủ công: {mention} (confidence: {confidence:.2f})")
 
         return warnings
 
@@ -1157,7 +1157,7 @@ class StateManager:
                     last_appearance=chapter
                 )
                 if not self.add_entity(new_entity):
-                    warnings.append(f"实体已存在: {entity_id}")
+                    warnings.append(f"Thực thể đã tồn tại: {entity_id}")
                 # v5.1 引入: 缓存用于 SQLite 同步
                 self._pending_sqlite_data["entities_new"].append(entity)
 
@@ -1348,7 +1348,7 @@ def main():
     from .index_manager import IndexManager
 
     parser = argparse.ArgumentParser(description="State Manager CLI (v5.4)")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
 
     subparsers = parser.add_subparsers(dest="command")
 
@@ -1361,13 +1361,13 @@ def main():
 
     # 列出实体
     list_parser = subparsers.add_parser("list-entities")
-    list_parser.add_argument("--type", help="按类型过滤")
-    list_parser.add_argument("--tier", help="按层级过滤")
+    list_parser.add_argument("--type", help="Lọc theo loại")
+    list_parser.add_argument("--tier", help="Lọc theo tầng phân cấp")
 
     # 处理章节结果
     process_parser = subparsers.add_parser("process-chapter")
-    process_parser.add_argument("--chapter", type=int, required=True, help="章节号")
-    process_parser.add_argument("--data", required=True, help="JSON 格式的处理结果")
+    process_parser.add_argument("--chapter", type=int, required=True, help="Số chương")
+    process_parser.add_argument("--data", required=True, help="Kết quả xử lý định dạng JSON")
 
     # 查询章节状态
     status_get_parser = subparsers.add_parser("get-chapter-status")
@@ -1396,7 +1396,7 @@ def main():
             print_error(
                 "INVALID_PROJECT_ROOT",
                 str(exc),
-                suggestion="请传入包含 .webnovel/state.json 的书项目根目录，或先通过 webnovel.py 解析 project_root。",
+                suggestion="Hãy truyền vào thư mục gốc dự án truyện chứa .webnovel/state.json, hoặc phân giải project_root qua webnovel.py trước.",
                 )
             raise SystemExit(1) from exc
         config = DataModulesConfig.from_project_root(resolved_root)
@@ -1442,7 +1442,7 @@ def main():
         if entity:
             emit_success(entity, message="entity")
         else:
-            emit_error("NOT_FOUND", f"未找到实体: {args.id}")
+            emit_error("NOT_FOUND", f"Không tìm thấy thực thể: {args.id}")
 
     elif args.command == "list-entities":
         if args.type:
@@ -1469,9 +1469,9 @@ def main():
         if validated is None:
             err = format_validation_error(last_exc) if last_exc else {
                 "code": "SCHEMA_VALIDATION_FAILED",
-                "message": "数据结构校验失败",
+                "message": "Kiểm tra cấu trúc dữ liệu thất bại",
                 "details": {"errors": []},
-                "suggestion": "请检查 data-agent 输出字段是否完整且类型正确",
+                "suggestion": "Hãy kiểm tra xem các trường đầu ra của data-agent đã đầy đủ và đúng kiểu chưa",
             }
             emit_error(err["code"], err["message"], suggestion=err.get("suggestion"))
             return
@@ -1481,8 +1481,8 @@ def main():
         if not save_result.get("sqlite_sync_ok", True):
             emit_error(
                 "SQLITE_SYNC_FAILED",
-                "章节状态已写入 state.json，但 SQLite 同步失败",
-                suggestion=f"请运行 webnovel.py projections retry --chapter {args.chapter} 补偿投影",
+                "Trạng thái chương đã ghi vào state.json, nhưng đồng bộ SQLite thất bại",
+                suggestion=f"Hãy chạy webnovel.py projections retry --chapter {args.chapter} để bù projection",
                 chapter=args.chapter,
             )
             raise SystemExit(1)
@@ -1501,7 +1501,7 @@ def main():
                      message="chapter_status_set")
 
     else:
-        emit_error("UNKNOWN_COMMAND", "未指定有效命令", suggestion="请查看 --help")
+        emit_error("UNKNOWN_COMMAND", "Chưa chỉ định lệnh hợp lệ", suggestion="Hãy xem --help")
 
 
 if __name__ == "__main__":

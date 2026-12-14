@@ -213,7 +213,7 @@ def test_migrate_state_error_branches(tmp_path, monkeypatch, capsys):
     stats = migrate_state_to_sqlite(cfg, dry_run=False, backup=False, verbose=True)
     output = capsys.readouterr().out
     assert stats["errors"] >= 4
-    assert "存在迁移错误，已保留原字段" in output
+    assert "Có lỗi di trú, đã giữ lại các trường gốc" in output
 
 
 def test_migrate_cli_preserves_state_fields_on_partial_failure(tmp_path, monkeypatch, capsys):
