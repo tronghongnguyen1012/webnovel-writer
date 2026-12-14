@@ -77,8 +77,8 @@ def _read_json_artifact(path: str | Path) -> tuple[Any, dict[str, Any] | None]:
             ERROR_MISSING,
             message=f"artifact missing: {artifact_path}",
             path=str(artifact_path),
-            impact="提交前 artifact 不完整，无法可靠生成 chapter commit。",
-            repair="重新运行 reviewer/data-agent，或按 schema 补齐该 JSON 文件。",
+            impact="Artifact trước khi lưu chưa đầy đủ, không thể tạo chapter commit đáng tin cậy.",
+            repair="Chạy lại reviewer/data-agent, hoặc bổ sung tệp JSON này theo đúng schema.",
         )
     try:
         return json.loads(artifact_path.read_text(encoding="utf-8")), None
@@ -87,16 +87,16 @@ def _read_json_artifact(path: str | Path) -> tuple[Any, dict[str, Any] | None]:
             ERROR_SCHEMA,
             message=f"invalid JSON: {exc}",
             path=str(artifact_path),
-            impact="artifact 无法被 runtime 读取。",
-            repair="修复 JSON 格式，确保文件为 UTF-8。",
+            impact="Runtime không đọc được artifact.",
+            repair="Sửa lỗi định dạng JSON và đảm bảo tệp dùng mã hóa UTF-8.",
         )
     except OSError as exc:
         return None, _issue(
             ERROR_SCHEMA,
             message=f"artifact read failed: {exc}",
             path=str(artifact_path),
-            impact="artifact 无法被 runtime 读取。",
-            repair="检查文件权限和路径是否正确。",
+            impact="Runtime không đọc được artifact.",
+            repair="Kiểm tra quyền đọc tệp và đường dẫn có đúng không.",
         )
 
 
@@ -117,8 +117,8 @@ def _policy_issues(artifact: str, payload: dict[str, Any], path: str) -> list[di
                     message=f"review_result has {blocking_count} blocking issue(s)",
                     path=path,
                     field="blocking_count",
-                    impact="存在阻断级审查问题时不应进入提交。",
-                    repair="先定点修复 blocking issue，或让用户明确裁决后再继续。",
+                    impact="Khi còn vấn đề thẩm định mức gây chặn thì chưa thể chuyển sang bước lưu.",
+                    repair="Sửa trước các blocking issue theo vị trí chỉ định, hoặc đợi bạn xác nhận quyết định xử lý rồi mới đi tiếp.",
                 )
             )
     elif artifact == "fulfillment_result":
@@ -130,8 +130,8 @@ def _policy_issues(artifact: str, payload: dict[str, Any], path: str) -> list[di
                     message=f"fulfillment_result missed {len(missed)} planned node(s)",
                     path=path,
                     field="missed_nodes",
-                    impact="大纲必须节点未覆盖，提交会把偏离章节固化为事实。",
-                    repair="补写遗漏节点，或经用户裁决修改本章规划。",
+                    impact="Nút bắt buộc trong dàn ý chưa được phủ; lưu ngay sẽ đóng băng chương lệch hướng thành dữ kiện chính thức.",
+                    repair="Viết bổ sung các nút còn thiếu, hoặc sửa kế hoạch chương sau khi bạn quyết định.",
                 )
             )
     elif artifact == "disambiguation_result":
@@ -143,8 +143,8 @@ def _policy_issues(artifact: str, payload: dict[str, Any], path: str) -> list[di
                     message=f"disambiguation_result has {len(pending)} pending item(s)",
                     path=path,
                     field="pending",
-                    impact="未消歧实体会污染角色、关系和事件投影。",
-                    repair="人工确认 pending 项，或把低置信实体从 extraction 中移除。",
+                    impact="Thực thể chưa khử nhập nhằng sẽ làm nhiễm bẩn dữ liệu chiếu của nhân vật, quan hệ và sự kiện.",
+                    repair="Xác nhận thủ công các mục pending, hoặc loại bỏ thực thể độ tin cậy thấp khỏi extraction.",
                 )
             )
     return issues
@@ -164,8 +164,8 @@ def validate_artifact_payload(artifact: str, payload: Any, *, path: str = "") ->
                 ERROR_SCHEMA,
                 message=_schema_error_message(exc),
                 path=path,
-                impact="artifact 字段形状不符合 chapter commit 权威 schema。",
-                repair="按 chapter_commit_schema.py 的顶层字段要求修正，不要包 fulfillment/disambiguation/extraction 外层。",
+                impact="Cấu trúc trường của artifact không khớp với schema chuẩn của chapter commit.",
+                repair="Sửa theo yêu cầu trường cấp cao nhất của chapter_commit_schema.py, không bọc thêm lớp ngoài fulfillment/disambiguation/extraction.",
             )
         )
         report["ok"] = False
@@ -255,8 +255,8 @@ def validate_chapter_commit(path: str | Path) -> dict[str, Any]:
                 ERROR_SCHEMA,
                 message="chapter_commit must be a JSON object",
                 path=str(commit_path),
-                impact="commit 文件无法作为事实主链读取。",
-                repair="从备份恢复 commit，或重新执行 chapter-commit。",
+                impact="Không thể đọc tệp commit như chuỗi dữ kiện chính.",
+                repair="Khôi phục commit từ bản sao lưu, hoặc chạy lại chapter-commit.",
             )
         )
         report["ok"] = False
@@ -271,8 +271,8 @@ def validate_chapter_commit(path: str | Path) -> dict[str, Any]:
                     message=f"chapter_commit missing {artifact}",
                     path=str(commit_path),
                     field=artifact,
-                    impact="commit 文件缺少提交 artifact 快照。",
-                    repair="重新执行 chapter-commit 生成完整 commit。",
+                    impact="Tệp commit thiếu bản chụp artifact đã nộp.",
+                    repair="Chạy lại chapter-commit để tạo commit đầy đủ.",
                 )
             )
             continue
@@ -290,8 +290,8 @@ def validate_chapter_commit(path: str | Path) -> dict[str, Any]:
                     message=f"projection {writer} status missing",
                     path=str(commit_path),
                     field=f"projection_status.{writer}",
-                    impact="postcommit 必须确认 state/index/summary/memory/vector 五项投影状态。",
-                    repair="重新执行 chapter-commit 或补跑 projections retry/replay。",
+                    impact="Bước postcommit bắt buộc xác nhận cả 5 trạng thái projection: state/index/summary/memory/vector.",
+                    repair="Chạy lại chapter-commit hoặc chạy bù projections retry/replay.",
                 )
             )
         elif status.startswith("failed:"):
@@ -301,8 +301,8 @@ def validate_chapter_commit(path: str | Path) -> dict[str, Any]:
                     message=f"projection {writer} failed: {status}",
                     path=str(commit_path),
                     field=f"projection_status.{writer}",
-                    impact="提交事实已生成，但 read-model 投影不完整。",
-                    repair="修复失败原因后补跑 projection retry/replay。",
+                    impact="Dữ kiện chương đã được tạo, nhưng read-model projection chưa đầy đủ.",
+                    repair="Khắc phục nguyên nhân lỗi rồi chạy bù projection retry/replay.",
                 )
             )
         elif status not in OK_PROJECTION_STATUSES:
@@ -312,8 +312,8 @@ def validate_chapter_commit(path: str | Path) -> dict[str, Any]:
                     message=f"projection {writer} status is {status}",
                     path=str(commit_path),
                     field=f"projection_status.{writer}",
-                    impact="postcommit 只接受 projection 状态 done 或 skipped。",
-                    repair="等待投影完成或补跑 projections retry/replay。",
+                    impact="Bước postcommit chỉ chấp nhận trạng thái projection là done hoặc skipped.",
+                    repair="Đợi projection hoàn tất hoặc chạy bù projections retry/replay.",
                 )
             )
 

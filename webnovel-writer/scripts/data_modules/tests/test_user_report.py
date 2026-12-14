@@ -144,13 +144,13 @@ def test_render_write_report_success(tmp_path: Path) -> None:
     assert report["schema_version"] == "webnovel-user-report/v1"
     assert report["overall_status"] == "completed"
     assert report["stage"] == "write"
-    assert any(item["label"] == "正文" and item["status"] == "completed" for item in report["files"])
+    assert any(item["label"] == "Chính văn" and item["status"] == "completed" for item in report["files"])
     assert not report["issues"]["must_handle"]
     assert "/webnovel-write 2" in text
-    assert "总状态：已完成。" in text
-    assert "一、产生的文件与完成情况" in text
-    assert "二、过程中遇到的问题与异常耗时" in text
-    assert "三、下一步建议" in text
+    assert "Trạng thái chung: Đã hoàn thành." in text
+    assert "I. Tệp đã tạo và tình trạng hoàn thành" in text
+    assert "II. Vấn đề gặp phải và thời gian xử lý bất thường" in text
+    assert "III. Đề xuất bước tiếp theo" in text
 
 
 def test_render_write_report_uses_commit_snapshots_when_tmp_artifacts_are_cleaned(tmp_path: Path) -> None:
@@ -252,7 +252,7 @@ def test_missing_artifact_does_not_crash_and_is_not_completed(tmp_path: Path) ->
 
     assert report["overall_status"] in {"needs_user", "failed"}
     assert report["issues"]["must_handle"]
-    assert "总状态：已完成。" not in text
+    assert "Trạng thái chung: Đã hoàn thành." not in text
 
 
 def test_user_report_includes_log_path_only_on_failure(tmp_path: Path) -> None:

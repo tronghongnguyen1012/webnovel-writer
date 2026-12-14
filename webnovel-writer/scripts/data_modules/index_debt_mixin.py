@@ -87,7 +87,7 @@ class IndexDebtMixin:
             if not row:
                 # UPSERT 后查不到记录是异常情况，不应发生
                 raise RuntimeError(
-                    f"Override Contract UPSERT 后无法获取 id: "
+                    f"Không thể lấy id sau khi UPSERT Override Contract: "
                     f"chapter={contract.chapter}, type={contract.constraint_type}, "
                     f"id={contract.constraint_id}"
                 )
@@ -350,7 +350,7 @@ class IndexDebtMixin:
             return {
                 "remaining": 0,
                 "fully_paid": False,
-                "error": "偿还金额必须大于0",
+                "error": "Số tiền hoàn trả phải lớn hơn 0",
             }
 
         with self._get_conn() as conn:
@@ -362,7 +362,7 @@ class IndexDebtMixin:
             )
             row = cursor.fetchone()
             if not row:
-                return {"remaining": 0, "fully_paid": False, "error": "债务不存在"}
+                return {"remaining": 0, "fully_paid": False, "error": "Khoản nợ không tồn tại"}
 
             current = row["current_amount"]
             override_contract_id = row["override_contract_id"]

@@ -154,7 +154,7 @@ class StatusReporter:
     def load_state(self) -> bool:
         """加载 state.json"""
         if not self.state_file.exists():
-            print(f"❌ 状态文件不存在: {self.state_file}")
+            print(f"❌ Tệp trạng thái không tồn tại: {self.state_file}")
             return False
 
         with open(self.state_file, 'r', encoding='utf-8') as f:
@@ -201,7 +201,7 @@ class StatusReporter:
             if _is_resolved_foreshadowing_status(item.get("status")):
                 continue
 
-            content = str(item.get("content") or "").strip() or "[未命名伏笔]"
+            content = str(item.get("content") or "").strip() or "[Phục bút chưa đặt tên]"
             tier, weight = self._normalize_foreshadowing_tier(item.get("tier"))
 
             planted_chapter = self._resolve_chapter_field(
@@ -234,9 +234,9 @@ class StatusReporter:
                 remaining = target_chapter - current_chapter
 
             if remaining is not None and remaining < 0:
-                overtime_status = "🔴 已超期"
+                overtime_status = "🔴 Đã quá hạn"
             elif elapsed is None:
-                overtime_status = "⚪ 数据不足"
+                overtime_status = "⚪ Thiếu dữ liệu"
             else:
                 overtime_status = self._get_foreshadowing_status(elapsed)
 
@@ -257,9 +257,9 @@ class StatusReporter:
                 urgency = round(weight * 2.0, 2)
 
             if remaining is not None and remaining < 0:
-                urgency_status = "🔴 已超期"
+                urgency_status = "🔴 Đã quá hạn"
             elif urgency is None:
-                urgency_status = "⚪ 数据不足"
+                urgency_status = "⚪ Thiếu dữ liệu"
             else:
                 urgency_status = self._get_urgency_status(urgency, remaining if remaining is not None else 0)
 
@@ -342,7 +342,7 @@ class StatusReporter:
     def scan_chapters(self):
         """扫描所有章节文件"""
         if not self.chapters_dir.exists():
-            print(f"⚠️  正文目录不存在: {self.chapters_dir}")
+            print(f"⚠️  Thư mục chính văn không tồn tại: {self.chapters_dir}")
             return
 
         # 支持两种目录结构：
@@ -472,13 +472,13 @@ class StatusReporter:
     def _get_absence_status(self, absence: int) -> str:
         """判断掉线状态"""
         if absence == 0:
-            return "✅ 活跃"
+            return "✅ Đang hoạt động"
         elif absence < self.config.character_absence_warning:
-            return "🟢 正常"
+            return "🟢 Bình thường"
         elif absence < self.config.character_absence_critical:
-            return "🟡 轻度掉线"
+            return "🟡 Vắng mặt nhẹ"
         else:
-            return "🔴 严重掉线"
+            return "🔴 Vắng mặt lâu"
 
     def analyze_foreshadowing(self) -> List[Dict]:
         """分析伏笔深度"""
@@ -498,11 +498,11 @@ class StatusReporter:
     def _get_foreshadowing_status(self, elapsed: int) -> str:
         """判断伏笔超时状态"""
         if elapsed < self.config.foreshadowing_urgency_pending_medium:
-            return "🟢 正常"
+            return "🟢 Bình thường"
         elif elapsed < self.config.foreshadowing_urgency_pending_high + 50:
-            return "🟡 轻度超时"
+            return "🟡 Quá hạn nhẹ"
         else:
-            return "🔴 严重超时"
+            return "🔴 Quá hạn nặng"
 
     def analyze_foreshadowing_urgency(self) -> List[Dict]:
         """
@@ -541,13 +541,13 @@ class StatusReporter:
     def _get_urgency_status(self, urgency: float, remaining: int) -> str:
         """判断紧急度状态"""
         if remaining < 0:
-            return "🔴 已超期"
+            return "🔴 Đã quá hạn"
         elif urgency >= self.config.foreshadowing_tier_weight_sub:
-            return "🔴 紧急"
+            return "🔴 Khẩn cấp"
         elif urgency >= 1.0:
-            return "🟡 警告"
+            return "🟡 Cảnh báo"
         else:
-            return "🟢 正常"
+            return "🟢 Bình thường"
 
     def analyze_strand_weave(self) -> Dict:
         """
@@ -572,7 +572,7 @@ class StatusReporter:
         if not history:
             return {
                 "has_data": False,
-                "message": "暂无 Strand Weave 数据"
+                "message": "Chưa có dữ liệu Strand Weave"
             }
 
         # 统计各线占比
@@ -610,7 +610,7 @@ class StatusReporter:
                 quest_streak = 0
 
         if max_quest_streak > self.config.strand_quest_max_consecutive:
-            violations.append(f"Quest 线连续 {max_quest_streak} 章（超过 {self.config.strand_quest_max_consecutive} 章限制）")
+            violations.append(f"Tuyến Quest liên tiếp {max_quest_streak} chương (vượt giới hạn {self.config.strand_quest_max_consecutive} chương)")
 
         # 检查 Fire 缺失超过 10 章
         fire_gap = 0
@@ -625,7 +625,7 @@ class StatusReporter:
         max_fire_gap = max(max_fire_gap, fire_gap)
 
         if max_fire_gap > self.config.strand_fire_max_gap:
-            violations.append(f"Fire 线缺失 {max_fire_gap} 章（超过 {self.config.strand_fire_max_gap} 章限制）")
+            violations.append(f"Tuyến Fire vắng mặt {max_fire_gap} chương (vượt giới hạn {self.config.strand_fire_max_gap} chương)")
 
         # 检查 Constellation 缺失超过 15 章
         const_gap = 0
@@ -640,24 +640,24 @@ class StatusReporter:
         max_const_gap = max(max_const_gap, const_gap)
 
         if max_const_gap > self.config.strand_constellation_max_gap:
-            violations.append(f"Constellation 线缺失 {max_const_gap} 章（超过 {self.config.strand_constellation_max_gap} 章限制）")
+            violations.append(f"Tuyến Constellation vắng mặt {max_const_gap} chương (vượt giới hạn {self.config.strand_constellation_max_gap} chương)")
 
         # 检查占比是否在合理范围
         cfg = self.config
         if quest_ratio < cfg.strand_quest_ratio_min:
-            violations.append(f"Quest 占比 {quest_ratio:.1f}% 偏低（目标 {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}%）")
+            violations.append(f"Tỷ lệ Quest {quest_ratio:.1f}% hơi thấp (mục tiêu {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}%)")
         elif quest_ratio > cfg.strand_quest_ratio_max:
-            violations.append(f"Quest 占比 {quest_ratio:.1f}% 偏高（目标 {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}%）")
+            violations.append(f"Tỷ lệ Quest {quest_ratio:.1f}% hơi cao (mục tiêu {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}%)")
 
         if fire_ratio < cfg.strand_fire_ratio_min:
-            violations.append(f"Fire 占比 {fire_ratio:.1f}% 偏低（目标 {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}%）")
+            violations.append(f"Tỷ lệ Fire {fire_ratio:.1f}% hơi thấp (mục tiêu {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}%)")
         elif fire_ratio > cfg.strand_fire_ratio_max:
-            violations.append(f"Fire 占比 {fire_ratio:.1f}% 偏高（目标 {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}%）")
+            violations.append(f"Tỷ lệ Fire {fire_ratio:.1f}% hơi cao (mục tiêu {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}%)")
 
         if constellation_ratio < cfg.strand_constellation_ratio_min:
-            violations.append(f"Constellation 占比 {constellation_ratio:.1f}% 偏低（目标 {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}%）")
+            violations.append(f"Tỷ lệ Constellation {constellation_ratio:.1f}% hơi thấp (mục tiêu {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}%)")
         elif constellation_ratio > cfg.strand_constellation_ratio_max:
-            violations.append(f"Constellation 占比 {constellation_ratio:.1f}% 偏高（目标 {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}%）")
+            violations.append(f"Tỷ lệ Constellation {constellation_ratio:.1f}% hơi cao (mục tiêu {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}%)")
 
         return {
             "has_data": True,
@@ -669,7 +669,7 @@ class StatusReporter:
             "max_quest_streak": max_quest_streak,
             "max_fire_gap": max_fire_gap,
             "max_const_gap": max_const_gap,
-            "health": "✅ 健康" if not violations else f"⚠️ {len(violations)} 个问题"
+            "health": "✅ Khỏe mạnh" if not violations else f"⚠️ {len(violations)} vấn đề"
         }
 
     def analyze_pacing(self) -> List[Dict]:
@@ -727,15 +727,15 @@ class StatusReporter:
     def _get_pacing_rating(self, words_per_point: Optional[float]) -> str:
         """判断节奏评级"""
         if words_per_point is None:
-            return "数据不足"
+            return "Thiếu dữ liệu"
         if words_per_point < self.config.pacing_words_per_point_excellent:
-            return "优秀"
+            return "Xuất sắc"
         elif words_per_point < self.config.pacing_words_per_point_good:
-            return "良好"
+            return "Tốt"
         elif words_per_point < self.config.pacing_words_per_point_acceptable:
-            return "及格"
+            return "Đạt"
         else:
-            return "偏低⚠️"
+            return "Hơi thấp ⚠️"
 
     def _resolve_protagonist_entity_id(self) -> Optional[str]:
         """解析主角实体 ID（优先 index.db）。"""
@@ -791,7 +791,7 @@ class StatusReporter:
 
         # 兼容旧版 state.json relationships 结构
         relationships = self.state.get("relationships", {})
-        protagonist_name = self.state.get("protagonist_state", {}).get("name", "主角")
+        protagonist_name = self.state.get("protagonist_state", {}).get("name", "Nhân vật chính")
 
         lines = ["```mermaid", "graph LR"]
 
@@ -806,14 +806,14 @@ class StatusReporter:
             # 新格式
             for ally in allies:
                 if isinstance(ally, dict):
-                    name = ally.get("name", "未知")
-                    relation = ally.get("relation", "友好")
+                    name = ally.get("name", "Chưa rõ")
+                    relation = ally.get("relation", "Thân thiện")
                     lines.append(f"    {protagonist_name} -->|{relation}| {name}")
 
             for enemy in enemies:
                 if isinstance(enemy, dict):
-                    name = enemy.get("name", "未知")
-                    relation = enemy.get("relation", "敌对")
+                    name = enemy.get("name", "Chưa rõ")
+                    relation = enemy.get("relation", "Đối địch")
                     lines.append(f"    {protagonist_name} -.->|{relation}| {name}")
         else:
             # 旧格式兼容
@@ -823,10 +823,10 @@ class StatusReporter:
                     hatred = rel_data.get("hatred", 0)
 
                     if affection > 0:
-                        lines.append(f"    {protagonist_name} -->|好感度{affection}| {char_name}")
+                        lines.append(f"    {protagonist_name} -->|Thiện cảm {affection}| {char_name}")
 
                     if hatred > 0:
-                        lines.append(f"    {protagonist_name} -.->|仇恨度{hatred}| {char_name}")
+                        lines.append(f"    {protagonist_name} -.->|Thù hận {hatred}| {char_name}")
 
         lines.append("```")
 
@@ -836,9 +836,9 @@ class StatusReporter:
         """生成健康报告（Markdown 格式）"""
 
         report_lines = [
-            "# 全书健康报告",
+            "# Báo cáo sức khỏe toàn truyện",
             "",
-            f"> **生成时间**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
+            f"> **Thời điểm tạo**: {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
             "",
             "---",
             ""
@@ -896,14 +896,14 @@ class StatusReporter:
             return []
 
         return [
-            "## 🧠 长期记忆统计",
+            "## 🧠 Thống kê trí nhớ dài hạn",
             "",
-            f"- **总条目**: {stats.get('total', 0)}",
+            f"- **Tổng số mục**: {stats.get('total', 0)}",
             f"- **Active**: {stats.get('active', 0)}",
             f"- **Outdated**: {stats.get('outdated', 0)}",
             f"- **Contradicted**: {stats.get('contradicted', 0)}",
             f"- **Tentative**: {stats.get('tentative', 0)}",
-            f"- **冲突键数量**: {len(conflicts)}",
+            f"- **Số khóa xung đột**: {len(conflicts)}",
             "",
             "---",
             "",
@@ -923,12 +923,12 @@ class StatusReporter:
         completion = (total_words / target_words * 100) if target_words > 0 else 0
 
         return [
-            "## 📊 基本数据",
+            "## 📊 Dữ liệu cơ bản",
             "",
-            f"- **总章节数**: {current_chapter} 章",
-            f"- **总字数**: {total_words:,} 字",
-            f"- **平均章节字数**: {avg_words:,.0f} 字",
-            f"- **创作进度**: {completion:.1f}%（目标 {target_words:,} 字）",
+            f"- **Tổng số chương**: {current_chapter} chương",
+            f"- **Tổng số chữ**: {total_words:,} chữ",
+            f"- **Trung bình chữ/chương**: {avg_words:,.0f} chữ",
+            f"- **Tiến độ sáng tác**: {completion:.1f}% (mục tiêu {target_words:,} chữ)",
             "",
             "---",
             ""
@@ -943,16 +943,16 @@ class StatusReporter:
 
         # 筛选掉线角色
         dropped = {name: data for name, data in activity.items()
-                  if "掉线" in data["status"]}
+                  if "Vắng mặt" in data["status"]}
 
         lines = [
-            f"## ⚠️ 角色掉线（{len(dropped)}人）",
+            f"## ⚠️ Nhân vật vắng mặt lâu ({len(dropped)} người)",
             ""
         ]
 
         if dropped:
             lines.extend([
-                "| 角色 | 最后出场 | 缺席章节 | 状态 |",
+                "| Nhân vật | Lần xuất hiện cuối | Số chương vắng | Trạng thái |",
                 "|------|---------|---------|------|"
             ])
 
@@ -960,11 +960,11 @@ class StatusReporter:
                                          key=lambda x: x[1]["absence"],
                                          reverse=True):
                 lines.append(
-                    f"| {char_name} | 第 {data['last_appearance']} 章 | "
-                    f"{data['absence']} 章 | {data['status']} |"
+                    f"| {char_name} | Chương {data['last_appearance']} | "
+                    f"{data['absence']} chương | {data['status']} |"
                 )
         else:
-            lines.append("✅ 所有角色活跃度正常")
+            lines.append("✅ Độ hiện diện của mọi nhân vật đều bình thường")
 
         lines.extend(["", "---", ""])
 
@@ -976,34 +976,34 @@ class StatusReporter:
 
         # 筛选超时伏笔
         overdue_items = [
-            item for item in overdue if "超时" in item["status"] or "超期" in item["status"]
+            item for item in overdue if "quá hạn" in item["status"].lower()
         ]
-        unknown_items = [item for item in overdue if item["status"] == "⚪ 数据不足"]
+        unknown_items = [item for item in overdue if item["status"] == "⚪ Thiếu dữ liệu"]
 
         lines = [
-            f"## ⚠️ 伏笔超时（{len(overdue_items)}条）",
+            f"## ⚠️ Phục bút quá hạn ({len(overdue_items)} mục)",
             ""
         ]
 
         if overdue_items:
             lines.extend([
-                "| 伏笔内容 | 埋设章节 | 已过章节 | 状态 |",
+                "| Nội dung phục bút | Chương cài | Đã qua | Trạng thái |",
                 "|---------|---------|---------|------|"
             ])
 
             for item in sorted(overdue_items, key=lambda x: (x["elapsed"] if x["elapsed"] is not None else -1), reverse=True):
-                planted = item["planted_chapter"] if item["planted_chapter"] is not None else "未知"
-                elapsed = item["elapsed"] if item["elapsed"] is not None else "未知"
+                planted = item["planted_chapter"] if item["planted_chapter"] is not None else "Chưa rõ"
+                elapsed = item["elapsed"] if item["elapsed"] is not None else "Chưa rõ"
                 lines.append(
-                    f"| {item['content'][:30]}... | 第 {planted} 章 | "
-                    f"{elapsed} 章 | {item['status']} |"
+                    f"| {item['content'][:30]}... | Chương {planted} | "
+                    f"{elapsed} chương | {item['status']} |"
                 )
         else:
-            lines.append("✅ 所有伏笔进度正常")
+            lines.append("✅ Tiến độ mọi phục bút đều bình thường")
 
         if unknown_items:
             lines.append("")
-            lines.append(f"⚪ 另有 {len(unknown_items)} 条伏笔缺少章节信息，无法判断是否超时")
+            lines.append(f"⚪ Ngoài ra còn {len(unknown_items)} phục bút thiếu thông tin chương nên chưa đánh giá được quá hạn")
 
         lines.extend(["", "---", ""])
 
@@ -1017,31 +1017,31 @@ class StatusReporter:
         urgent_items = [
             item
             for item in urgency_list
-            if (item["urgency"] is not None and item["urgency"] >= 1.0) or item["status"] == "🔴 已超期"
+            if (item["urgency"] is not None and item["urgency"] >= 1.0) or item["status"] == "🔴 Đã quá hạn"
         ]
 
         lines = [
-            f"## 🚨 伏笔紧急度排序（{len(urgent_items)}条需关注）",
+            f"## 🚨 Xếp hạng độ khẩn cấp phục bút ({len(urgent_items)} mục cần lưu ý)",
             "",
-            "> 基于三层级系统：核心(×3) / 支线(×2) / 装饰(×1)",
-            "> 紧急度 = (已过章节 / (目标章节-埋设章节)) × 层级权重",
+            "> Dựa trên hệ thống 3 tầng: cốt lõi (×3) / tuyến phụ (×2) / trang trí (×1)",
+            "> Độ khẩn cấp = (Số chương đã qua / (Chương mục tiêu - Chương cài)) × Trọng số tầng",
             ""
         ]
 
         unknown_items = [item for item in urgency_list if item["urgency"] is None]
         if unknown_items:
-            lines.append(f"> {len(unknown_items)} 条伏笔缺少埋设/目标章节，紧急度记为 N/A")
+            lines.append(f"> {len(unknown_items)} phục bút thiếu chương cài hoặc chương mục tiêu, độ khẩn cấp ghi N/A")
             lines.append("")
 
         if urgency_list:
             lines.extend([
-                "| 伏笔内容 | 层级 | 埋设 | 目标 | 紧急度 | 状态 |",
+                "| Nội dung phục bút | Tầng | Chương cài | Mục tiêu | Độ khẩn cấp | Trạng thái |",
                 "|---------|------|------|------|--------|------|"
             ])
 
             for item in urgency_list[:10]:  # 只显示前10条
-                planted = f"第{item['planted_chapter']}章" if item["planted_chapter"] is not None else "未知"
-                target = f"第{item['target_chapter']}章" if item["target_chapter"] is not None else "未知"
+                planted = f"Ch.{item['planted_chapter']}" if item["planted_chapter"] is not None else "Chưa rõ"
+                target = f"Ch.{item['target_chapter']}" if item["target_chapter"] is not None else "Chưa rõ"
                 urgency_text = f"{item['urgency']:.2f}" if item["urgency"] is not None else "N/A"
                 lines.append(
                     f"| {item['content'][:20]}... | {item['tier']} | "
@@ -1049,7 +1049,7 @@ class StatusReporter:
                     f"{urgency_text} | {item['status']} |"
                 )
         else:
-            lines.append("✅ 暂无伏笔数据")
+            lines.append("✅ Chưa có dữ liệu phục bút")
 
         lines.extend(["", "---", ""])
 
@@ -1060,60 +1060,60 @@ class StatusReporter:
         strand_data = self.analyze_strand_weave()
 
         lines = [
-            "## 🎭 Strand Weave 节奏分析",
+            "## 🎭 Phân tích nhịp Strand Weave",
             ""
         ]
 
         if not strand_data.get("has_data"):
-            lines.append(f"⚠️ {strand_data.get('message', '暂无数据')}")
+            lines.append(f"⚠️ {strand_data.get('message', 'Chưa có dữ liệu')}")
             lines.extend(["", "---", ""])
             return lines
 
         # 占比统计
         cfg = self.config
         lines.extend([
-            "### 三线占比",
+            "### Tỷ lệ ba tuyến",
             "",
-            "| Strand | 章节数 | 占比 | 目标范围 | 状态 |",
+            "| Strand | Số chương | Tỷ lệ | Khoảng mục tiêu | Trạng thái |",
             "|--------|--------|------|----------|------|"
         ])
 
         q = strand_data["quest"]
         q_status = "✅" if cfg.strand_quest_ratio_min <= q["ratio"] <= cfg.strand_quest_ratio_max else "⚠️"
-        lines.append(f"| Quest（主线） | {q['count']} | {q['ratio']:.1f}% | {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}% | {q_status} |")
+        lines.append(f"| Quest (tuyến chính) | {q['count']} | {q['ratio']:.1f}% | {cfg.strand_quest_ratio_min}-{cfg.strand_quest_ratio_max}% | {q_status} |")
 
         f = strand_data["fire"]
         f_status = "✅" if cfg.strand_fire_ratio_min <= f["ratio"] <= cfg.strand_fire_ratio_max else "⚠️"
-        lines.append(f"| Fire（感情） | {f['count']} | {f['ratio']:.1f}% | {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}% | {f_status} |")
+        lines.append(f"| Fire (tuyến tình cảm) | {f['count']} | {f['ratio']:.1f}% | {cfg.strand_fire_ratio_min}-{cfg.strand_fire_ratio_max}% | {f_status} |")
 
         c = strand_data["constellation"]
         c_status = "✅" if cfg.strand_constellation_ratio_min <= c["ratio"] <= cfg.strand_constellation_ratio_max else "⚠️"
-        lines.append(f"| Constellation（世界观） | {c['count']} | {c['ratio']:.1f}% | {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}% | {c_status} |")
+        lines.append(f"| Constellation (thế giới quan) | {c['count']} | {c['ratio']:.1f}% | {cfg.strand_constellation_ratio_min}-{cfg.strand_constellation_ratio_max}% | {c_status} |")
 
         lines.append("")
 
         # 连续性检查
         lines.extend([
-            "### 连续性检查",
+            "### Kiểm tra tính liên tục",
             "",
-            f"- Quest 最大连续: {strand_data['max_quest_streak']} 章（限制 ≤5）",
-            f"- Fire 最大缺失: {strand_data['max_fire_gap']} 章（限制 ≤10）",
-            f"- Constellation 最大缺失: {strand_data['max_const_gap']} 章（限制 ≤15）",
+            f"- Quest liên tiếp tối đa: {strand_data['max_quest_streak']} chương (giới hạn ≤5)",
+            f"- Fire vắng mặt tối đa: {strand_data['max_fire_gap']} chương (giới hạn ≤10)",
+            f"- Constellation vắng mặt tối đa: {strand_data['max_const_gap']} chương (giới hạn ≤15)",
             ""
         ])
 
         # 违规清单
         if strand_data["violations"]:
             lines.extend([
-                "### ⚠️ 违规清单",
+                "### ⚠️ Danh sách vi phạm",
                 ""
             ])
             for v in strand_data["violations"]:
                 lines.append(f"- {v}")
         else:
-            lines.append("### ✅ 无违规")
+            lines.append("### ✅ Không vi phạm")
 
-        lines.extend(["", f"**综合健康度**: {strand_data['health']}", "", "---", ""])
+        lines.extend(["", f"**Mức độ khỏe mạnh tổng thể**: {strand_data['health']}", "", "---", ""])
 
         return lines
 
@@ -1122,7 +1122,7 @@ class StatusReporter:
         segments = self.analyze_pacing()
 
         lines = [
-            "## 📈 爽点节奏分布",
+            "## 📈 Phân bố nhịp và điểm sảng",
             "",
             "```"
         ]
@@ -1131,8 +1131,8 @@ class StatusReporter:
             words_per_point = seg["words_per_point"]
             if words_per_point is None:
                 lines.append(
-                    f"第 {seg['start']}-{seg['end']}章   ░ 数据不足"
-                    f"（缺少爽点数据 {seg['missing_chapters']} 章）"
+                    f"Ch.{seg['start']}-{seg['end']}   ░ Thiếu dữ liệu"
+                    f" (thiếu dữ liệu điểm sảng ở {seg['missing_chapters']} chương)"
                 )
                 continue
 
@@ -1142,11 +1142,11 @@ class StatusReporter:
 
             suffix = ""
             if seg["missing_chapters"] > 0:
-                suffix = f"，缺少爽点数据 {seg['missing_chapters']} 章"
+                suffix = f", thiếu dữ liệu điểm sảng ở {seg['missing_chapters']} chương"
 
             lines.append(
-                f"第 {seg['start']}-{seg['end']}章   {bar} {seg['rating']}"
-                f"（{words_per_point:.0f}字/爽点，记录 {seg['cool_points']} 个爽点{suffix}）"
+                f"Ch.{seg['start']}-{seg['end']}   {bar} {seg['rating']}"
+                f" ({words_per_point:.0f} chữ/điểm sảng, ghi nhận {seg['cool_points']} điểm sảng{suffix})"
             )
 
         lines.extend(["```", "", "---", ""])
@@ -1158,7 +1158,7 @@ class StatusReporter:
         graph = self.generate_relationship_graph()
 
         lines = [
-            "## 💑 人际关系趋势",
+            "## 💑 Xu hướng quan hệ nhân vật",
             "",
             graph,
             "",
@@ -1174,31 +1174,31 @@ def main():
     _enable_windows_utf8_stdio()
 
     parser = argparse.ArgumentParser(
-        description="可视化状态报告生成器",
+        description="Trình tạo báo cáo trạng thái trực quan",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-示例：
-  # 生成完整健康报告
+Ví dụ:
+  # Tạo báo cáo sức khỏe đầy đủ
   python status_reporter.py --output .webnovel/health_report.md
 
-  # 仅分析角色活跃度
+  # Chỉ phân tích độ hiện diện nhân vật
   python status_reporter.py --focus characters
 
-  # 仅分析伏笔
+  # Chỉ phân tích phục bút
   python status_reporter.py --focus foreshadowing
 
-  # 仅分析爽点节奏
+  # Chỉ phân tích nhịp điểm sảng
   python status_reporter.py --focus pacing
         """
     )
 
     parser.add_argument('--output', default='.webnovel/health_report.md',
-                       help='输出文件路径')
+                       help='Đường dẫn tệp đầu ra')
     parser.add_argument('--focus', choices=['all', 'basic', 'characters',
                                             'foreshadowing', 'urgency', 'pacing',
                                             'strand', 'relationships'],
-                       default='all', help='分析焦点（新增 urgency, strand）')
-    parser.add_argument('--project-root', default='.', help='项目根目录')
+                       default='all', help='Trọng tâm phân tích (bổ sung urgency, strand)')
+    parser.add_argument('--project-root', default='.', help='Thư mục gốc dự án')
 
     args = parser.parse_args()
 
@@ -1206,7 +1206,7 @@ def main():
     try:
         project_root = str(resolve_project_root(args.project_root))
     except FileNotFoundError as exc:
-        print(f"❌ 无法定位项目根目录（需要包含 .webnovel/state.json）: {exc}", file=sys.stderr)
+        print(f"❌ Không tìm thấy thư mục gốc dự án (cần chứa .webnovel/state.json): {exc}", file=sys.stderr)
         sys.exit(1)
 
     # 创建报告生成器
@@ -1216,12 +1216,12 @@ def main():
     if not reporter.load_state():
         sys.exit(1)
 
-    print("📖 正在扫描章节文件...")
+    print("📖 Đang quét các tệp chương...")
     reporter.scan_chapters()
 
-    print(f"✅ 已扫描 {len(reporter.chapters_data)} 个章节")
+    print(f"✅ Đã quét {len(reporter.chapters_data)} chương")
 
-    print("\n📊 正在分析...")
+    print("\n📊 Đang phân tích...")
 
     # 生成报告
     report = reporter.generate_report(args.focus)
@@ -1235,11 +1235,11 @@ def main():
     with open(output_file, 'w', encoding='utf-8') as f:
         f.write(report)
 
-    print(f"\n✅ 健康报告已生成: {output_file}")
+    print(f"\n✅ Đã tạo báo cáo sức khỏe: {output_file}")
 
     # 预览报告（前 30 行）
     print("\n" + "="*60)
-    print("📄 报告预览：\n")
+    print("📄 Xem trước báo cáo:\n")
     print("\n".join(report.split("\n")[:30]))
     print("\n...")
     print("="*60)

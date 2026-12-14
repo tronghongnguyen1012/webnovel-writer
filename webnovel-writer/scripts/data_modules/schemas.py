@@ -140,9 +140,9 @@ def validate_data_agent_output(payload: Dict[str, Any]) -> DataAgentOutput:
 def format_validation_error(exc: ValidationError) -> Dict[str, Any]:
     return {
         "code": "SCHEMA_VALIDATION_FAILED",
-        "message": "数据结构校验失败",
+        "message": "Kiểm tra cấu trúc dữ liệu thất bại",
         "details": {"errors": exc.errors()},
-        "suggestion": "请检查 data-agent 输出字段是否完整且类型正确",
+        "suggestion": "Hãy kiểm tra xem các trường đầu ra của data-agent đã đầy đủ và đúng kiểu chưa",
     }
 
 

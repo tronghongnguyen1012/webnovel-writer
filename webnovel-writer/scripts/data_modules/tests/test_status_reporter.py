@@ -71,22 +71,22 @@ def test_foreshadowing_analysis_uses_real_chapters_and_handles_missing_data():
         records = {item["content"]: item for item in foreshadowing}
         assert records["林家宝库铭文的秘密"]["planted_chapter"] == 20
         assert records["林家宝库铭文的秘密"]["elapsed"] == 100
-        assert records["林家宝库铭文的秘密"]["status"] == "🔴 已超期"
+        assert records["林家宝库铭文的秘密"]["status"] == "🔴 Đã quá hạn"
 
         assert records["神秘玉佩来历"]["planted_chapter"] == 50
         assert records["神秘玉佩来历"]["target_chapter"] == 150
-        assert records["神秘玉佩来历"]["status"] in {"🟡 轻度超时", "🟢 正常"}
+        assert records["神秘玉佩来历"]["status"] in {"🟡 Quá hạn nhẹ", "🟢 Bình thường"}
 
         assert records["旧日誓言"]["planted_chapter"] is None
-        assert records["旧日誓言"]["status"] == "⚪ 数据不足"
+        assert records["旧日誓言"]["status"] == "⚪ Thiếu dữ liệu"
 
         urgency = reporter.analyze_foreshadowing_urgency()
         urgency_by_content = {item["content"]: item for item in urgency}
 
         assert urgency_by_content["林家宝库铭文的秘密"]["urgency"] is not None
-        assert urgency_by_content["林家宝库铭文的秘密"]["status"] == "🔴 已超期"
+        assert urgency_by_content["林家宝库铭文的秘密"]["status"] == "🔴 Đã quá hạn"
         assert urgency_by_content["旧日誓言"]["urgency"] is None
-        assert urgency_by_content["旧日誓言"]["status"] == "⚪ 数据不足"
+        assert urgency_by_content["旧日誓言"]["status"] == "⚪ Thiếu dữ liệu"
 
 
 def test_pacing_analysis_prefers_real_coolpoint_metadata_over_estimation():
@@ -163,7 +163,7 @@ def test_pacing_analysis_marks_missing_data_instead_of_assuming_one_point_per_ch
         seg = reporter.analyze_pacing()[0]
         assert seg["cool_points"] == 0
         assert seg["words_per_point"] is None
-        assert seg["rating"] == "数据不足"
+        assert seg["rating"] == "Thiếu dữ liệu"
         assert seg["missing_chapters"] == 1
 
 

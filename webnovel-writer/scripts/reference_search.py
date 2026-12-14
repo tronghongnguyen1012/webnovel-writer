@@ -475,14 +475,14 @@ def _default_csv_dir() -> Path:
 
 def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(
-        description="BM25 keyword search over reference CSV files",
+        description="Tìm kiếm từ khóa BM25 trên các tệp CSV tham chiếu",
     )
-    parser.add_argument("--skill", required=True, help="Filter by 适用技能 column")
-    parser.add_argument("--table", default=None, help="Target specific CSV file name (without .csv)")
-    parser.add_argument("--query", required=True, help="BM25 search keywords")
-    parser.add_argument("--genre", default=None, help="Filter by 适用题材 column")
-    parser.add_argument("--max-results", type=int, default=5, help="Max results (default 5)")
-    parser.add_argument("--csv-dir", default=None, help="Override CSV directory path")
+    parser.add_argument("--skill", required=True, help="Lọc theo cột 适用技能")
+    parser.add_argument("--table", default=None, help="Tên tệp CSV mục tiêu (không gồm .csv)")
+    parser.add_argument("--query", required=True, help="Từ khóa tìm kiếm BM25")
+    parser.add_argument("--genre", default=None, help="Lọc theo cột 适用题材")
+    parser.add_argument("--max-results", type=int, default=5, help="Số kết quả tối đa (mặc định 5)")
+    parser.add_argument("--csv-dir", default=None, help="Ghi đè đường dẫn thư mục CSV")
 
     args = parser.parse_args(argv)
     csv_dir = Path(args.csv_dir) if args.csv_dir else _default_csv_dir()

@@ -142,4 +142,4 @@ def test_init_preserves_corrupt_state_json_before_rebuilding(tmp_path, monkeypat
     corrupt_copies = sorted(state_dir.glob("state.corrupt_*.json"))
     assert len(corrupt_copies) == 1
     assert corrupt_copies[0].read_text(encoding="utf-8") == corrupt_text
-    assert "原 state.json 已损坏" in capsys.readouterr().out
+    assert "state.json gốc đã hỏng" in capsys.readouterr().out

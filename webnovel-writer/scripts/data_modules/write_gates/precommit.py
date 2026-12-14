@@ -50,8 +50,8 @@ def run_precommit_gate(project_root: Path, chapter: int) -> dict:
             issue(
                 "phase_not_ready_for_precommit",
                 message=f"phase {snapshot.phase} is not ready for precommit",
-                impact="项目骨架、规划合同或上一轮投影状态不完整，继续提交会固化不可靠事实。",
-                repair="先运行 project-status/doctor，并按 next_action 修复当前阶段问题。",
+                impact="Khung dự án, contract kế hoạch hoặc trạng thái projection lượt trước chưa đầy đủ; tiếp tục nộp sẽ đóng băng dữ kiện thiếu tin cậy.",
+                repair="Chạy project-status/doctor trước, rồi sửa vấn đề ở giai đoạn hiện tại theo next_action.",
                 details=snapshot.to_dict(),
             )
         )
@@ -63,8 +63,8 @@ def run_precommit_gate(project_root: Path, chapter: int) -> dict:
                 "chapter_file_missing",
                 message=f"chapter {chapter} file missing",
                 path=str(project_root / "正文"),
-                impact="没有可提交的正文文件。",
-                repair="先完成正文起草并保存到 正文/。",
+                impact="Chưa có tệp chính văn để nộp.",
+                repair="Hoàn tất bản thảo chính văn và lưu vào 正文/ trước.",
             )
         )
     elif not chapter_file.read_text(encoding="utf-8").strip():
@@ -73,8 +73,8 @@ def run_precommit_gate(project_root: Path, chapter: int) -> dict:
                 "chapter_file_empty",
                 message=f"chapter {chapter} file is empty",
                 path=str(chapter_file),
-                impact="空正文不能提交为章节事实。",
-                repair="补齐正文内容后再提交。",
+                impact="Chính văn trống không thể lưu thành dữ kiện chương.",
+                repair="Bổ sung nội dung chính văn rồi hãy nộp.",
             )
         )
 

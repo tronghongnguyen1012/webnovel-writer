@@ -164,7 +164,7 @@ def test_story_system_warns_on_placeholder_query(tmp_path, monkeypatch, capsys):
 
     captured = capsys.readouterr()
     assert "placeholder" in captured.err
-    assert "无法匹配 story-system 题材路由" in captured.err
+    assert "Không thể khớp tuyến thể loại story-system" in captured.err
 
 
 def test_story_system_persist_unroutable_exits_without_contracts(tmp_path, monkeypatch, capsys):

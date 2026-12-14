@@ -517,7 +517,7 @@ class ContextManager:
                 if required:
                     completed_required += 1
             else:
-                pending_labels.append(str(item.get("label") or item.get("id") or "未命名项"))
+                pending_labels.append(str(item.get("label") or item.get("id") or "Mục chưa đặt tên"))
 
         completion_rate = (completed_items / total_items) if total_items > 0 else 1.0
         weighted_rate = (completed_weight / total_weight) if total_weight > 0 else completion_rate
@@ -737,7 +737,7 @@ class ContextManager:
         matches = list(settings_dir.glob(f"*{keyword}*.md"))
         if matches:
             return matches[0].read_text(encoding="utf-8")
-        return f"[{keyword}设定未找到]"
+        return f"[Chưa tìm thấy thiết lập {keyword}]"
 
     def _extract_summary_excerpt(self, text: str, max_chars: int) -> str:
         if not text:
@@ -792,7 +792,7 @@ def main():
     from .cli_output import print_success, print_error
 
     parser = argparse.ArgumentParser(description="Context Manager CLI")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
     parser.add_argument("--chapter", type=int, required=True)
     parser.add_argument("--template", type=str, default=ContextManager.DEFAULT_TEMPLATE)
 
@@ -819,7 +819,7 @@ def main():
         except Exception as exc:
             logger.warning("failed to log successful tool call: %s", exc)
     except Exception as exc:
-        print_error("CONTEXT_BUILD_FAILED", str(exc), suggestion="请检查项目结构与依赖文件")
+        print_error("CONTEXT_BUILD_FAILED", str(exc), suggestion="Vui lòng kiểm tra cấu trúc dự án và các tệp phụ thuộc")
         try:
             manager.index_manager.log_tool_call(
                 "context_manager:build", False, error_code="CONTEXT_BUILD_FAILED", error_message=str(exc), chapter=args.chapter
