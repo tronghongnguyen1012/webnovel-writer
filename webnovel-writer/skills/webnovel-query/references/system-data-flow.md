@@ -1,128 +1,128 @@
 ---
 name: system-data-flow
-purpose: 项目初始化和状态查询时加载，理解数据结构
+purpose: Tải khi khởi tạo dự án và truy vấn trạng thái để hiểu cấu trúc dữ liệu
 ---
 
 <context>
-此文件用于项目数据结构参考。Claude 已知一般文件组织，这里只补充网文工作流特定的目录约定和脚本职责。
+Tệp này dùng để tham khảo cấu trúc dữ liệu của dự án. Mô hình đã nắm sẵn cách tổ chức tệp thông thường, nên ở đây chỉ bổ sung các quy ước thư mục và nhiệm vụ script đặc thù của quy trình sáng tác truyện mạng.
 </context>
 
 <instructions>
 
-> ⚠️ 本文件描述 `.webnovel/` 投影层数据结构与早期写作流程，供查询时理解 read-model。v6.0.0 写后主链已改为 Story System（`.story-system/` 合同树 + accepted `CHAPTER_COMMIT`）；下文「双 Agent 架构 / 每章数据链 / Data Agent 直接写入」等描述为历史流程，事实以 Story System 为准。
+> ⚠️ Tệp này mô tả cấu trúc dữ liệu tầng chiếu (projection) `.webnovel/` và quy trình viết giai đoạn đầu để phục vụ việc hiểu read-model khi truy vấn. Từ v6.0.0, luồng chính nguồn chuẩn sau khi viết đã chuyển sang Story System (cây khế ước `.story-system/` + `CHAPTER_COMMIT` đã `accepted`); các mô tả "Kiến trúc hai Agent / Chuỗi dữ liệu mỗi chương / Data Agent ghi trực tiếp" bên dưới là quy trình lịch sử, mọi sự thật dữ liệu lấy Story System làm chuẩn.
 
-## 目录约定
+## Quy ước thư mục
 
-```
-项目根目录/
-├── 正文/           # 章节文件（第0001章.md 或 第1卷/第001章-标题.md）
-├── 大纲/           # 卷纲/章纲/场景纲
-├── 设定集/         # 世界观/力量体系/角色卡/物品卡
+```text
+Thư mục gốc dự án/
+├── 正文/           # Tệp chương truyện (第0001章.md hoặc 第1卷/第001章-标题.md) [Chính văn]
+├── 大纲/           # Dàn ý quyển / dàn ý chương / dàn ý cảnh [Dàn ý]
+├── 设定集/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật / vật phẩm [Bộ thiết lập]
 └── .webnovel/
-    ├── state.json          # 精简状态 (< 5KB)：进度/主角/strand_tracker/消歧
-    ├── index.db            # SQLite 主存储：实体/别名/关系/状态变化/章节/场景
-    ├── workflow_state.json # 工作流断点（legacy；v6 写章主链改用 Story System chapter-commit）
-    ├── vectors.db          # RAG 向量数据库
-    ├── summaries/          # 章节摘要（chNNNN.md）
-    └── archive/            # 归档数据（不活跃角色/已回收伏笔）
+    ├── state.json          # Trạng thái tinh gọn (< 5KB): tiến độ / nhân vật chính / strand_tracker / khử nhập nhằng
+    ├── index.db            # Kho lưu trữ SQLite chính: thực thể / biệt danh / quan hệ / biến đổi trạng thái / chương / cảnh
+    ├── workflow_state.json # Điểm dừng quy trình (legacy; v6 chuyển luồng chính sang Story System chapter-commit)
+    ├── vectors.db          # Cơ sở dữ liệu vector RAG
+    ├── summaries/          # Tóm tắt chương (chNNNN.md)
+    └── archive/            # Dữ liệu lưu trữ (nhân vật ít xuất hiện / phục bút đã thu hồi)
 ```
 
-## 架构变更说明
+## Giải thích thay đổi kiến trúc
 
-**核心变化**: 解决 state.json 膨胀问题（20章后 token 爆炸）
+**Thay đổi cốt lõi**: Giải quyết vấn đề phình to của `state.json` (bùng nổ token sau 20 chương)
 
-| 数据类型 | 旧版存储位置 | 当前存储位置 |
-|----------|--------------|--------------|
-| entities_v3 | state.json | **index.db** (entities 表) |
-| alias_index | state.json | **index.db** (aliases 表) |
-| state_changes | state.json | **index.db** (state_changes 表) |
-| structured_relationships | state.json | **index.db** (relationships 表) |
-| progress | state.json | state.json (保留) |
-| protagonist_state | state.json | state.json (保留) |
-| strand_tracker | state.json | state.json (保留) |
-| disambiguation_* | state.json | state.json (保留) |
+| Loại dữ liệu | Nơi lưu bản cũ | Nơi lưu hiện tại |
+|---|---|---|
+| `entities_v3` | `state.json` | **`index.db`** (bảng `entities`) |
+| `alias_index` | `state.json` | **`index.db`** (bảng `aliases`) |
+| `state_changes` | `state.json` | **`index.db`** (bảng `state_changes`) |
+| `structured_relationships` | `state.json` | **`index.db`** (bảng `relationships`) |
+| `progress` | `state.json` | `state.json` (giữ lại) |
+| `protagonist_state` | `state.json` | `state.json` (giữ lại) |
+| `strand_tracker` | `state.json` | `state.json` (giữ lại) |
+| `disambiguation_*` | `state.json` | `state.json` (giữ lại) |
 
-## 双 Agent 架构
+## Kiến trúc hai Agent
 
-```
-写作前: Context Agent 读取数据 → 组装上下文包
-        ├── 从 state.json 读取精简数据（进度/配置）
-        └── 从 index.db SQL 按需查询（实体/关系）
+```text
+Trước khi viết: Context Agent đọc dữ liệu → lắp ghép gói ngữ cảnh
+                ├── Đọc dữ liệu tinh gọn từ state.json (tiến độ / cấu hình)
+                └── Truy vấn SQL theo nhu cầu từ index.db (thực thể / quan hệ)
 
-写作中: Writer 使用上下文包生成纯正文（无 XML 标签）
+Trong khi viết: Writer dùng gói ngữ cảnh để viết chính văn thuần túy (không XML tag)
 
-写作后: Data Agent 处理正文 → AI 提取实体 → 写入数据链
-        ├── 写入 index.db（实体/别名/状态变化/关系）
-        ├── 更新 state.json（进度/主角快照 + chapter_meta）
-        └── 写入 summaries/chNNNN.md（章节摘要）
+Sau khi viết:   Data Agent xử lý chính văn → AI trích xuất thực thể → ghi vào chuỗi dữ liệu
+                ├── Ghi vào index.db (thực thể / biệt danh / biến đổi trạng thái / quan hệ)
+                ├── Cập nhật state.json (tiến độ / ảnh chụp nhân vật chính + chapter_meta)
+                └── Ghi vào summaries/chNNNN.md (tóm tắt chương)
 
-Context Agent (读) ←→ index.db + state.json ←→ Data Agent (写)
-```
-
-## 脚本/模块职责速查
-
-### 核心脚本
-
-| 脚本 | 输入 | 输出 |
-|------|------|------|
-| `init_project.py` | 项目信息 | 生成 `.webnovel/state.json` + 初始化 `index.db` |
-| `update_state.py` | 参数 | 原子更新 `state.json` 字段（进度/主角/strand_tracker） |
-| `backup_manager.py` | 章节号 | 自动 Git 备份 |
-| `status_reporter.py` | 无 | 生成健康报告/伏笔紧急度 |
-| `archive_manager.py` | 无 | 归档不活跃数据 |
-| `data_modules/migrate_state_to_sqlite.py` | 项目路径 | 迁移旧 state.json 到 SQLite |
-
-### data_modules 模块
-
-| 模块 | 职责 |
-|------|------|
-| `state_manager.py` | 实体状态管理（精简 state.json + SQLite 同步） |
-| `sql_state_manager.py` | SQLite 状态管理（替代 JSON 写入） |
-| `index_manager.py` | SQLite 索引管理（实体/别名/关系/状态变化/章节/场景） |
-| `entity_linker.py` | 别名注册与消歧 |
-| `rag_adapter.py` | 向量嵌入与语义检索 |
-| `style_sampler.py` | 风格样本提取与管理 |
-| `api_client.py` | LLM API 调用封装 |
-| `config.py` | 配置管理 |
-
-## 每章数据链
-
-```
-1. Context Agent 组装创作任务书
-   → 读取 state.json（精简版：进度/配置）
-   → SQL 查询 index.db（核心实体/按需实体）
-   → RAG 检索（相关场景）
-
-2. Step 1.5 章节设计
-   → 选开头/钩子/爽点模式（避开最近3章）
-
-3. Writer 生成章节内容
-   → 2A 粗稿（纯正文）
-   → 2B 风格适配（可选）
-
-4. 审查（统一 reviewer agent）
-   → 设定一致性/时间线/叙事连贯/角色一致性/逻辑 五维度检查
-   → 输出审查报告
-
-5. 网文化润色
-   → 基于审查报告修复问题
-   → 强化口感规则
-
-6. Data Agent 处理数据链
-   → AI 实体提取（替代 XML 标签解析）
-   → 实体消歧（置信度策略）
-   → 写入 index.db（实体/别名/状态变化/关系）
-   → 更新 state.json（进度/主角快照 + chapter_meta）
-   → 写入 summaries/chNNNN.md（章节摘要）
-   → 向量嵌入 (RAG)
-   → 风格样本评估
-
-7. Git 备份（强制）
+Context Agent (Đọc) ←→ index.db + state.json ←→ Data Agent (Ghi)
 ```
 
-> `update_state.py` 用于手动/脚本化更新 `progress`/`protagonist_state`/`strand_tracker` 等字段；主流程通常由 Data Agent 在处理数据链时同步推进进度。
+## Tra cứu nhanh nhiệm vụ Script / Module
 
-## state.json 精简结构
+### Các script cốt lõi
+
+| Script | Đầu vào | Đầu ra |
+|---|---|---|
+| `init_project.py` | Thông tin dự án | Tạo `.webnovel/state.json` + khởi tạo `index.db` |
+| `update_state.py` | Tham số | Cập nhật nguyên tử các trường `state.json` (tiến độ / nhân vật chính / `strand_tracker`) |
+| `backup_manager.py` | Số chương | Tự động sao lưu Git |
+| `status_reporter.py` | Không | Sinh báo cáo sức khỏe dự án / độ khẩn cấp phục bút |
+| `archive_manager.py` | Không | Lưu trữ dài hạn dữ liệu ít hoạt động |
+| `data_modules/migrate_state_to_sqlite.py` | Đường dẫn dự án | Di trú `state.json` bản cũ sang SQLite |
+
+### Các module trong `data_modules`
+
+| Module | Trách nhiệm |
+|---|---|
+| `state_manager.py` | Quản lý trạng thái thực thể (tinh gọn `state.json` + đồng bộ SQLite) |
+| `sql_state_manager.py` | Quản lý trạng thái SQLite (thay thế ghi thẳng JSON) |
+| `index_manager.py` | Quản lý chỉ mục SQLite (thực thể / biệt danh / quan hệ / biến đổi trạng thái / chương / cảnh) |
+| `entity_linker.py` | Đăng ký biệt danh và khử nhập nhằng (giải mơ hồ) |
+| `rag_adapter.py` | Nhúng vector và truy xuất ngữ nghĩa |
+| `style_sampler.py` | Trích xuất và quản lý mẫu văn phong |
+| `api_client.py` | Đóng gói lời gọi LLM API |
+| `config.py` | Quản lý cấu hình |
+
+## Chuỗi dữ liệu mỗi chương
+
+```text
+1. Context Agent lắp ghép phiếu nhiệm vụ sáng tác
+   → Đọc state.json (bản tinh gọn: tiến độ / cấu hình)
+   → Truy vấn SQL index.db (thực thể cốt lõi / thực thể theo nhu cầu)
+   → Truy xuất RAG (cảnh liên quan)
+
+2. Step 1.5 Thiết kế chương
+   → Chọn mở đầu / móc câu / mẫu điểm sảng (tránh trùng 3 chương gần nhất)
+
+3. Writer tạo nội dung chương
+   → 2A Bản thảo thô (chính văn thuần)
+   → 2B Điều chỉnh văn phong (tùy chọn)
+
+4. Thẩm định (reviewer agent thống nhất)
+   → Kiểm tra 5 chiều: tính nhất quán thiết lập / dòng thời gian / mạch lạc tự sự / nhất quán nhân vật / logic
+   → Xuất báo cáo thẩm định
+
+5. Trau chuốt đậm chất truyện mạng
+   → Sửa lỗi dựa trên báo cáo thẩm định
+   → Gia cố quy tắc hương vị truyện mạng
+
+6. Data Agent xử lý chuỗi dữ liệu
+   → AI trích xuất thực thể (thay thế phân tích XML tag)
+   → Khử nhập nhằng thực thể (chiến lược độ tin cậy)
+   → Ghi vào index.db (thực thể / biệt danh / biến đổi trạng thái / quan hệ)
+   → Cập nhật state.json (tiến độ / ảnh chụp nhân vật chính + chapter_meta)
+   → Ghi vào summaries/chNNNN.md (tóm tắt chương)
+   → Nhúng vector (RAG)
+   → Đánh giá mẫu văn phong
+
+7. Sao lưu Git (bắt buộc)
+```
+
+> `update_state.py` dùng để cập nhật thủ công hoặc qua script các trường `progress`/`protagonist_state`/`strand_tracker`; luồng chính thường do Data Agent đồng bộ đẩy tiến độ khi xử lý chuỗi dữ liệu.
+
+## Cấu trúc tinh gọn của `state.json`
 
 ```json
 {
@@ -153,17 +153,17 @@ Context Agent (读) ←→ index.db + state.json ←→ Data Agent (写)
 }
 ```
 
-> **当前结构说明**: entities_v3、alias_index、state_changes、structured_relationships 已迁移到 index.db，不再存储在 state.json 中。
+> **Giải thích cấu trúc hiện tại**: `entities_v3`, `alias_index`, `state_changes`, `structured_relationships` đã chuyển sang `index.db`, không còn lưu trong `state.json`.
 
-## index.db 表结构
+## Cấu trúc bảng `index.db`
 
 ```sql
--- 实体表
+-- Bảng thực thể (entities)
 CREATE TABLE entities (
     id TEXT PRIMARY KEY,
-    type TEXT NOT NULL,           -- 角色/地点/物品/势力/招式
+    type TEXT NOT NULL,           -- 角色 (nhân vật) / 地点 (địa điểm) / 物品 (vật phẩm) / 势力 (thế lực) / 招式 (chiêu thức)
     canonical_name TEXT NOT NULL,
-    tier TEXT DEFAULT '装饰',     -- 核心/重要/次要/装饰
+    tier TEXT DEFAULT '装饰',     -- 核心 (cốt lõi) / 重要 (quan trọng) / 次要 (thứ yếu) / 装饰 (trang trí)
     desc TEXT,
     current_json TEXT,            -- JSON: {realm, location, ...}
     first_appearance INTEGER,
@@ -172,7 +172,7 @@ CREATE TABLE entities (
     is_archived INTEGER DEFAULT 0
 );
 
--- 别名表（一对多）
+-- Bảng biệt danh (aliases - một-nhiều)
 CREATE TABLE aliases (
     alias TEXT NOT NULL,
     entity_id TEXT NOT NULL,
@@ -180,7 +180,7 @@ CREATE TABLE aliases (
     PRIMARY KEY (alias, entity_id, entity_type)
 );
 
--- 状态变化表
+-- Bảng biến đổi trạng thái (state_changes)
 CREATE TABLE state_changes (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     entity_id TEXT NOT NULL,
@@ -191,7 +191,7 @@ CREATE TABLE state_changes (
     chapter INTEGER NOT NULL
 );
 
--- 关系表
+-- Bảng quan hệ (relationships)
 CREATE TABLE relationships (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     from_entity TEXT NOT NULL,
@@ -202,106 +202,106 @@ CREATE TABLE relationships (
     UNIQUE(from_entity, to_entity, type)
 );
 
--- 原有表（保留）
+-- Các bảng gốc (giữ nguyên)
 CREATE TABLE chapters (...);
 CREATE TABLE scenes (...);
 CREATE TABLE appearances (...);
 ```
 
-## Data Agent AI 提取流程
+## Quy trình AI trích xuất của Data Agent
 
-当前主流程不再要求 XML 标签，由 Data Agent 智能提取：
+Luồng chính hiện tại không bắt buộc gắn XML tag, do Data Agent trích xuất thông minh:
 
-1. **实体识别**: 从正文语义识别角色/地点/物品/势力
-2. **实体匹配**: 优先匹配已有实体（通过 alias_index）
-3. **消歧处理**:
-   - 置信度 > 0.8: 自动采用
-   - 置信度 0.5-0.8: 采用但记录 warning
-   - 置信度 < 0.5: 标记待人工确认
-4. **状态变化识别**: 境界突破/位置移动/关系变化
-5. **写入存储**: 直接写入 index.db（实体/别名/关系/状态变化）
+1. **Nhận diện thực thể**: Nhận diện nhân vật / địa điểm / vật phẩm / thế lực từ ngữ nghĩa chính văn
+2. **Khớp thực thể**: Ưu tiên khớp thực thể đã có (qua `alias_index`)
+3. **Xử lý khử nhập nhằng (giải mơ hồ)**:
+   - Độ tin cậy > 0.8: Tự động áp dụng
+   - Độ tin cậy 0.5–0.8: Áp dụng nhưng ghi `warning`
+   - Độ tin cậy < 0.5: Đánh dấu chờ xác nhận thủ công
+4. **Nhận diện biến đổi trạng thái**: Đột phá cảnh giới / dịch chuyển địa điểm / biến đổi quan hệ
+5. **Ghi vào kho lưu trữ**: Ghi trực tiếp vào `index.db` (thực thể / biệt danh / quan hệ / biến đổi trạng thái)
 
-## 伏笔字段规范
+## Quy chuẩn trường phục bút
 
-| 字段 | 规范值 | 兼容值（历史） |
-|------|--------|---------------|
-| status | `未回收` / `已回收` | 待回收/进行中/active/pending |
+| Trường | Giá trị chuẩn (giữ nguyên enum) | Giá trị tương thích (lịch sử) |
+|---|---|---|
+| `status` | `未回收` (chưa thu hồi) / `已回收` (đã thu hồi) | `待回收` / `进行中` / `active` / `pending` |
 
-**推荐字段**: content, status, planted_chapter, target_chapter, tier
+**Các trường khuyến nghị**: `content`, `status`, `planted_chapter`, `target_chapter`, `tier`
 
-## alias_index 格式（一对多）
+## Định dạng `alias_index` (một-nhiều)
 
 ```json
 {
-  "林天": [{"type": "角色", "id": "lintian"}],
-  "天云宗": [
+  "Lâm Thiên": [{"type": "角色", "id": "lintian"}],
+  "Thiên Vân Tông": [
     {"type": "地点", "id": "loc_tianyunzong"},
     {"type": "势力", "id": "faction_tianyunzong"}
   ]
 }
 ```
 
-同一别名可映射到多个实体，消歧时根据 type 或上下文判断。
+Cùng một biệt danh có thể ánh xạ tới nhiều thực thể; khi khử nhập nhằng sẽ dựa theo `type` hoặc ngữ cảnh để phán đoán (lưu ý giữ nguyên giá trị enum `"角色"`, `"地点"`, `"势力"` trong dữ liệu).
 
 </instructions>
 
 <examples>
 
 <example>
-<input>查询当前进度</input>
+<input>Truy vấn tiến độ hiện tại</input>
 <output>
 ```bash
 cat "$PROJECT_ROOT/.webnovel/state.json" | jq '.progress'
-# 输出: { "current_chapter": 45, "total_words": 135000 }
+# Đầu ra: { "current_chapter": 45, "total_words": 135000 }
 ```
 </output>
 </example>
 
 <example>
-<input>查询实体（SQL）</input>
+<input>Truy vấn thực thể (SQL)</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-entity --id "xiaoyan"
-# 输出: {"id": "xiaoyan", "type": "角色", "canonical_name": "萧炎", ...}
+# Đầu ra: {"id": "xiaoyan", "type": "角色", "canonical_name": "Tiêu Viêm", ...}
 
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-core-entities
-# 输出: 所有核心实体（主角 + tier=核心/重要）
+# Đầu ra: Toàn bộ thực thể cốt lõi (nhân vật chính + tier=核心/重要)
 ```
 </output>
 </example>
 
 <example>
-<input>按别名查找实体（一对多）</input>
+<input>Tìm thực thể theo biệt danh (một-nhiều)</input>
 <output>
 ```bash
-python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-by-alias --alias "天云宗"
-# 输出: [{"id": "loc_tianyunzong", "type": "地点"}, {"id": "faction_tianyunzong", "type": "势力"}]
+python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-by-alias --alias "Thiên Vân Tông"
+# Đầu ra: [{"id": "loc_tianyunzong", "type": "地点"}, {"id": "faction_tianyunzong", "type": "势力"}]
 ```
 </output>
 </example>
 
 <example>
-<input>查询状态变化</input>
+<input>Truy vấn biến đổi trạng thái</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-state-changes --entity "xiaoyan" --limit 10
-# 输出: [{entity_id, field, old_value, new_value, reason, chapter}, ...]
+# Đầu ra: [{entity_id, field, old_value, new_value, reason, chapter}, ...]
 ```
 </output>
 </example>
 
 <example>
-<input>查询关系</input>
+<input>Truy vấn quan hệ</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-relationships --entity "xiaoyan"
-# 输出: [{from_entity, to_entity, type, description, chapter}, ...]
+# Đầu ra: [{from_entity, to_entity, type, description, chapter}, ...]
 ```
 </output>
 </example>
 
 <example>
-<input>检查伏笔紧急度</input>
+<input>Kiểm tra độ khẩn cấp phục bút</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" status -- --focus urgency
@@ -310,7 +310,7 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" status -- --f
 </example>
 
 <example>
-<input>查询实体出场记录</input>
+<input>Truy vấn lịch sử xuất hiện của thực thể</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index entity-appearances --entity "lintian"
@@ -319,11 +319,11 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index entity-
 </example>
 
 <example>
-<input>迁移旧 state.json 到 SQLite</input>
+<input>Di trú `state.json` cũ sang SQLite</input>
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" migrate -- --backup
-# 自动备份 state.json，迁移数据到 index.db，精简 state.json
+# Tự động sao lưu state.json, di trú dữ liệu sang index.db, tinh gọn state.json
 ```
 </output>
 </example>
@@ -331,13 +331,13 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" migrate -- --
 </examples>
 
 <errors>
-❌ 伏笔状态写成"待回收" → ✅ 使用规范值"未回收"
-❌ 手工更新忘记加 planted_chapter → ✅ 脚本已自动补全
-❌ 归档路径混淆 → ✅ 固定为 `.webnovel/archive/*.json`
-❌ alias_index 期望单对象 → ✅ 当前结构使用数组格式（一对多）
-❌ 期望 XML 标签提取 → ✅ 当前主流程由 Data Agent AI 自动提取
-❌ 使用旧版 data_modules.state_manager schema → ✅ 统一使用 entities_v3 结构
-❌ 仍从 state.json 读取 entities_v3 → ✅ 改用 SQL 查询 index.db
-❌ 仍写入 state.json 大数据 → ✅ 改用 SQLite 增量写入
-❌ 让 state.json 持续膨胀 → ✅ 运行迁移脚本: `python "${SCRIPTS_DIR}/webnovel.py" migrate`
+❌ Ghi trạng thái phục bút là `"待回收"` → ✅ Dùng giá trị chuẩn `"未回收"` (chưa thu hồi)
+❌ Cập nhật thủ công quên thêm `planted_chapter` → ✅ Script đã tự động điền bổ sung
+❌ Nhầm lẫn đường dẫn lưu trữ → ✅ Cố định là `.webnovel/archive/*.json`
+❌ Kỳ vọng `alias_index` trả về một đối tượng đơn → ✅ Cấu trúc hiện tại dùng định dạng mảng (một-nhiều)
+❌ Trông chờ trích xuất bằng XML tag → ✅ Luồng chính hiện nay do Data Agent AI tự động trích xuất
+❌ Dùng schema `data_modules.state_manager` bản cũ → ✅ Thống nhất dùng cấu trúc `entities_v3`
+❌ Vẫn đọc `entities_v3` từ `state.json` → ✅ Chuyển sang truy vấn SQL trên `index.db`
+❌ Vẫn ghi dữ liệu lớn vào `state.json` → ✅ Chuyển sang ghi tăng dần vào SQLite
+❌ Để `state.json` phình to liên tục → ✅ Chạy script di trú: `python "${SCRIPTS_DIR}/webnovel.py" migrate`
 </errors>

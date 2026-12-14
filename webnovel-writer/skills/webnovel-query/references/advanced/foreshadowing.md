@@ -1,120 +1,120 @@
 ---
 name: foreshadowing
-purpose: 伏笔紧急度分析和管理时加载
+purpose: Tải khi phân tích độ khẩn cấp và quản lý phục bút
 ---
 
 <context>
-此文件用于伏笔管理参考。Claude 已知一般叙事伏笔技巧，这里只补充网文特定的伏笔层级、回收周期和紧急度计算。
+Tệp này dùng để tham khảo quản lý phục bút. Mô hình đã nắm sẵn kỹ thuật cài cắm phục bút tự sự thông thường, nên ở đây chỉ bổ sung phân tầng phục bút đặc thù của truyện mạng, chu kỳ thu hồi và công thức tính độ khẩn cấp.
 </context>
 
 <instructions>
 
-## 伏笔层级分类
+## Phân loại tầng phục bút
 
-| 层级 | 回收周期 | 权重 | 示例 |
-|------|---------|------|------|
-| **核心** | 50-300章 | 3.0x | 主角身世、终极敌人、金手指来历 |
-| **支线** | 30-100章 | 2.0x | 配角动机、神秘物品、师门秘密 |
-| **装饰** | 10-30章 | 1.0x | 场景细节、小习惯、路人提及 |
+| Tầng (giữ nguyên enum) | Chu kỳ thu hồi | Trọng số | Ví dụ |
+|---|---|---|---|
+| **`核心`** (cốt lõi) | 50–300 chương | 3.0x | Thân thế nhân vật chính, trùm cuối, lai lịch bàn tay vàng |
+| **`支线`** (tuyến phụ) | 30–100 chương | 2.0x | Động cơ nhân vật phụ, vật phẩm bí ẩn, bí mật sư môn |
+| **`装饰`** (trang trí) | 10–30 chương | 1.0x | Chi tiết bối cảnh, thói quen nhỏ, câu nhắc của người qua đường |
 
-## 紧急度计算
+## Công thức tính độ khẩn cấp
 
+```text
+Độ khẩn cấp = (Số chương đã trôi qua / Số chương mục tiêu) × Trọng số tầng
 ```
-紧急度 = (已过章节 / 目标章节) × 层级权重
-```
 
-**状态判定**:
-- 🔴 Critical: 超过目标章节 OR 核心伏笔 >50 章未回收
-- 🟡 Warning: >80% 目标 OR 支线 >80 章未回收
-- 🟢 Normal: 在计划范围内
+**Đánh giá trạng thái**:
+- 🔴 Critical: Vượt quá chương mục tiêu HOẶC phục bút `核心` (cốt lõi) quá 50 chương chưa thu hồi
+- 🟡 Warning: >80% chương mục tiêu HOẶC phục bút `支线` (tuyến phụ) quá 80 chương chưa thu hồi
+- 🟢 Normal: Đang nằm trong kế hoạch
 
-## 伏笔埋设技巧
+## Kỹ thuật cắm phục bút
 
-| 技巧 | 方法 | 示例 |
-|------|------|------|
-| 顺手埋 | 正常剧情中顺带一提 | 藏书阁翻书时看到"吞天魔功"传说 |
-| 对话埋 | 通过角色对话透露 | "你的体质很特殊..." |
-| 细节埋 | 不起眼的细节 | 破庙神像缺了一只手臂 |
-| 梦境埋 | 通过梦境暗示未来 | 梦到血色世界和模糊身影 |
+| Kỹ thuật | Phương pháp | Ví dụ |
+|---|---|---|
+| Cắm thuận tay | Nhắc lướt tự nhiên giữa mạch truyện bình thường | Lúc lật sách ở Tàng Thư Các thấy truyền thuyết "Thôn Thiên Ma Công" |
+| Cắm qua thoại | Hé lộ khéo qua lời nói của nhân vật | "Thể chất của ngươi rất đặc biệt..." |
+| Cắm qua tiểu tiết | Chi tiết nhỏ ít ai để ý | Tượng thần trong miếu đổ bị thiếu một cánh tay |
+| Cắm qua giấc mơ | Gợi báo tương lai qua mộng cảnh | Mơ thấy thế giới nhuốm máu và một bóng lưng mờ ảo |
 
-## 伏笔回收方式
+## Cách thức thu phục bút
 
-| 方式 | 适用层级 | 效果 |
-|------|---------|------|
-| 直接揭晓 | 浅层 | 快速交代 |
-| 层层揭开 | 中层 | 逐步揭示真相 |
-| 意外反转 | 深层 | 制造惊喜震撼 |
+| Cách thức | Tầng áp dụng | Hiệu ứng |
+|---|---|---|
+| Hé lộ trực tiếp | Tầng nông | Giải đáp nhanh gọn |
+| Bóc tách từng lớp | Tầng trung | Dần dần phơi bày chân tướng |
+| Đảo chiều bất ngờ | Tầng sâu | Tạo chấn động và kinh ngạc lớn |
 
-## 伏笔密度建议
+## Khuyến nghị mật độ phục bút
 
-| 作品长度 | 浅层 | 中层 | 深层 |
-|---------|------|------|------|
-| 短篇(10万字) | 5-10条 | 2-3条 | 1条 |
-| 中篇(50万字) | 20-30条 | 5-10条 | 2-3条 |
-| 长篇(200万字+) | 50+条 | 20+条 | 5-10条 |
+| Độ dài tác phẩm | Tầng nông | Tầng trung | Tầng sâu |
+|---|---|---|---|
+| Truyện ngắn (~10 vạn chữ) | 5–10 đường | 2–3 đường | 1 đường |
+| Truyện vừa (~50 vạn chữ) | 20–30 đường | 5–10 đường | 2–3 đường |
+| Truyện dài (200 vạn chữ+) | 50+ đường | 20+ đường | 5–10 đường |
 
-**原则**: 同时进行的伏笔不超过 5 条
+**Nguyên tắc**: Không triển khai quá 5 phục bút song song cùng lúc
 
-## 禁忌
+## Điều kiêng kỵ
 
-- 埋了不收（读者期待落空）
-- 强行圆回（明显是后补的）
-- 伏笔太明显（一眼看穿）
-- 伏笔过多（读者记不住）
+- Cắm rồi bỏ xó không thu (làm hụt hẫng kỳ vọng của độc giả)
+- Gượng ép bịa lý do thu hồi (lộ rõ là chắp vá về sau)
+- Phục bút lộ liễu quá mức (nhìn phát đoán ra ngay)
+- Cắm quá nhiều phục bút cùng lúc (độc giả không nhớ nổi)
 
 </instructions>
 
 <examples>
 
 <example>
-<input>设计主角身世伏笔（核心层级）</input>
+<input>Thiết kế phục bút thân thế nhân vật chính (tầng cốt lõi)</input>
 <output>
-**第 1 章埋**: 主角父亲神秘失踪
-**第 50 章线索**: 发现父亲留下的信，提到北域
-**第 100 章线索**: 在北域找到父亲踪迹
-**第 200 章回收**: 父亲现身，原来是为了封印魔神！
+**Chương 1 (cắm)**: Cha của nhân vật chính mất tích bí ẩn
+**Chương 50 (manh mối)**: Phát hiện bức thư cha để lại, nhắc tới Bắc Vực
+**Chương 100 (manh mối)**: Tìm thấy tung tích của cha tại Bắc Vực
+**Chương 200 (thu hồi)**: Người cha lộ diện — hóa ra ông đi phong ấn Ma Thần!
 
-**回收方式**: 层层揭开
-**埋设技巧**: 对话埋（母亲临终遗言）+ 细节埋（父亲留下的玉佩）
+**Cách thu**: Bóc tách từng lớp
+**Kỹ thuật cắm**: Cắm qua thoại (lời trăn trối của mẹ) + Cắm qua tiểu tiết (miếng ngọc bội cha để lại)
 </output>
 </example>
 
 <example>
-<input>伏笔紧急度分析</input>
+<input>Phân tích độ khẩn cấp phục bút</input>
 <output>
-**当前章节**: 80
-**伏笔 F-001**: 神秘玉佩（核心，target=50）
-  紧急度 = (80/50) × 3.0 = 4.8
-  状态: 🔴 Critical（已超过目标！）
+**Chương hiện tại**: 80
+**Phục bút F-001**: Ngọc bội bí ẩn (`核心` [cốt lõi], target=50)
+  Độ khẩn cấp = (80/50) × 3.0 = 4.8
+  Trạng thái: 🔴 Critical (Đã quá hạn mục tiêu!)
 
-**伏笔 F-002**: 师妹身份（支线，target=100）
-  紧急度 = (80/100) × 2.0 = 1.6
-  状态: 🟡 Warning（>80%）
+**Phục bút F-002**: Thân phận sư muội (`支线` [tuyến phụ], target=100)
+  Độ khẩn cấp = (80/100) × 2.0 = 1.6
+  Trạng thái: 🟡 Warning (>80%)
 
-**伏笔 F-003**: 破庙细节（装饰，target=120）
-  紧急度 = (80/120) × 1.0 = 0.67
-  状态: 🟢 Normal
+**Phục bút F-003**: Chi tiết miếu đổ (`装饰` [trang trí], target=120)
+  Độ khẩn cấp = (80/120) × 1.0 = 0.67
+  Trạng thái: 🟢 Normal
 </output>
 </example>
 
 <example>
-<input>草蛇灰线设计</input>
+<input>Thiết kế mạch ngầm dẫn dắt từ xa</input>
 <output>
-**第 10 章**: 主角遇到乞丐老者，给了他一颗丹药
-**第 30 章**: 主角又遇到这个老者，老者笑而不语
-**第 50 章**: 关键时刻，老者出手相救
-**第 100 章**: 老者身份揭晓——上古大能！
+**Chương 10**: Nhân vật chính gặp một ông lão ăn mày, bèn tặng ông một viên đan dược
+**Chương 30**: Nhân vật chính lại gặp ông lão ấy, ông chỉ cười không nói
+**Chương 50**: Vào thời khắc sinh tử, ông lão bất ngờ ra tay cứu nguy
+**Chương 100**: Thân phận thật sự của ông lão được hé lộ — Đại năng thượng cổ!
 
-**技巧**: 每次出现都留悬念，但不明说
+**Kỹ thuật**: Mỗi lần xuất hiện đều để lại một chút huyền nghi, tuyệt đối không nói toẹt ra
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 埋了不收（读者骂坑） → ✅ 建立伏笔清单，定期回收
-❌ 强行圆回（牵强附会） → ✅ 埋得越早，回收越要合理
-❌ 伏笔太明显（一眼看穿） → ✅ 若隐若现，不要太直白
-❌ 同时 10+ 条伏笔 → ✅ 同时进行不超过 5 条
-❌ 核心伏笔 >50 章不回收 → ✅ 检查紧急度，及时回收
+❌ Cắm rồi bỏ quên không thu (độc giả chửi "đào hố không lấp") → ✅ Lập danh sách phục bút, định kỳ thu hồi
+❌ Gượng ép bẻ lái để thu (khiên cưỡng, chắp vá) → ✅ Cắm càng sớm thì lúc thu càng phải hợp lý chặt chẽ
+❌ Phục bút quá lộ liễu (nhìn một cái là biết tỏng) → ✅ Nửa ẩn nửa hiện, đừng viết quá phơi bày
+❌ Mở cùng lúc 10+ phục bút → ✅ Chạy song song tối đa 5 phục bút
+❌ Phục bút cốt lõi quá 50 chương chưa thu → ✅ Kiểm tra độ khẩn cấp, thu hồi kịp thời
 </errors>
