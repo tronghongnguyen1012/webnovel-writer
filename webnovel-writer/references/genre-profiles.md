@@ -1,98 +1,98 @@
-# 题材配置档案 (Genre Profiles)
+# Hồ sơ cấu hình thể loại (Genre Profiles)
 
-> **状态：Fallback Only**
+> **Trạng thái: Fallback Only (Chỉ dùng dự phòng)**
 >
-> 高频题材的主判定、主调性、主禁忌已迁移到 Story Contracts / CSV route seed。
-> 本文件只在合同缺失、项目未升级或显式 fallback 时提供补充提示。
+> Các quy tắc phán định chính, tông truyện cốt lõi và vùng cấm chính của những thể loại phổ biến đã được chuyển sang Story Contracts / CSV route seed.
+> Tệp này chỉ cung cấp gợi ý bổ sung khi thiếu contract, dự án chưa nâng cấp hoặc gọi chế độ fallback tường minh.
 >
-> **定位**：本文档定义各题材的追读力配置参数，供 Step 1.5 / Context Agent / Checkers 读取。
+> **Vai trò**: Tài liệu này định nghĩa tham số cấu hình sức hút đọc tiếp cho từng thể loại, phục vụ Step 1.5 / Context Agent / Checkers đọc khi cần.
 >
-> **原则**：配置用于"调整权重和建议"，不做硬性裁决。
+> **Nguyên tắc**: Cấu hình dùng để "điều chỉnh trọng số và gợi ý", không dùng làm phán quyết cứng.
 >
-> **说明**：基于 xslca.cc 热门榜实证数据扩展，新增 history-travel / game-lit，并更新 shuangwen / xianxia / urban-power 关键参数。
+> **Ghi chú**: Mở rộng dựa trên dữ liệu thực chứng từ bảng xếp hạng thịnh hành `xslca.cc`, bổ sung `history-travel` / `game-lit` và cập nhật các tham số trọng yếu cho `shuangwen` / `xianxia` / `urban-power`.
 
 ---
 
-## 一、Profile 字段说明
+## I. Giải thích các trường Profile
 
-### 1.1 核心字段
+### 1.1 Trường cốt lõi
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `id` | string | 题材唯一标识（英文小写） |
-| `name` | string | 题材中文名 |
-| `description` | string | 一句话描述核心卖点 |
-| `tags` | string[] | 可叠加的题材标签（预留多标签扩展） |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `id` | `string` | Mã định danh duy nhất của thể loại (tiếng Anh viết thường) |
+| `name` | `string` | Tên thể loại hiển thị |
+| `description` | `string` | Mô tả ngắn gọn điểm bán cốt lõi trong một câu |
+| `tags` | `string[]` | Các thẻ thể loại có thể chồng lớp (dành cho mở rộng đa nhãn) |
 
-### 1.2 钩子配置 (hook_config)
+### 1.2 Cấu hình móc câu (`hook_config`)
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `preferred_types` | string[] | 偏好钩子类型（按优先级排序） |
-| `strength_baseline` | string | 默认钩子强度：strong/medium/weak |
-| `chapter_end_required` | boolean | 章末钩子偏好（true=强偏好，不是逐章硬性） |
-| `transition_allowance` | number | 过渡章豁免上限（连续多少章可降级） |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `preferred_types` | `string[]` | Các loại móc câu ưu tiên (xếp theo thứ tự ưu tiên) |
+| `strength_baseline` | `string` | Độ mạnh móc câu mặc định: `strong` / `medium` / `weak` |
+| `chapter_end_required` | `boolean` | Mức ưu tiên móc câu cuối chương (`true` = ưu tiên mạnh, không bắt buộc cứng từng chương) |
+| `transition_allowance` | `number` | Hạn mức chương chuyển tiếp được miễn giảm (tối đa bao nhiêu chương liên tiếp có thể hạ bậc) |
 
-### 1.3 爽点配置 (coolpoint_config)
+### 1.3 Cấu hình điểm sảng (`coolpoint_config`)
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `preferred_patterns` | string[] | 偏好爽点模式（按优先级排序） |
-| `density_per_chapter` | string | 每章爽点密度：high(2+)/medium(1)/low(0-1) |
-| `combo_interval` | number | combo爽点建议间隔（每N章参考1个） |
-| `milestone_interval` | number | 阶段性胜利建议间隔（每N章参考1个） |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `preferred_patterns` | `string[]` | Các mẫu điểm sảng ưu tiên (xếp theo thứ tự ưu tiên) |
+| `density_per_chapter` | `string` | Mật độ điểm sảng mỗi chương: `high` (2+) / `medium` (1) / `low` (0–1) |
+| `combo_interval` | `number` | Khoảng cách gợi ý cho điểm sảng tổ hợp (tham khảo 1 lần mỗi N chương) |
+| `milestone_interval` | `number` | Khoảng cách gợi ý cho chiến thắng cột mốc (tham khảo 1 lần mỗi N chương) |
 
-### 1.4 微兑现配置 (micropayoff_config)
+### 1.4 Cấu hình vi trả thưởng (`micropayoff_config`)
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `preferred_types` | string[] | 偏好微兑现类型 |
-| `min_per_chapter` | number | 每章建议微兑现下限 |
-| `transition_min` | number | 过渡章建议微兑现下限 |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `preferred_types` | `string[]` | Các loại vi trả thưởng ưu tiên |
+| `min_per_chapter` | `number` | Ngưỡng tối thiểu gợi ý mỗi chương thường |
+| `transition_min` | `number` | Ngưỡng tối thiểu gợi ý ở chương chuyển tiếp |
 
-### 1.5 节奏红线 (pacing_config)
+### 1.5 Đường đỏ nhịp truyện (`pacing_config`)
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `stagnation_threshold` | number | 节奏停滞阈值（连续N章无推进=HARD-003） |
-| `strand_quest_max` | number | Quest主线最大连续章数 |
-| `strand_fire_gap_max` | number | Fire感情线最大断档章数 |
-| `transition_max_consecutive` | number | 过渡章最大连续数 |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `stagnation_threshold` | `number` | Ngưỡng đình trệ nhịp truyện (N chương liên tiếp không tiến triển = `HARD-003`) |
+| `strand_quest_max` | `number` | Số chương tối đa chạy liên tiếp tuyến chính Quest |
+| `strand_fire_gap_max` | `number` | Số chương tối đa tuyến tình cảm Fire được phép vắng mặt |
+| `transition_max_consecutive` | `number` | Số chương chuyển tiếp liên tiếp tối đa |
 
-### 1.6 约束豁免 (override_config)
+### 1.6 Miễn trừ ràng buộc (`override_config`)
 
-| 字段 | 类型 | 说明 |
-|------|------|------|
-| `allowed_rationale_types` | string[] | 允许的Override理由类型 |
-| `debt_multiplier` | number | 债务倍率（>1表示该题材更严格） |
-| `payback_window_default` | number | 默认偿还窗口（章数） |
+| Trường | Kiểu | Mô tả |
+|---|---|---|
+| `allowed_rationale_types` | `string[]` | Các loại lý do Override được phép dùng |
+| `debt_multiplier` | `number` | Hệ số nợ sức hút đọc tiếp (`>1` nghĩa là thể loại này siết chặt hơn) |
+| `payback_window_default` | `number` | Cửa sổ hoàn trả mặc định (tính theo số chương) |
 
 ---
 
-## 二、内置题材 Profiles
+## II. Profiles thể loại tích hợp sẵn
 
-### 2.1 爽文/系统流 (shuangwen)
+### 2.1 爽文/系统流 (shuangwen) — Truyện sảng / Dòng hệ thống
 
 ```yaml
 id: shuangwen
-name: 爽文/系统流
-description: 金手指开挂，快节奏升级，打脸装逼一条龙
+name: Truyện sảng / Dòng hệ thống (爽文/系统流)
+description: Bàn tay vàng bá đạo, thăng cấp nhịp nhanh, combo tát mặt và ra vẻ liền mạch
 tags: [shuangwen]
 
 hook_config:
-  preferred_types: [渴望钩, 危机钩, 情绪钩]
+  preferred_types: [móc câu kỳ vọng, móc câu nguy cơ, móc câu cảm xúc]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [装逼打脸, 扮猪吃虎, 越级反杀, 迪化误解]
+  preferred_patterns: [ra vẻ tát mặt, giả heo ăn thịt hổ, vượt cấp phản sát, hiểu lầm kiểu Địch Hóa]
   density_per_chapter: high
   combo_interval: 5
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [能力兑现, 资源兑现, 认可兑现]
+  preferred_types: [trả thưởng năng lực, trả thưởng tài nguyên, trả thưởng công nhận]
   min_per_chapter: 2
   transition_min: 1
 
@@ -108,37 +108,37 @@ override_config:
   payback_window_default: 3
 ```
 
-**题材特点**：
-- 追求高密度爽点，读者期待快节奏
-- 章末优先保留明确期待（要突破了/要打脸了/要发财了）
-- 过渡章容忍度低，建议不连续超过 2 章
-- 数值反馈建议可视化（战力50→战力180，前后对比）
-- 金手指建议设置上限/消耗/冷却，避免无限使用
+**Đặc điểm thể loại**:
+- Theo đuổi mật độ điểm sảng cao, độc giả kỳ vọng nhịp truyện nhanh
+- Cuối chương ưu tiên giữ kỳ vọng rõ ràng (sắp đột phá / sắp tát mặt / sắp phát tài)
+- Mức chịu đựng chương chuyển tiếp thấp, nên hạn chế quá 2 chương liên tiếp
+- Nên trực quan hóa phản hồi chỉ số (ví dụ: chiến lực 50 → chiến lực 180, đối chiếu trước và sau)
+- Bàn tay vàng nên có trần giới hạn / tiêu hao / thời gian hồi chiêu để tránh lạm dụng vô hạn
 
 ---
 
-### 2.2 修仙/玄幻 (xianxia)
+### 2.2 修仙/玄幻 (xianxia) — Tu tiên / Huyền huyễn
 
 ```yaml
 id: xianxia
-name: 修仙/玄幻
-description: 逆天改命，残酷法则，机缘与争斗并存
+name: Tu tiên / Huyền huyễn (修仙/玄幻)
+description: Nghịch thiên cải mệnh, quy luật tàn khốc, cơ duyên song hành với tranh đấu
 tags: [xianxia]
 
 hook_config:
-  preferred_types: [危机钩, 渴望钩, 选择钩]
+  preferred_types: [móc câu nguy cơ, móc câu kỳ vọng, móc câu lựa chọn]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 3
 
 coolpoint_config:
-  preferred_patterns: [越级反杀, 扮猪吃虎, 身份掉马, 反派翻车]
+  preferred_patterns: [vượt cấp phản sát, giả heo ăn thịt hổ, lộ thân phận, phản diện lật xe]
   density_per_chapter: high
   combo_interval: 5
   milestone_interval: 15
 
 micropayoff_config:
-  preferred_types: [能力兑现, 资源兑现, 信息兑现]
+  preferred_types: [trả thưởng năng lực, trả thưởng tài nguyên, trả thưởng thông tin]
   min_per_chapter: 1
   transition_min: 1
 
@@ -154,36 +154,36 @@ override_config:
   payback_window_default: 5
 ```
 
-**题材特点**：
-- 需要世界观构建，允许更多铺垫章
-- 境界突破是核心期待，阶位制建议可视化（8-10级体系，前后对比数值）
-- 资源货币化体系（灵石/丹药/功法）是核心微兑现载体
-- 设定约束可作为合理Override理由
+**Đặc điểm thể loại**:
+- Cần xây dựng thế giới quan, cho phép nhiều chương dọn đường lót nền hơn
+- Đột phá cảnh giới là kỳ vọng cốt lõi, nên phân tầng cấp bậc trực quan (hệ thống 8–10 bậc, đối chiếu chỉ số trước và sau)
+- Hệ thống tài nguyên tiền tệ hóa (linh thạch / đan dược / công pháp) là vật dẫn vi trả thưởng cốt lõi
+- Ràng buộc thiết lập thế giới có thể dùng làm lý do Override hợp lệ
 
 ---
 
-### 2.3 言情/甜宠 (romance)
+### 2.3 言情/甜宠 (romance) — Ngôn tình / Ngọt sủng
 
 ```yaml
 id: romance
-name: 言情/甜宠
-description: 情感互动，关系推进，心动与虐心交织
+name: Ngôn tình / Ngọt sủng (言情/甜宠)
+description: Tương tác cảm xúc, đẩy tiến độ quan hệ, rung động đan xen day dứt
 tags: [romance]
 
 hook_config:
-  preferred_types: [情绪钩, 渴望钩, 选择钩]
+  preferred_types: [móc câu cảm xúc, móc câu kỳ vọng, móc câu lựa chọn]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [甜蜜超预期, 身份掉马, 迪化误解]
+  preferred_patterns: [ngọt ngào vượt kỳ vọng, lộ thân phận, hiểu lầm kiểu Địch Hóa]
   density_per_chapter: medium
   combo_interval: 6
   milestone_interval: 12
 
 micropayoff_config:
-  preferred_types: [关系兑现, 情绪兑现, 认可兑现]
+  preferred_types: [trả thưởng quan hệ, trả thưởng cảm xúc, trả thưởng công nhận]
   min_per_chapter: 1
   transition_min: 1
 
@@ -199,35 +199,35 @@ override_config:
   payback_window_default: 4
 ```
 
-**题材特点**：
-- 感情线是绝对核心，断档容忍度极低
-- 情绪钩是王牌（心疼/心动/吃醋）
-- 关系进展是最重要的微兑现
+**Đặc điểm thể loại**:
+- Tuyến tình cảm là cốt lõi tuyệt đối, mức chịu đựng khi đứt mạch cực kỳ thấp
+- Móc câu cảm xúc là át chủ bài (xót xa / rung động / ghen tuông)
+- Tiến triển quan hệ là dạng vi trả thưởng quan trọng nhất
 
 ---
 
-### 2.4 悬疑/推理 (mystery)
+### 2.4 悬疑/推理 (mystery) — Huyền nghi / Suy luận
 
 ```yaml
 id: mystery
-name: 悬疑/推理
-description: 谜题驱动，逻辑推演，真相一步步揭示
+name: Huyền nghi / Suy luận (悬疑/推理)
+description: Dẫn dắt bằng câu đố, suy luận logic, từng bước lật mở sự thật
 tags: [mystery]
 
 hook_config:
-  preferred_types: [悬念钩, 危机钩, 选择钩]
+  preferred_types: [móc câu huyền nghi, móc câu nguy cơ, móc câu lựa chọn]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [反派翻车, 身份掉马]
+  preferred_patterns: [phản diện lật xe, lộ thân phận]
   density_per_chapter: low
   combo_interval: 10
   milestone_interval: 20
 
 micropayoff_config:
-  preferred_types: [信息兑现, 线索兑现]
+  preferred_types: [trả thưởng thông tin, trả thưởng manh mối]
   min_per_chapter: 1
   transition_min: 1
 
@@ -243,35 +243,35 @@ override_config:
   payback_window_default: 5
 ```
 
-**题材特点**：
-- 逻辑完整性优先于爽点密度
-- 信息兑现是核心微兑现（建议保持持续线索推进）
-- LOGIC_INTEGRITY可作为降级钩子强度的合理理由
+**Đặc điểm thể loại**:
+- Tính trọn vẹn về mặt logic được ưu tiên cao hơn mật độ điểm sảng
+- Trả thưởng thông tin là vi trả thưởng cốt lõi (nên duy trì tiến độ manh mối liên tục)
+- `LOGIC_INTEGRITY` là lý do hợp lệ để hạ độ mạnh móc câu khi cần giữ chặt suy luận
 
 ---
 
-### 2.5 规则怪谈 (rules-mystery)
+### 2.5 规则怪谈 (rules-mystery) — Quy tắc quái đàm
 
 ```yaml
 id: rules-mystery
-name: 规则怪谈
-description: 诡异规则，生存推理，反杀怪谈
+name: Quy tắc quái đàm (规则怪谈)
+description: Quy tắc quái dị, suy luận sinh tồn, lật kèo phản sát quái đàm
 tags: [rules-mystery, horror]
 
 hook_config:
-  preferred_types: [危机钩, 悬念钩, 选择钩]
+  preferred_types: [móc câu nguy cơ, móc câu huyền nghi, móc câu lựa chọn]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 1
 
 coolpoint_config:
-  preferred_patterns: [越级反杀, 反派翻车]
+  preferred_patterns: [vượt cấp phản sát, phản diện lật xe]
   density_per_chapter: medium
   combo_interval: 5
   milestone_interval: 8
 
 micropayoff_config:
-  preferred_types: [信息兑现, 线索兑现, 能力兑现]
+  preferred_types: [trả thưởng thông tin, trả thưởng manh mối, trả thưởng năng lực]
   min_per_chapter: 1
   transition_min: 1
 
@@ -287,35 +287,35 @@ override_config:
   payback_window_default: 2
 ```
 
-**题材特点**：
-- 紧张氛围要求高钩子强度
-- 过渡章容忍度极低（1章）
-- 规则约束是合理Override理由
+**Đặc điểm thể loại**:
+- Bầu không khí căng thẳng đòi hỏi độ mạnh móc câu cao
+- Mức chịu đựng chương chuyển tiếp cực thấp (tối đa 1 chương)
+- Ràng buộc quy tắc là lý do Override hợp lệ
 
 ---
 
-### 2.6 都市异能 (urban-power)
+### 2.6 都市异能 (urban-power) — Đô thị dị năng
 
 ```yaml
 id: urban-power
-name: 都市异能
-description: 现代背景，隐藏超能，低调装逼，产业链博弈
+name: Đô thị dị năng (都市异能)
+description: Bối cảnh hiện đại, che giấu siêu năng lực, kín tiếng ra vẻ, đấu trí chuỗi ngành nghề
 tags: [urban, power, industry]
 
 hook_config:
-  preferred_types: [危机钩, 渴望钩, 情绪钩]
+  preferred_types: [móc câu nguy cơ, móc câu kỳ vọng, móc câu cảm xúc]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [扮猪吃虎, 装逼打脸, 身份掉马, 迪化误解]
+  preferred_patterns: [giả heo ăn thịt hổ, ra vẻ tát mặt, lộ thân phận, hiểu lầm kiểu Địch Hóa]
   density_per_chapter: high
   combo_interval: 3
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [认可兑现, 能力兑现, 关系兑现]
+  preferred_types: [trả thưởng công nhận, trả thưởng năng lực, trả thưởng quan hệ]
   min_per_chapter: 2
   transition_min: 1
 
@@ -331,37 +331,37 @@ override_config:
   payback_window_default: 3
 ```
 
-**题材特点**：
-- 装逼打脸系列是核心爽点
-- 现代背景要求身份隐藏→掉马的节奏控制
-- 社会地位变化是重要微兑现
-- 娱乐圈/产业链背景热门，感情线权重高（断档容忍度降至8章）
-- 3章一峰节奏：第1章困境，第2章能力初展，第3章小胜+新阻力
+**Đặc điểm thể loại**:
+- Chuỗi tình tiết ra vẻ tát mặt là điểm sảng cốt lõi
+- Bối cảnh hiện đại đòi hỏi kiểm soát tốt nhịp giấu thân phận → lộ thân phận (rớt mã)
+- Biến chuyển địa vị xã hội là dạng vi trả thưởng quan trọng
+- Bối cảnh giới giải trí / chuỗi ngành nghề rất thịnh hành, trọng số tuyến tình cảm cao (mức chịu đựng đứt mạch giảm xuống còn 8 chương)
+- Nhịp 3 chương một đỉnh: Chương 1 lâm vào thế bí, Chương 2 hé lộ năng lực, Chương 3 thắng nhỏ + xuất hiện lực cản mới
 
 ---
 
-### 2.7 知乎短篇 (zhihu-short)
+### 2.7 知乎短篇 (zhihu-short) — Truyện ngắn kiểu Zhihu
 
 ```yaml
 id: zhihu-short
-name: 知乎短篇
-description: 短平快，强反转，情绪冲击
+name: Truyện ngắn kiểu Zhihu (知乎短篇)
+description: Ngắn gọn tốc độ cao, đảo chiều gắt, đánh thẳng vào cảm xúc
 tags: [short, zhihu]
 
 hook_config:
-  preferred_types: [情绪钩, 悬念钩, 选择钩]
+  preferred_types: [móc câu cảm xúc, móc câu huyền nghi, móc câu lựa chọn]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 0
 
 coolpoint_config:
-  preferred_patterns: [反派翻车, 身份掉马, 甜蜜超预期]
+  preferred_patterns: [phản diện lật xe, lộ thân phận, ngọt ngào vượt kỳ vọng]
   density_per_chapter: high
   combo_interval: 2
   milestone_interval: 3
 
 micropayoff_config:
-  preferred_types: [情绪兑现, 信息兑现, 关系兑现]
+  preferred_types: [trả thưởng cảm xúc, trả thưởng thông tin, trả thưởng quan hệ]
   min_per_chapter: 2
   transition_min: 2
 
@@ -377,35 +377,35 @@ override_config:
   payback_window_default: 1
 ```
 
-**题材特点**：
-- 过渡章窗口极窄，建议每章至少有一项可感知收获
-- 极高钩子强度要求
-- 债务倍率最高（短篇应避免长期欠债）
+**Đặc điểm thể loại**:
+- Cửa sổ cho chương chuyển tiếp cực hẹp, mỗi chương nên có ít nhất một thu hoạch cảm nhận được rõ rệt
+- Đòi hỏi độ mạnh móc câu rất cao
+- Hệ số nợ cao nhất (truyện ngắn cần tránh treo nợ kéo dài)
 
 ---
 
-### 2.8 替身文/虐文 (substitute)
+### 2.8 替身文/虐文 (substitute) — Truyện thế thân / Ngược văn
 
 ```yaml
 id: substitute
-name: 替身文/虐文
-description: 情感纠葛，误解与反转，追妻火葬场
+name: Truyện thế thân / Ngược văn (替身文/虐文)
+description: Vướng mắc tình cảm, hiểu lầm và đảo chiều, truy thê hỏa táng tràng
 tags: [substitute, angst]
 
 hook_config:
-  preferred_types: [情绪钩, 选择钩, 悬念钩]
+  preferred_types: [móc câu cảm xúc, móc câu lựa chọn, móc câu huyền nghi]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [身份掉马, 反派翻车, 甜蜜超预期]
+  preferred_patterns: [lộ thân phận, phản diện lật xe, ngọt ngào vượt kỳ vọng]
   density_per_chapter: medium
   combo_interval: 5
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [情绪兑现, 关系兑现, 认可兑现]
+  preferred_types: [trả thưởng cảm xúc, trả thưởng quan hệ, trả thưởng công nhận]
   min_per_chapter: 1
   transition_min: 1
 
@@ -421,35 +421,35 @@ override_config:
   payback_window_default: 4
 ```
 
-**题材特点**：
-- 情绪钩是绝对核心（虐心→心疼→期待）
-- 身份掉马是王牌爽点
-- 感情线断档容忍度极低
+**Đặc điểm thể loại**:
+- Móc câu cảm xúc là cốt lõi tuyệt đối (ngược tâm → xót xa → kỳ vọng)
+- Lộ thân phận (rớt mã) là điểm sảng át chủ bài
+- Mức chịu đựng đứt mạch tuyến tình cảm cực kỳ thấp
 
 ---
 
-### 2.9 电竞 (esports)
+### 2.9 电竞 (esports) — Thể thao điện tử (eSports)
 
 ```yaml
 id: esports
-name: 电竞
-description: 赛场博弈，团队磨合，逆风翻盘与冠军追逐
+name: Thể thao điện tử (电竞)
+description: Đấu trí trên sàn thi đấu, ăn ý đồng đội, lật kèo thế thua và chinh phục chức vô địch
 tags: [esports, competition]
 
 hook_config:
-  preferred_types: [危机钩, 选择钩, 渴望钩]
+  preferred_types: [móc câu nguy cơ, móc câu lựa chọn, móc câu kỳ vọng]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 1
 
 coolpoint_config:
-  preferred_patterns: [越级反杀, 反派翻车, 迪化误解]
+  preferred_patterns: [vượt cấp phản sát, phản diện lật xe, hiểu lầm kiểu Địch Hóa]
   density_per_chapter: high
   combo_interval: 4
   milestone_interval: 8
 
 micropayoff_config:
-  preferred_types: [信息兑现, 认可兑现, 关系兑现]
+  preferred_types: [trả thưởng thông tin, trả thưởng công nhận, trả thưởng quan hệ]
   min_per_chapter: 2
   transition_min: 1
 
@@ -465,35 +465,35 @@ override_config:
   payback_window_default: 2
 ```
 
-**题材特点**：
-- 比赛章节建议有可追踪的胜负目标与决策节点
-- 逆风局/翻盘局是核心爽点来源
-- 过渡章容忍度低，需保持实时反馈感（比分/舆论/状态）
+**Đặc điểm thể loại**:
+- Các chương thi đấu nên có mục tiêu thắng/thua và nút quyết định chiến thuật theo dõi được rõ ràng
+- Ván lội ngược dòng / thế thua lật kèo là nguồn điểm sảng cốt lõi
+- Mức chịu đựng chương chuyển tiếp thấp, cần duy trì cảm giác phản hồi thời gian thực (tỷ số / dư luận / trạng thái tuyển thủ)
 
 ---
 
-### 2.10 直播文 (livestream)
+### 2.10 直播文 (livestream) — Truyện livestream
 
 ```yaml
 id: livestream
-name: 直播文
-description: 平台流量博弈，实时反馈驱动，舆论与商业双线并进
+name: Truyện livestream (直播文)
+description: Đấu trí lưu lượng nền tảng, dẫn dắt bằng phản hồi tức thời, song hành hai tuyến dư luận và thương mại
 tags: [livestream, urban]
 
 hook_config:
-  preferred_types: [危机钩, 情绪钩, 选择钩]
+  preferred_types: [móc câu nguy cơ, móc câu cảm xúc, móc câu lựa chọn]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 1
 
 coolpoint_config:
-  preferred_patterns: [装逼打脸, 反派翻车, 身份掉马]
+  preferred_patterns: [ra vẻ tát mặt, phản diện lật xe, lộ thân phận]
   density_per_chapter: high
   combo_interval: 3
   milestone_interval: 6
 
 micropayoff_config:
-  preferred_types: [认可兑现, 资源兑现, 信息兑现]
+  preferred_types: [trả thưởng công nhận, trả thưởng tài nguyên, trả thưởng thông tin]
   min_per_chapter: 2
   transition_min: 1
 
@@ -509,35 +509,35 @@ override_config:
   payback_window_default: 2
 ```
 
-**题材特点**：
-- 优先形成“外部反馈→主角反应→结果变化”闭环
-- 舆论反转与商业博弈需依赖证据链，不靠口号
-- 数据变化（在线/榜单/转化）可作为高频微兑现
+**Đặc điểm thể loại**:
+- Ưu tiên tạo vòng khép kín "phản hồi bên ngoài → phản ứng của nhân vật chính → biến động kết quả"
+- Đảo chiều dư luận và đấu trí thương mại cần bám chuỗi bằng chứng cụ thể, không chỉ hô khẩu hiệu
+- Biến động số liệu (lượt xem trực tiếp / bảng xếp hạng / tỷ lệ chuyển đổi) có thể làm vi trả thưởng tần suất cao
 
 ---
 
-### 2.11 克苏鲁 (cosmic-horror)
+### 2.11 克苏鲁 (cosmic-horror) — Cthulhu (Kỳ bí cổ thần)
 
 ```yaml
 id: cosmic-horror
-name: 克苏鲁
-description: 规则污染与理性崩塌并行，真相越近代价越高
+name: Cthulhu / Kỳ bí cổ thần (克苏鲁)
+description: Ô nhiễm quy tắc song hành cùng sụp đổ lý trí, càng tiến gần sự thật cái giá càng đắt
 tags: [horror, mystery, cosmic]
 
 hook_config:
-  preferred_types: [悬念钩, 危机钩, 选择钩]
+  preferred_types: [móc câu huyền nghi, móc câu nguy cơ, móc câu lựa chọn]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 1
 
 coolpoint_config:
-  preferred_patterns: [反派翻车, 迪化误解, 越级反杀]
+  preferred_patterns: [phản diện lật xe, hiểu lầm kiểu Địch Hóa, vượt cấp phản sát]
   density_per_chapter: medium
   combo_interval: 6
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [线索兑现, 信息兑现, 情绪兑现]
+  preferred_types: [trả thưởng manh mối, trả thưởng thông tin, trả thưởng cảm xúc]
   min_per_chapter: 1
   transition_min: 1
 
@@ -553,33 +553,35 @@ override_config:
   payback_window_default: 2
 ```
 
-**题材特点**：
-- 恐怖感来自规则和代价，而非纯氛围堆叠
-- 每次推进真相都应绑定明确损失（理智/关系/资源）
-- 高强度钩子优先“未闭合规则问题”而非单纯惊吓
+**Đặc điểm thể loại**:
+- Cảm giác kinh dị phải đến từ quy tắc và cái giá phải trả, không chỉ chồng chất không khí rùng rợn suông
+- Mỗi bước tiến gần sự thật đều nên gắn với tổn thất rõ ràng (lý trí / quan hệ / tài nguyên)
+- Móc câu cường độ cao ưu tiên "câu hỏi quy tắc chưa khép kín" thay vì chỉ hù dọa đơn thuần
 
-### 2.12 历史穿越 (history-travel)
+---
+
+### 2.12 历史穿越 (history-travel) — Xuyên không lịch sử
 
 ```yaml
 id: history-travel
-name: 历史穿越
-description: 现代灵魂穿越古代，知识优势改变历史，种田发家逆袭
+name: Xuyên không lịch sử (历史穿越)
+description: Linh hồn hiện đại xuyên về cổ đại, dùng lợi thế tri thức thay đổi lịch sử, làm giàu kiến thiết và nghịch tập
 tags: [history, travel, knowledge]
 
 hook_config:
-  preferred_types: [选择钩, 危机钩, 渴望钩]
+  preferred_types: [móc câu lựa chọn, móc câu nguy cơ, móc câu kỳ vọng]
   strength_baseline: medium
   chapter_end_required: true
   transition_allowance: 2
 
 coolpoint_config:
-  preferred_patterns: [打脸权威, 扮猪吃虎, 反派翻车, 身份掉马]
+  preferred_patterns: [phản bác quyền uy, giả heo ăn thịt hổ, phản diện lật xe, lộ thân phận]
   density_per_chapter: medium
   combo_interval: 3
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [信息兑现, 资源兑现, 认可兑现]
+  preferred_types: [trả thưởng thông tin, trả thưởng tài nguyên, trả thưởng công nhận]
   min_per_chapter: 1
   transition_min: 1
 
@@ -595,37 +597,37 @@ override_config:
   payback_window_default: 4
 ```
 
-**题材特点**：
-- 知识优势 > 武力优势，推导过程要展示（不能只说答案）
-- 3章一峰节奏：第1章困境/穿越，第2章知识初展，第3章小胜+新阻力
-- 反派有合理动机（利益冲突），权威人物不轻易被说服（需多次证明）
-- 历史有惯性，改变一件事会引发连锁反应（非线性结果）
-- 女性主角占比上升，种田/发家/行业改革标签热门
+**Đặc điểm thể loại**:
+- Lợi thế tri thức > lợi thế vũ lực; quá trình suy luận và chế tạo phải được thể hiện rõ ràng (không chỉ đưa đáp án)
+- Nhịp 3 chương một đỉnh: Chương 1 lâm cảnh ngặt nghèo / mới xuyên không, Chương 2 bước đầu trổ tài tri thức, Chương 3 thắng nhỏ + xuất hiện lực cản mới
+- Phản diện có động cơ hợp lý (xung đột lợi ích), nhân vật có quyền uy không dễ bị thuyết phục ngay (cần chứng minh nhiều lần)
+- Lịch sử có quán tính riêng; thay đổi một sự kiện sẽ kéo theo phản ứng dây chuyền (kết quả phi tuyến tính)
+- Tỷ lệ nhân vật chính nữ đang tăng, các nhãn điền văn / làm giàu / cải cách ngành nghề rất được ưa chuộng
 
 ---
 
-### 2.13 游戏文 (game-lit)
+### 2.13 游戏文 (game-lit) — Truyện trò chơi
 
 ```yaml
 id: game-lit
-name: 游戏文
-description: 游戏化世界观，系统金手指驱动，数值反馈爽感，极致反差起点
+name: Truyện trò chơi (游戏文)
+description: Thế giới quan game hóa, dẫn dắt bằng bàn tay vàng hệ thống, phản hồi chỉ số sảng khoái, khởi đầu tương phản cực mạnh
 tags: [game, system, apocalypse]
 
 hook_config:
-  preferred_types: [危机钩, 渴望钩, 选择钩]
+  preferred_types: [móc câu nguy cơ, móc câu kỳ vọng, móc câu lựa chọn]
   strength_baseline: strong
   chapter_end_required: true
   transition_allowance: 0
 
 coolpoint_config:
-  preferred_patterns: [越级反杀, 装逼打脸, 扮猪吃虎, 反派翻车]
+  preferred_patterns: [vượt cấp phản sát, ra vẻ tát mặt, giả heo ăn thịt hổ, phản diện lật xe]
   density_per_chapter: high
   combo_interval: 3
   milestone_interval: 10
 
 micropayoff_config:
-  preferred_types: [能力兑现, 资源兑现, 认可兑现]
+  preferred_types: [trả thưởng năng lực, trả thưởng tài nguyên, trả thưởng công nhận]
   min_per_chapter: 2
   transition_min: 1
 
@@ -641,34 +643,34 @@ override_config:
   payback_window_default: 2
 ```
 
-**题材特点**：
-- 早期章节建议尽快亮出金手指（通常前 1-2 章）
-- 数值反馈建议可视化（战力50→战力180，前后对比）
-- 金手指建议设置上限/消耗/冷却，避免无限使用
-- 过渡章窗口很窄，建议保持“爽点或数值推进”至少一项
-- IP融合（LOL/宝可梦等）是差异化标签，末日生存系兴起
-- 前期（建议前 3 章）应出现明确对手（环境/规则/具体反派任选其一）
+**Đặc điểm thể loại**:
+- Các chương đầu nên sớm bộc lộ bàn tay vàng (thường trong 1–2 chương đầu)
+- Nên trực quan hóa phản hồi chỉ số (chiến lực 50 → chiến lực 180, đối chiếu trước và sau)
+- Bàn tay vàng nên có trần giới hạn / tiêu hao / hồi chiêu để tránh lạm dụng vô hạn
+- Cửa sổ cho chương chuyển tiếp rất hẹp, mỗi chương nên giữ ít nhất một trong hai yếu tố: điểm sảng hoặc tăng tiến chỉ số
+- Kết hợp IP (LMHT / Pokémon...) là nhãn tạo khác biệt tốt; dòng sinh tồn tận thế đang nổi bật
+- Giai đoạn đầu (nên trong 3 chương đầu) cần xuất hiện đối thủ rõ ràng (môi trường / quy tắc / hoặc phản diện cụ thể)
 
 ---
 
-## 三、Profile 加载机制
+## III. Cơ chế nạp Profile
 
-### 3.1 加载时机
+### 3.1 Thời điểm nạp
 
-1. **Step 1.5**：根据 `state.json → project.genre` 加载对应profile
-2. **Context Agent**：将profile相关字段注入创作任务书
-3. **Checkers**：根据profile调整检测阈值和建议权重
+1. **Step 1.5**: Đọc `state.json → project.genre` để nạp profile tương ứng.
+2. **Context Agent**: Đưa các trường liên quan của profile vào phiếu nhiệm vụ viết chương.
+3. **Checkers**: Điều chỉnh ngưỡng kiểm tra và trọng số gợi ý theo profile.
 
-### 3.2 多标签支持（预留）
+### 3.2 Hỗ trợ đa nhãn (dự phòng tương lai)
 
-当前为单标签模式。未来支持多标签时：
-- 使用 `tags` 字段叠加
-- 冲突字段取更严格的值
-- 例：`[romance, mystery]` → 感情线断档取 min(5, 20) = 5
+Hiện tại hệ thống chạy ở chế độ đơn nhãn. Khi hỗ trợ đa nhãn về sau:
+- Chồng lớp thông qua trường `tags`.
+- Khi hai trường xung đột, lấy giá trị khắt khe hơn.
+- Ví dụ: `[romance, mystery]` → giới hạn đứt mạch tuyến tình cảm lấy `min(5, 20) = 5`.
 
-### 3.3 自定义Profile
+### 3.3 Tùy chỉnh Profile riêng
 
-用户可在 `state.json` 中覆盖默认值：
+Người dùng có thể ghi đè giá trị mặc định trong `state.json`:
 
 ```json
 {
@@ -685,12 +687,12 @@ override_config:
 
 ---
 
-## 四、与 Taxonomy 的关系
+## IV. Quan hệ với Taxonomy
 
-| Taxonomy 定义 | Profile 配置 |
-|--------------|-------------|
-| 钩子类型清单 | 哪些类型偏好 |
-| 爽点模式清单 | 哪些模式偏好 |
-| 微兑现类型清单 | 哪些类型偏好 |
-| Hard/Soft 标准 | 阈值调整 |
-| Override 理由类型 | 哪些理由允许 |
+| Định nghĩa trong Taxonomy | Cấu hình trong Profile |
+|---|---|
+| Danh sách các loại móc câu | Ưu tiên loại nào |
+| Danh sách mẫu điểm sảng | Ưu tiên mẫu nào |
+| Danh sách loại vi trả thưởng | Ưu tiên loại nào |
+| Tiêu chuẩn Hard / Soft | Điều chỉnh ngưỡng cụ thể |
+| Danh sách loại lý do Override | Cho phép dùng lý do nào |
