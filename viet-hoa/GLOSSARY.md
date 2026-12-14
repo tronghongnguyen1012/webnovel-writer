@@ -44,8 +44,8 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 | 历史 | lịch sử | Thể loại chuẩn lịch sử cổ đại, giá không, quân sự điệp chiến (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
 | 悬疑 | huyền nghi | Thể loại chuẩn trinh thám, linh dị, suy luận, kinh dị (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
 | 游戏 | trò chơi | Thể loại chuẩn thế giới game, thể thao điện tử (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
-| 古言 | ngôn tình cổ đại (cổ ngôn) ⚠️ Phân vân | Thể loại chuẩn ngôn tình bối cảnh cổ đại, cung đấu/trạch đấu (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
-| 现言 | ngôn tình hiện đại (hiện ngôn) ⚠️ Phân vân | Thể loại chuẩn ngôn tình bối cảnh hiện đại (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
+| 古言 | ngôn tình cổ đại (cổ ngôn) | Thể loại chuẩn ngôn tình bối cảnh cổ đại, cung đấu/trạch đấu (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
+| 现言 | ngôn tình hiện đại (hiện ngôn) | Thể loại chuẩn ngôn tình bối cảnh hiện đại (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
 | 幻言 | huyễn ngôn | Thể loại chuẩn ngôn tình kết hợp tiên hiệp/huyền huyễn (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
 | 年代 | niên đại | Thể loại chuẩn đời sống/tình cảm cận đại Trung Quốc, dân quốc (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
 | 种田 | điền văn | Thể loại chuẩn làm ruộng, kinh doanh, xây dựng cơ sở chậm rãi (`genre-canonical.md`) | Có (Nhóm 1 & 3: canonical genre trong `GENRE_CANONICAL`, CSV `适用题材`/`题材`) |
@@ -58,20 +58,20 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 | 跨频 | xuyên kênh | Thể loại dùng chung cho cả nam tần và nữ tần (`genre-canonical.md`) | Không |
 | 套路 | môtíp (sáo lộ) | Mô hình/khuôn mẫu kể chuyện quen thuộc (`genre-canonical.md`, `桥段套路.csv`) | Có (Nhóm 3: xuất hiện ở tên bảng `桥段套路.csv`) |
 | 反套路 | phá sáo lộ | Quy tắc đi ngược môtíp cũ để tạo điểm khác biệt (`creativity-constraints.md`) | Không |
-| 爽文 | truyện sảng ⚠️ Phân vân | Dòng truyện ưu tiên nhịp nhanh và cảm giác sảng khoái liên tục (`cool-points-guide.md`) | Không |
+| 爽文 | truyện sảng | Dòng truyện ưu tiên nhịp nhanh và cảm giác sảng khoái liên tục (`cool-points-guide.md`) | Không |
 | 规则怪谈 | quy tắc quái đàm | Tuyến truyện sinh tồn giải mã bộ quy tắc dị thường (`templates/genres/规则怪谈.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `规则怪谈.md`, tests) |
 | 克苏鲁 | Cthulhu (Kỳ bí cổ thần) | Tuyến truyện kinh dị vũ trụ và ô nhiễm nhận thức (`templates/genres/克苏鲁.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `克苏鲁.md`, `test_context_manager.py`) |
 | 无限流 | dòng vô hạn | Tuyến truyện luân chuyển qua nhiều phó bản sinh tồn (`templates/genres/无限流.md`) | Có (Nhóm 1 & 3: `genre-index.csv`, `无限流.md`) |
-| 系统流 | dòng hệ thống ⚠️ Phân vân | Môtíp bàn tay vàng dạng bảng/nhiệm vụ hệ thống (`templates/genres/系统流.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `系统流.md`) |
+| 系统流 | dòng hệ thống | Môtíp bàn tay vàng dạng bảng/nhiệm vụ hệ thống (`templates/genres/系统流.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `系统流.md`) |
 | 高武 | cao võ | Thể loại võ đạo siêu phàm bối cảnh đô thị/cận tương lai (`templates/genres/高武.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `高武.md`) |
 | 西幻 | tây huyễn | Huyền huyễn phương Tây: kỵ sĩ, ma pháp, chủng tộc (`templates/genres/西幻.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `西幻.md`) |
 | 末世 | mạt thế | Thế giới hậu tận thế, sinh tồn khan hiếm tài nguyên (`templates/genres/末世.md`) | Có (Nhóm 1 & 3: `genre-index.csv`, `末世.md`) |
 | 宫斗宅斗 | cung đấu trạch đấu | Đấu trí chốn hậu cung hoặc nội trạch đại gia tộc (`templates/genres/宫斗宅斗.md`) | Có (Nhóm 1 & 3: `genre-index.csv`, `宫斗宅斗.md`) |
-| 青春甜宠 | ngọt sủng thanh xuân ⚠️ Phân vân | Ngôn tình học đường, ngọt ngào, ít ngược (`templates/genres/青春甜宠.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `青春甜宠.md`) |
+| 青春甜宠 | ngọt sủng thanh xuân | Ngôn tình học đường, ngọt ngào, ít ngược (`templates/genres/青春甜宠.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `青春甜宠.md`) |
 | 豪门总裁 | hào môn tổng tài | Ngôn tình giới thượng lưu, tài phiệt, chênh lệch giai tầng (`templates/genres/豪门总裁.md`) | Có (Nhóm 1 & 3: `genre-index.csv`, `豪门总裁.md`) |
-| 狗血言情 | ngôn tình cẩu huyết ⚠️ Phân vân | Ngôn tình giàu kịch tính, hiểu lầm, xung đột cảm xúc mạnh (`templates/genres/狗血言情.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `狗血言情.md`) |
-| 替身文 | truyện thế thân ⚠️ Phân vân | Ngôn tình xoay quanh nhân vật làm kẻ thay thế (`templates/genres/替身文.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `替身文.md`) |
-| 追妻火葬场 | truy thê hỏa táng tràng ⚠️ Phân vân | Môtíp nam chính hối hận muộn màng tìm cách chuộc lỗi đuổi theo nữ chính (`题材与调性推理.csv`) | Có (Nhóm 3 & 4: `题材与调性推理.csv`, từ khóa test trong `test_reference_search.py:376`) |
+| 狗血言情 | ngôn tình cẩu huyết | Ngôn tình giàu kịch tính, hiểu lầm, xung đột cảm xúc mạnh (`templates/genres/狗血言情.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `狗血言情.md`) |
+| 替身文 | truyện thế thân | Ngôn tình xoay quanh nhân vật làm kẻ thay thế (`templates/genres/替身文.md`) | Có (Nhóm 1 & 3: `genre_aliases.py`, `genre-index.csv`, `替身文.md`) |
+| 追妻火葬场 | truy thê hỏa táng tràng | Môtíp nam chính hối hận muộn màng tìm cách chuộc lỗi đuổi theo nữ chính (`题材与调性推理.csv`) | Có (Nhóm 3 & 4: `题材与调性推理.csv`, từ khóa test trong `test_reference_search.py:376`) |
 | 战神赘婿 | chiến thần ở rể | Môtíp ẩn thân làm rể nhà vợ rồi lật mặt xưng bá (`genre-index.csv`) | Có (Nhóm 3 & 4: `genre-index.csv`, `test_reference_search.py:310`) |
 | 都市异能 | đô thị dị năng | Bối cảnh đô thị hiện đại có siêu năng lực (`templates/genres/都市异能.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `test_context_manager.py:288`) |
 | 都市日常 | đô thị đời thường | Bối cảnh đô thị nhẹ nhàng, sinh hoạt thường nhật (`templates/genres/都市日常.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `test_reference_search.py:309`) |
@@ -79,7 +79,7 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 | 电竞 | thể thao điện tử (eSports) | Đề tài thi đấu game chuyên nghiệp (`templates/genres/电竞.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `test_context_manager.py:721`) |
 | 知乎短篇 | truyện ngắn kiểu Zhihu | Định dạng đoản thiên nhịp nhanh, đảo chiều gắt (`templates/genres/知乎短篇.md`) | Có (Nhóm 1, 3 & 4: `genre_aliases.py`, `genre-index.csv`, `test_reference_search.py:352`) |
 | 卷纲 | dàn ý quyển | Khung nội dung, xung đột và nhịp của một quyển (`webnovel-plan`) | Không |
-| 节拍表 | bảng tiết tấu (beat sheet) ⚠️ Phân vân | Bảng kê các điểm chuyển ngoặt chính trong một quyển (`大纲-卷节拍表.md`) | Có (Nhóm 2 & 4: tệp `大纲/第{N}卷-节拍表.md`, `update_master_outline.py`, `test_prompt_integrity.py:781`) |
+| 节拍表 | bảng tiết tấu (beat sheet) | Bảng kê các điểm chuyển ngoặt chính trong một quyển (`大纲-卷节拍表.md`) | Có (Nhóm 2 & 4: tệp `大纲/第{N}卷-节拍表.md`, `update_master_outline.py`, `test_prompt_integrity.py:781`) |
 | 时间线 | dòng thời gian | Trình tự thời gian chuẩn và bộ đếm ngược trong quyển (`大纲-卷时间线.md`) | Có (Nhóm 1, 2 & 4: tệp `大纲/第{N}卷-时间线.md`, từ khóa `query_router.py:13`) |
 | 详细大纲 | dàn ý chi tiết | Tài liệu chứa mục tiêu và nút cấu trúc của từng chương (`大纲/第1卷-详细大纲.md`) | Có (Nhóm 1 & 2: tên tệp `第{N}卷-详细大纲.md` trong `chapter_outline_loader.py` & `update_master_outline.py`) |
 | 主角卡 | hồ sơ nhân vật chính | Tệp thiết lập chi tiết tính cách, dục vọng, khuyết điểm của nhân vật chính (`设定集-主角卡.md`) | Có (Nhóm 1 & 2: tên tệp template & đầu ra `设定集/主角卡.md`) |
@@ -146,26 +146,26 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 | 情绪钩 | móc câu cảm xúc | Kết chương kích hoạt cảm xúc mạnh như phẫn nộ, xót xa, rung động (`reading-power-taxonomy.md:25`) | Không |
 | 选择钩 | móc câu lựa chọn | Kết chương đẩy nhân vật vào tình thế lưỡng nan phải chọn lựa (`reading-power-taxonomy.md:60`) | Không |
 | 钩子强度 | độ mạnh móc câu | Phân cấp mức độ kéo đọc sang chương sau (`weak/medium/strong`) (`PacingPage.jsx:236`) | Có (Nhóm 2 & 4: nhãn `- 钩子强度：` ở `chapter_outline_loader.py:217` & assert `test_context_manager.py:500`) |
-| 打脸 | tát mặt ⚠️ Phân vân | Đập tan sự khinh miệt hoặc hống hách của kẻ đối đầu (`cool-points-guide.md:129`) | Không |
-| 装逼打脸 | ra vẻ tát mặt ⚠️ Phân vân | Môtíp đối phương khinh thường rồi bị nhân vật chính lộ thực lực đè bẹp (`cool-points-guide.md:15`) | Không |
-| 扮猪吃虎 | giả heo ăn thịt hổ ⚠️ Phân vân | Giả vờ yếu thế để kẻ địch chủ quan rồi tung đòn nghiền nát (`cool-points-guide.md:21`) | Không |
+| 打脸 | tát mặt | Đập tan sự khinh miệt hoặc hống hách của kẻ đối đầu (`cool-points-guide.md:129`) | Không |
+| 装逼打脸 | ra vẻ tát mặt | Môtíp đối phương khinh thường rồi bị nhân vật chính lộ thực lực đè bẹp (`cool-points-guide.md:15`) | Không |
+| 扮猪吃虎 | giả heo ăn thịt hổ | Giả vờ yếu thế để kẻ địch chủ quan rồi tung đòn nghiền nát (`cool-points-guide.md:21`) | Không |
 | 越级反杀 | vượt cấp phản sát | Đánh bại hoặc tiêu diệt kẻ địch có cảnh giới/thực lực cao hơn (`cool-points-guide.md:27`) | Không |
 | 打脸权威 | phản bác quyền uy | Dùng thực lực chứng minh nhận định của giới quyền uy là sai (`cool-points-guide.md:33`) | Không |
 | 反派翻车 | phản diện lật xe | Phản diện đang đắc ý thì kế hoạch phá sản, thân bại danh liệt (`cool-points-guide.md:39`) | Không |
 | 甜蜜超预期 | ngọt ngào vượt kỳ vọng | Khoảnh khắc tình cảm dịu dàng vượt xa dự đoán ban đầu (`cool-points-guide.md:45`) | Không |
-| 迪化误解 | hiểu lầm kiểu Địch Hóa ⚠️ Phân vân | Nhân vật chính làm việc bình thường nhưng kẻ khác tự suy diễn thành cao nhân thâm sâu (`reading-power-taxonomy.md:174`) | Không |
+| 迪化误解 | hiểu lầm kiểu Địch Hóa | Nhân vật chính làm việc bình thường nhưng kẻ khác tự suy diễn thành cao nhân thâm sâu (`reading-power-taxonomy.md:174`) | Không |
 | 身份掉马 | lộ thân phận (rớt mã) | Thân phận ẩn giấu bị vạch trần đúng thời điểm tạo chấn động (`reading-power-taxonomy.md:201`) | Không |
 | 压扬比例 | tỷ lệ đè nén / bùng nổ | Tỷ lệ giữa đoạn dồn ép ức chế (áp) và đoạn giải tỏa hả hê (dương) (`cool-points-guide.md:72`) | Không |
 | 信息差 | chênh lệch thông tin | Việc độc giả biết điều mà nhân vật trong cảnh chưa biết (`cool-points-guide.md:110`) | Không |
 | 过渡章 | chương chuyển tiếp | Chương nhịp vừa để thu hoạch hậu chiến, rải nền cho cao trào mới (`chapter-planning.md:49`) | Không |
 | 爽点章 | chương điểm sảng | Chương tập trung tung đòn giải tỏa và thu lợi lớn (`chapter-planning.md:30`) | Không |
 | 刀子章 | chương rải dao (chương ngược) | Chương gieo biến cố đau thương, đẩy cảm xúc dâng cao (`chapter-planning.md:67`) | Không |
-| 虐点 | điểm ngược ⚠️ Phân vân | Tình tiết gây đau lòng, ức chế hoặc dằn vặt cảm xúc (`爽点与节奏.csv`) | Không |
-| 毒点 | độc điểm ⚠️ Phân vân | Yếu tố gây phản cảm khiến độc giả bỏ truyện (`references/csv/*.csv`) | Có (Nhóm 3: tên cột `毒点` và `毒点权重` trong `reference_search.py` & `story_system_engine.py:27`) |
+| 虐点 | điểm ngược | Tình tiết gây đau lòng, ức chế hoặc dằn vặt cảm xúc (`爽点与节奏.csv`) | Không |
+| 毒点 | độc điểm | Yếu tố gây phản cảm khiến độc giả bỏ truyện (`references/csv/*.csv`) | Có (Nhóm 3: tên cột `毒点` và `毒点权重` trong `reference_search.py` & `story_system_engine.py:27`) |
 | 黄金三章 | ba chương vàng | Ba chương mở đầu quyết định giữ chân độc giả (`deconstruction-agent.md`) | Có (Nhóm 4: `test_prompt_integrity.py:595` kiểm tra trong `deconstruction-agent.md`) |
 | 追读债务 | nợ sức hút đọc tiếp | Khoản nợ hứa hẹn chưa trả cho độc giả được theo dõi qua `chase_debt` (`index-schema.md:73`) | Không |
 | 拆书 | phân tích truyện mẫu (tách sách) | Rút trích cấu trúc thành công từ tác phẩm tham khảo (`deconstruction-agent.md`) | Có (Nhóm 4: cụm `"不要默认拆书"` trong `test_prompt_integrity.py:643`) |
-| 水词 | từ thừa (câu chữ) ⚠️ Phân vân | Phó từ sáo rỗng hoặc cụm chữ độn làm loãng hành văn (`anti-ai-guide.md`, `polish-guide.md`) | Có (Nhóm 4: từ khóa truy vấn `"去水词对话"` trong `test_reference_search.py:97`) |
+| 水词 | từ thừa (câu chữ) | Phó từ sáo rỗng hoặc cụm chữ độn làm loãng hành văn (`anti-ai-guide.md`, `polish-guide.md`) | Có (Nhóm 4: từ khóa truy vấn `"去水词对话"` trong `test_reference_search.py:97`) |
 | 口癖 | khẩu phích (thói quen nói) | Từ cửa miệng đặc trưng theo tính cách từng nhân vật (`anti-ai-guide.md:43`) | Không |
 | 潜台词 | ẩn ý (lời ngầm) | Ý đồ thật ẩn sau câu thoại, không nói toẹt ra ngoài (`anti-ai-guide.md:18`) | Không |
 | 安全着陆 | hạ cánh an toàn | Lỗi kết chương giải quyết êm xuôi mọi xung đột khiến mất động lực đọc tiếp (`core-constraints.md:61`) | Không |
@@ -183,13 +183,13 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 | 写作任务书 | phiếu nhiệm vụ viết chương | Tài liệu tổng hợp ngữ cảnh và ràng buộc do `context-agent` xuất cho bước viết (`webnovel-write`) | Có (Nhóm 4: `test_prompt_integrity.py:495,547,558-559`) |
 | 充分性闸门 | cổng kiểm tra đủ điều kiện | Ngưỡng điều kiện bắt buộc phải vượt qua trước khi init hoặc chốt chương (`webnovel-init`, `webnovel-write`) | Có (Nhóm 4: `test_prompt_integrity.py:433` cắt chuỗi tại `"## 充分性闸门"`, `fast.json:16`) |
 | 硬约束 | ràng buộc cứng | Quy tắc tuyệt đối không được vi phạm trong thế giới truyện hoặc quy trình (`creativity-constraints.md`) | Không |
-| 写前真源 | nguồn chuẩn trước khi viết ⚠️ Phân vân | Nguồn sự thật ưu tiên trước khi viết (`.story-system/` MASTER/volume/chapter) (`webnovel-query:55`) | Có (Nhóm 4: `fast.json:73` kiểm tra `"写前真源"` trong `webnovel-query/SKILL.md`) |
-| 写后真源 | nguồn chuẩn sau khi viết ⚠️ Phân vân | Trạng thái định bản không được sửa của chương đã xuất bản (`chapter_*.commit.json`) (`webnovel-query:65`) | Không |
+| 写前真源 | nguồn chuẩn trước khi viết | Nguồn sự thật ưu tiên trước khi viết (`.story-system/` MASTER/volume/chapter) (`webnovel-query:55`) | Có (Nhóm 4: `fast.json:73` kiểm tra `"写前真源"` trong `webnovel-query/SKILL.md`) |
+| 写后真源 | nguồn chuẩn sau khi viết | Trạng thái định bản không được sửa của chương đã xuất bản (`chapter_*.commit.json`) (`webnovel-query:65`) | Không |
 | 投影层 | tầng chiếu (projection) | Dữ liệu sinh tự động từ commit để tra cứu nhanh (`state.json`, `index.db`) (`webnovel-query:61`) | Không |
 | 可信断点 | điểm dừng tin cậy | Trạng thái lưu tiến độ từng bước để viết tiếp khi chạy lại chương (`webnovel-write:297`) | Có (Nhóm 4: `test_prompt_integrity.py:447`) |
 | 阻断问题 | vấn đề gây chặn (blocking) | Lỗi nghiêm trọng buộc phải xử lý hoặc xin ý kiến trước khi đi tiếp (`webnovel-review`) | Có (Nhóm 4: `"阻断问题数量"` trong `test_prompt_integrity.py:356`) |
 | 未回收 | chưa thu hồi | Trạng thái phục bút còn bỏ ngỏ chưa được giải đáp (`state_validator.py:13`) | Có (Nhóm 1: `FORESHADOWING_STATUS_PENDING`, `extract_chapter_context.py:152`) |
-| 已回收 | đã thu hồi ⚠️ Phân vân | Trạng thái phục bút đã được giải quyết trọn vẹn (`state_validator.py:14`) | Có (Nhóm 1 & 4: `FORESHADOWING_STATUS_RESOLVED`, `archive_manager.py:206`, `foreshadowing.js:1`) |
+| 已回收 | đã thu hồi | Trạng thái phục bút đã được giải quyết trọn vẹn (`state_validator.py:14`) | Có (Nhóm 1 & 4: `FORESHADOWING_STATUS_RESOLVED`, `archive_manager.py:206`, `foreshadowing.js:1`) |
 | 核心 | cốt lõi | Mức độ ưu tiên cao nhất của thực thể/phục bút gắn tuyến chính (`state_validator.py:16`) | Có (Nhóm 1 & 4: `FORESHADOWING_TIER_CORE`, `archive_manager.py:160`, `foreshadowing.js:2`) |
 | 支线 | tuyến phụ | Mức ưu tiên nhánh phụ của thực thể/phục bút (`state_validator.py:17`) | Có (Nhóm 1: giá trị mặc định `update_state.py:284` và trả về ở `foreshadowing.js:29`) |
 | 装饰 | trang trí (phụ trợ) | Mức ưu tiên chi tiết tạo không khí, ít tác động mạch chính (`state_validator.py:18`) | Có (Nhóm 1: mặc định `tier` trong `schemas.py:28`, `index_manager.py:305`, `foreshadowing.js:3`) |
@@ -247,48 +247,21 @@ Tài liệu này là bảng đối chiếu thuật ngữ thống nhất cho toà
 
 ---
 
-## Thuật ngữ còn phân vân (cần duyệt tại CHỐT 1)
+## Thuật ngữ đã chốt tại CHỐT 1
 
-Danh sách **14 nhóm (19 mục được đánh dấu `⚠️ Phân vân` trong bảng)** cần người dùng xác nhận lựa chọn trước khi bước vào Giai đoạn 1 (dịch hàng loạt):
+Người dùng đã duyệt sử dụng **toàn bộ 14 phương án đề xuất** tại CHỐT 1 (tương ứng 19 mục trong bảng trên đã gỡ nhãn phân vân). Các nhóm dịch sau được áp dụng thống nhất trong suốt Giai đoạn 1–4:
 
-1. **`爽文` — Đề xuất: `truyện sảng` (Phương án thay thế: `sảng văn`)**
-   - *Lý do*: `truyện sảng` thuần Việt, dễ hiểu với cả người đọc mới lẫn tác giả trẻ; `sảng văn` giữ âm Hán Việt ngắn gọn quen thuộc trong giới convert. Khuyên dùng `truyện sảng` khi giải thích và `sảng văn` nếu cần từ ghép gọn trong bảng.
-
-2. **`虐点` — Đề xuất: `điểm ngược` (Phương án thay thế: `chi tiết gây đau lòng / bi kịch`)**
-   - *Lý do*: Ngược lại với cặp cố định `爽点 → điểm sảng`, dùng `điểm ngược` tạo sự đối xứng tự nhiên và súc tích trong mọi bảng nhịp truyện (`ngược tâm`, `ngược thân`).
-
-3. **`毒点` — Đề xuất: `độc điểm` (Phương án thay thế: `điểm phản cảm / lỗi gây bỏ truyện`)**
-   - *Lý do*: Độc giả truyện convert Việt Nam dùng rất phổ biến từ Hán Việt `độc điểm` (chỉ chi tiết làm mất hứng khiến độc giả bỏ đọc). Có thể chú thích thêm `(điểm phản cảm)` ở lần đầu xuất hiện.
-
-4. **`已回收 / 回收` — Đề xuất: `đã thu hồi / thu phục bút` (Phương án thay thế: `đã giải / khép phục bút`)**
-   - *Lý do*: Đi cặp tự nhiên với `cắm phục bút` (`埋设`) và bám sát chữ `收` trong `已回收`. *Lưu ý*: Giá trị trạng thái lưu trong `state.json`/`index.db`/Dashboard vẫn giữ nguyên `"已回收"` theo `PROTECTED.md`.
-
-5. **`打脸` — Đề xuất: `tát mặt` (Phương án thay thế: `vả mặt`)**
-   - *Lý do*: `tát mặt` là cách dịch chuẩn lâu năm trên các diễn đàn truyện mạng (Tangthuvien, Truyencv); `vả mặt` cũng phổ biến ở miền Bắc nhưng khẩu ngữ hơn. Cần chốt 1 từ duy nhất để tránh chỗ dùng *tát*, chỗ dùng *vả*.
-
-6. **`装逼打脸` — Đề xuất: `ra vẻ tát mặt` (Phương án thay thế: `khoe mẽ phản đòn / lên mặt tát mặt`)**
-   - *Lý do*: Đây là tên một trong 6 chế độ điểm sảng kinh điển của `cool-points-guide.md`. Cần chọn cụm vừa giữ được chất mạng vừa không quá thô trong giao diện hướng dẫn.
-
-7. **`扮猪吃虎` — Đề xuất: `giả heo ăn thịt hổ` (Phương án thay thế: `giả yếu thắng mạnh`)**
-   - *Lý do*: Thành ngữ convert kinh điển quen tai với mọi độc giả truyện mạng Việt Nam, diễn đạt sinh động hơn nhiều so với cách nói trừu tượng.
-
-8. **`系统流` (và các từ kết thúc bằng `-流`) — Đề xuất: `dòng hệ thống` (Phương án thay thế: `lưu phái hệ thống / hệ thống lưu`)**
-   - *Lý do*: Dùng chữ `dòng ...` (*dòng hệ thống*, *dòng vô hạn*, *dòng điền văn*) tự nhiên hơn âm Hán Việt `lưu` (*hệ thống lưu*) khi đứng trong câu văn tiếng Việt. Riêng các biệt danh như `凡人流 / 苟道流` có thể mở ngoặc ghi chú gốc.
-
-9. **`古言 / 现言` — Đề xuất: `ngôn tình cổ đại (cổ ngôn)` / `ngôn tình hiện đại (hiện ngôn)` (Phương án thay thế: viết gọn `cổ ngôn` / `hiện ngôn`)**
-   - *Lý do*: Nhìn `cổ ngôn` / `hiện ngôn` có thể hơi lạ với người ít đọc bản dịch thô, nhưng viết đầy đủ `ngôn tình cổ đại` lại dài khi đưa vào bảng hẹp. Đề xuất dùng tên đầy đủ ở lần đầu + bảng tiêu chuẩn, dùng gọn hơn ở nhãn ngắn.
-
-10. **`青春甜宠 / 狗血言情 / 替身文 / 追妻火葬场` — Đề xuất: `ngọt sủng thanh xuân` / `ngôn tình cẩu huyết` / `truyện thế thân` / `truy thê hỏa táng tràng` (Phương án thay thế: diễn giải thuần Việt `ngôn tình bi kịch éo le`, `hối hận đuổi theo vợ cũ`)**
-    - *Lý do*: Bốn khái niệm này là tiếng lóng đặc trưng của giới ngôn tình/convert; diễn giải thuần Việt dài dòng mất sắc thái, nhưng giữ nguyên Hán Việt như `truy thê hỏa táng tràng` có thể cần thêm chú thích ngắn gọn lần đầu cho người mới.
-
-11. **`水词` — Đề xuất: `từ thừa (câu chữ)` (Phương án thay thế: `chữ độn / lời sáo rỗng`)**
-    - *Lý do*: Trong `anti-ai-guide.md` và `写作技法.csv` (`去水词对话`), `水词` chỉ các phụ từ rỗng nghĩa làm loãng thoại và nhịp văn; `từ thừa` dễ hiểu, tự nhiên khi viết hướng dẫn biên tập.
-
-12. **`节拍表` — Đề xuất: `bảng tiết tấu (beat sheet)` (Phương án thay thế: `bảng nhịp cảnh / bảng nhịp quyển`)**
-    - *Lý do*: Gắn thêm `(beat sheet)` giúp tác giả hiểu đúng khái niệm cấu trúc kịch bản phương Tây mà template này đang áp dụng (`Opening Promise`, `Catalyst`, `All Is Lost`).
-
-13. **`写前真源 / 写后真源` — Đề xuất: `nguồn chuẩn trước khi viết / nguồn chuẩn sau khi viết` (Phương án thay thế: `nguồn sự thật trước/sau khi viết`)**
-    - *Lý do*: `nguồn chuẩn` tự nhiên hơn dịch word-by-word `nguồn sự thật` (dễ hiểu nhầm nghĩa triết lý), lại thể hiện đúng tính bất khả xâm phạm của lớp `.story-system/`.
-
-14. **`迪化误解` — Đề xuất: `hiểu lầm kiểu Địch Hóa` (Phương án thay thế: `tự suy diễn thần thánh hóa`)**
-    - *Lý do*: Nguồn gốc từ nhân vật Địch Hóa (truyện *Ta Thật Không Phải Cao Nhân Tuyệt Thế*), rất quen thuộc với người đọc truyện mạng Trung Quốc; tuy nhiên tác giả không đọc mảng hài nhẹ có thể cần chú thích mở ngoặc `(tự suy diễn thần thánh hóa)`.
+1. **`爽文` → `truyện sảng`** (dùng `sảng văn` khi cần cụm danh từ ghép gọn trong bảng).
+2. **`虐点` → `điểm ngược`** (tạo cặp đối xứng tự nhiên với `爽点 → điểm sảng`).
+3. **`毒点` → `độc điểm`** (có thể chú thích thêm `(điểm phản cảm)` ở lần đầu xuất hiện; giữ nguyên tên cột `毒点` / `毒点权重` theo `PROTECTED.md`).
+4. **`已回收 / 回收` → `đã thu hồi / thu phục bút`** (đi cặp với `cắm phục bút`; giữ nguyên giá trị enum `"已回收"` trong dữ liệu runtime/Dashboard).
+5. **`打脸` → `tát mặt`**.
+6. **`装逼打脸` → `ra vẻ tát mặt`**.
+7. **`扮猪吃虎` → `giả heo ăn thịt hổ`**.
+8. **`系统流` (và các dòng `-流`) → `dòng hệ thống`** (các tên gọi khác theo mẫu `dòng ...`; giữ nguyên tên thể loại/nhãn gốc khi nằm trong `PROTECTED.md`).
+9. **`古言 / 现言` → `ngôn tình cổ đại (cổ ngôn)` / `ngôn tình hiện đại (hiện ngôn)`** (dùng đầy đủ ở lần đầu và bảng tiêu chuẩn, có thể viết gọn ở nhãn hẹp).
+10. **`青春甜宠 / 狗血言情 / 替身文 / 追妻火葬场` → `ngọt sủng thanh xuân` / `ngôn tình cẩu huyết` / `truyện thế thân` / `truy thê hỏa táng tràng`** (bổ sung chú thích ngắn lần đầu nếu cần).
+11. **`水词` → `từ thừa (câu chữ)`** (giữ nguyên từ khóa `"去水词对话"` trong ngữ cảnh truy vấn CSV được test bảo vệ).
+12. **`节拍表` → `bảng tiết tấu (beat sheet)`**.
+13. **`写前真源 / 写后真源` → `nguồn chuẩn trước khi viết` / `nguồn chuẩn sau khi viết`** (giữ nguyên cụm `"写前真源"` ở nơi bị `fast.json` kiểm tra).
+14. **`迪化误解` → `hiểu lầm kiểu Địch Hóa`** (có thể mở ngoặc chú thích `(tự suy diễn thần thánh hóa)` ở lần đầu).
