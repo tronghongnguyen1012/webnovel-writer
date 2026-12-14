@@ -23,11 +23,12 @@ function buildHookOption(items) {
             min: 0,
             max: 5,
             axisLabel: {
-                formatter: value => ['', 'weak', '', 'medium', '', 'strong'][value] || '',
+                formatter: value => ['', 'Yếu', '', 'TB', '', 'Mạnh'][value] || '',
             },
         },
         series: [
             {
+                name: 'Độ mạnh móc câu',
                 type: 'line',
                 data: items.map(item => item.hook_strength_value || 0),
                 symbol: 'rect',
@@ -222,30 +223,30 @@ export default function PacingPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>节奏雷达</h2>
-                <Badge tone="amber">{windowPayload.total || 0} 章数据</Badge>
+                <h2>Radar nhịp truyện</h2>
+                <Badge tone="amber">{windowPayload.total || 0} chương dữ liệu</Badge>
             </header>
 
             <div className="stat-grid">
                 <StatCard
-                    label="当前窗口"
+                    label="Cửa sổ hiện tại"
                     value={currentStart && currentEnd ? `${currentStart} - ${currentEnd}` : '—'}
-                    sub="默认最近 50 章"
+                    sub="Mặc định 50 chương gần nhất"
                 />
                 <StatCard
-                    label="平均钩子强度"
+                    label="Độ mạnh móc câu TB"
                     value={hookAverage ? formatShortNumber(hookAverage) : '—'}
-                    sub="映射 weak=1 / medium=3 / strong=5"
+                    sub="Quy đổi Yếu=1 / TB=3 / Mạnh=5"
                 />
                 <StatCard
-                    label="过渡章"
+                    label="Chương chuyển tiếp"
                     value={String(transitionCount)}
-                    sub="当前窗口内标记为 transition 的章节"
+                    sub="Số chương đánh dấu transition trong cửa sổ"
                 />
                 <StatCard
-                    label="总字数"
+                    label="Tổng số chữ"
                     value={formatNumber(allChapters.reduce((sum, item) => sum + Number(item.word_count || 0), 0))}
-                    sub={`最新章节 ${formatChapterLabel(windowPayload.latest_chapter)}`}
+                    sub={`Chương mới nhất: ${formatChapterLabel(windowPayload.latest_chapter)}`}
                 />
             </div>
 
@@ -253,10 +254,10 @@ export default function PacingPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">HOOK TREND</div>
-                        <div className="card-title">钩子强度走势</div>
+                        <div className="card-title">Diễn biến độ mạnh móc câu</div>
                     </div>
                     <Badge tone="green">
-                        {currentStart && currentEnd ? `${formatChapterLabel(currentStart)} - ${formatChapterLabel(currentEnd)}` : '最近窗口'}
+                        {currentStart && currentEnd ? `${formatChapterLabel(currentStart)} - ${formatChapterLabel(currentEnd)}` : 'Cửa sổ gần nhất'}
                     </Badge>
                 </div>
                 {items.length ? (
@@ -276,7 +277,7 @@ export default function PacingPage() {
                     </>
                 ) : (
                     <div className="empty-state">
-                        <p>暂无钩子强度数据</p>
+                        <p>Chưa có dữ liệu độ mạnh móc câu</p>
                     </div>
                 )}
             </article>
@@ -286,15 +287,15 @@ export default function PacingPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">STRAND STACK</div>
-                            <div className="card-title">Strand 分布（逐章）</div>
+                            <div className="card-title">Phân bố Strand (từng chương)</div>
                         </div>
-                        <Badge tone="purple">堆叠柱状图</Badge>
+                        <Badge tone="purple">Biểu đồ cột chồng</Badge>
                     </div>
                     {items.length ? (
                         <ChartWrapper option={buildStrandStackOption(items)} />
                     ) : (
                         <div className="empty-state">
-                            <p>暂无 Strand 数据</p>
+                            <p>Chưa có dữ liệu Strand</p>
                         </div>
                     )}
                 </article>
@@ -303,15 +304,15 @@ export default function PacingPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">WORD BOXPLOT</div>
-                            <div className="card-title">章节字数分布</div>
+                            <div className="card-title">Phân bố số chữ theo chương</div>
                         </div>
-                        <Badge tone="blue">按卷分组</Badge>
+                        <Badge tone="blue">Nhóm theo quyển</Badge>
                     </div>
                     {groups.length ? (
                         <ChartWrapper option={buildWordBoxOption(groups)} />
                     ) : (
                         <div className="empty-state">
-                            <p>暂无章节字数数据</p>
+                            <p>Chưa có dữ liệu số chữ theo chương</p>
                         </div>
                     )}
                 </article>

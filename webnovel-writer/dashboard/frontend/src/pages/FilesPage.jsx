@@ -4,6 +4,12 @@ import Badge from '../components/Badge.jsx'
 import { fetchFileContent, fetchFilesTree } from '../api.js'
 import { findFirstFilePath } from '../lib/files.js'
 
+const ROOT_FOLDER_LABELS = {
+    正文: '正文 (Chính văn)',
+    大纲: '大纲 (Dàn ý)',
+    设定集: '设定集 (Bộ thiết lập)',
+}
+
 function countTreeItems(items) {
     return (items || []).reduce(
         (count, item) => count + (item.type === 'file' ? 1 : countTreeItems(item.children)),
@@ -103,7 +109,7 @@ export default function FilesPage() {
             })
             .catch(() => {
                 if (!cancelled) {
-                    setContent('[读取失败]')
+                    setContent('[Đọc tệp thất bại]')
                 }
             })
             .finally(() => {
@@ -125,8 +131,8 @@ export default function FilesPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>文档浏览</h2>
-                <Badge tone="blue">{totalFiles} 个文件</Badge>
+                <h2>Duyệt tài liệu</h2>
+                <Badge tone="blue">{totalFiles} tệp</Badge>
             </header>
 
             <div className="content-grid files-layout">
@@ -134,16 +140,16 @@ export default function FilesPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">FILE TREE</div>
-                            <div className="card-title">目录树</div>
+                            <div className="card-title">Cây thư mục</div>
                         </div>
-                        <Badge tone="cyan">正文 / 大纲 / 设定集</Badge>
+                        <Badge tone="cyan">正文 · 大纲 · 设定集</Badge>
                     </div>
 
                     <div className="folder-group-list">
                         {Object.entries(tree).map(([folder, items]) => (
                             <section key={folder} className="folder-block">
                                 <div className="folder-title">
-                                    <span>{folder}</span>
+                                    <span>{ROOT_FOLDER_LABELS[folder] || folder}</span>
                                     <Badge tone="purple">{countTreeItems(items)}</Badge>
                                 </div>
                                 <ul className="file-tree">
@@ -168,12 +174,12 @@ export default function FilesPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">FILE PREVIEW</div>
-                            <div className="card-title">内容预览</div>
+                            <div className="card-title">Xem trước nội dung</div>
                         </div>
                         {selectedPath ? (
                             <div className="header-badges">
-                                <Badge tone="amber">{lineCount} 行</Badge>
-                                <Badge tone="green">{content.length} 字符</Badge>
+                                <Badge tone="amber">{lineCount} dòng</Badge>
+                                <Badge tone="green">{content.length} ký tự</Badge>
                             </div>
                         ) : null}
                     </div>
@@ -182,12 +188,12 @@ export default function FilesPage() {
                         <>
                             <div className="selected-path">{selectedPath}</div>
                             <pre className={`file-preview ${loadingContent ? 'loading' : ''}`.trim()}>
-                                {loadingContent ? '读取中…' : content}
+                                {loadingContent ? 'Đang đọc…' : content}
                             </pre>
                         </>
                     ) : (
                         <div className="empty-state">
-                            <p>选择左侧文件以预览内容</p>
+                            <p>Chọn một tệp ở bên trái để xem trước nội dung</p>
                         </div>
                     )}
                 </article>

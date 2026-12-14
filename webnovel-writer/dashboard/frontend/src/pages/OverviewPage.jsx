@@ -6,7 +6,7 @@ import ChartWrapper from '../components/ChartWrapper.jsx'
 import DataTable from '../components/DataTable.jsx'
 import Pager from '../components/Pager.jsx'
 import { STRAND_COLORS } from '../lib/charts.js'
-import { buildForeshadowingRecords, summarizeForeshadowing } from '../lib/foreshadowing.js'
+import { buildForeshadowingRecords, getUrgencyBadgeLabel, summarizeForeshadowing } from '../lib/foreshadowing.js'
 import {
     average,
     formatChapterLabel,
@@ -14,7 +14,7 @@ import {
     formatPercent,
     formatShortNumber,
 } from '../lib/format.js'
-import { groupChaptersByVolume } from '../lib/story.js'
+import { formatGenreLabel, groupChaptersByVolume } from '../lib/story.js'
 
 const WINDOW_SIZE = 50
 
@@ -23,6 +23,18 @@ const FORESHADOW_PRIORITY = {
     urgent: 3,
     active: 2,
     resolved: 1,
+}
+
+const HOOK_STRENGTH_LABELS = {
+    strong: 'Mạnh',
+    medium: 'Trung bình',
+    weak: 'Yếu',
+}
+
+const STRAND_LABELS = {
+    quest: 'Quest',
+    fire: 'Fire',
+    constellation: 'Constellation',
 }
 
 function toneForForeshadowing(level) {
@@ -48,10 +60,10 @@ function toneForUrgencyBadge(level) {
 }
 
 function formatRuntimeText(runtimeHealth) {
-    if (!runtimeHealth) return '运行态未加载'
+    if (!runtimeHealth) return 'Chưa tải runtime'
     const fallback = Array.isArray(runtimeHealth.fallback_sources) && runtimeHealth.fallback_sources.length
         ? runtimeHealth.fallback_sources.join(' / ')
-        : 'none'
+        : 'không có'
     return `${runtimeHealth.latest_commit_status || 'missing'} · fallback ${fallback}`
 }
 
@@ -77,7 +89,7 @@ function buildReviewOption(items) {
         series: [
             {
                 type: 'line',
-                name: '审查得分',
+                name: 'Điểm thẩm định',
                 data: items.map(item => item.review_score ?? null),
                 symbol: 'rect',
                 symbolSize: 8,
@@ -92,7 +104,7 @@ function buildReviewOption(items) {
                     ? {
                         symbol: 'none',
                         lineStyle: { color: '#f5a524', width: 2, type: 'dashed' },
-                        label: { formatter: `均值 ${formatShortNumber(averageScore)}` },
+                        label: { formatter: `TB ${formatShortNumber(averageScore)}` },
                         data: [{ yAxis: Number(averageScore.toFixed(2)) }],
                     }
                     : undefined,
@@ -111,7 +123,7 @@ function buildVolumeOption(groups) {
         yAxis: {
             type: 'value',
             axisLabel: {
-                formatter: value => `${formatShortNumber(Number(value) / 10000)}万`,
+                formatter: value => `${formatShortNumber(Number(value) / 1000)}k`,
             },
         },
         series: [
@@ -184,17 +196,17 @@ function RecentSummaryCard({ item }) {
                 <span className="summary-chapter">{formatChapterLabel(item.chapter)}</span>
                 <div className="summary-badges">
                     <Badge tone={toneForHookStrength(item.hook_strength)}>
-                        {item.hook_strength || '无钩子'}
+                        {HOOK_STRENGTH_LABELS[item.hook_strength] || item.hook_strength || 'Chưa có móc câu'}
                     </Badge>
-                    {item.review_score ? <Badge tone="purple">{item.review_score} 分</Badge> : null}
+                    {item.review_score ? <Badge tone="purple">{item.review_score} điểm</Badge> : null}
                 </div>
             </div>
-            <h3>{item.title || '未命名章节'}</h3>
-            <p>{item.summary || '暂无章节概要。'}</p>
+            <h3>{item.title || 'Chương chưa đặt tên'}</h3>
+            <p>{item.summary || 'Chưa có tóm tắt chương.'}</p>
             <div className="summary-meta">
-                <span>{item.location || '未记录地点'}</span>
-                <span>{formatNumber(item.word_count)} 字</span>
-                <span>{(item.characters || []).join('、') || '未记录角色'}</span>
+                <span>{item.location || 'Chưa ghi địa điểm'}</span>
+                <span>{formatNumber(item.word_count)} chữ</span>
+                <span>{(item.characters || []).join(', ') || 'Chưa ghi nhân vật'}</span>
             </div>
         </article>
     )
@@ -331,7 +343,7 @@ export default function OverviewPage() {
         return [...counts.entries()]
             .filter(([, value]) => value > 0)
             .map(([key, value]) => ({
-                name: key,
+                name: STRAND_LABELS[key] || key,
                 value,
                 itemStyle: {
                     color: STRAND_COLORS[key] || '#00b8d4',
@@ -348,21 +360,21 @@ export default function OverviewPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>总览</h2>
-                <Badge tone="blue">{info.genre || '未知题材'}</Badge>
+                <h2>Tổng quan</h2>
+                <Badge tone="blue" title={info.genre || ''}>{formatGenreLabel(info.genre)}</Badge>
             </header>
 
             <div className="stat-grid">
                 <StatCard
-                    label="总字数"
+                    label="Tổng số chữ"
                     value={formatNumber(totalWords)}
-                    sub={`目标 ${formatNumber(targetWords || 0)} 字 · ${formatPercent(progressPercent)}`}
+                    sub={`Mục tiêu ${formatNumber(targetWords || 0)} chữ · ${formatPercent(progressPercent)}`}
                     progress={progressPercent}
                 />
                 <StatCard
-                    label="当前章节"
+                    label="Chương hiện tại"
                     value={formatChapterLabel(progress.current_chapter)}
-                    sub={`目标 ${info.target_chapters || '—'} 章 · 卷 ${progress.current_volume || '—'}`}
+                    sub={`Mục tiêu ${info.target_chapters || '—'} chương · Quyển ${progress.current_volume || '—'}`}
                 />
                 <StatCard
                     label="Story Runtime"
@@ -371,14 +383,14 @@ export default function OverviewPage() {
                     tone="plain"
                 />
                 <StatCard
-                    label="审查均分"
+                    label="Điểm thẩm định TB"
                     value={latestReviewAverage ? formatShortNumber(latestReviewAverage) : '—'}
-                    sub="最近 50 章平均"
+                    sub="Trung bình 50 chương gần nhất"
                 />
                 <StatCard
-                    label="紧急伏笔"
+                    label="Phục bút khẩn cấp"
                     value={String(foreshadowSummary.attention)}
-                    sub={`总计 ${foreshadowSummary.total} 条伏笔`}
+                    sub={`Tổng cộng ${foreshadowSummary.total} phục bút`}
                 />
             </div>
 
@@ -386,10 +398,10 @@ export default function OverviewPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">REVIEW TREND</div>
-                        <div className="card-title">审查得分趋势</div>
+                        <div className="card-title">Xu hướng điểm thẩm định</div>
                     </div>
                     <Badge tone="green">
-                        {currentStart && currentEnd ? `${formatChapterLabel(currentStart)} - ${formatChapterLabel(currentEnd)}` : '最近窗口'}
+                        {currentStart && currentEnd ? `${formatChapterLabel(currentStart)} - ${formatChapterLabel(currentEnd)}` : 'Cửa sổ gần nhất'}
                     </Badge>
                 </div>
                 {windowItems.length ? (
@@ -409,7 +421,7 @@ export default function OverviewPage() {
                     </>
                 ) : (
                     <div className="empty-state">
-                        <p>暂无章节趋势数据</p>
+                        <p>Chưa có dữ liệu xu hướng chương</p>
                     </div>
                 )}
             </article>
@@ -419,15 +431,15 @@ export default function OverviewPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">WORD DISTRIBUTION</div>
-                            <div className="card-title">字数分布（按卷）</div>
+                            <div className="card-title">Phân bố số chữ (theo quyển)</div>
                         </div>
-                        <Badge tone="purple">{volumeGroups.length} 卷</Badge>
+                        <Badge tone="purple">{volumeGroups.length} quyển</Badge>
                     </div>
                     {volumeGroups.length ? (
                         <ChartWrapper option={buildVolumeOption(volumeGroups)} />
                     ) : (
                         <div className="empty-state">
-                            <p>暂无章节字数数据</p>
+                            <p>Chưa có dữ liệu số chữ theo chương</p>
                         </div>
                     )}
                 </article>
@@ -436,15 +448,15 @@ export default function OverviewPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">STRAND OVERVIEW</div>
-                            <div className="card-title">Strand Weave 整体分布</div>
+                            <div className="card-title">Phân bố tổng thể Strand Weave</div>
                         </div>
-                        <Badge tone="purple">{projectInfo?.strand_tracker?.current_dominant || 'unknown'}</Badge>
+                        <Badge tone="purple">{projectInfo?.strand_tracker?.current_dominant || 'chưa rõ'}</Badge>
                     </div>
                     {strandEntries.length ? (
                         <ChartWrapper option={buildStrandOption(strandEntries)} height={260} />
                     ) : (
                         <div className="empty-state">
-                            <p>暂无 Strand 历史</p>
+                            <p>Chưa có lịch sử Strand</p>
                         </div>
                     )}
                 </article>
@@ -455,38 +467,38 @@ export default function OverviewPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">FORESHADOWING</div>
-                            <div className="card-title">紧急伏笔 Top 5</div>
+                            <div className="card-title">Top 5 phục bút khẩn cấp</div>
                         </div>
-                        <Badge tone="amber">按紧急度排序</Badge>
+                        <Badge tone="amber">Xếp theo độ khẩn cấp</Badge>
                     </div>
                     <DataTable
                         columns={[
-                            { key: 'content', label: '内容' },
+                            { key: 'content', label: 'Nội dung' },
                             {
                                 key: 'statusText',
-                                label: '状态',
+                                label: 'Trạng thái',
                                 render: row => <Badge tone={toneForForeshadowing(row.level)}>{row.statusText}</Badge>,
                             },
                             {
                                 key: 'plantedChapter',
-                                label: '埋设章',
+                                label: 'Chương cắm',
                                 render: row => formatChapterLabel(row.plantedChapter),
                             },
                             {
                                 key: 'targetChapter',
-                                label: '目标章',
+                                label: 'Chương mục tiêu',
                                 render: row => formatChapterLabel(row.targetChapter),
                             },
                             {
                                 key: 'urgencyText',
-                                label: '紧急度',
-                                render: row => <Badge tone={toneForUrgencyBadge(row.urgencyText)}>{row.urgencyText}</Badge>,
+                                label: 'Độ khẩn cấp',
+                                render: row => <Badge tone={toneForUrgencyBadge(row.urgencyText)}>{getUrgencyBadgeLabel(row.urgencyText)}</Badge>,
                             },
                         ]}
                         rows={urgentRows}
                         rowKey="id"
                         pageSize={5}
-                        emptyText="暂无伏笔数据"
+                        emptyText="Chưa có dữ liệu phục bút"
                         minWidth={680}
                     />
                 </article>
@@ -495,9 +507,9 @@ export default function OverviewPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">LATEST CHAPTERS</div>
-                            <div className="card-title">最近 3 章概要</div>
+                            <div className="card-title">Tóm tắt 3 chương gần nhất</div>
                         </div>
-                        <Badge tone="cyan">{recentSummaries.length} 条</Badge>
+                        <Badge tone="cyan">{recentSummaries.length} chương</Badge>
                     </div>
                     {recentSummaries.length ? (
                         <div className="summary-card-list">
@@ -507,7 +519,7 @@ export default function OverviewPage() {
                         </div>
                     ) : (
                         <div className="empty-state">
-                            <p>暂无最新章节概要</p>
+                            <p>Chưa có tóm tắt chương mới nhất</p>
                         </div>
                     )}
                 </article>

@@ -30,7 +30,7 @@ const PIXEL_THEME = {
     color: ['#26a8ff', '#f5a524', '#7f5af0', '#2ec27e', '#d7263d', '#00b8d4', '#ff5c8a'],
     backgroundColor: 'transparent',
     textStyle: {
-        fontFamily: "'Noto Sans SC', 'Microsoft YaHei', sans-serif",
+        fontFamily: "'Inter', 'Noto Sans', 'Segoe UI', 'Noto Sans SC', sans-serif",
         color: '#2a220f',
     },
     title: {

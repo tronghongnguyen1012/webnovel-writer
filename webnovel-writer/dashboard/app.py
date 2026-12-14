@@ -1,7 +1,7 @@
 """
-Webnovel Dashboard - FastAPI 主应用
+Webnovel Dashboard - Ứng dụng FastAPI chính
 
-仅提供 GET 接口（严格只读）；所有文件读取经过 path_guard 防穿越校验。
+仅提供 GET 接口 (chỉ đọc nghiêm ngặt); mọi thao tác đọc tệp đều qua path_guard kiểm tra phòng vượt đường dẫn.
 """
 
 import asyncio
@@ -22,7 +22,7 @@ from .path_guard import safe_resolve
 from .watcher import FileWatcher
 
 # ---------------------------------------------------------------------------
-# 全局状态
+# Trạng thái toàn cục
 # ---------------------------------------------------------------------------
 _project_root: Path | None = None
 _watcher = FileWatcher()
@@ -40,7 +40,7 @@ LOCAL_CORS_ORIGINS = [
 
 def _get_project_root() -> Path:
     if _project_root is None:
-        raise HTTPException(status_code=500, detail="项目根目录未配置")
+        raise HTTPException(status_code=500, detail="Chưa cấu hình thư mục gốc dự án")
     return _project_root
 
 
@@ -69,13 +69,13 @@ def _load_state_payload(*, required: bool = False) -> dict:
     state_path = _webnovel_dir() / "state.json"
     if not state_path.is_file():
         if required:
-            raise HTTPException(404, "state.json 不存在")
+            raise HTTPException(404, "Không tìm thấy state.json")
         return {}
 
     try:
         payload = json.loads(state_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
-        raise HTTPException(status_code=500, detail=f"state.json 读取失败: {exc}") from exc
+        raise HTTPException(status_code=500, detail=f"Đọc state.json thất bại: {exc}") from exc
 
     return payload if isinstance(payload, dict) else {}
 
@@ -250,7 +250,7 @@ def _projection_status_for_commit(project_root: Path, chapter: int, commit_paylo
 
 
 # ---------------------------------------------------------------------------
-# 应用工厂
+# Factory ứng dụng
 # ---------------------------------------------------------------------------
 
 def create_app(project_root: str | Path | None = None) -> FastAPI:
@@ -286,12 +286,12 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
     )
 
     # ===========================================================
-    # API：项目元信息
+    # API: Thông tin tổng quan dự án
     # ===========================================================
 
     @app.get("/api/project/info")
     def project_info():
-        """返回 state.json 完整内容（只读）。"""
+        """Trả về toàn bộ nội dung state.json (chỉ đọc)."""
         return _load_state_payload(required=True)
 
     @app.get("/api/story-runtime/health")
@@ -299,33 +299,33 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         return _build_story_runtime_health_report(_get_project_root())
 
     # ===========================================================
-    # API：实体数据库（index.db 只读查询）
+    # API: Cơ sở dữ liệu thực thể (truy vấn chỉ đọc index.db)
     # ===========================================================
 
     def _get_db() -> sqlite3.Connection:
         db_path = _webnovel_dir() / "index.db"
         if not db_path.is_file():
-            raise HTTPException(404, "index.db 不存在")
+            raise HTTPException(404, "Không tìm thấy index.db")
         conn = sqlite3.connect(str(db_path))
         conn.row_factory = sqlite3.Row
         return conn
 
     def _fetchall_safe(conn: sqlite3.Connection, query: str, params: tuple = ()) -> list[dict]:
-        """执行只读查询；若目标表不存在（旧库），返回空列表。"""
+        """Thực thi truy vấn chỉ đọc; nếu bảng đích chưa tồn tại (CSDL cũ), trả về danh sách rỗng."""
         try:
             rows = conn.execute(query, params).fetchall()
             return [dict(r) for r in rows]
         except sqlite3.OperationalError as exc:
             if "no such table" in str(exc).lower() or "no such column" in str(exc).lower():
                 return []
-            raise HTTPException(status_code=500, detail=f"数据库查询失败: {exc}") from exc
+            raise HTTPException(status_code=500, detail=f"Truy vấn cơ sở dữ liệu thất bại: {exc}") from exc
 
     @app.get("/api/entities")
     def list_entities(
         entity_type: Optional[str] = Query(None, alias="type"),
         include_archived: bool = False,
     ):
-        """列出所有实体（可按类型过滤）。"""
+        """Liệt kê toàn bộ thực thể (có thể lọc theo loại)."""
         with closing(_get_db()) as conn:
             q = "SELECT * FROM entities"
             params: list = []
@@ -346,7 +346,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         with closing(_get_db()) as conn:
             row = conn.execute("SELECT * FROM entities WHERE id = ?", (entity_id,)).fetchone()
             if not row:
-                raise HTTPException(404, "实体不存在")
+                raise HTTPException(404, "Không tìm thấy thực thể")
             return dict(row)
 
     @app.get("/api/relationships")
@@ -603,18 +603,18 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
             {
                 "name": "embed_api_key",
                 "ok": bool(status["embed"]["api_key_present"]),
-                "detail": "已配置" if status["embed"]["api_key_present"] else "未配置",
+                "detail": "Đã cấu hình" if status["embed"]["api_key_present"] else "Chưa cấu hình",
             },
             {
                 "name": "rerank_api_key",
                 "ok": bool(status["rerank"]["api_key_present"]),
-                "detail": "已配置" if status["rerank"]["api_key_present"] else "未配置",
+                "detail": "Đã cấu hình" if status["rerank"]["api_key_present"] else "Chưa cấu hình",
             },
             {
                 "name": "vector_db",
                 "ok": bool(vector_db["exists"] and not vector_db["error"]),
                 "detail": vector_db["error"]
-                or f"{vector_db['record_count']} records · {vector_db['size_bytes']} bytes",
+                or f"{vector_db['record_count']} bản ghi · {vector_db['size_bytes']} bytes",
             },
             {
                 "name": "story_runtime",
@@ -659,7 +659,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
             return [dict(r) for r in rows]
 
     # ===========================================================
-    # API：扩展表（v5.3+ / v5.4+）
+    # API: Bảng mở rộng (v5.3+ / v5.4+)
     # ===========================================================
 
     @app.get("/api/overrides")
@@ -820,12 +820,12 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         }
 
     # ===========================================================
-    # API：文档浏览（正文/大纲/设定集 —— 只读）
+    # API: Duyệt tài liệu (正文/大纲/设定集 — chỉ đọc)
     # ===========================================================
 
     @app.get("/api/files/tree")
     def file_tree():
-        """列出 正文/、大纲/、设定集/ 三个目录的树结构。"""
+        """Liệt kê cây thư mục của ba thư mục 正文/, 大纲/, 设定集/."""
         root = _get_project_root()
         result = {}
         for folder_name in ("正文", "大纲", "设定集"):
@@ -838,37 +838,37 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/files/read")
     def file_read(path: str):
-        """只读读取一个文件内容（限 正文/大纲/设定集 目录）。"""
+        """Đọc nội dung một tệp ở chế độ chỉ đọc (giới hạn trong 正文/大纲/设定集)."""
         root = _get_project_root()
         resolved = safe_resolve(root, path)
 
-        # 二次限制：只允许三大目录
+        # Kiểm tra lần hai: chỉ cho phép 3 thư mục gốc
         allowed_parents = [root / n for n in ("正文", "大纲", "设定集")]
         if not any(_is_child(resolved, p) for p in allowed_parents):
-            raise HTTPException(403, "仅允许读取 正文/大纲/设定集 目录下的文件")
+            raise HTTPException(403, "Chỉ cho phép đọc tệp trong các thư mục 正文/大纲/设定集")
 
         if not resolved.is_file():
-            raise HTTPException(404, "文件不存在")
+            raise HTTPException(404, "Tệp không tồn tại")
 
         max_bytes = 2 * 1024 * 1024
         if resolved.stat().st_size > max_bytes:
-            raise HTTPException(413, "文件过大，无法预览")
+            raise HTTPException(413, "Tệp quá lớn, không thể xem trước")
 
-        # 文本文件直接读；其他情况返回占位信息
+        # Tệp văn bản đọc trực tiếp; trường hợp khác trả thông báo thay thế
         try:
             content = resolved.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            content = "[二进制文件，无法预览]"
+            content = "[Tệp nhị phân, không thể xem trước]"
 
         return {"path": path, "content": content}
 
     # ===========================================================
-    # SSE：实时变更推送
+    # SSE: Đẩy thông báo thay đổi theo thời gian thực
     # ===========================================================
 
     @app.get("/api/events")
     async def sse():
-        """Server-Sent Events 端点，推送 .webnovel/.story-system 的文件变更。"""
+        """Endpoint Server-Sent Events đẩy thông báo thay đổi tệp của .webnovel/ và .story-system/."""
         q = _watcher.subscribe()
 
         async def _gen():
@@ -884,7 +884,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         return StreamingResponse(_gen(), media_type="text/event-stream")
 
     # ===========================================================
-    # 前端静态文件托管
+    # Phục vụ tệp tĩnh frontend
     # ===========================================================
 
     if STATIC_DIR.is_dir():
@@ -892,27 +892,27 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
 
         @app.get("/{full_path:path}")
         def serve_spa(full_path: str):
-            """SPA fallback：任何非 /api 路径都返回 index.html。"""
+            """SPA fallback: mọi đường dẫn không bắt đầu bằng /api đều trả về index.html."""
             if full_path.startswith("api/"):
-                raise HTTPException(404, "API 路径不存在")
+                raise HTTPException(404, "Đường dẫn API không tồn tại")
             index = STATIC_DIR / "index.html"
             if index.is_file():
                 return FileResponse(str(index))
-            raise HTTPException(404, "前端尚未构建")
+            raise HTTPException(404, "Frontend chưa được build")
     else:
         @app.get("/")
         def no_frontend():
             return HTMLResponse(
-                "<h2>Webnovel Dashboard API is running</h2>"
-                "<p>前端尚未构建。请先在 <code>dashboard/frontend</code> 目录执行 <code>npm run build</code>。</p>"
-                '<p>API 文档：<a href="/docs">/docs</a></p>'
+                "<h2>Webnovel Dashboard API đang chạy</h2>"
+                "<p>Frontend chưa được build. Hãy chạy <code>npm run build</code> trong thư mục <code>dashboard/frontend</code>.</p>"
+                '<p>Tài liệu API: <a href="/docs">/docs</a></p>'
             )
 
     return app
 
 
 # ---------------------------------------------------------------------------
-# 辅助函数
+# Hàm trợ giúp
 # ---------------------------------------------------------------------------
 
 def _walk_tree(folder: Path, root: Path) -> list[dict]:

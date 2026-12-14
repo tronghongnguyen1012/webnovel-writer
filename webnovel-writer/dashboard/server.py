@@ -1,9 +1,9 @@
 """
-Dashboard 启动脚本
+Script khởi động Dashboard
 
-用法：
+Cách dùng:
     python -m dashboard.server --project-root /path/to/novel-project
-    python -m dashboard.server                   # 自动从 .claude 指针读取
+    python -m dashboard.server                   # Tự động đọc từ con trỏ .claude
 """
 
 import argparse
@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 def _resolve_project_root(cli_root: str | None) -> Path:
-    """按优先级解析 PROJECT_ROOT：CLI > 环境变量 > .claude 指针 > CWD。"""
+    """Phân giải PROJECT_ROOT theo thứ tự ưu tiên: CLI > biến môi trường > con trỏ .claude > CWD."""
     if cli_root:
         return Path(cli_root).resolve()
 
@@ -22,7 +22,7 @@ def _resolve_project_root(cli_root: str | None) -> Path:
     if env:
         return Path(env).resolve()
 
-    # 尝试从 .claude 指针读取
+    # Thử đọc từ con trỏ .claude
     cwd = Path.cwd()
     pointer = cwd / ".claude" / ".webnovel-current-project"
     if pointer.is_file():
@@ -32,34 +32,34 @@ def _resolve_project_root(cli_root: str | None) -> Path:
             if p.is_dir() and (p / ".webnovel" / "state.json").is_file():
                 return p.resolve()
 
-    # 最终兜底：当前目录
+    # Dự phòng cuối cùng: thư mục hiện tại
     if (cwd / ".webnovel" / "state.json").is_file():
         return cwd.resolve()
 
-    print("ERROR: 无法定位 PROJECT_ROOT（需要包含 .webnovel/state.json 的目录）", file=sys.stderr)
+    print("ERROR: Không xác định được PROJECT_ROOT (cần thư mục có chứa .webnovel/state.json)", file=sys.stderr)
     sys.exit(1)
 
 
 def main():
     parser = argparse.ArgumentParser(description="Webnovel Dashboard Server")
-    parser.add_argument("--project-root", type=str, default=None, help="小说项目根目录")
-    parser.add_argument("--host", default="127.0.0.1", help="监听地址")
-    parser.add_argument("--port", type=int, default=8765, help="监听端口")
-    parser.add_argument("--no-browser", action="store_true", help="不自动打开浏览器")
+    parser.add_argument("--project-root", type=str, default=None, help="Thư mục gốc dự án truyện")
+    parser.add_argument("--host", default="127.0.0.1", help="Địa chỉ lắng nghe")
+    parser.add_argument("--port", type=int, default=8765, help="Cổng lắng nghe")
+    parser.add_argument("--no-browser", action="store_true", help="Không tự động mở trình duyệt")
     args = parser.parse_args()
 
     project_root = _resolve_project_root(args.project_root)
-    print(f"项目路径: {project_root}")
+    print(f"Đường dẫn dự án: {project_root}")
 
-    # 延迟导入，以便先处理路径
+    # Import trễ để xử lý đường dẫn trước
     import uvicorn
     from .app import create_app
 
     app = create_app(project_root)
 
     url = f"http://{args.host}:{args.port}"
-    print(f"Dashboard 启动: {url}")
-    print(f"API 文档: {url}/docs")
+    print(f"Khởi động Dashboard: {url}")
+    print(f"Tài liệu API: {url}/docs")
 
     if not args.no_browser:
         webbrowser.open(url)
