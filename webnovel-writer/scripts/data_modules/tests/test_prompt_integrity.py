@@ -286,8 +286,12 @@ def test_active_skills_use_agent_tool_name_not_legacy_task():
         fm = _extract_frontmatter(text)
         allowed_tools = fm.get("allowed-tools", "")
         assert "Task" not in allowed_tools, f"{skill_file.parent.name}: allowed-tools 仍声明 Task"
-        assert "Task 调用" not in text, f"{skill_file.parent.name}: 仍使用软性的 Task 调用描述"
-        assert "必须通过 `Task`" not in text, f"{skill_file.parent.name}: 仍要求旧 Task 工具名"
+        assert "Task 调用" not in text and "gọi qua `Task`" not in text, (
+            f"{skill_file.parent.name}: 仍使用软性的 Task 调用描述"
+        )
+        assert "必须通过 `Task`" not in text and "Phải gọi `Task`" not in text, (
+            f"{skill_file.parent.name}: 仍要求旧 Task 工具名"
+        )
 
 
 def test_webnovel_write_skill_uses_explicit_agent_invocation_templates():
@@ -299,7 +303,7 @@ def test_webnovel_write_skill_uses_explicit_agent_invocation_templates():
     for subagent in ("context-agent", "reviewer", "data-agent"):
         assert f"webnovel-writer:{subagent}" in text, f"缺少 {subagent} 的注册名显式调用"
     assert "subagent_type:" not in text, "不应再使用伪函数 subagent_type 调用块"
-    assert "不得用主流程口头代替 subagent 输出" in text
+    assert "không được để luồng chính trả lời miệng thay cho output của subagent" in text
 
 
 @pytest.mark.parametrize("skill_name", AUTHOR_REPORT_SKILLS)
@@ -307,40 +311,40 @@ def test_main_skills_define_author_friendly_final_report_contract(skill_name: st
     """四个主 Skill 必须提供作者友好的总状态 + 三段式最终报告契约。"""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
 
-    assert "作者友好最终报告契约" in text
-    assert "总状态：已完成 / 部分完成 / 需要你处理 / 未完成" in text
+    assert "Khế ước báo cáo cuối thân thiện với tác giả" in text
+    assert "Trạng thái chung: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành" in text
     for section in (
-        "一、产生的文件与完成情况",
-        "二、过程中遇到的问题与异常耗时",
-        "三、下一步建议",
+        "I. Tệp đã tạo và tình trạng hoàn thành",
+        "II. Vấn đề gặp phải và thời gian xử lý bất thường",
+        "III. Đề xuất bước tiếp theo",
     ):
         assert section in text, f"{skill_name}: 缺少最终报告段落 {section}"
-    for issue_type in ("已自动处理", "建议确认", "必须处理"):
+    for issue_type in ("Đã tự động xử lý", "Đề xuất xác nhận", "Bắt buộc xử lý"):
         assert issue_type in text, f"{skill_name}: 缺少异常分类 {issue_type}"
-    assert "任务化语言" in text
-    assert "可复制命令" in text
+    assert "ngôn ngữ hành động rõ việc" in text
+    assert "câu lệnh sao chép dùng ngay" in text
     assert "/webnovel-doctor" in text
-    assert "不写 token 统计" in text
+    assert "Không ghi thống kê token" in text
 
 
 def test_write_skill_final_report_covers_commit_projection_and_backup():
     """写章最终报告必须覆盖正文、审查、data artifacts、commit、projection、backup。"""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     for required in (
-        "正文文件路径",
-        "审查报告路径",
+        "Đường dẫn tệp chính văn",
+        "Đường dẫn báo cáo thẩm định",
         ".webnovel/tmp/review_results.json",
         ".webnovel/tmp/fulfillment_result.json",
         ".webnovel/tmp/disambiguation_result.json",
         ".webnovel/tmp/extraction_result.json",
         ".story-system/commits/chapter_{NNN}.commit.json",
-        "state / index / summary / memory / vector 更新状态",
-        "备份状态",
-        "是否可以继续写下一章",
+        "Trạng thái cập nhật state / index / summary / memory / vector",
+        "Trạng thái sao lưu",
+        "Có thể viết tiếp chương sau hay chưa",
     ):
         assert required in text
     assert "chapter-commit rejected" in text
-    assert "最终状态不得写“已完成”" in text
+    assert 'trạng thái cuối không được ghi "Đã hoàn thành"' in text
     assert "--fast" in text and "--minimal" in text
     assert "projection retry" in text
 
@@ -349,17 +353,17 @@ def test_review_skill_final_report_covers_metrics_and_blocking_decision():
     """审查最终报告必须覆盖报告、metrics、blocking 数与用户裁决状态。"""
     text = _read_text(SKILLS_DIR / "webnovel-review" / "SKILL.md")
     for required in (
-        "审查报告文件",
+        "Tệp báo cáo thẩm định",
         ".webnovel/tmp/review_results.json",
         ".webnovel/tmp/review_metrics.json",
         "review_metrics",
-        "阻断问题数量",
-        "用户裁决状态",
-        "如果无阻断，明确可以继续写作",
+        "Số lượng vấn đề gây chặn",
+        "Trạng thái phán quyết của bạn",
+        "Nếu không có vấn đề gây chặn, khẳng định rõ có thể tiếp tục viết chương sau",
     ):
         assert required in text
-    assert "有 blocking 问题且用户未选择处理策略" in text
-    assert "最终状态为“需要你处理”" in text
+    assert "Khi có vấn đề `blocking` mà bạn chưa chọn phương án xử lý" in text
+    assert 'trạng thái cuối là "Cần bạn xử lý"' in text
 
 
 def test_main_skills_record_subagent_run_summaries_for_agent_calls():
@@ -388,19 +392,19 @@ def test_agents_expose_subagent_run_summary_signals_without_changing_outputs(age
     """Agent prompt 必须暴露可汇总信号，但不得把 SubagentRun 写入原始产物。"""
     text = _read_text(AGENTS_DIR / agent_file_name)
 
-    assert "SubagentRun 可汇总信号" in text
+    assert "Tín hiệu có thể tổng hợp cho SubagentRun" in text
     for field in ("`status`", "`problems`", "`auto_handled`", "`needs_user_action`", "`duration_ms`", "`outputs`"):
         assert field in text, f"{agent_file_name}: 缺少可汇总字段 {field}"
-    assert "主流程" in text and "记录" in text
+    assert "Luồng chính" in text and "ghi nhận" in text
 
     if agent_file_name == "reviewer.md":
-        assert "不要把 `SubagentRun` 写进 reviewer JSON" in text
+        assert "Không ghi `SubagentRun` vào JSON của `reviewer`" in text
     elif agent_file_name == "data-agent.md":
-        assert "不要把 `SubagentRun` 写进三份 artifact" in text
+        assert "Không ghi `SubagentRun` vào ba artifact" in text
     elif agent_file_name == "deconstruction-agent.md":
-        assert "不要把 `SubagentRun` 写进 `init_reference_research` 顶层" in text
+        assert "Không ghi `SubagentRun` vào tầng ngoài cùng của `init_reference_research`" in text
     elif agent_file_name == "context-agent.md":
-        assert "不要把 `SubagentRun` JSON 写入任务书" in text
+        assert "Không ghi `SubagentRun` JSON vào phiếu nhiệm vụ" in text
 
 
 @pytest.mark.parametrize("skill_name", AUTHOR_REPORT_SKILLS)
@@ -409,33 +413,40 @@ def test_main_skills_define_author_friendly_progress_and_recovery_contract(skill
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
 
     for required in (
-        "作者友好过程提示与恢复契约",
-        "过程提示",
-        "少打扰确认策略",
-        "有限选项",
-        "卡住时必须说明",
-        "卡点",
-        "已完成内容",
-        "恢复建议",
+        "Khế ước nhắc tiến trình và khôi phục thân thiện với tác giả",
+        "Nhắc tiến trình",
+        "Chiến lược xác nhận ít làm phiền",
+        "lựa chọn giới hạn",
+        "Khi bị kẹt phải nêu rõ",
+        "điểm kẹt",
+        "phần đã hoàn thành",
+        "gợi ý khôi phục",
         ".webnovel/logs/run_last.log",
         "run-log",
         "user-report",
     ):
         assert required in text, f"{skill_name}: 缺少过程/恢复契约 {required}"
-    assert "不直接输出原始 JSON" in text or "不输出原始 JSON" in text
+    assert "không xuất trực tiếp JSON thô" in text
 
 
 def test_write_skill_progress_nodes_are_author_friendly_and_limited():
     """写章过程节点必须压缩到不超过 6 个作者可理解阶段。"""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
-    marker = "写章过程节点（最多 6 个）"
+    marker = "Các chặng viết chương (tối đa 6 chặng):"
     assert marker in text
-    section = text[text.find(marker): text.find("## 充分性闸门")]
+    section = text[text.find(marker): text.find("## Cổng kiểm tra đủ điều kiện")]
     nodes = re.findall(r"^\d+\.\s+(.+)$", section, flags=re.MULTILINE)
     assert 1 <= len(nodes) <= 6
     for forbidden in ("write-gate", "chapter-commit", "projection_status", "artifact", "schema"):
         assert forbidden not in "\n".join(nodes)
-    for friendly in ("检查项目环境", "整理写作依据", "起草正文", "写作检查", "保存本章故事事实", "提交备份"):
+    for friendly in (
+        "Kiểm tra môi trường dự án",
+        "Thu thập căn cứ viết chương",
+        "Viết nháp chính văn",
+        "Kiểm tra bản viết",
+        "Lưu dữ kiện cốt truyện chương",
+        "Commit và sao lưu",
+    ):
         assert any(friendly in node for node in nodes), f"缺少作者友好节点 {friendly}"
 
 
@@ -444,12 +455,12 @@ def test_write_skill_resume_contract_uses_runtime_ledger_and_confirmation_bounda
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     for required in (
         "run-ledger write-resume",
-        "可信断点",
-        "正文被手动改过",
-        "章纲更新晚于正文",
-        "本章已 accepted",
-        "沿用当前正文 / 重新起草 / 只查看状态",
-        "不得覆盖作者手改",
+        "điểm dừng tin cậy",
+        "chính văn đã bị sửa tay",
+        "dàn ý chương được cập nhật muộn hơn chính văn",
+        "chương này đã accepted",
+        "giữ nguyên chính văn hiện tại / viết nháp lại / chỉ xem trạng thái",
+        "không được ghi đè phần tác giả đã sửa tay",
     ):
         assert required in text
 
@@ -491,9 +502,9 @@ def test_context_agent_prefers_contract_and_latest_commit_mainline():
 def test_context_agent_loads_fixed_guides_and_outputs_writer_brief():
     text = (AGENTS_DIR / "context-agent.md").read_text(encoding="utf-8")
     # core-constraints 和 anti-ai-guide 已内化为"写作铁律"段落
-    assert "写作铁律" in text or "Anti-AI" in text
-    assert "写作任务书" in text
-    assert "Step 2 直写提示词" not in text
+    assert "Thiết luật viết lách" in text or "Anti-AI" in text
+    assert "phiếu nhiệm vụ viết chương" in text
+    assert "Step 2 直写提示词" not in text and "viết thẳng prompt ở Step 2" not in text
     assert "Context Contract" not in text
 
 
@@ -516,11 +527,15 @@ def test_data_agent_is_described_as_extraction_only_not_direct_write_mainline():
     assert "event_type" in text
     assert "subject" in text
     assert "直接写入 index.db 和 state.json" not in text
+    assert "ghi trực tiếp vào index.db và state.json" not in text
     for forbidden in (
         "RAG 向量索引",
+        "chỉ mục vector RAG",
         "observability",
         "场景索引已写入",
+        "chỉ mục phân cảnh đã ghi",
         "索引失败",
+        "ghi chỉ mục thất bại",
     ):
         assert forbidden not in text, f"data-agent.md 不应保留 projection 写入语义: {forbidden}"
     # data-agent 不得携带可运行的 chapter-commit 命令（commit 是主流程的事实提交入口，data-agent 只产 artifact）
@@ -544,7 +559,7 @@ def test_dashboard_and_plan_skills_surface_story_runtime_mainline():
 
 def test_webnovel_write_skill_routes_step2_through_writing_brief():
     text = (SKILLS_DIR / "webnovel-write" / "SKILL.md").read_text(encoding="utf-8")
-    assert "写作任务书" in text
+    assert "phiếu nhiệm vụ viết chương" in text
     assert "context-agent" in text
     assert "Step 0.5" not in text
     assert 'cat "${SKILL_ROOT}/../../references/shared/core-constraints.md"' not in text
@@ -555,11 +570,11 @@ def test_context_agent_and_write_skill_form_isolated_write_chain():
     context_text = (AGENTS_DIR / "context-agent.md").read_text(encoding="utf-8")
     skill_text = (SKILLS_DIR / "webnovel-write" / "SKILL.md").read_text(encoding="utf-8")
 
-    assert "写作任务书" in context_text
-    assert "写作任务书" in skill_text
+    assert "phiếu nhiệm vụ viết chương" in context_text
+    assert "phiếu nhiệm vụ viết chương" in skill_text
     assert "context-agent" in skill_text
     assert "Context Contract" not in context_text
-    assert "Step 2 直写提示词" not in context_text
+    assert "Step 2 直写提示词" not in context_text and "viết thẳng prompt ở Step 2" not in context_text
 
 
 def test_no_direct_state_writes_in_write_skill():
@@ -586,19 +601,19 @@ def test_deconstruction_agent_preserves_init_handoff_and_boundaries():
 
     assert "init_reference_research" in text
     assert ".webnovel/tmp/reference_analyses/<safe-title>/" not in text
-    assert "不写任何文件" in text
-    assert "不得写 `_progress.md`" in text
+    assert "không ghi bất kỳ tệp nào" in text
+    assert "không được ghi `_progress.md`" in text
     assert "resume_state" in text
     assert "tools: Read, Grep, Bash" in text
-    assert "快速模式" in text
-    assert "深度模式" in text
-    assert "黄金三章" in text
-    assert "情节点" in text
-    assert "质量门控" in text
-    assert "不得凭记忆" in text
-    assert "条件框架" in text
-    assert "情绪链条" in text
-    assert "核心梗边界" in text
+    assert "chế độ nhanh" in text
+    assert "chế độ sâu" in text
+    assert "ba chương vàng" in text
+    assert "nút tình tiết" in text
+    assert "cổng kiểm tra chất lượng" in text
+    assert "không được dựa vào trí nhớ" in text
+    assert "khung điều kiện" in text
+    assert "chuỗi cảm xúc" in text
+    assert "ranh giới mô-típ cốt lõi" in text
 
     for field in (
         "reader_promise",
@@ -627,8 +642,8 @@ def test_deconstruction_agent_preserves_init_handoff_and_boundaries():
     ):
         assert forbidden_path in text
 
-    assert "不写 `idea_bank.json`" in text
-    assert "用户确认后" in text
+    assert "Không ghi `idea_bank.json`" in text
+    assert "sau khi người dùng xác nhận" in text
     assert "MIT License attribution" not in text
 
 
@@ -638,16 +653,16 @@ def test_webnovel_init_deconstruction_wiring_keeps_confirmation_gate():
 
     assert "Use the Agent tool to run `webnovel-writer:deconstruction-agent`" in text
     assert "subagent_type:" not in text
-    assert "Step 1.5：灵感来源询问" in text
-    assert "进入故事核采集前" in text
-    assert "不要默认拆书" in text
-    assert "你这本书的灵感来源想从哪里开始" in text
+    assert "Step 1.5: Hỏi nguồn cảm hứng" in text
+    assert "Trước khi bước vào thu thập hạt nhân câu chuyện" in text
+    assert "Không mặc định phân tích truyện mẫu (tách sách)" in text
+    assert "Bạn muốn bắt đầu nguồn cảm hứng cho bộ truyện này từ đâu" in text
     assert "init_reference_research" in text
-    assert "init_reference_research JSON 对象" in text
+    assert "đối tượng JSON init_reference_research" in text
     assert ".webnovel/tmp/reference_analyses/<safe-title>/" not in text
     assert "project_root=${PROJECT_ROOT" not in text
-    assert "不写任何文件" in text
-    assert "不得由 init 主流程口头替代拆解结果" in text
+    assert "không ghi bất kỳ tệp nào" in text
+    assert "không được để luồng chính init trả lời miệng thay cho kết quả phân rã" in text
     assert "`quality`" in text
     assert "`quality.passed=false`" in text
     assert "`confidence < 0.85`" in text
@@ -675,9 +690,9 @@ def test_webnovel_init_deconstruction_wiring_keeps_confirmation_gate():
     ):
         assert forbidden_path in text
 
-    assert "用户确认前" in text
-    assert "Step 2-6 只能使用用户确认过、并已变形为本书差异化表达的模式" in text
-    assert "汇总 Step 1.5 已确认的灵感来源" in text
+    assert "trước khi người dùng xác nhận" in text
+    assert "Step 2–6 chỉ được dùng các mô thức đã được người dùng xác nhận và đã biến đổi thành cách thể hiện khác biệt cho bộ truyện này" in text
+    assert "Tổng hợp các nguồn cảm hứng đã xác nhận ở Step 1.5" in text
 
 
 # ---------------------------------------------------------------------------
@@ -839,12 +854,12 @@ def test_write_review_skills_state_artifact_ownership():
     write_text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     review_text = _read_text(SKILLS_DIR / "webnovel-review" / "SKILL.md")
     for name, text in (("webnovel-write", write_text), ("webnovel-review", review_text)):
-        assert "主流程" in text and ".webnovel/tmp/review_results.json" in text, (
+        assert "luồng chính" in text and ".webnovel/tmp/review_results.json" in text, (
             f"{name}: 缺 reviewer→主流程落盘 review_results.json 的所有权说明"
         )
-    assert "唯一写入者" in write_text, "webnovel-write 缺 data-agent 唯一写入者说明"
-    assert "主流程只检查文件存在与 schema" in write_text
-    assert "不直接写 state/index/summaries/memory/vectors/projection" in write_text
+    assert "bên ghi duy nhất" in write_text, "webnovel-write 缺 data-agent 唯一写入者说明"
+    assert "luồng chính chỉ kiểm tra sự tồn tại của tệp và schema" in write_text
+    assert "không ghi trực tiếp `state/index/summaries/memory/vectors/projection`" in write_text
 
 
 # §9.3/§12.3：reviewer 删除 ReAct/思维链 元叙述后的正向守护（审查只给输出合同，不教它怎么想）。
@@ -852,4 +867,4 @@ def test_reviewer_has_no_react_meta_narrative():
     """reviewer.md 不得保留 ReAct/思维链 元叙述。"""
     text = _read_text(AGENTS_DIR / "reviewer.md")
     assert "ReAct" not in text, "reviewer 不应出现 ReAct 字样"
-    assert "思维链" not in text, "reviewer 不应保留思维链元叙述"
+    assert "思维链" not in text and "tư duy chuỗi" not in text, "reviewer 不应保留思维链元叙述"
