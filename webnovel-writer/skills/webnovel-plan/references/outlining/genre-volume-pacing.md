@@ -1,84 +1,84 @@
-# 新题材卷级节奏模板（电竞 / 直播文 / 克苏鲁）
+# Mẫu nhịp độ cấp quyển cho thể loại mới (eSports / Livestream / Cthulhu)
 
-用于 `webnovel-plan` 的 Step 3/4：先定卷级节奏，再落到章级分配。
-
----
-
-## 使用方式（先卷后章）
-
-1. 先确定本卷主任务（必须一句话可表达）。
-2. 按题材模板选本卷节奏结构（推进型 / 对抗型 / 回收型）。
-3. 将卷级目标拆到章节批次，再写每章钩子与微兑现。
+Dùng cho Step 3/4 của `webnovel-plan`: chốt nhịp độ cấp quyển trước, rồi mới phân bổ xuống từng chương.
 
 ---
 
-## 1) 电竞（esports）卷级节奏
+## Cách sử dụng (quyển trước, chương sau)
 
-### 推荐 Strand 占比
-- Quest: 50-60%（赛程推进、战术执行、结果兑现）
-- Fire: 20-30%（队内关系、压力管理、信任重建）
-- Constellation: 15-20%（联赛生态、战队背景、舆论场）
-
-### 卷结构模板
-- **卷前 25%**：铺设赛制、队伍短板、当卷硬目标。
-- **卷中 50%**：双线推进（比赛胜负 + 队内磨合），至少 1 次逆风局。
-- **卷末 25%**：关键局连发（半决赛/决赛/晋级赛），回收本卷承诺。
-
-### 卷级检查
-- 每卷至少 1 个“战术决策改变战局”的章节。
-- 每卷至少 1 次“赛后舆论反转”或“评价体系逆转”。
-- 卷末 3 章内必须有明确赛果兑现。
+1. Xác định nhiệm vụ chính của quyển này trước (bắt buộc diễn đạt gọn trong một câu).
+2. Chọn cấu trúc nhịp độ của quyển theo mẫu thể loại (kiểu đẩy tiến / kiểu đối kháng / kiểu thu hồi).
+3. Chia mục tiêu cấp quyển xuống từng đợt chương, sau đó mới viết móc câu và vi trả thưởng cho từng chương.
 
 ---
 
-## 2) 直播文（livestream）卷级节奏
+## 1) Nhịp độ cấp quyển thể loại Thể thao điện tử (eSports) (`esports`)
 
-### 推荐 Strand 占比
-- Quest: 45-55%（账号目标、商业目标、事件处置）
-- Fire: 20-30%（团队关系、主播心理状态、信任冲突）
-- Constellation: 20-30%（平台机制、品牌博弈、舆论生态）
+### Tỷ lệ Strand khuyến nghị
+- `Quest`: 50–60% (đẩy tiến lịch đấu, triển khai chiến thuật, trả thưởng kết quả)
+- `Fire`: 20–30% (quan hệ nội bộ đội tuyển, quản lý áp lực, tái thiết lòng tin)
+- `Constellation`: 15–20% (hệ sinh thái giải đấu, bối cảnh các chiến đội, dư luận)
 
-### 卷结构模板
-- **卷前 20%**：设定当卷 KPI（涨粉/转化/榜单/合作）。
-- **卷中 55%**：连续反馈回路（直播反馈→决策→数据变化）。
-- **卷末 25%**：大事件收口（公关战/平台赛/商业对赌）。
+### Mẫu cấu trúc quyển
+- **25% đầu quyển**: Dựng thể thức giải đấu, điểm yếu của đội, mục tiêu cứng trong quyển.
+- **50% giữa quyển**: Đẩy tiến hai tuyến (thắng thua trận đấu + mài giũa ăn ý nội bộ), tối thiểu 1 trận lội ngược dòng thế yếu.
+- **25% cuối quyển**: Chuỗi trận then chốt liên tiếp (bán kết / chung kết / trận thăng hạng), hoàn trả trọn vẹn lời hứa đầu quyển.
 
-### 卷级检查
-- 每卷至少 2 次可量化数据跃迁（如在线峰值、转化率、榜单）。
-- 每卷至少 1 次“负面舆论→证据反转”闭环。
-- 卷末必须输出“下一卷更大目标”。
-
----
-
-## 3) 克苏鲁（cosmic-horror）卷级节奏
-
-### 推荐 Strand 占比
-- Quest: 40-50%（调查推进、规则破解、风险决策）
-- Fire: 10-20%（关系裂解、信任与背叛、心理支撑）
-- Constellation: 30-40%（规则系统、势力真相、污染扩散）
-
-### 卷结构模板
-- **卷前 30%**：投放异常现象与第一层规则。
-- **卷中 45%**：线索拼图 + 局部代价兑现（不能无伤推进）。
-- **卷末 25%**：阶段真相揭露 + 更高层威胁开启。
-
-### 卷级检查
-- 每卷至少 1 次“规则回收”与 1 次“规则升级”。
-- 每卷至少 1 个明确代价落地（理智/关系/资源之一）。
-- 卷末钩子优先“未闭合规则问题”，不是纯惊吓。
+### Kiểm tra cấp quyển
+- Mỗi quyển tối thiểu có 1 chương "quyết định chiến thuật làm xoay chuyển cục diện trận đấu".
+- Mỗi quyển tối thiểu có 1 lần "đảo chiều dư luận sau trận" hoặc "lật ngược hệ thống đánh giá".
+- Trong 3 chương cuối quyển bắt buộc phải trả thưởng kết quả thi đấu rõ ràng.
 
 ---
 
-## 快速落地模板（可直接填）
+## 2) Nhịp độ cấp quyển thể loại Truyện livestream (`livestream`)
+
+### Tỷ lệ Strand khuyến nghị
+- `Quest`: 45–55% (mục tiêu kênh, mục tiêu thương mại, xử lý sự cố)
+- `Fire`: 20–30% (quan hệ đội ngũ, tâm lý streamer, xung đột lòng tin)
+- `Constellation`: 20–30% (cơ chế nền tảng, cuộc đấu nhãn hàng, hệ sinh thái dư luận)
+
+### Mẫu cấu trúc quyển
+- **20% đầu quyển**: Đặt KPI cho quyển (tăng lượt theo dõi / tỷ lệ chuyển đổi / bảng xếp hạng / hợp tác).
+- **55% giữa quyển**: Vòng lặp phản hồi liên tiếp (phản hồi phòng livestream → quyết định → biến động chỉ số).
+- **25% cuối quyển**: Khép màn đại sự kiện (cuộc chiến truyền thông / giải đấu nền tảng / kèo cược thương mại).
+
+### Kiểm tra cấp quyển
+- Mỗi quyển tối thiểu có 2 lần nhảy vọt chỉ số định lượng được (như đỉnh người xem trực tuyến, tỷ lệ chốt đơn, thứ hạng bảng).
+- Mỗi quyển tối thiểu có 1 vòng khép kín "dư luận tiêu cực → tung chứng cứ đảo chiều".
+- Cuối quyển bắt buộc phải xuất ra "mục tiêu lớn hơn cho quyển kế tiếp".
+
+---
+
+## 3) Nhịp độ cấp quyển thể loại Cthulhu (Kỳ bí cổ thần) (`cosmic-horror`)
+
+### Tỷ lệ Strand khuyến nghị
+- `Quest`: 40–50% (đẩy tiến điều tra, giải mã quy tắc, quyết định mạo hiểm)
+- `Fire`: 10–20% (rạn nứt quan hệ, niềm tin và phản bội, điểm tựa tâm lý)
+- `Constellation`: 30–40% (hệ thống quy tắc, chân tướng thế lực, ô nhiễm lan rộng)
+
+### Mẫu cấu trúc quyển
+- **30% đầu quyển**: Tung ra hiện tượng dị thường và tầng quy tắc đầu tiên.
+- **45% giữa quyển**: Ghép mảnh manh mối + trả giá cục bộ (tuyệt đối không để đẩy tiến mà chẳng sứt mẻ gì).
+- **25% cuối quyển**: Hé lộ chân tướng giai đoạn + mở khóa mối đe dọa tầng cao hơn.
+
+### Kiểm tra cấp quyển
+- Mỗi quyển tối thiểu có 1 lần "thu hồi quy tắc" và 1 lần "nâng cấp quy tắc".
+- Mỗi quyển tối thiểu có 1 cái giá rõ ràng phải trả (thuộc một trong ba nhóm: lý trí / quan hệ / tài nguyên).
+- Móc câu cuối quyển ưu tiên "vấn đề quy tắc chưa khép kín", không chỉ dọa nạt hù dọa suông.
+
+---
+
+## Mẫu điền nhanh (dùng trực tiếp được ngay)
 
 ```markdown
-## 第 {volume_id} 卷节奏卡
-- 题材：{电竞|直播文|克苏鲁}
-- 本卷主任务：{一句话}
-- Strand 占比：Quest {x}% / Fire {y}% / Constellation {z}%
-- 关键里程碑：
-  1) {中段事件}
-  2) {卷末事件}
-- 卷末兑现：{必须兑现内容}
-- 下卷钩子：{下一卷核心问题}
+## Thẻ nhịp độ quyển {volume_id}
+- Thể loại: {电竞 (eSports) | 直播文 (Livestream) | 克苏鲁 (Cthulhu)}
+- Nhiệm vụ chính của quyển: {một câu ngắn gọn}
+- Tỷ lệ Strand: Quest {x}% / Fire {y}% / Constellation {z}%
+- Các cột mốc then chốt:
+  1) {Sự kiện giữa quyển}
+  2) {Sự kiện cuối quyển}
+- Trả thưởng cuối quyển: {Nội dung bắt buộc phải hoàn trả}
+- Móc câu sang quyển sau: {Vấn đề cốt lõi của quyển kế tiếp}
 ```
