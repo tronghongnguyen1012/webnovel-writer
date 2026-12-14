@@ -1,51 +1,51 @@
-# 创意约束系统 (Creativity Constraints)
+# Hệ thống ràng buộc sáng tạo (Creativity Constraints)
 
-> **定位**：定义创意生成的结构化约束，驱动非套路创意产出。
-> **原则**：约束不是限制，而是创意的催化剂；结构化约束有助于提升新颖度与差异化。
+> **Định vị**: Xác định các ràng buộc có cấu trúc cho quá trình tạo ý tưởng, thúc đẩy việc sinh ra những ý tưởng thoát khỏi lối mòn sáo lộ.
+> **Nguyên tắc**: Ràng buộc không phải sự gò bó, mà là chất xúc tác cho sáng tạo; ràng buộc có cấu trúc giúp nâng cao độ mới mẻ và tính khác biệt.
 
-## 目录
-- 一、创意包 Schema (Idea Package)
-- 二、三轴混搭法 (Three-Axis Mashup)
-- 三、反套路触发器 (Anti-Trope Triggers)
-- 四、镜像对抗设计 (Antagonist Mirror)
-- 五、开篇钩子优先法 (Hook-First Design)
-- 六、硬约束驱动创意 (Hard Constraints)
-- 七、三问筛选法 (Three-Question Filter)
-- 八、评分系统 (Scoring System)
-- 九、输出格式
+## Mục lục
+- I. Schema gói ý tưởng (Idea Package)
+- II. Phương pháp phối ba trục (Three-Axis Mashup)
+- III. Bộ kích hoạt phá sáo lộ (Anti-Trope Triggers)
+- IV. Thiết kế đối xứng phản chiếu với phản diện (Antagonist Mirror)
+- V. Phương pháp ưu tiên móc câu mở đầu (Hook-First Design)
+- VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)
+- VII. Phép lọc ba câu hỏi (Three-Question Filter)
+- VIII. Hệ thống chấm điểm (Scoring System)
+- IX. Định dạng đầu ra
 
 ---
 
-## 一、创意包 Schema (Idea Package)
+## I. Schema gói ý tưởng (Idea Package)
 
-每个创意必须包含以下字段：
+Mỗi ý tưởng bắt buộc phải có đầy đủ các trường sau:
 
 ```json
 {
   "id": "uuid",
-  "title": "书名",
-  "one_liner": "一句话卖点（10秒电梯演讲）",
-  "genre": "题材",
+  "title": "Tên truyện",
+  "one_liner": "Điểm bán một câu (bài giới thiệu 10 giây)",
+  "genre": "Thể loại",
   "novelty_axes": {
-    "genre_base": "题材基础",
-    "rule_constraint": "规则限制（至少1条反常规）",
-    "character_conflict": "角色矛盾"
+    "genre_base": "Nền tảng thể loại",
+    "rule_constraint": "Giới hạn quy tắc (tối thiểu 1 điều phản thông lệ)",
+    "character_conflict": "Mâu thuẫn nhân vật"
   },
-  "anti_trope": "选择的反套路规则",
+  "anti_trope": "Quy tắc phá sáo lộ đã chọn",
   "protagonist": {
-    "flaw": "主角缺陷（必填）",
-    "desire": "核心欲望"
+    "flaw": "Khuyết điểm nhân vật chính (bắt buộc)",
+    "desire": "Khát vọng cốt lõi"
   },
   "antagonist_mirror": {
-    "shared_trait": "与主角共享的欲望/缺陷",
-    "opposite_path": "采取的相反道路"
+    "shared_trait": "Khát vọng / khuyết điểm chung với nhân vật chính",
+    "opposite_path": "Con đường trái ngược đã chọn"
   },
   "opening_hook": {
-    "hook_sentence": "一句钩子",
-    "opening_scene": "开场场景概述",
-    "chapter_end_suspense": "第一章末悬念"
+    "hook_sentence": "Một câu móc câu",
+    "opening_scene": "Tóm tắt cảnh mở màn",
+    "chapter_end_suspense": "Huyền nghi cuối Chương 1"
   },
-  "hard_constraints": ["硬约束1", "硬约束2"],
+  "hard_constraints": ["Ràng buộc cứng 1", "Ràng buộc cứng 2"],
   "score": {
     "novelty": 0,
     "market_fit": 0,
@@ -55,273 +55,273 @@
     "total": 0
   },
   "three_questions": {
-    "q1_why_this_way": "这题材为什么只能这样写？",
-    "q2_protagonist_swap": "主角换成常规人设会崩吗？",
-    "q3_one_liner_unique": "卖点一句话能讲清且不撞套路吗？"
+    "q1_why_this_way": "Vì sao thể loại này chỉ có thể viết theo hướng này?",
+    "q2_protagonist_swap": "Nếu đổi nhân vật chính sang hình mẫu thông thường thì truyện có sụp đổ không?",
+    "q3_one_liner_unique": "Điểm bán có thể nói gọn trong một câu mà không đụng hàng sáo lộ không?"
   },
   "status": "pending|selected|rejected",
-  "created_at": "ISO日期"
+  "created_at": "Ngày giờ định dạng ISO"
 }
 ```
 
 ---
 
-## 二、三轴混搭法 (Three-Axis Mashup)
+## II. Phương pháp phối ba trục (Three-Axis Mashup)
 
-### 2.1 三轴定义
+### 2.1 Định nghĩa ba trục
 
-| 轴 | 说明 | 示例 |
-|---|------|------|
-| **题材基础** | 故事的世界观类型 | 修仙、都市、规则怪谈 |
-| **规则限制** | 世界/能力/行为的硬约束 | 资源稀缺、金手指有代价、禁止直接战斗 |
-| **角色矛盾** | 主角内在冲突或与世界的冲突 | 反爽（不追求碾压）、道德困境、身份认同 |
+| Trục | Giải thích | Ví dụ |
+|---|---|---|
+| **Nền tảng thể loại** | Loại hình thế giới quan của câu chuyện | Tu tiên, Đô thị, Quy tắc quái đàm |
+| **Giới hạn quy tắc** | Ràng buộc cứng của thế giới / năng lực / hành vi | Tài nguyên khan hiếm, bàn tay vàng có cái giá, cấm chiến đấu trực diện |
+| **Mâu thuẫn nhân vật** | Xung đột nội tâm của nhân vật chính hoặc xung đột với thế giới | Phản sảng (không chạy theo nghiền ép), thế lưỡng nan đạo đức, bản sắc thân phận |
 
-### 2.2 混搭规则
+### 2.2 Quy tắc phối trộn
 
-**至少 2/3 轴必须"非该题材默认选项"**
+**Tối thiểu 2/3 trục bắt buộc phải là "lựa chọn phi mặc định của thể loại đó"**
 
-| 题材 | 默认选项 | 非默认选项（推荐） |
-|------|---------|------------------|
-| 修仙 | 资源充足、金手指无代价、追求碾压 | 资源稀缺、金手指有代价、反爽/苟道 |
-| 都市 | 现代科技、身份隐藏、打脸装逼 | 规则入侵、身份公开、智斗博弈 |
-| 言情 | 男强女弱、误会推动、HE结局 | 势均力敌、信息透明、开放结局 |
-| 规则怪谈 | 规则可破解、主角特殊能力、逃出生天 | 规则不可逆、主角无特殊能力、代价式生存 |
+| Thể loại | Lựa chọn mặc định | Lựa chọn phi mặc định (khuyến nghị) |
+|---|---|---|
+| Tu tiên | Tài nguyên dồi dào, bàn tay vàng miễn phí, thích nghiền ép | Tài nguyên khan hiếm, bàn tay vàng có cái giá, phản sảng / cẩu đạo |
+| Đô thị | Công nghệ hiện đại, giấu thân phận, ra vẻ tát mặt | Quy tắc xâm thực, công khai thân phận, đấu trí cân não |
+| Ngôn tình | Nam cường nữ nhược, hiểu lầm đẩy cốt truyện, kết HE | Ngang tài ngang sức, minh bạch thông tin, kết mở |
+| Quy tắc quái đàm | Quy tắc giải được, nhân vật chính có dị năng, thoát thân an toàn | Quy tắc bất khả nghịch, nhân vật chính không có dị năng, sinh tồn bằng trả giá |
 
-### 2.3 混搭示例
+### 2.3 Ví dụ phối trộn
 
-```
-✅ 好的混搭：
-修仙（题材）+ 资源严重稀缺（规则）+ 主角反爽（角色）
-→ 3/3 轴非默认，创意空间大
+```text
+✅ Phối trộn tốt:
+Tu tiên (thể loại) + Tài nguyên cực kỳ khan hiếm (quy tắc) + Nhân vật chính phản sảng (nhân vật)
+→ 3/3 trục phi mặc định, không gian sáng tạo cực rộng
 
-⚠️ 一般混搭：
-修仙（题材）+ 金手指有代价（规则）+ 追求碾压（角色）
-→ 2/3 轴非默认，可接受
+⚠️ Phối trộn trung bình:
+Tu tiên (thể loại) + Bàn tay vàng có cái giá (quy tắc) + Chạy theo nghiền ép (nhân vật)
+→ 2/3 trục phi mặc định, chấp nhận được
 
-❌ 套路混搭：
-修仙（题材）+ 资源充足（规则）+ 追求碾压（角色）
-→ 0/3 轴非默认，拒绝
-```
-
----
-
-## 三、反套路触发器 (Anti-Trope Triggers)
-
-### 3.1 必选规则
-
-**每个项目必须选择至少 1 条反常规规则**
-
-### 3.2 通用反套路库
-
-| ID | 反套路规则 | 适用题材 | 创意驱动 |
-|----|-----------|---------|---------|
-| AT-001 | 金手指有代价且不可逆 | 全题材 | 每次使用都是抉择 |
-| AT-002 | 主角无法直接打脸，只能通过规则/系统反杀 | 爽文/修仙 | 智斗替代武斗 |
-| AT-003 | 主角的优势同时是致命弱点 | 全题材 | 双刃剑设计 |
-| AT-004 | 反派与主角共享同一金手指/能力 | 全题材 | 镜像对抗 |
-| AT-005 | 主角的目标与读者预期相反 | 全题材 | 反预期叙事 |
-| AT-006 | 世界规则对主角不利（非主角特权） | 规则怪谈/修仙 | 公平博弈 |
-| AT-007 | 主角的成长以失去某物为代价 | 全题材 | 成长的重量 |
-| AT-008 | 信息对称（主角不比读者知道更多） | 悬疑/规则怪谈 | 共同推理 |
-| AT-009 | 主角的"正确选择"导致负面后果 | 全题材 | 道德灰度 |
-| AT-010 | 金手指有使用次数/冷却限制 | 系统流 | 资源管理 |
-
-### 3.3 题材专属反套路
-
-详见：
-- `anti-trope-xianxia.md` - 修仙/玄幻反套路
-- `anti-trope-urban.md` - 都市/历史反套路
-- `anti-trope-game.md` - 游戏/科幻反套路
-- `anti-trope-rules-mystery.md` - 规则怪谈反套路
-
----
-
-## 四、镜像对抗设计 (Antagonist Mirror)
-
-### 4.1 核心原则
-
-**反派与主角共享同一"欲望/缺陷"，但采取相反道路**
-
-### 4.2 镜像模板
-
-| 共享特质 | 主角道路 | 反派道路 |
-|---------|---------|---------|
-| 渴望力量 | 通过努力/牺牲获得 | 通过掠夺/背叛获得 |
-| 恐惧失去 | 学会放手/接受 | 控制/占有一切 |
-| 追求认可 | 证明自己的价值 | 强迫他人认可 |
-| 逃避过去 | 面对并和解 | 毁灭所有证据 |
-| 保护所爱 | 让所爱之人成长 | 囚禁/控制所爱之人 |
-
-### 4.3 镜像示例
-
-```
-主角：林天，渴望力量保护家人
-反派：慕容战，渴望力量统治一切
-
-共享特质：对力量的渴望
-主角道路：通过修炼和牺牲获得力量
-反派道路：通过吞噬他人获得力量
-
-镜像冲突：两人的对决不仅是实力对决，更是"获取力量的方式"之争
+❌ Phối trộn sáo lộ:
+Tu tiên (thể loại) + Tài nguyên dồi dào (quy tắc) + Chạy theo nghiền ép (nhân vật)
+→ 0/3 trục phi mặc định, từ chối
 ```
 
 ---
 
-## 五、开篇钩子优先法 (Hook-First Design)
+## III. Bộ kích hoạt phá sáo lộ (Anti-Trope Triggers)
 
-### 5.1 核心原则
+### 3.1 Quy tắc bắt buộc
 
-**先产出钩子，再定大纲**
+**Mỗi dự án bắt buộc phải chọn tối thiểu 1 quy tắc phản thông lệ**
 
-在确定完整大纲前，必须先设计：
-1. 一句钩子（10字以内）
-2. 一个开场场景（50字以内）
-3. 一个第一章末悬念（30字以内）
+### 3.2 Kho phá sáo lộ dùng chung
 
-### 5.2 钩子模板
+| ID | Quy tắc phá sáo lộ | Thể loại áp dụng | Động lực sáng tạo |
+|---|---|---|---|
+| AT-001 | Bàn tay vàng có cái giá và bất khả nghịch | Mọi thể loại | Mỗi lần sử dụng đều là một lần cân não lựa chọn |
+| AT-002 | Nhân vật chính không thể tát mặt trực diện, chỉ có thể phản sát thông qua quy tắc / hệ thống | Truyện sảng / Tu tiên | Đấu trí thay cho đấu sức |
+| AT-003 | Ưu thế của nhân vật chính đồng thời là điểm yếu chí mạng | Mọi thể loại | Thiết kế con dao hai lưỡi |
+| AT-004 | Phản diện và nhân vật chính dùng chung một bàn tay vàng / năng lực | Mọi thể loại | Đối xứng phản chiếu |
+| AT-005 | Mục tiêu của nhân vật chính trái ngược với kỳ vọng thông thường của độc giả | Mọi thể loại | Tự sự ngược kỳ vọng |
+| AT-006 | Quy tắc thế giới bất lợi cho nhân vật chính (không phải đặc quyền của riêng hắn) | Quy tắc quái đàm / Tu tiên | Cuộc đấu công bằng |
+| AT-007 | Mỗi bước trưởng thành của nhân vật chính đều đánh đổi bằng việc đánh mất một thứ gì đó | Mọi thể loại | Sức nặng của sự trưởng thành |
+| AT-008 | Thông tin đối xứng (nhân vật chính không biết nhiều hơn độc giả) | Huyền nghi / Quy tắc quái đàm | Độc giả cùng suy luận với nhân vật |
+| AT-009 | "Lựa chọn đúng đắn" của nhân vật chính lại dẫn tới hậu quả tiêu cực | Mọi thể loại | Vùng xám đạo đức |
+| AT-010 | Bàn tay vàng bị giới hạn số lần sử dụng / thời gian hồi chiêu | Dòng hệ thống | Quản lý tài nguyên |
 
-| 钩子类型 | 模板 | 示例 |
-|---------|------|------|
-| 反差钩 | [身份A]却[行为B] | 废物少爷却让宗主跪下 |
-| 悬念钩 | [异常现象]，[疑问] | 他死了三次，每次都记得 |
-| 代价钩 | [获得X]，代价是[Y] | 获得神级系统，代价是寿命 |
-| 选择钩 | [两难]，他选择了[意外] | 救妻子还是救世界，他选择了第三条路 |
-| 反转钩 | [预期A]，实际[B] | 所有人都以为他死了，包括他自己 |
+### 3.3 Phá sáo lộ chuyên biệt theo thể loại
 
-### 5.3 开场场景模板
-
-| 场景类型 | 特点 | 适用题材 |
-|---------|------|---------|
-| 危机开场 | 主角处于生死边缘 | 规则怪谈、修仙 |
-| 反差开场 | 主角身份/能力与表现反差 | 扮猪吃虎、都市 |
-| 悬念开场 | 抛出未解之谜 | 悬疑、规则怪谈 |
-| 冲突开场 | 主角与他人直接冲突 | 爽文、言情 |
-| 日常打破 | 平静日常被打破 | 全题材 |
+Xem chi tiết tại:
+- `anti-trope-xianxia.md` — Phá sáo lộ Tu tiên / Huyền huyễn
+- `anti-trope-urban.md` — Phá sáo lộ Đô thị / Lịch sử
+- `anti-trope-game.md` — Phá sáo lộ Trò chơi / Khoa huyễn
+- `anti-trope-rules-mystery.md` — Phá sáo lộ Quy tắc quái đàm
 
 ---
 
-## 六、硬约束驱动创意 (Hard Constraints)
+## IV. Thiết kế đối xứng phản chiếu với phản diện (Antagonist Mirror)
 
-### 6.1 核心原则
+### 4.1 Nguyên tắc cốt lõi
 
-**定义 2-3 条硬约束，逼出独特剧情解法**
+**Phản diện và nhân vật chính chia sẻ cùng một "khát vọng / khuyết điểm", nhưng lại bước đi trên hai con đường trái ngược nhau**
 
-### 6.2 硬约束类型
+### 4.2 Mẫu đối xứng phản chiếu
 
-| 类型 | 说明 | 示例 |
-|------|------|------|
-| 世界观约束 | 世界运行的不可违背规则 | "修仙者不能杀凡人" |
-| 能力约束 | 主角能力的硬性限制 | "金手指每天只能用一次" |
-| 行为约束 | 主角行为的禁区 | "主角不能主动攻击" |
-| 信息约束 | 主角知道/不知道的边界 | "主角不知道自己是穿越者" |
-| 资源约束 | 稀缺资源的硬性限制 | "整个世界只有100颗灵石" |
+| Đặc tính chung | Con đường của nhân vật chính | Con đường của phản diện |
+|---|---|---|
+| Khát khao sức mạnh | Đạt được nhờ nỗ lực / hy sinh | Đạt được nhờ cướp đoạt / phản bội |
+| Sợ mất mát | Học cách buông tay / chấp nhận | Kiểm soát / chiếm hữu tất cả |
+| Tìm kiếm sự công nhận | Chứng minh giá trị bản thân | Cưỡng ép người khác phải công nhận |
+| Trốn tránh quá khứ | Đối diện và hòa giải | Hủy diệt toàn bộ chứng cứ |
+| Bảo vệ người thương | Để người thương tự trưởng thành | Giam cầm / kiểm soát người thương |
 
-### 6.3 约束组合示例
+### 4.3 Ví dụ đối xứng phản chiếu
 
-```
-项目：《规则囚笼》
+```text
+Nhân vật chính: Lâm Thiên, khát khao sức mạnh để bảo vệ người nhà
+Phản diện: Mộ Dung Chiến, khát khao sức mạnh để thống trị tất cả
 
-硬约束1（世界观）：规则一旦触发，无法撤销
-硬约束2（能力）：主角只能"看到"规则，不能"改变"规则
-硬约束3（行为）：主角每次提醒他人规则，自己会失去一段记忆
+Đặc tính chung: Khát vọng sức mạnh
+Con đường nhân vật chính: Tu luyện và hy sinh để có được sức mạnh
+Con đường phản diện: Thôn phệ kẻ khác để có được sức mạnh
 
-创意驱动：
-- 主角如何在不能改变规则的情况下帮助他人？
-- 主角如何在失去记忆的代价下做出选择？
-- 规则不可撤销如何制造紧张感？
+Xung đột gương soi: Trận quyết chiến giữa hai người không chỉ là đọ thực lực, mà còn là cuộc tranh đấu về "cách thức đạt lấy sức mạnh"
 ```
 
 ---
 
-## 七、三问筛选法 (Three-Question Filter)
+## V. Phương pháp ưu tiên móc câu mở đầu (Hook-First Design)
 
-### 7.1 筛选问题
+### 5.1 Nguyên tắc cốt lõi
 
-| # | 问题 | 通过标准 |
-|---|------|---------|
-| Q1 | 这题材为什么"只能这样写"？ | 能说出至少1个独特理由 |
-| Q2 | 这主角如果换成常规人设会崩吗？ | 是（说明主角设计与故事深度绑定） |
-| Q3 | 这个卖点一句话能讲清、且不撞常见套路吗？ | 是（说明卖点清晰且有差异化） |
+**Sinh móc câu trước, rồi mới chốt dàn ý**
 
-### 7.2 筛选流程
+Trước khi chốt toàn bộ dàn ý, bắt buộc phải thiết kế trước:
+1. Một câu móc câu (ngắn gọn trong khoảng 10–15 chữ)
+2. Một cảnh mở màn (trong vòng 50–80 chữ)
+3. Một huyền nghi cuối Chương 1 (trong vòng 30–50 chữ)
 
+### 5.2 Mẫu móc câu
+
+| Loại móc câu | Công thức | Ví dụ |
+|---|---|---|
+| Móc câu tương phản | [Thân phận A] nhưng lại [Hành vi B] | Thiếu gia phế vật lại bắt Tông chủ phải quỳ gối |
+| Móc câu huyền nghi | [Hiện tượng dị thường], [Nghi vấn] | Hắn đã chết ba lần, và lần nào cũng nhớ sạch mọi chuyện |
+| Móc câu cái giá | [Có được X], cái giá là [Y] | Nhận được hệ thống cấp thần, cái giá phải trả là tuổi thọ |
+| Móc câu lựa chọn | [Thế lưỡng nan], hắn chọn [Phương án bất ngờ] | Cứu vợ hay cứu thế giới, hắn chọn con đường thứ ba |
+| Móc câu đảo chiều | [Dự đoán A], thực tế lại là [B] | Ai cũng tưởng hắn đã chết, kể cả chính bản thân hắn |
+
+### 5.3 Mẫu cảnh mở màn
+
+| Loại cảnh | Đặc điểm | Thể loại áp dụng |
+|---|---|---|
+| Mở màn nguy cơ | Nhân vật chính đứng ngay bên bờ sinh tử | Quy tắc quái đàm, Tu tiên |
+| Mở màn tương phản | Thân phận / năng lực của nhân vật chính đối lập với biểu hiện bên ngoài | Giả heo ăn thịt hổ, Đô thị |
+| Mở màn huyền nghi | Tung ngay một bí ẩn chưa có lời giải | Huyền nghi, Quy tắc quái đàm |
+| Mở màn xung đột | Nhân vật chính va chạm trực diện với kẻ khác | Truyện sảng, Ngôn tình |
+| Mở màn phá vỡ đời thường | Nhịp sống bình yên bỗng chốc bị xé nát | Mọi thể loại |
+
+---
+
+## VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)
+
+### 6.1 Nguyên tắc cốt lõi
+
+**Định nghĩa 2–3 ràng buộc cứng để ép nảy sinh lời giải cốt truyện độc đáo**
+
+### 6.2 Các loại ràng buộc cứng
+
+| Loại | Giải thích | Ví dụ |
+|---|---|---|
+| Ràng buộc thế giới quan | Quy tắc vận hành thế giới không được phép vi phạm | "Tu tiên giả không được giết phàm nhân" |
+| Ràng buộc năng lực | Giới hạn cứng đối với năng lực của nhân vật chính | "Bàn tay vàng mỗi ngày chỉ dùng được đúng một lần" |
+| Ràng buộc hành vi | Vùng cấm trong hành động của nhân vật chính | "Nhân vật chính không được phép chủ động tấn công" |
+| Ràng buộc thông tin | Ranh giới biết / không biết của nhân vật chính | "Nhân vật chính không biết mình là người xuyên không" |
+| Ràng buộc tài nguyên | Giới hạn cứng đối với tài nguyên khan hiếm | "Cả thế giới chỉ có đúng 100 viên linh thạch" |
+
+### 6.3 Ví dụ tổ hợp ràng buộc
+
+```text
+Dự án: "Lồng Giam Quy Tắc"
+
+Ràng buộc cứng 1 (Thế giới quan): Quy tắc một khi đã kích hoạt thì không thể hoàn tác
+Ràng buộc cứng 2 (Năng lực): Nhân vật chính chỉ có thể "nhìn thấy" quy tắc, không thể "sửa đổi" quy tắc
+Ràng buộc cứng 3 (Hành vi): Mỗi lần nhân vật chính nhắc nhở người khác về quy tắc, bản thân sẽ mất một đoạn ký ức
+
+Động lực sáng tạo:
+- Làm sao nhân vật chính giúp được người khác khi không thể sửa đổi quy tắc?
+- Nhân vật chính đưa ra lựa chọn thế nào dưới cái giá đánh mất ký ức?
+- Tính bất khả nghịch của quy tắc tạo ra cảm giác nghẹt thở ra sao?
 ```
-生成 3-5 个创意
+
+---
+
+## VII. Phép lọc ba câu hỏi (Three-Question Filter)
+
+### 7.1 Các câu hỏi sàng lọc
+
+| # | Câu hỏi | Tiêu chuẩn đạt |
+|---|---|---|
+| Q1 | Vì sao thể loại này "chỉ có thể viết như vậy"? | Nêu được ít nhất 1 lý do độc đáo |
+| Q2 | Nếu thay nhân vật chính bằng thiết lập đại trà thông thường thì truyện có sụp không? | Có (chứng tỏ thiết kế nhân vật chính gắn chặt với cốt truyện) |
+| Q3 | Điểm bán này có nói gọn trong một câu mà không đụng sáo lộ quen thuộc không? | Có (chứng tỏ điểm bán rõ ràng và có độ khác biệt) |
+
+### 7.2 Quy trình sàng lọc
+
+```text
+Sinh ra 3–5 ý tưởng
     ↓
-三问筛选
+Lọc qua ba câu hỏi
     ↓
-通过 3/3 → 进入评分
-通过 2/3 → 修改后重新筛选
-通过 1/3 或 0/3 → 淘汰
+Đạt 3/3 → Chuyển sang chấm điểm
+Đạt 2/3 → Chỉnh sửa rồi lọc lại
+Đạt 1/3 hoặc 0/3 → Loại bỏ
 ```
 
 ---
 
-## 八、评分系统 (Scoring System)
+## VIII. Hệ thống chấm điểm (Scoring System)
 
-### 8.1 五维评分
+### 8.1 Chấm điểm 5 chiều
 
-| 维度 | 权重 | 1分 | 3分 | 5分 |
-|------|------|-----|-----|-----|
-| 新颖度 | 25% | 烂大街 | 微创新 | 开创新品类 |
-| 市场性 | 20% | 小众冷门 | 中等受众 | 大众热门 |
-| 可写性 | 20% | 极难驾驭 | 中等难度 | 易于实现 |
-| 爽点密度 | 20% | 爽点稀疏 | 中等密度 | 高密度 |
-| 长线潜力 | 15% | 难以续写 | 可续写 | 无限扩展 |
+| Chiều đánh giá | Trọng số | 1 điểm | 3 điểm | 5 điểm |
+|---|---|---|---|---|
+| Độ mới mẻ | 25% | Mòn nhẵn cũ rích | Vi sáng tạo | Mở ra dòng truyện mới |
+| Tính thị trường | 20% | Kén người đọc, ít ai xem | Độc giả tầm trung | Đại chúng, cực hút người xem |
+| Khả năng viết dài | 20% | Cực kỳ khó cầm lái | Độ khó trung bình | Dễ triển khai chắc tay |
+| Mật độ điểm sảng | 20% | Điểm sảng thưa thớt | Mật độ trung bình | Mật độ dày đặc |
+| Tiềm năng đường dài | 15% | Khó viết tiếp về sau | Viết tiếp được | Mở rộng gần như vô hạn |
 
-### 8.2 计算公式
+### 8.2 Công thức tính điểm
 
-```
-总分 = 新颖度×2.5 + 市场性×2 + 可写性×2 + 爽点密度×2 + 长线潜力×1.5
-满分 = 50分
-及格线 = 30分
-推荐线 = 40分
+```text
+Tổng điểm = Độ mới mẻ × 2.5 + Tính thị trường × 2 + Khả năng viết dài × 2 + Mật độ điểm sảng × 2 + Tiềm năng đường dài × 1.5
+Điểm tối đa = 50 điểm
+Ngưỡng đạt = 30 điểm
+Ngưỡng khuyến nghị = 40 điểm
 ```
 
 ---
 
-## 九、输出格式
+## IX. Định dạng đầu ra
 
-### 9.1 创意卡片格式
+### 9.1 Định dạng thẻ ý tưởng
 
 ```markdown
-## 创意 #{N}: {title}
+## Ý tưởng #{N}: {title}
 
-**一句话卖点**: {one_liner}
+**Điểm bán một câu**: {one_liner}
 
-**三轴混搭**:
-- 题材基础: {genre_base}
-- 规则限制: {rule_constraint}
-- 角色矛盾: {character_conflict}
+**Phối ba trục**:
+- Nền tảng thể loại: {genre_base}
+- Giới hạn quy tắc: {rule_constraint}
+- Mâu thuẫn nhân vật: {character_conflict}
 
-**反套路规则**: {anti_trope}
+**Quy tắc phá sáo lộ**: {anti_trope}
 
-**主角设计**:
-- 缺陷: {flaw}
-- 欲望: {desire}
+**Thiết kế nhân vật chính**:
+- Khuyết điểm: {flaw}
+- Khát vọng: {desire}
 
-**反派镜像**:
-- 共享特质: {shared_trait}
-- 相反道路: {opposite_path}
+**Đối xứng phản diện**:
+- Đặc tính chung: {shared_trait}
+- Con đường trái ngược: {opposite_path}
 
-**开篇钩子**:
-- 钩子: {hook_sentence}
-- 开场: {opening_scene}
-- 悬念: {chapter_end_suspense}
+**Móc câu mở màn**:
+- Móc câu: {hook_sentence}
+- Mở cảnh: {opening_scene}
+- Huyền nghi: {chapter_end_suspense}
 
-**硬约束**:
+**Ràng buộc cứng**:
 1. {constraint_1}
 2. {constraint_2}
 
-**三问筛选**:
+**Lọc ba câu hỏi**:
 - Q1: {answer_1}
 - Q2: {answer_2}
 - Q3: {answer_3}
 
-**评分**: {total}/50
-- 新颖度: {novelty}/5
-- 市场性: {market_fit}/5
-- 可写性: {writability}/5
-- 爽点密度: {cool_point_density}/5
-- 长线潜力: {long_term_potential}/5
+**Điểm số**: {total}/50
+- Độ mới mẻ: {novelty}/5
+- Tính thị trường: {market_fit}/5
+- Khả năng viết dài: {writability}/5
+- Mật độ điểm sảng: {cool_point_density}/5
+- Tiềm năng đường dài: {long_term_potential}/5
 ```

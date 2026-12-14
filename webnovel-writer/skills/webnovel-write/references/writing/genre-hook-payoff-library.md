@@ -1,85 +1,85 @@
-# 新题材快速库：章末钩子 + 微兑现（电竞 / 直播文 / 克苏鲁）
+# Kho nhanh thể loại mới: Móc câu cuối chương + Vi trả thưởng (eSports / Livestream / Cthulhu)
 
-用于 `webnovel-write` Step 1 内置合同：快速选一条章末钩子 + 一条微兑现，避免同质化。
-
----
-
-## 使用规则
-
-- 每章推荐：`1 个期待锚点（章末或后段） + 1-2 个微兑现`。
-- 同一钩子类型避免连续 3 章重复。
-- 若重复使用，必须给出差异化点（对象、代价、结果至少变 1 项）。
+Dùng cho khế ước nội bộ ở Step 1 của `webnovel-write`: chọn nhanh một móc câu cuối chương + một vi trả thưởng (micro-payoff), tránh trùng lặp khuôn sáo.
 
 ---
 
-## 1) 电竞（esports）
+## Quy tắc sử dụng
 
-### 章末钩子库（优先）
-- **危机钩**：下一场对手临时换阵，核心战术被针对。
-- **选择钩**：主角必须在“保守拿分”与“搏命翻盘”间二选一。
-- **渴望钩**：距离晋级只差一局，但主力状态异常。
-- **情绪钩**：队友在采访中公开承担责任，引发舆论撕裂。
+- Khuyến nghị mỗi chương: `1 neo kỳ vọng (cuối chương hoặc nửa sau) + 1–2 vi trả thưởng`.
+- Tránh dùng lặp lại cùng một loại móc câu trong 3 chương liên tiếp.
+- Nếu buộc phải lặp lại, phải tạo điểm khác biệt (thay đổi ít nhất 1 trong 3 yếu tố: đối tượng, cái giá, kết quả).
 
-### 微兑现库（高频）
-- 信息兑现：对手战术弱点被识别并验证。
-- 认可兑现：教练/队友首次公开认可主角决策。
-- 关系兑现：队内关键矛盾当章出现实质缓和。
-- 资源兑现：获得关键训练资源或战术权限。
+---
 
-### 快速片段
+## 1) Thể thao điện tử (eSports) (`esports`)
+
+### Kho móc câu cuối chương (ưu tiên)
+- **Móc câu nguy cơ**: Đối thủ trận kế tiếp đột ngột đổi đội hình, chiến thuật cốt lõi bị bắt bài.
+- **Móc câu lựa chọn**: Nhân vật chính buộc phải chọn một trong hai giữa "đánh chắc giữ điểm" và "liều mạng lật kèo".
+- **Móc câu kỳ vọng**: Chỉ còn cách vé thăng hạng đúng một ván, nhưng chủ lực lại có dấu hiệu bất ổn phong độ.
+- **Móc câu cảm xúc**: Đồng đội công khai nhận hết trách nhiệm trong buổi phỏng vấn, khiến dư luận bùng nổ chia rẽ.
+
+### Kho vi trả thưởng (tần suất cao)
+- Trả thưởng thông tin: Điểm yếu chiến thuật của đối thủ bị phát hiện và kiểm chứng.
+- Trả thưởng công nhận: Huấn luyện viên / đồng đội lần đầu công khai thừa nhận quyết định của nhân vật chính.
+- Trả thưởng quan hệ: Mâu thuẫn then chốt trong đội được xoa dịu thực chất ngay trong chương.
+- Trả thưởng tài nguyên: Giành được tài nguyên tập luyện quan trọng hoặc quyền chỉ huy chiến thuật.
+
+### Đoạn mẫu nhanh
 ```text
-章末钩子：选择钩 - 决胜局是稳运营还是搏一波团战？
-微兑现：认可兑现 - 教练把最后一轮BP主导权交给主角。
+Móc câu cuối chương: Móc câu lựa chọn - Ván quyết định nên đánh kiểm soát chắc bài hay liều một pha giao tranh tổng?
+Vi trả thưởng: Trả thưởng công nhận - Huấn luyện viên giao toàn quyền cấm/chọn (BP) lượt cuối cho nhân vật chính.
 ```
 
 ---
 
-## 2) 直播文（livestream）
+## 2) Truyện livestream (`livestream`)
 
-### 章末钩子库（优先）
-- **危机钩**：直播切片被恶意剪辑，负面词条冲上热搜。
-- **选择钩**：是立刻回应舆情，还是拿证据等明晚反杀。
-- **渴望钩**：平台首页推荐位只差最后一档数据。
-- **情绪钩**：核心粉丝团疑似倒戈，直播间气氛骤变。
+### Kho móc câu cuối chương (ưu tiên)
+- **Móc câu nguy cơ**: Đoạn cắt livestream bị cắt ghép ác ý, từ khóa tiêu cực leo thẳng lên top tìm kiếm.
+- **Móc câu lựa chọn**: Lập tức lên tiếng đáp trả dư luận ngay hay giữ bằng chứng chờ tối mai phản sát dứt điểm.
+- **Móc câu kỳ vọng**: Suất đề xuất trang chủ nền tảng chỉ còn thiếu đúng một nấc chỉ số tương tác cuối cùng.
+- **Móc câu cảm xúc**: Nhóm fan nòng cốt có dấu hiệu quay lưng, không khí phòng phát sóng bỗng chốc thay đổi.
 
-### 微兑现库（高频）
-- 资源兑现：拿到品牌试水单或关键合作窗口。
-- 认可兑现：观众口碑转向，弹幕从质疑变支持。
-- 信息兑现：爆料线索坐实，形成证据链一环。
-- 关系兑现：团队分工重构后效率提升并立刻见效。
+### Kho vi trả thưởng (tần suất cao)
+- Trả thưởng tài nguyên: Chốt được đơn thử nghiệm nhãn hàng hoặc cơ hội hợp tác quan trọng.
+- Trả thưởng công nhận: Dư luận khán giả đảo chiều, bình luận chạy màn hình (danmu) chuyển từ nghi ngờ sang ủng hộ.
+- Trả thưởng thông tin: Đầu mối bóc phốt được xác thực, nối thành một mắt xích trong chuỗi bằng chứng.
+- Trả thưởng quan hệ: Phân công lại nhân sự trong đội giúp hiệu suất tăng vọt và thấy kết quả ngay lập tức.
 
-### 快速片段
+### Đoạn mẫu nhanh
 ```text
-章末钩子：危机钩 - 明早10点，对家要放“实锤”长文。
-微兑现：信息兑现 - 主角拿到可核验的原始后台截图。
+Móc câu cuối chương: Móc câu nguy cơ - 10 giờ sáng mai, đối thủ sẽ tung bài dài "bằng chứng thép".
+Vi trả thưởng: Trả thưởng thông tin - Nhân vật chính lấy được ảnh chụp màn hình gốc từ hệ thống nội bộ có thể đối chứng.
 ```
 
 ---
 
-## 3) 克苏鲁（cosmic-horror）
+## 3) Cthulhu (Kỳ bí cổ thần) (`cosmic-horror`)
 
-### 章末钩子库（优先）
-- **悬念钩**：已破解的规则在新场景出现反常例外。
-- **危机钩**：封印节点提前失效，污染开始扩散。
-- **选择钩**：救同伴还是先阻断仪式，二者不可兼得。
-- **情绪钩**：主角理智值临界，记忆出现不可逆缺口。
+### Kho móc câu cuối chương (ưu tiên)
+- **Móc câu huyền nghi**: Quy tắc đã giải mã xong lại xuất hiện ngoại lệ dị thường ở bối cảnh mới.
+- **Móc câu nguy cơ**: Nút phong ấn hỏng sớm hơn dự kiến, ô nhiễm bắt đầu lan rộng.
+- **Móc câu lựa chọn**: Cứu đồng đội hay chặn nghi thức trước, không thể làm cả hai cùng lúc.
+- **Móc câu cảm xúc**: Chỉ số lý trí của nhân vật chính chạm ngưỡng nguy hiểm, ký ức xuất hiện khoảng trống bất khả nghịch.
 
-### 微兑现库（高频）
-- 线索兑现：前文细节与新证据成功拼接成闭环。
-- 信息兑现：确认一条“可执行生存规则”。
-- 情绪兑现：角色在恐惧中完成一次主动决断。
-- 关系兑现：关键同伴关系从怀疑转为共担风险。
+### Kho vi trả thưởng (tần suất cao)
+- Trả thưởng manh mối: Chi tiết ở các chương trước khớp khít với chứng cứ mới thành một vòng khép kín.
+- Trả thưởng thông tin: Xác nhận được một "quy tắc sinh tồn có thể thực thi".
+- Trả thưởng cảm xúc: Nhân vật đưa ra một quyết đoán chủ động ngay giữa nỗi kinh hoàng.
+- Trả thưởng quan hệ: Quan hệ với đồng hành then chốt chuyển từ nghi kỵ sang cùng gánh rủi ro.
 
-### 快速片段
+### Đoạn mẫu nhanh
 ```text
-章末钩子：悬念钩 - 第七条规则在镜像房间里反着生效。
-微兑现：线索兑现 - 三章前的旧地图标记对应了污染源位置。
+Móc câu cuối chương: Móc câu huyền nghi - Quy tắc thứ bảy lại phát huy tác dụng ngược chiều bên trong căn phòng gương.
+Vi trả thưởng: Trả thưởng manh mối - Ký hiệu trên tấm bản đồ cũ ba chương trước khớp đúng vị trí nguồn ô nhiễm.
 ```
 
 ---
 
-## 低重复检查（写前30秒）
+## Kiểm tra ít lặp lại (30 giây trước khi viết)
 
-- 本章钩子类型是否与最近 2 章相同？
-- 本章微兑现类型是否连续 3 章未变化？
-- 本章是否有“可量化变化”（结果/关系/资源/风险）？
+- Loại móc câu chương này có trùng với 2 chương gần nhất không?
+- Loại vi trả thưởng chương này có giữ nguyên suốt 3 chương liên tiếp không?
+- Chương này đã có "biến đổi định lượng được" (kết quả / quan hệ / tài nguyên / rủi ro) chưa?

@@ -1,160 +1,160 @@
-# 力量体系设计指南 (Power Systems)
+# Hướng dẫn thiết kế hệ thống sức mạnh (Power Systems)
 
-> **核心原则**: 力量体系不仅是升级的阶梯，更是控制剧情节奏的阀门。好的体系能让读者清晰地感知"变强"，同时避免后期数值崩坏。
-
----
-
-## 1. 三层构建法
-
-### 基础规则层
-| 要素 | 说明 |
-|------|------|
-| 力量体系 | 来源/等级/限制/代价 |
-| 物理法则 | 与现实的差异点 |
-| 核心矛盾 | 世界运转的底层冲突 |
-| 资源分布 | 稀缺资源及其影响 |
-
-### 社会结构层
-| 要素 | 说明 |
-|------|------|
-| 势力格局 | 主要势力/关系/冲突 |
-| 阶层划分 | 上升通道/固化程度 |
-| 权力结构 | 谁掌权/如何运作 |
-| 经济体系 | 货币/贸易/资源 |
-
-### 文化细节层
-| 要素 | 说明 |
-|------|------|
-| 语言习惯 | 称谓/口头禅/禁忌词 |
-| 风俗禁忌 | 节日/仪式/禁忌 |
-| 价值观念 | 推崇什么/鄙视什么 |
-| 日常生活 | 衣食住行细节 |
+> **Nguyên tắc cốt lõi**: Hệ thống sức mạnh không chỉ là thang bậc thăng cấp, mà còn là van điều tiết nhịp độ cốt truyện. Một hệ thống tốt giúp độc giả cảm nhận rõ ràng quá trình "mạnh lên", đồng thời tránh được thảm họa vỡ khung chỉ số ở giai đoạn sau.
 
 ---
 
-## 2. 等级体系构建 (Leveling)
+## 1. Phương pháp xây dựng ba tầng
 
-### 标准阶梯模型
-设定明确的等级，每级之间有显著的实力差距。
-- **大境界**: 质变（如：练气 → 筑基，凡人 → 修士）。
-  - **差距描述**: “筑基之下皆蝼蚁”，“金丹强者恐怖如斯”。
-- **小境界**: 量变（如：初期 → 中期 → 后期 → 圆满）。
-  - **差距描述**: “灵力更加深厚”，“能多放两个大招”。
+### Tầng quy tắc nền tảng
+| Yếu tố | Giải thích |
+|---|---|
+| Hệ thống sức mạnh | Nguồn gốc / cấp bậc / giới hạn / cái giá |
+| Quy luật vật lý | Điểm khác biệt so với thế giới thực |
+| Mâu thuẫn cốt lõi | Xung đột tầng sâu thúc đẩy thế giới vận hành |
+| Phân bổ tài nguyên | Tài nguyên khan hiếm và tác động của chúng |
 
-### 命名规范
-- **修仙**: 练气、筑基、金丹、元婴、化神...
-- **异能**: F级、E级、D级... S级、SS级、SSS级。
-- **玄幻**: 斗者、斗师、大斗师... / 搬血、洞天、化灵...
-- **西幻**: 学徒、正式法师、大魔法师、魔导士、传奇、半神。
+### Tầng cấu trúc xã hội
+| Yếu tố | Giải thích |
+|---|---|
+| Cục diện thế lực | Các thế lực lớn / quan hệ / xung đột |
+| Phân chia giai tầng | Con đường thăng tiến / mức độ xơ cứng giai cấp |
+| Cấu trúc quyền lực | Ai nắm quyền / vận hành ra sao |
+| Hệ thống kinh tế | Tiền tệ / giao thương / tài nguyên |
 
----
-
-## 2. 战力平衡与膨胀控制
-
-### 越级挑战原则 (The Underdog Rule)
-主角必须能越级，但不能无限越。
-- **合理越级**: 练气九层打败筑基初期（跨一个大境界门槛）。
-  - **理由**: 极品功法 + 绝世神兵 + 偷袭 + 对方轻敌。
-- **不合理越级**: 练气三层打败元婴老怪。
-  - **后果**: 战力体系瞬间崩塌，读者弃书。
-
-### 数值膨胀控制阀 (Inflation Control)
-- **换地图 (Map Reset)**: 在新手村称霸后，进入大地图发现自己只是底层。
-  - *示例*: “在天南城我是第一天才，到了中州圣地，我也就勉强算个内门弟子。”
-- **新维度 (New Dimension)**: 引入新的力量参数。
-  - *示例*: 前期拼灵力总量，后期拼法则感悟/灵魂强度/领域掌控。
+### Tầng chi tiết văn hóa
+| Yếu tố | Giải thích |
+|---|---|
+| Thói quen ngôn ngữ | Cách xưng hô / câu cửa miệng / từ kiêng kỵ |
+| Phong tục kiêng kỵ | Lễ hội / nghi thức / điều cấm kỵ |
+| Hệ giá trị | Đề cao điều gì / khinh rẻ điều gì |
+| Đời sống thường nhật | Chi tiết ăn mặc ở đi lại |
 
 ---
 
-## 3. 技能与功法体系
+## 2. Xây dựng hệ thống cấp bậc (Leveling)
 
-### 技能树设计
-- **基础技**: 平 A，冷却短，消耗低。
-- **爆发技**: 大招，冷却长，消耗大，也是“底牌”。
-- **被动技**: 常驻增益（如：回血速度+100%，对火属性免疫）。
-- **禁术**: 威力巨大但有严重副作用（如：燃烧寿命换取 10 倍战力）。
+### Mô hình bậc thang tiêu chuẩn
+Thiết lập các cấp bậc rành mạch, mỗi cấp có khoảng cách thực lực rõ rệt.
+- **Đại cảnh giới**: Biến đổi về chất (ví dụ: Luyện Khí → Trúc Cơ, phàm nhân → tu sĩ).
+  - **Mô tả độ chênh**: "Dưới Trúc Cơ đều là sâu kiến", "Cường giả Kim Đan đáng sợ đến nhường này".
+- **Tiểu cảnh giới**: Tích lũy về lượng (ví dụ: Sơ kỳ → Trung kỳ → Hậu kỳ → Viên mãn).
+  - **Mô tả độ chênh**: "Linh lực thâm hậu hơn hẳn", "Tung thêm được hai chiêu đại sát chiêu".
 
-### 功法分级
-- **天地玄黄 / SABC**: 简单明了，读者认知成本低。
-- **唯一性**: 主角必须修练全书唯一的、或失传已久的顶级功法。
+### Quy chuẩn đặt tên
+- **Tu tiên**: Luyện Khí, Trúc Cơ, Kim Đan, Nguyên Anh, Hóa Thần...
+- **Dị năng**: Cấp F, Cấp E, Cấp D... Cấp S, Cấp SS, Cấp SSS.
+- **Huyền huyễn**: Đấu Giả, Đấu Sư, Đại Đấu Sư... / Bàn Huyết, Động Thiên, Hóa Linh...
+- **Tây huyễn**: Học đồ, Pháp sư chính thức, Đại pháp sư, Ma đạo sĩ, Truyền kỳ, Bán thần.
 
 ---
 
-## 4. 力量体系模板 (Reference)
+## 2. Kiểm soát cân bằng và lạm phát chiến lực
 
-### 模板 A: 传统修仙
-```
-练气 (1-9层): 引气入体，强身健体
-筑基 (初中后): 铸就道基，寿元两百
-金丹 (一至九转): 凝结金丹，御空飞行
-元婴: 碎丹成婴，肉身损毁可夺舍
-化神: 领悟天地法则，初步掌控空间
-炼虚: 遨游太虚
-合体: 身化万千
-大乘: 渡劫飞升
+### Nguyên tắc vượt cấp khiêu chiến (The Underdog Rule)
+Nhân vật chính phải vượt cấp được, nhưng tuyệt đối không được vượt cấp vô hạn độ.
+- **Vượt cấp hợp lý**: Luyện Khí tầng chín đánh bại Trúc Cơ sơ kỳ (vượt qua ngưỡng một đại cảnh giới).
+  - **Lý do**: Công pháp cực phẩm + thần binh tuyệt thế + đánh lén + đối phương khinh địch.
+- **Vượt cấp vô lý**: Luyện Khí tầng ba lại đánh thắng lão quái Nguyên Anh.
+  - **Hậu quả**: Hệ thống chiến lực sụp đổ ngay lập tức, độc giả bỏ truyện.
+
+### Van kiểm soát lạm phát chỉ số (Inflation Control)
+- **Đổi bản đồ (Map Reset)**: Sau khi xưng bá ở Tân Thủ Thôn, bước sang bản đồ lớn lại phát hiện mình chỉ là tầng đáy.
+  - *Ví dụ*: "Ở Thiên Nam Thành ta là thiên tài số một, tới Trung Châu Thánh Địa thì cùng lắm chỉ miễn cưỡng tính là đệ tử nội môn."
+- **Chiều sức mạnh mới (New Dimension)**: Đưa vào thông số sức mạnh mới.
+  - *Ví dụ*: Giai đoạn đầu đọ tổng lượng linh lực, giai đoạn sau đọ lĩnh ngộ pháp tắc / cường độ linh hồn / khống chế lĩnh vực.
+
+---
+
+## 3. Hệ thống kỹ năng và công pháp
+
+### Thiết kế cây kỹ năng
+- **Kỹ năng cơ bản**: Đánh thường, hồi chiêu ngắn, tiêu hao thấp.
+- **Kỹ năng bùng nổ**: Chiêu tất sát, hồi chiêu lâu, tiêu hao lớn, đồng thời là "át chủ bài".
+- **Kỹ năng bị động**: Hiệu ứng tăng cường thường trực (ví dụ: tốc độ hồi máu +100%, miễn nhiễm thuộc tính Hỏa).
+- **Cấm thuật**: Uy lực kinh người nhưng tác dụng phụ cực nặng (ví dụ: đốt cháy tuổi thọ để đổi lấy chiến lực gấp 10 lần).
+
+### Phân cấp công pháp
+- **Thiên Địa Huyền Hoàng / S-A-B-C**: Đơn giản rõ ràng, độc giả tốn ít công sức ghi nhớ.
+- **Tính độc nhất**: Nhân vật chính phải tu luyện bộ công pháp đỉnh cao độc nhất vô nhị hoặc đã thất truyền từ lâu.
+
+---
+
+## 4. Mẫu hệ thống sức mạnh tham khảo (Reference)
+
+### Mẫu A: Tu tiên truyền thống
+```text
+Luyện Khí (tầng 1–9): Dẫn khí nhập thể, cường thân kiện thể
+Trúc Cơ (Sơ / Trung / Hậu): Đúc thành đạo cơ, tuổi thọ hai trăm năm
+Kim Đan (Nhất chuyển đến Cửu chuyển): Ngưng kết Kim Đan, ngự không phi hành
+Nguyên Anh: Toái đan thành anh, nhục thân hủy hoại vẫn có thể đoạt xá
+Hóa Thần: Lĩnh ngộ pháp tắc thiên địa, bước đầu khống chế không gian
+Luyện Hư: Ngao du thái hư
+Hợp Thể: Thân hóa vạn thiên
+Đại Thừa: Độ kiếp phi thăng
 ```
 
-### 模板 B: 高武/异能
-```
-一品/二品/三品 (武徒): 淬炼皮肉骨
-四品/五品/六品 (武师): 练出内劲/罡气
-七品 (宗师): 精神力外放，宗师不可辱
-八品 (大宗师): 凝练金身
-九品 (武圣): 镇压国运
-绝巅: 人类守护神
+### Mẫu B: Cao võ / Dị năng
+```text
+Nhất phẩm / Nhị phẩm / Tam phẩm (Võ Đồ): Tôi luyện da thịt gân cốt
+Tứ phẩm / Ngũ phẩm / Lục phẩm (Võ Sư): Luyện ra nội kình / cương khí
+Thất phẩm (Tông Sư): Tinh thần lực phóng thích ra ngoài, Tông Sư bất khả nhục
+Bát phẩm (Đại Tông Sư): Ngưng luyện kim thân
+Cửu phẩm (Võ Thánh): Trấn áp quốc vận
+Tuyệt Đỉnh: Thần hộ mệnh của nhân loại
 ```
 
-### 模板 C: 诡秘/序列 (魔药体系)
-```
-序列 9 (起始): 获得微弱超凡能力
+### Mẫu C: Quỷ bí / Danh sách (Hệ thống ma dược)
+```text
+Danh sách 9 (Khởi đầu): Có được năng lực siêu phàm yếu ớt
 ...
-序列 5 (质变): 获得神性
+Danh sách 5 (Biến đổi chất): Thu được thần tính
 ...
-序列 0 (真神): 掌握权柄
-*特点*: 晋升需要扮演法 + 魔药，有失控风险。
+Danh sách 0 (Chân Thần): Nắm giữ quyền bính
+*Đặc điểm*: Thăng cấp cần phép đóng vai + ma dược, luôn có rủi ro mất kiểm soát.
 ```
 
 ---
 
-## 7. 系统流设计 (System-based Power)
+## 7. Thiết kế dòng hệ thống (System-based Power)
 
-### 系统面板设计
+### Thiết kế bảng điều khiển hệ thống
+```text
+Bảng thuộc tính + Cây kỹ năng + Hệ thống nhiệm vụ + Cửa hàng / Rút thưởng
 ```
-属性面板 + 技能树 + 任务系统 + 商城/抽奖
-```
 
-### 属性设计
-| 属性 | 说明 |
-|------|------|
-| 基础属性 | 力量/敏捷/智力等 |
-| 战斗属性 | 攻击/防御/速度等 |
-| 特殊属性 | 幸运/魅力/悟性等 |
-| 隐藏属性 | 气运/因果等 |
+### Thiết kế thuộc tính
+| Thuộc tính | Giải thích |
+|---|---|
+| Thuộc tính cơ bản | Sức mạnh / Nhanh nhẹn / Trí lực... |
+| Thuộc tính chiến đấu | Công kích / Phòng ngự / Tốc độ... |
+| Thuộc tính đặc biệt | May mắn / Mị lực / Ngộ tính... |
+| Thuộc tính ẩn | Khí vận / Nhân quả... |
 
-### 技能树设计
-- **主动技能**：需要主动释放
-- **被动技能**：自动生效
-- **天赋技能**：独特能力
-- **进阶技能**：高级解锁
+### Thiết kế cây kỹ năng
+- **Kỹ năng chủ động**: Cần chủ động thi triển
+- **Kỹ năng bị động**: Tự động phát huy hiệu lực
+- **Kỹ năng thiên phú**: Năng lực độc nhất
+- **Kỹ năng nâng cao**: Mở khóa ở cấp bậc cao
 
-### 任务系统
-| 任务类型 | 说明 |
-|----------|------|
-| 主线任务 | 推动剧情 |
-| 支线任务 | 丰富内容 |
-| 日常任务 | 稳定收益 |
-| 隐藏任务 | 意外惊喜 |
+### Hệ thống nhiệm vụ
+| Loại nhiệm vụ | Giải thích |
+|---|---|
+| Nhiệm vụ tuyến chính | Đẩy tiến cốt truyện |
+| Nhiệm vụ tuyến phụ | Làm phong phú nội dung |
+| Nhiệm vụ hằng ngày | Thu nhập ổn định |
+| Nhiệm vụ ẩn | Bất ngờ ngoài dự kiến |
 
-### 奖励机制
-- 经验值/属性点
-- 技能/装备
-- 金币/资源
-- 特殊道具
+### Cơ chế phần thưởng
+- Điểm kinh nghiệm / điểm thuộc tính
+- Kỹ năng / trang bị
+- Tiền vàng / tài nguyên
+- Đạo cụ đặc biệt
 
 ---
 
-## 🛠️ 设计检查清单
+## 🛠️ Danh sách kiểm tra thiết kế
 
-- [ ] **可视化**: 读者能否通过面板/描述直观感受到主角变强了？（如：一拳打爆测试机）
-- [ ] **瓶颈**: 升级是否有难度？（需要丹药/机缘/心境突破，不能光靠挂机）
-- [ ] **天花板**: 世界最强者的实力设定好了吗？（作为主角的长期追赶目标）
+- [ ] **Trực quan hóa**: Độc giả có cảm nhận trực tiếp qua bảng chỉ số hoặc miêu tả là nhân vật chính đã mạnh lên chưa? (ví dụ: một quyền đánh nổ máy đo lực)
+- [ ] **Nút thắt đột phá**: Thăng cấp có độ khó tương xứng không? (Cần đan dược / cơ duyên / đột phá tâm cảnh, không thể chỉ treo máy cày chay)
+- [ ] **Trần sức mạnh**: Đã chốt thực lực của kẻ mạnh nhất thế giới chưa? (Làm mục tiêu lâu dài để nhân vật chính đuổi theo)

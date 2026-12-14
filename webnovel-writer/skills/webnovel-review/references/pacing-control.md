@@ -1,129 +1,129 @@
 ---
 name: pacing-control
-purpose: 节奏审查时加载，诊断灌水拖沓问题
+purpose: Tải khi thẩm định nhịp truyện, chẩn đoán lỗi câu chữ lan man rườm rà
 ---
 
 <context>
-此文件用于节奏审查和灌水诊断。Claude 已知叙事节奏技巧，这里只补充网文特定的信息密度标准和快节奏写法。
+Tệp này dùng để thẩm định nhịp truyện và chẩn đoán tình trạng câu chữ rườm rà. Mô hình đã nắm sẵn kỹ thuật nhịp tự sự, nên ở đây chỉ bổ sung tiêu chuẩn mật độ thông tin đặc thù của truyện mạng và lối viết nhịp nhanh.
 </context>
 
 <instructions>
 
-## 信息密度标准
+## Tiêu chuẩn mật độ thông tin
 
-**核心指标**: 每 1000 字至少推进 1 个实质性剧情点
+**Chỉ số cốt lõi**: Mỗi 1000 chữ phải đẩy được tối thiểu 1 nút cốt truyện thực chất
 
-**实质性剧情点**定义:
-- ✅ 主角获得新信息/线索/能力
-- ✅ 人际关系变化（好感度±10、仇恨度±10）
-- ✅ 战力提升/突破/学会新招式
-- ✅ 剧情转折（新冲突/新目标/新危机）
-- ✅ 伏笔埋下或回收
-- ❌ 纯粹风景描写（除非与剧情强相关）
-- ❌ 重复的内心独白
-- ❌ 无意义对话（寒暄问候）
+Định nghĩa **nút cốt truyện thực chất**:
+- ✅ Nhân vật chính thu được thông tin / manh mối / năng lực mới
+- ✅ Biến động quan hệ nhân vật (thiện cảm ±10, cừu hận ±10)
+- ✅ Tăng chiến lực / đột phá / lĩnh ngộ chiêu thức mới
+- ✅ Bước ngoặt cốt truyện (xung đột mới / mục tiêu mới / nguy cơ mới)
+- ✅ Cắm hoặc thu hồi phục bút
+- ❌ Tả cảnh thuần túy (trừ khi gắn chặt với cốt truyện)
+- ❌ Độc thoại nội tâm lặp đi lặp lại
+- ❌ Đối thoại vô nghĩa (chào hỏi xã giao suông)
 
-**评分标准**:
+**Thang chấm điểm**:
 
-| 信息密度 | 爽点数量 | 无效内容 | 判定 |
-|---------|---------|---------|------|
-| < 800 字/点 | ≥ 2 个 | 无 | 优秀 90-100 |
-| 800-1000 字/点 | 1 个 | 极少 | 良好 70-89 |
-| 1000-1500 字/点 | 1 个 | 有 | 及格 50-69 |
-| > 1500 字/点 | 0 个 | 大量 | 不及格，需重写 |
+| Mật độ thông tin | Số lượng điểm sảng | Nội dung vô ích | Đánh giá |
+|---|---|---|---|
+| < 800 chữ/nút | ≥ 2 điểm | Không có | Xuất sắc 90–100 |
+| 800–1000 chữ/nút | 1 điểm | Rất ít | Tốt 70–89 |
+| 1000–1500 chữ/nút | 1 điểm | Có | Đạt 50–69 |
+| > 1500 chữ/nút | 0 điểm | Rất nhiều | Không đạt, cần viết lại |
 
-## 快节奏 vs 慢节奏
+## Nhịp nhanh vs Nhịp chậm
 
-| 维度 | 慢节奏（传统小说） | 快节奏（网文） |
-|------|--------------------|----------------|
-| 修炼 | 3 章描写修炼过程 | 3 段话交代，第 4 段直接突破 |
-| 铺垫 | 5000 字铺垫反派 | 500 字铺垫，直接冲突 |
-| 决策 | 主角纠结 2 章 | 主角纠结 2 段话立即行动 |
-| 副本 | 20 章完成 | 5-8 章完成 |
+| Phương diện | Nhịp chậm (Tiểu thuyết truyền thống) | Nhịp nhanh (Truyện mạng) |
+|---|---|---|
+| Tu luyện | Tả quá trình tu luyện suốt 3 chương | Kể gọn trong 3 đoạn, đoạn thứ 4 đột phá ngay |
+| Dọn đường | Lót nền cho phản diện hết 5000 chữ | Lót nền 500 chữ, vào thẳng xung đột |
+| Ra quyết định | Nhân vật chính đắn đo suốt 2 chương | Đắn đo trong 2 đoạn rồi hành động ngay |
+| Phó bản | 20 chương mới xong | 5–8 chương hoàn tất |
 
-## 章节结构模板
+## Mẫu cấu trúc chương
 
-**标准章节（3000-5000 字）**:
+**Chương tiêu chuẩn (3000–5000 chữ)**:
 ```
-开头 300-500 字：承接上章 + 设定场景
-铺垫 800-1200 字：引入本章核心冲突
-发展 1000-1500 字：推进剧情 + 爽点前奏
-高潮 500-800 字：本章爽点爆发
-结尾 300-500 字：余韵 + 引出下章悬念
-```
-
-**过渡章节（避免灌水）**:
-```
-回顾 200-300 字：上一阶段收获
-新目标 500-700 字：确立下一步计划
-准备 1000-1500 字：为下个篇章做准备
-小冲突 500-800 字：插入小爽点（必须有！）
-悬念 200-300 字：引出下一篇章
+Mở đầu 300–500 chữ: Nối tiếp chương trước + dựng bối cảnh
+Dọn đường 800–1200 chữ: Dẫn vào xung đột cốt lõi của chương
+Phát triển 1000–1500 chữ: Đẩy tiến tình tiết + bước đệm trước điểm sảng
+Cao trào 500–800 chữ: Điểm sảng của chương bùng nổ
+Kết thúc 300–500 chữ: Dư âm + gợi mở huyền nghi chương sau
 ```
 
-## 分题材节奏标准
+**Chương chuyển tiếp (tránh câu chữ lan man)**:
+```
+Nhìn lại 200–300 chữ: Thu hoạch của chặng trước
+Mục tiêu mới 500–700 chữ: Xác lập kế hoạch bước tiếp theo
+Chuẩn bị 1000–1500 chữ: Dọn đường cho phần truyện kế tiếp
+Xung đột nhỏ 500–800 chữ: Cài điểm sảng nhỏ (bắt buộc phải có!)
+Huyền nghi 200–300 chữ: Kéo sang phần truyện tiếp theo
+```
 
-| 题材 | 爽点密度 | 信息密度 | 铺垫容忍度 |
-|------|---------|---------|-----------|
-| 玄幻修仙 | 每 5-8 章 1 大爽点 | 500-1000 字/点 | 中等 |
-| 都市爽文 | 每 3-5 章 1 大爽点 | 400-800 字/点 | 低 |
-| 悬疑推理 | 每 10-15 章 1 大爽点 | 600-1200 字/点 | 高 |
-| 知乎短篇 | 每章至少 1 小爽点 | 300-500 字/点 | 极低 |
+## Tiêu chuẩn nhịp theo từng thể loại
+
+| Thể loại | Mật độ điểm sảng | Mật độ thông tin | Độ dung thứ cho đoạn dọn đường |
+|---|---|---|---|
+| Huyền huyễn / Tu tiên | Mỗi 5–8 chương 1 đại điểm sảng | 500–1000 chữ/nút | Trung bình |
+| Đô thị truyện sảng | Mỗi 3–5 chương 1 đại điểm sảng | 400–800 chữ/nút | Thấp |
+| Huyền nghi suy luận | Mỗi 10–15 chương 1 đại điểm sảng | 600–1200 chữ/nút | Cao |
+| Truyện ngắn kiểu Zhihu | Mỗi chương tối thiểu 1 tiểu điểm sảng | 300–500 chữ/nút | Cực thấp |
 
 </instructions>
 
 <examples>
 
 <example>
-<input>修炼突破章节 - 原版 1200 字，1 个剧情点</input>
+<input>Chương tu luyện đột phá — Bản gốc 1200 chữ, 1 nút cốt truyện</input>
 <output>
-❌ **灌水版**（1200 字，1 个剧情点）:
-林天盘膝坐下，开始运转功法...（500 字详细描写）
-灵气缓缓进入体内...（300 字过程描写）
-时间一分一秒过去...（200 字）
-终于突破！（50 字）
-→ 信息密度 = 1200 字/点 → 严重拖沓
+❌ **Bản câu chữ (nhồi nước)** (1200 chữ, 1 nút cốt truyện):
+Lâm Thiên ngồi xếp bằng, bắt đầu vận chuyển công pháp... (500 chữ tả chi tiết)
+Linh khí từ từ chảy vào cơ thể... (300 chữ tả quá trình)
+Thời gian từng khắc từng khắc trôi qua... (200 chữ)
+Cuối cùng cũng đột phá! (50 chữ)
+→ Mật độ thông tin = 1200 chữ/nút → Quá lê thê
 
-✅ **精简版**（90 字，3 个剧情点）:
-林天盘膝坐下，吞噬系统疯狂吸收天雷果能量。
-三个时辰后——"轰！"筑基八层！
-林天睁眼，拳头一握，空气爆鸣。
-门外传来惊呼："三天就突破了？"
-→ 信息密度 = 30 字/点 → 节奏紧凑
+✅ **Bản tinh gọn** (90 chữ, 3 nút cốt truyện):
+Lâm Thiên ngồi xếp bằng, hệ thống Thôn Phệ điên cuồng hút lấy linh năng từ quả Thiên Lôi.
+Ba canh giờ sau — "Ầm!" Trúc Cơ tầng tám!
+Lâm Thiên mở mắt, nắm tay siết chặt khiến không khí nổ vang.
+Ngoài cửa vọng vào tiếng kinh hô: "Mới ba ngày đã đột phá rồi sao?"
+→ Mật độ thông tin = 30 chữ/nút → Nhịp gọn, căng
 </output>
 </example>
 
 <example>
-<input>赶路过渡场景</input>
+<input>Cảnh chuyển tiếp đi đường</input>
 <output>
-❌ **灌水版**（800 字）:
-林天走在山路上，看着两旁的树木...（内心独白 300 字）
-路上遇到一只兔子...（观察兔子 200 字）
-天空飘来几朵云...（描写天气 300 字）
+❌ **Bản câu chữ (nhồi nước)** (800 chữ):
+Lâm Thiên bước trên đường núi, ngắm nhìn hàng cây hai bên... (độc thoại nội tâm 300 chữ)
+Giữa đường gặp một con thỏ... (quan sát con thỏ 200 chữ)
+Trên trời trôi qua mấy cụm mây... (tả thời tiết 300 chữ)
 
-✅ **精简版**（80 字）:
-林天赶了三天路，终于抵达血煞秘境入口。刚踏入秘境，一股危险气息扑面而来。
+✅ **Bản tinh gọn** (80 chữ):
+Lâm Thiên đi ròng rã ba ngày, rốt cuộc cũng đến cửa vào bí cảnh Huyết Sát. Vừa đặt chân vào trong, một luồng khí tức nguy hiểm đã ập thẳng vào mặt.
 </output>
 </example>
 
 <example>
-<input>检测到连续 500 字无剧情推进</input>
+<input>Phát hiện 500 chữ liên tiếp không đẩy cốt truyện</input>
 <output>
-🔴 **严重拖沓标记**
+🔴 **Đánh dấu rườm rà nghiêm trọng**
 
-修正方案：
-A) 删除该段落
-B) 压缩为 1-2 句话交代
-C) 插入微冲突（路人挑衅/意外事件）
+Phương án chỉnh sửa:
+A) Xóa hẳn đoạn đó
+B) Nén lại thành 1–2 câu kể lướt
+C) Cài thêm vi xung đột (người qua đường khiêu khích / sự cố bất ngờ)
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 信息密度 > 1500 字/点 → ✅ 压缩或增加剧情点
-❌ 整章无爽点 → ✅ 至少插入 1 个小爽点
-❌ 铺垫超过 2000 字仍未进入冲突 → ✅ 立即加速
-❌ 过渡章节纯过渡无冲突 → ✅ 必须有小爽点
-❌ 连续 500 字纯描写 → ✅ 删除或压缩
+❌ Mật độ thông tin > 1500 chữ/nút → ✅ Nén gọn hoặc bổ sung nút cốt truyện
+❌ Cả chương không có điểm sảng → ✅ Cài tối thiểu 1 tiểu điểm sảng
+❌ Dọn đường hơn 2000 chữ vẫn chưa vào xung đột → ✅ Tăng tốc ngay
+❌ Chương chuyển tiếp chỉ chuyển cảnh thuần túy, không xung đột → ✅ Bắt buộc có tiểu điểm sảng
+❌ Tả cảnh thuần túy liên tiếp 500 chữ → ✅ Xóa hoặc nén lại
 </errors>

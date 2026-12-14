@@ -1,38 +1,38 @@
-## 开头变体（优先选择其一，尽量错开最近3章）
-- A. 冲突开场：角色直接进入对抗
-- B. 悬疑开场：一个未解释的异常
-- C. 动作开场：从动作中间切入
-- D. 对话开场：信息量大的对话
-- E. 氛围开场：环境暗示危险/机会
+## Biến thể mở đầu (ưu tiên chọn một kiểu, cố gắng lệch hẳn 3 chương gần nhất)
+- A. Mở màn xung đột: Nhân vật bước thẳng vào đối đầu
+- B. Mở màn huyền nghi: Một hiện tượng bất thường chưa có lời giải
+- C. Mở màn hành động: Cắt thẳng vào giữa một hành động đang diễn ra
+- D. Mở màn đối thoại: Đoạn đối thoại chứa lượng thông tin dày đặc
+- E. Mở màn bầu không khí: Môi trường gợi báo trước nguy hiểm hoặc cơ hội
 
-## 钩子变体（优先选择其一，尽量错开最近3章）
-| 类型 | 强度建议 | 适用场景 |
-|------|---------|---------|
-| A. 危机钩 | strong | 敌人出现/危险逼近 |
-| B. 悬念钩 | medium | 信息缺口/未解之谜 |
-| C. 反转钩 | strong | 刚才的事不是表面那样 |
-| D. 期待钩 | medium | 好事即将发生 |
-| E. 代价钩 | medium | 胜利的代价浮出水面 |
+## Biến thể móc câu (hook) (ưu tiên chọn một kiểu, cố gắng lệch hẳn 3 chương gần nhất)
+| Loại | Độ mạnh khuyến nghị | Bối cảnh áp dụng |
+|---|---|---|
+| A. Móc câu nguy cơ | `strong` | Kẻ địch xuất hiện / nguy hiểm ập tới |
+| B. Móc câu huyền nghi | `medium` | Khoảng trống thông tin / bí ẩn chưa giải đáp |
+| C. Móc câu đảo chiều | `strong` | Chuyện vừa xảy ra không giống như bề ngoài |
+| D. Móc câu kỳ vọng | `medium` | Cơ duyên hoặc chuyện tốt sắp xảy đến |
+| E. Móc câu cái giá | `medium` | Cái giá phải trả cho chiến thắng bắt đầu lộ diện |
 
-## 情绪节奏变体（新增维度）
-- 低→高：压抑开场，高潮结束（战斗章常用）
-- 高→低：激烈开场，平静收尾（过渡章常用）
-- 低→高→低：波浪形，有高潮有喘息（标准章）
-- 平稳：情绪变化小（铺垫章、日常章）
+## Biến thể nhịp cảm xúc (chiều bổ sung)
+- Thấp → Cao: Mở đầu đè nén, kết thúc ở cao trào (thường dùng cho chương chiến đấu)
+- Cao → Thấp: Mở đầu gay gắt, kết thúc lắng dịu (thường dùng cho chương chuyển tiếp)
+- Thấp → Cao → Thấp: Dạng sóng, có cao trào và có nhịp thở (chương tiêu chuẩn)
+- Êm ả: Biến động cảm xúc nhỏ (chương dọn đường, chương đời thường)
 
-## 信息量节奏变体（新增维度）
-- low：动作为主，少解释（战斗章）
-- medium：动作+信息穿插（标准章）
-- high：大量新信息揭示（世界观章、反转章）
+## Biến thể nhịp lượng thông tin (chiều bổ sung)
+- `low`: Lấy hành động làm chính, ít giải thích (chương chiến đấu)
+- `medium`: Đan xen hành động + thông tin (chương tiêu chuẩn)
+- `high`: Hé lộ lượng lớn thông tin mới (chương thế giới quan, chương đảo chiều)
 
-## 爽点执行变体
-- 装逼打脸 / 扮猪吃虎 / 越级反杀 / 打脸权威 / 反派翻车 / 甜蜜超预期
+## Biến thể triển khai điểm sảng
+- Ra vẻ tát mặt / Giả heo ăn thịt hổ / Vượt cấp phản sát / Phản bác quyền uy / Phản diện lật xe / Ngọt ngào vượt kỳ vọng
 
-## 重复检测规则（风险分级）
-- 同一开头类型：连续 2 章为 `warning`，连续 3 章为 `risk`
-- 同一钩子类型：连续 2 章为 `warning`，连续 3 章为 `risk`
-- 同一情绪节奏：连续 2 章为 `warning`，连续 3 章为 `risk`
-- 组合重复（开头+钩子+情绪相同）：连续 3 次为 `risk`，连续 4 次为 `critical`
+## Quy tắc phát hiện lặp lại (phân cấp rủi ro)
+- Cùng một kiểu mở đầu: 2 chương liên tiếp là `warning`, 3 chương liên tiếp là `risk`
+- Cùng một loại móc câu: 2 chương liên tiếp là `warning`, 3 chương liên tiếp là `risk`
+- Cùng một nhịp cảm xúc: 2 chương liên tiếp là `warning`, 3 chương liên tiếp là `risk`
+- Lặp tổ hợp (mở đầu + móc câu + cảm xúc giống hệt): 3 lần liên tiếp là `risk`, 4 lần liên tiếp là `critical`
 
-说明：
-- 允许为剧情连续性重复，但需在“对象/代价/结果/情绪”至少一维做出差异化。
+Ghi chú:
+- Cho phép lặp lại để giữ tính liên tục của cốt truyện, nhưng bắt buộc phải tạo khác biệt ở ít nhất một chiều trong 4 chiều: "đối tượng / cái giá / kết quả / cảm xúc".

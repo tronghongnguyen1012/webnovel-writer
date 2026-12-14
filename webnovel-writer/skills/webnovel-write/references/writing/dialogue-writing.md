@@ -1,7 +1,7 @@
 ---
 name: dialogue-writing
-purpose: 对话写作时按需加载
+purpose: Tải khi cần viết đối thoại
 ---
 
-本文件内容已迁移到 CSV `写作技法`，运行时通过 `reference_search.py --table 写作技法` 检索（对话相关行如 WT-001/WT-005/WT-009/WT-018/WT-047/WT-051/WT-074）。
-此处不再维护正文（历史见 git）。
+Nội dung tệp này đã được chuyển sang bảng CSV `写作技法` (Kỹ pháp viết); khi chạy hãy tra cứu qua `reference_search.py --table 写作技法` (các dòng liên quan đến đối thoại như WT-001/WT-005/WT-009/WT-018/WT-047/WT-051/WT-074).
+Không còn duy trì chính văn ở đây nữa (xem lịch sử trong git).
