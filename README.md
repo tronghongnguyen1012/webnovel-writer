@@ -272,7 +272,7 @@ Danh sách đầy đủ xem tại [Tài liệu mẫu thể loại](docs/guides/g
 | `/webnovel-plan` | `/webnovel-plan 1` | Tạo dàn ý quyển, dòng thời gian và dàn ý chương |
 | `/webnovel-write` | `/webnovel-write 45` | Viết và commit chương chỉ định |
 | `/webnovel-review` | `/webnovel-review 1-5` | Thẩm định phạm vi chương |
-| `/webnovel-query` | `/webnovel-query 萧炎` | Tra cứu nhân vật, phục bút, trạng thái... |
+| `/webnovel-query` | `/webnovel-query Tiêu Viêm` | Tra cứu nhân vật, phục bút, trạng thái... |
 | `/webnovel-learn` | `/webnovel-learn "Cách cài móc câu này hiệu quả"` | Ghi kinh nghiệm viết vào trí nhớ dự án |
 | `/webnovel-dashboard` | `/webnovel-dashboard` | Khởi chạy bảng điều khiển trực quan chỉ đọc |
 | `/webnovel-doctor` | `/webnovel-doctor --chapter 12` | Kiểm tra sức khỏe chỉ đọc cho tệp, DB, RAG và gói phụ thuộc |

@@ -99,7 +99,7 @@ def validate_release_notes(
     issues: list[dict[str, str]] = []
 
     if not VERSION_RE.fullmatch(target_version):
-        issues.append(_issue("version.invalid", message=f"invalid version: {target_version}", repair="使用 X.Y.Z 版本号。"))
+        issues.append(_issue("version.invalid", message=f"invalid version: {target_version}", repair="Sử dụng số phiên bản theo định dạng X.Y.Z."))
 
     release_path = repo_root / "releases" / f"v{target_version}.md"
     release_text, release_error = _load_text(release_path)
@@ -109,7 +109,7 @@ def validate_release_notes(
                 "release_note.missing",
                 message=f"release note {release_path.name} {release_error}",
                 path=str(release_path),
-                repair="新增 releases/vX.Y.Z.md，并覆盖上个 tag 到本次发布的全部变化。",
+                repair="Thêm releases/vX.Y.Z.md và bao gồm toàn bộ thay đổi từ tag trước đến bản phát hành này.",
             )
         )
     else:
@@ -120,7 +120,7 @@ def validate_release_notes(
                     "release_note.title",
                     message=f"release note title must start with {expected_title!r}",
                     path=str(release_path),
-                    repair="标题使用 '# vX.Y.Z - 一句中文用户收益'。",
+                    repair="Dùng định dạng tiêu đề '# vX.Y.Z - <một câu nêu lợi ích cho người dùng>'.",
                 )
             )
         for heading in REQUIRED_RELEASE_HEADINGS:
@@ -130,7 +130,7 @@ def validate_release_notes(
                         "release_note.heading",
                         message=f"missing heading: {heading}",
                         path=str(release_path),
-                        repair="使用 releases/README.md 中的固定模板。",
+                        repair="Sử dụng đúng mẫu cố định trong releases/README.md.",
                     )
                 )
         if previous and previous not in release_text:
@@ -139,7 +139,7 @@ def validate_release_notes(
                     "release_note.range",
                     message=f"previous tag {previous} not mentioned",
                     path=str(release_path),
-                    repair="在“发版范围”中写明从上个正式 tag 到本次发布的范围。",
+                    repair="Trong mục '## 发版范围' hãy ghi rõ phạm vi từ tag chính thức trước đó đến bản phát hành này.",
                 )
             )
         if not any(word in release_text for word in AUTHOR_WORDS):
@@ -148,7 +148,7 @@ def validate_release_notes(
                     "release_note.audience",
                     message="release note does not look author-facing",
                     path=str(release_path),
-                    repair="发布说明顶部必须使用中文网文作者能理解的场景语言。",
+                    repair="Phần đầu ghi chú phát hành phải dùng ngôn ngữ ngữ cảnh dễ hiểu với tác giả truyện mạng (chứa từ khóa kiểm tra trong AUTHOR_WORDS).",
                 )
             )
 
@@ -160,7 +160,7 @@ def validate_release_notes(
                 "changelog.missing",
                 message=f"CHANGELOG.md {changelog_error}",
                 path=str(changelog_path),
-                repair="新增 CHANGELOG.md，记录每个正式版本的用户可感知变化。",
+                repair="Thêm tệp CHANGELOG.md ghi nhận các thay đổi dễ thấy với người dùng của từng phiên bản chính thức.",
             )
         )
     else:
@@ -171,7 +171,7 @@ def validate_release_notes(
                     "changelog.version",
                     message=f"CHANGELOG.md missing v{target_version}",
                     path=str(changelog_path),
-                    repair="在 CHANGELOG.md 中新增当前版本小节。",
+                    repair="Thêm mục nhỏ của phiên bản hiện tại vào CHANGELOG.md.",
                 )
             )
         if previous and current_changelog_section and previous not in current_changelog_section:
@@ -180,7 +180,7 @@ def validate_release_notes(
                     "changelog.range",
                     message=f"CHANGELOG.md does not mention previous tag {previous}",
                     path=str(changelog_path),
-                    repair="在当前版本小节写明发版范围。",
+                    repair="Ghi rõ phạm vi phát hành trong mục nhỏ của phiên bản hiện tại.",
                 )
             )
 
@@ -216,9 +216,9 @@ def format_report(report: dict[str, Any], output_format: str = "text") -> str:
 
 def main() -> int:
     parser = argparse.ArgumentParser(description="Validate author-facing release notes and changelog")
-    parser.add_argument("--root", default="", help="仓库根目录，默认自动推断")
-    parser.add_argument("--version", default="", help="目标版本；默认读取 plugin.json")
-    parser.add_argument("--previous-tag", default="", help="上一个正式 tag；默认从 git tag 推断")
+    parser.add_argument("--root", default="", help="Thư mục gốc của kho lưu trữ, mặc định tự suy luận")
+    parser.add_argument("--version", default="", help="Phiên bản mục tiêu; mặc định đọc từ plugin.json")
+    parser.add_argument("--previous-tag", default="", help="Tag chính thức trước đó; mặc định suy luận từ git tag")
     parser.add_argument("--format", choices=["text", "json"], default="text")
     args = parser.parse_args()
 

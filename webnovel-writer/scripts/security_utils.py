@@ -551,35 +551,35 @@ def restore_from_backup(file_path: Union[str, Path]) -> bool:
 
 def _run_self_tests():
     """运行内置安全测试"""
-    print("🔍 运行安全工具函数自检...")
+    print("🔍 Đang chạy tự kiểm tra các hàm tiện ích bảo mật...")
 
     # Test 1: sanitize_filename
-    assert sanitize_filename("../../../etc/passwd") == "passwd", "路径遍历测试失败"
-    assert sanitize_filename("C:\\Windows\\System32") == "System32", "Windows路径测试失败"
-    assert sanitize_filename("正常角色名") == "正常角色名", "中文测试失败"
-    assert sanitize_filename("/tmp/../../../../../etc/hosts") == "hosts", "复杂路径遍历测试失败"
-    assert sanitize_filename("test///file...name") == "file_name", "特殊字符测试失败"  # . 会被替换
-    print("  ✅ sanitize_filename: 所有测试通过")
+    assert sanitize_filename("../../../etc/passwd") == "passwd", "Lỗi kiểm thử duyệt đường dẫn"
+    assert sanitize_filename("C:\\Windows\\System32") == "System32", "Lỗi kiểm thử đường dẫn Windows"
+    assert sanitize_filename("正常角色名") == "正常角色名", "Lỗi kiểm thử tên ký tự CJK"
+    assert sanitize_filename("/tmp/../../../../../etc/hosts") == "hosts", "Lỗi kiểm thử duyệt đường dẫn phức tạp"
+    assert sanitize_filename("test///file...name") == "file_name", "Lỗi kiểm thử ký tự đặc biệt"  # Dấu . sẽ bị thay thế
+    print("  ✅ sanitize_filename: tất cả kiểm thử đều đạt")
 
     # Test 2: sanitize_commit_message
     result = sanitize_commit_message("Test\n--author='Attacker'")
-    assert "\n" not in result, "换行符未移除"
-    assert "--author" not in result, "Git标志未移除"
-    assert "Attacker" in result, "内容被错误移除"
+    assert "\n" not in result, "Ký tự xuống dòng chưa bị loại bỏ"
+    assert "--author" not in result, "Cờ Git chưa bị loại bỏ"
+    assert "Attacker" in result, "Nội dung bị xóa nhầm"
 
-    assert sanitize_commit_message("--amend Chapter 1") == "Chapter 1", "Git标志测试失败"  # --amend被完全移除
-    assert "'" not in sanitize_commit_message("Test'message"), "引号测试失败"
-    assert sanitize_commit_message("-m Test") == "m Test", "单字母标志测试失败"  # -m被移除后是"m Test"
-    print("  ✅ sanitize_commit_message: 所有测试通过")
+    assert sanitize_commit_message("--amend Chapter 1") == "Chapter 1", "Lỗi kiểm thử cờ Git"  # --amend bị loại bỏ hoàn toàn
+    assert "'" not in sanitize_commit_message("Test'message"), "Lỗi kiểm thử dấu nháy"
+    assert sanitize_commit_message("-m Test") == "m Test", "Lỗi kiểm thử cờ một chữ cái"  # Sau khi bỏ -m sẽ còn "m Test"
+    print("  ✅ sanitize_commit_message: tất cả kiểm thử đều đạt")
 
     # Test 3: validate_integer_input
-    assert validate_integer_input("123", "test") == 123, "整数验证测试失败"
+    assert validate_integer_input("123", "test") == 123, "Lỗi kiểm thử xác thực số nguyên"
     try:
         validate_integer_input("abc", "test")
-        assert False, "应该抛出ValueError"
+        assert False, "Đáng lẽ phải ném ra ValueError"
     except ValueError:
         pass
-    print("  ✅ validate_integer_input: 所有测试通过")
+    print("  ✅ validate_integer_input: tất cả kiểm thử đều đạt")
 
     # Test 4: atomic_write_json
     import tempfile as tf
@@ -589,34 +589,34 @@ def _run_self_tests():
     # 写入测试
     test_data = {"chapter": 10, "中文键": "中文值"}
     atomic_write_json(test_file, test_data, use_lock=False, backup=False)
-    assert test_file.exists(), "原子写入未创建文件"
+    assert test_file.exists(), "Ghi nguyên tử không tạo được tệp"
 
     # 读取验证
     with open(test_file, 'r', encoding='utf-8') as f:
         loaded = json.load(f)
-    assert loaded == test_data, "原子写入数据不匹配"
+    assert loaded == test_data, "Dữ liệu ghi nguyên tử không khớp"
 
     # 备份测试
     atomic_write_json(test_file, {"updated": True}, use_lock=False, backup=True)
     backup_file = test_file.with_suffix('.json.bak')
-    assert backup_file.exists(), "备份未创建"
+    assert backup_file.exists(), "Không tạo được bản sao lưu"
 
     # 恢复测试
     restore_from_backup(test_file)
     with open(test_file, 'r', encoding='utf-8') as f:
         restored = json.load(f)
-    assert restored == test_data, "恢复数据不匹配"
+    assert restored == test_data, "Dữ liệu khôi phục không khớp"
 
     # 清理
     import shutil
     shutil.rmtree(test_dir)
-    print("  ✅ atomic_write_json: 所有测试通过")
+    print("  ✅ atomic_write_json: tất cả kiểm thử đều đạt")
     if HAS_FILELOCK:
-        print("  ℹ️  filelock 可用，已启用文件锁支持")
+        print("  ℹ️  filelock khả dụng, đã bật hỗ trợ khóa tệp")
     else:
-        print("  ⚠️  filelock 未安装，文件锁功能不可用")
+        print("  ⚠️  Chưa cài filelock, chức năng khóa tệp không khả dụng")
 
-    print("\n✅ 所有安全工具函数测试通过！")
+    print("\n✅ Tất cả kiểm thử hàm tiện ích bảo mật đều đạt!")
 
 
 if __name__ == "__main__":

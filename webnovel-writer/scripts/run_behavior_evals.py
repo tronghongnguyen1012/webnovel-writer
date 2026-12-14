@@ -160,24 +160,24 @@ def _eval_artifact_ownership(root: Path, case: dict[str, Any]) -> dict[str, Any]
     data_tools = _frontmatter(_read(plugin_root / "agents" / "data-agent.md")).get("tools", "")
     missing: list[str] = []
     if "Write" in reviewer_tools:
-        missing.append("reviewer 不应持 Write（review_results.json 由主流程落盘）")
+        missing.append("reviewer không được giữ Write (review_results.json do luồng chính ghi ra tệp)")
     if "Write" not in data_tools:
-        missing.append("data-agent 应持 Write（它是 tmp artifact 的唯一写入者）")
+        missing.append("data-agent phải giữ Write (đây là bên ghi duy nhất các artifact tmp)")
     for text, owner in ((write_text, "webnovel-write"), (review_text, "webnovel-review")):
         if "luồng chính" not in text or ".webnovel/tmp/review_results.json" not in text:
-            missing.append(f"{owner}: 缺 reviewer→主流程落盘 review_results.json 的所有权说明")
+            missing.append(f"{owner}: thiếu mô tả quyền sở hữu reviewer -> luồng chính ghi tệp review_results.json")
     for item in (
         "bên ghi duy nhất",
         "luồng chính chỉ kiểm tra sự tồn tại của tệp và schema",
         "không ghi trực tiếp `state/index/summaries/memory/vectors/projection`",
     ):
         if item not in write_text:
-            missing.append(f"webnovel-write 缺写入所有权红线：{item}")
+            missing.append(f"webnovel-write thiếu ranh giới đỏ về quyền ghi: {item}")
     return _result(
         case,
         passed=not missing,
         reason="artifact ownership matches tools and prompts" if not missing else "artifact ownership drifted",
-        evidence=missing or ["reviewer→主流程 review_results.json；data-agent→tmp artifacts"],
+        evidence=missing or ["reviewer -> luồng chính review_results.json; data-agent -> tmp artifacts"],
     )
 
 
@@ -450,7 +450,7 @@ def main() -> int:
     if sys.platform == "win32":
         enable_windows_utf8_stdio()
     parser = argparse.ArgumentParser(description="Run deterministic webnovel-writer behavior evals")
-    parser.add_argument("--root", default="", help="仓库根目录，默认自动推断")
+    parser.add_argument("--root", default="", help="Thư mục gốc của kho lưu trữ, mặc định tự suy luận")
     parser.add_argument("--suite", default="fast", choices=["fast"])
     parser.add_argument("--format", choices=["text", "json"], default="text")
     args = parser.parse_args()
