@@ -1,170 +1,170 @@
-# 游戏/科幻反套路库 (Game & Sci-Fi Anti-Tropes)
+# Kho phá sáo lộ dòng Trò chơi / Khoa huyễn (Game & Sci-Fi Anti-Tropes)
 
-> **定位**：游戏文、科幻题材的反常规限制和非套路爽点，基于2026年热门榜实证分析数据，用于驱动创意差异化。
+> **Định vị**: Các ràng buộc phản thông lệ và điểm sảng phá sáo lộ cho thể loại truyện trò chơi và khoa huyễn, dựa trên dữ liệu phân tích thực chứng các bảng xếp hạng nổi bật năm 2026, dùng để tạo sự khác biệt cho ý tưởng.
 
-## 目录
-- 一、常见套路（需要规避或反转）
-- 二、反常规限制（每项目至少选1条）
-- 三、非套路爽点（替代传统打脸）
-- 四、组合示例
-- 五、使用指南
-
----
-
-## 一、常见套路（需要规避或反转）
-
-| 套路 | 问题 | 出现频率 |
-|------|------|---------|
-| 系统流同质化（无限制金手指） | 市场饱和，缺乏差异化 | 极高 |
-| 数值无上限（失去期待感） | 读者失去追更动力 | 极高 |
-| 第2章还在获得金手指（节奏拖沓） | 前期节奏过慢，掉率高 | 高 |
-| 第3章不出现明确对手 | 缺乏冲突，读者流失 | 高 |
-| 世界观前5章过度解说 | 致命沉闷，读者跳过 | 高 |
-| 主角无明确短期目标 | 读者不知道为什么追更 | 中 |
-| IP融合无新逻辑（纯搬运） | 缺乏创意，读者无惊喜 | 中 |
+## Mục lục
+- I. Môtíp phổ biến (cần né tránh hoặc đảo chiều)
+- II. Ràng buộc phản thông lệ (mỗi dự án chọn tối thiểu 1 mục)
+- III. Điểm sảng phá sáo lộ (thay thế màn tát mặt truyền thống)
+- IV. Ví dụ kết hợp
+- V. Hướng dẫn sử dụng
 
 ---
 
-## 二、反常规限制（每项目至少选1条）
+## I. Môtíp phổ biến (cần né tránh hoặc đảo chiều)
 
-### 2.1 系统/金手指限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| GM-001 | 金手指有明确上限（时间/次数/能量消耗） | 资源管理成为核心策略 | 体验卡每次只有5分钟，用完需要等24小时 |
-| GM-002 | 金手指触发有条件（非随时可用） | 创造条件成为剧情核心 | 只有在极度危险时系统才会激活 |
-| GM-003 | 金手指有随机负面效果 | 风险与收益并存 | 每次使用系统有20%概率触发随机惩罚 |
-| GM-004 | 金手指被他人发现会改变游戏规则 | 隐藏与保护成为核心张力 | 系统被发现后，所有玩家都会针对主角 |
-| GM-005 | 金手指与游戏/世界规则存在冲突 | 规则冲突制造持续张力 | 系统给的技能违反了游戏的物理法则 |
-
-### 2.2 成长限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| GM-006 | 数值成长有天花板（需要突破机制） | 突破机制成为阶段性高潮 | 等级上限100，突破需要完成特殊任务 |
-| GM-007 | 升级需要真实代价（不只是刷怪） | 每次成长都有重量 | 升级需要放弃一项已有技能 |
-| GM-008 | 强大能力有副作用 | 能力越强，代价越大 | 最强技能使用后昏迷三天 |
-| GM-009 | 资源稀缺（不能无限获取） | 资源争夺成为核心冲突 | 整个服务器只有10个稀有材料刷新点 |
-| GM-010 | 更高等级带来更大威胁（非线性安全感） | 变强不等于更安全 | 突破到S级后，S级怪物开始主动追杀 |
-
-### 2.3 战斗/竞技限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| GM-011 | 不能无限制越级挑战 | 必须找到策略性突破口 | 越级挑战会触发系统惩罚机制 |
-| GM-012 | 胜利有代价（消耗/暴露/欠债） | 胜利不是免费的 | 赢了比赛但暴露了核心战术 |
-| GM-013 | 规则会被对手利用 | 规则是双刃剑 | 主角发现的漏洞被对手反向利用 |
-| GM-014 | 继承前任的敌人 | 成长带来新的麻烦 | 击败强者后，其所有仇敌转移给主角 |
-| GM-015 | 某些规则不可违背（游戏机制/物理法则） | 约束边界制造真实感 | 无论多强，都无法违背游戏的基础物理 |
-
-### 2.4 世界/信息限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| GM-016 | 主角不知道完整规则（信息不对等） | 探索规则成为持续动力 | 手册只有一半，另一半需要自己发现 |
-| GM-017 | 规则会随时间演化 | 主角必须持续适应 | 每周游戏规则更新，之前的策略失效 |
-| GM-018 | 不同玩家/势力对规则理解不同 | 信息差制造策略博弈 | 主角发现了别人不知道的规则解读 |
-| GM-019 | 遗忘机制（不能无限积累信息） | 信息管理成为核心 | 每次死亡会遗忘部分记忆 |
-| GM-020 | 说出/展示能力会改变规则 | 隐藏成为生存策略 | 公开使用某技能后，该技能会被系统削弱 |
+| Môtíp (sáo lộ) | Vấn đề | Tần suất xuất hiện |
+|---|---|---|
+| Dòng hệ thống đồng chất hóa (bàn tay vàng vô hạn độ) | Thị trường bão hòa, thiếu điểm khác biệt | Cực cao |
+| Chỉ số không có trần (mất cảm giác kỳ vọng) | Độc giả mất động lực đọc tiếp | Cực cao |
+| Tới Chương 2 mới đang nhận bàn tay vàng (nhịp lê thê) | Nhịp đầu quá chậm, tỷ lệ rớt độc giả cao | Cao |
+| Tới Chương 3 vẫn chưa lộ mặt đối thủ rõ ràng | Thiếu xung đột, độc giả bỏ truyện | Cao |
+| 5 chương đầu giải thích thế giới quan quá dài | Nặng nề buồn ngủ chí mạng, độc giả lướt bỏ | Cao |
+| Nhân vật chính không có mục tiêu ngắn hạn rõ ràng | Độc giả không hiểu đọc tiếp để chờ điều gì | Trung bình |
+| Ghép IP nhưng không có logic mới (bê nguyên xi) | Thiếu sáng tạo, độc giả không thấy bất ngờ | Trung bình |
 
 ---
 
-## 三、非套路爽点（替代传统打脸）
+## II. Ràng buộc phản thông lệ (mỗi dự án chọn tối thiểu 1 mục)
 
-### 3.1 策略型爽点
+### 2.1 Nhóm giới hạn hệ thống / bàn tay vàng
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| GM-S01 | 规则反制 | 用规则漏洞反制对手 | 利用游戏判定机制让对手自爆 |
-| GM-S02 | 行为预判 | 预判AI/NPC/对手行为模式 | 分析对手的行为规律，提前三步布局 |
-| GM-S03 | 跨系统迁移 | 跨系统/跨游戏知识迁移 | 用现实物理知识解决游戏内的谜题 |
-| GM-S04 | 以弱胜强 | 用弱势资源打败强势资源 | 用最低级材料合成出最高级装备 |
-| GM-S05 | 隐藏机制 | 发现隐藏机制并利用 | 发现游戏内没有人知道的隐藏副本 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| GM-001 | Bàn tay vàng có trần giới hạn rõ ràng (thời gian / số lần / tiêu hao năng lượng) | Quản lý tài nguyên trở thành chiến lược cốt lõi | Thẻ trải nghiệm mỗi lần chỉ dùng được 5 phút, dùng xong phải đợi 24 giờ |
+| GM-002 | Kích hoạt bàn tay vàng có điều kiện (không dùng bừa lúc nào cũng được) | Tự tạo điều kiện kích hoạt thành trọng tâm cốt truyện | Hệ thống chỉ kích hoạt khi lâm vào tình huống cực kỳ nguy hiểm |
+| GM-003 | Bàn tay vàng đi kèm hiệu ứng phụ ngẫu nhiên | Rủi ro và lợi ích song hành | Mỗi lần dùng hệ thống có 20% xác suất dính trừng phạt ngẫu nhiên |
+| GM-004 | Bàn tay vàng bị kẻ khác phát hiện sẽ làm thay đổi luật chơi | Che giấu và bảo vệ bí mật thành lực căng cốt lõi | Một khi lộ hệ thống, toàn bộ người chơi sẽ quay sang săn lùng nhân vật chính |
+| GM-005 | Bàn tay vàng xung đột với quy tắc của game / thế giới | Xung đột quy tắc tạo lực căng liên tục | Kỹ năng hệ thống ban cho lại vi phạm quy luật vật lý của trò chơi |
 
-### 3.2 代价型爽点
+### 2.2 Nhóm giới hạn trưởng thành
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| GM-S06 | 代价胜利 | 付出真实代价的胜利 | 用尽所有资源换来一次关键胜利 |
-| GM-S07 | 副作用武器化 | 用能力的副作用作为武器 | 利用技能的负面效果反伤对手 |
-| GM-S08 | 限制内最优 | 在限制内找到最优解 | 在只有初级装备的情况下击败BOSS |
-| GM-S09 | 短期牺牲 | 牺牲短期利益换取长期优势 | 主动输掉排名，换取更好的资源位置 |
-| GM-S10 | 以彼之道 | 用敌人的规则打败敌人 | 用对手设计的陷阱反将对手一军 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| GM-006 | Tăng trưởng chỉ số có trần chặn (cần cơ chế đột phá) | Cơ chế vượt ngưỡng thành cao trào từng chặng | Trần cấp độ là 100, muốn phá trần phải hoàn thành nhiệm vụ đặc biệt |
+| GM-007 | Thăng cấp cần cái giá thật (không phải cứ cày quái là lên) | Mỗi lần mạnh lên đều mang sức nặng thật sự | Muốn thăng cấp phải từ bỏ một kỹ năng đang sở hữu |
+| GM-008 | Năng lực mạnh đi kèm tác dụng phụ | Năng lực càng mạnh, cái giá càng đắt | Tung kỹ năng mạnh nhất xong sẽ hôn mê liền ba ngày |
+| GM-009 | Tài nguyên khan hiếm (không thể cày vô hạn) | Tranh đoạt tài nguyên trở thành xung đột trung tâm | Cả máy chủ chỉ có đúng 10 điểm làm mới nguyên liệu hiếm |
+| GM-010 | Cấp độ càng cao kéo theo mối đe dọa càng lớn (cảm giác an toàn phi tuyến tính) | Mạnh lên không đồng nghĩa với an toàn hơn | Vừa đột phá lên cấp S thì quái vật cấp S bắt đầu chủ động truy sát |
 
-### 3.3 反转型爽点
+### 2.3 Nhóm giới hạn chiến đấu / thi đấu
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| GM-S11 | Bug成核心 | 被认为是bug的能力成为核心战力 | 所有人嘲笑的无用技能成为最终武器 |
-| GM-S12 | 失败最优解 | 看似失败的选择揭示为最优解 | 主角选择了最差的职业，却发现隐藏优势 |
-| GM-S13 | 规则颠覆 | 规则本身被颠覆 | 主角发现整个游戏的底层逻辑是错的 |
-| GM-S14 | NPC觉醒 | NPC/AI展现出超预期的复杂性 | 以为是工具人的NPC有自己的目的 |
-| GM-S15 | 真相揭示 | 游戏/世界的真相揭示 | 主角发现游戏世界是真实世界的镜像 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| GM-011 | Không thể vượt cấp khiêu chiến vô giới hạn | Phải tìm ra điểm đột phá bằng chiến thuật | Đánh vượt cấp sẽ kích hoạt cơ chế trừng phạt của hệ thống |
+| GM-012 | Chiến thắng có cái giá (tiêu hao / lộ bài / mang nợ) | Thắng lợi không bao giờ miễn phí | Thắng trận đấu nhưng bị lộ sạch chiến thuật át chủ bài |
+| GM-013 | Quy tắc có thể bị đối thủ lợi dụng ngược lại | Quy tắc là con dao hai lưỡi | Lỗ hổng nhân vật chính phát hiện lại bị đối thủ quay ngược lại bẫy mình |
+| GM-014 | Kế thừa toàn bộ kẻ thù của tiền nhiệm | Càng mạnh càng rước thêm rắc rối mới | Hạ gục cường giả xong thì toàn bộ kẻ thù của hắn chuyển hết sang nhắm vào bạn |
+| GM-015 | Có những quy tắc tuyệt đối không thể vi phạm (cơ chế game / định luật vật lý) | Đường biên ràng buộc tạo cảm giác chân thực | Dù mạnh tới đâu cũng không thể phá vỡ vật lý nền tảng của trò chơi |
 
----
+### 2.4 Nhóm giới hạn thế giới / thông tin
 
-## 四、组合示例
-
-### 示例1：游戏文-IP融合流
-
-```
-反套路规则：GM-005（金手指与游戏规则冲突）+ GM-016（不知道完整规则）
-非套路爽点：GM-S01（规则反制）+ GM-S12（失败最优解）
-
-核心冲突：穿越进IP世界，但原著剧情已经偏轨，主角的"剧透"越来越不准确
-创意驱动：如何在不断变化的剧情中找到新的生存策略？
-差异化：不是"我知道剧情所以无敌"，而是"我知道的剧情越来越不对"
-```
-
-### 示例2：末日生存-建造流
-
-```
-反套路规则：GM-009（资源稀缺）+ GM-010（更高等级更大威胁）
-非套路爽点：GM-S04（以弱胜强）+ GM-S09（短期牺牲）
-
-核心冲突：合成/建造系统与其他幸存者的资源争夺，变强会吸引更强的威胁
-创意驱动：如何在资源稀缺的末日中建立可持续的生存体系？
-差异化：不是"我有系统所以无敌"，而是"我的系统让我成为所有人的目标"
-```
-
-### 示例3：科幻-克苏鲁硬核流
-
-```
-反套路规则：GM-016（不知道完整规则）+ GM-017（规则会演化）
-非套路爽点：GM-S05（隐藏机制）+ GM-S15（真相揭示）
-
-核心冲突：理性主角在非理性世界中寻找规律，但规律本身在不断变化
-创意驱动：如何在规则不断演化的世界中保持理性？
-差异化：不是"我找到了规律所以无敌"，而是"规律本身是陷阱"
-```
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| GM-016 | Nhân vật chính không nắm trọn bộ quy tắc (bất đối xứng thông tin) | Khám phá quy tắc trở thành động lực xuyên suốt | Sổ tay chỉ có một nửa, nửa còn lại phải tự dò ra |
+| GM-017 | Quy tắc tiến hóa dần theo thời gian | Nhân vật chính buộc phải thích nghi liên tục | Mỗi tuần game cập nhật luật mới khiến chiến thuật cũ mất tác dụng |
+| GM-018 | Các người chơi / thế lực khác nhau hiểu quy tắc theo cách khác nhau | Chênh lệch thông tin tạo cuộc đấu trí chiến lược | Nhân vật chính nhìn ra cách giải nghĩa quy tắc mà kẻ khác không biết |
+| GM-019 | Cơ chế lãng quên (không thể tích lũy thông tin vô hạn) | Quản lý thông tin trở thành bài toán sống còn | Mỗi lần chết đi sống lại sẽ quên mất một phần ký ức |
+| GM-020 | Nói ra hoặc phô diễn năng lực sẽ làm biến đổi quy tắc | Giữ bí mật trở thành chiến lược sinh tồn | Công khai dùng một kỹ năng xong thì kỹ năng đó bị hệ thống giảm sức mạnh |
 
 ---
 
-## 五、使用指南
+## III. Điểm sảng phá sáo lộ (thay thế màn tát mặt truyền thống)
 
-### 5.1 选择流程
+### 3.1 Điểm sảng kiểu chiến lược
 
-1. 从"反常规限制"中选择 1-2 条
-2. 从"非套路爽点"中选择 2-3 种作为主要爽点模式
-3. 检查组合是否产生"化学反应"
-4. 设计 2-3 个基于约束的独特剧情解法
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| GM-S01 | Phản chế bằng quy tắc | Lợi dụng lỗ hổng quy tắc để bẫy ngược đối thủ | Tận dụng cơ chế phán định của game khiến đối thủ tự bạo |
+| GM-S02 | Đọc trước hành vi | Phán đoán mô thức hành động của AI / NPC / đối thủ | Phân tích quy luật ra đòn của đối thủ, bày cục trước ba bước |
+| GM-S03 | Chuyển dịch tri thức liên hệ thống | Mang kiến thức từ hệ thống / game khác sang giải bài toán hiện tại | Dùng kiến thức vật lý đời thực để giải câu đố trong game |
+| GM-S04 | Lấy yếu thắng mạnh | Dùng tài nguyên lép vế đánh bại tài nguyên áp đảo | Dùng nguyên liệu cấp thấp nhất để ghép thành trang bị cấp cao nhất |
+| GM-S05 | Cơ chế ẩn | Phát hiện và khai thác cơ chế ẩn giấu | Tìm ra phó bản ẩn chưa từng có người chơi nào biết |
 
-### 5.2 游戏/科幻题材特别提示
+### 3.2 Điểm sảng kiểu trả giá
 
-- ✅ **第1章必须出现金手指**：不能拖到第2章
-- ✅ **第3章必须出现明确对手**：环境/规则/具体反派任选其一
-- ✅ **数值反馈要可视化**：前后对比（战力50→战力180）
-- ✅ **金手指必须有上限**：体验卡有时间、能力有消耗
-- ✅ **每章至少1个小爽点**：不能让爽感超过1章没出现
-- ❌ 系统说话超过1000字（读者会跳过）
-- ❌ 前5章过度解释世界观
-- ❌ 主角能力没有上限/代价
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| GM-S06 | Thắng lợi có trả giá | Chiến thắng đổi bằng cái giá thực sự | Dốc cạn toàn bộ tài nguyên để đổi lấy một thắng lợi then chốt |
+| GM-S07 | Vũ khí hóa tác dụng phụ | Biến hiệu ứng bất lợi của kỹ năng thành vũ khí | Dùng chính hiệu ứng tiêu cực của chiêu thức để gây sát thương ngược cho địch |
+| GM-S08 | Tối ưu trong giới hạn | Tìm ra lời giải tối ưu ngay trong điều kiện bó hẹp | Đánh bại BOSS trong khi trên người chỉ có đồ tân thủ |
+| GM-S09 | Hy sinh ngắn hạn | Chịu thiệt trước mắt để đổi lấy thế thượng phong lâu dài | Chủ động nhường thứ hạng để chiếm vị trí tài nguyên tốt hơn |
+| GM-S10 | Gậy ông đập lưng ông | Dùng chính luật chơi của kẻ địch để hạ gục kẻ địch | Bẫy ngược đối thủ bằng chính cái bẫy do hắn thiết kế |
 
-### 5.3 避免陷阱
+### 3.3 Điểm sảng kiểu đảo chiều
 
-- ❌ 选择约束后又用金手指绕过
-- ❌ 约束只在前期有效，后期消失
-- ❌ 约束与爽点模式冲突
-- ✅ 约束贯穿全文
-- ✅ 约束驱动剧情发展
-- ✅ 约束与爽点相辅相成
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| GM-S11 | Bug hóa thành át chủ bài | Năng lực từng bị chê là lỗi game trở thành vũ khí chủ lực | Kỹ năng vô dụng bị cả server cười nhạo lại thành vũ khí tối thượng |
+| GM-S12 | Lựa chọn tưởng thua hóa tối ưu | Lựa chọn tưởng như thất bại lại mở ra đường thắng lớn nhất | Nhân vật chính chọn nghề yếu nhất nhưng phát hiện lợi thế ẩn |
+| GM-S13 | Lật đổ quy tắc | Bản thân quy tắc nền tảng bị đảo ngược hoàn toàn | Nhân vật chính phát hiện toàn bộ logic gốc của trò chơi đều là sai lầm |
+| GM-S14 | NPC thức tỉnh | NPC / AI bộc lộ chiều sâu phức tạp vượt xa dự đoán | NPC tưởng chỉ là nhân vật công cụ hóa ra lại có mưu đồ riêng |
+| GM-S15 | Vén màn chân tướng | Sự thật về trò chơi / thế giới bị lật mở | Nhân vật chính nhận ra thế giới game chính là tấm gương soi của thế giới thực |
+
+---
+
+## IV. Ví dụ kết hợp
+
+### Ví dụ 1: Truyện game — Dòng dung hợp IP
+
+```text
+Quy tắc phá sáo lộ: GM-005 (Bàn tay vàng xung đột với quy tắc game) + GM-016 (Không biết trọn bộ quy tắc)
+Điểm sảng phá sáo lộ: GM-S01 (Phản chế bằng quy tắc) + GM-S12 (Lựa chọn tưởng thua hóa tối ưu)
+
+Xung đột cốt lõi: Xuyên vào thế giới IP nhưng cốt truyện gốc đã chệch ray, lợi thế "biết trước kịch bản" của nhân vật chính ngày càng sai lệch
+Động lực sáng tạo: Làm sao tìm ra chiến lược sinh tồn mới giữa cốt truyện biến động từng ngày?
+Điểm khác biệt: Không phải "ta biết trước cốt truyện nên ta vô địch", mà là "những gì ta biết trước đang ngày càng trật lất"
+```
+
+### Ví dụ 2: Sinh tồn tận thế — Dòng kiến thiết
+
+```text
+Quy tắc phá sáo lộ: GM-009 (Tài nguyên khan hiếm) + GM-010 (Cấp cao kéo theo nguy hiểm lớn hơn)
+Điểm sảng phá sáo lộ: GM-S04 (Lấy yếu thắng mạnh) + GM-S09 (Hy sinh ngắn hạn)
+
+Xung đột cốt lõi: Hệ thống chế tạo / xây dựng buộc phải tranh tài nguyên với những kẻ sống sót khác, mà càng mạnh lại càng thu hút mối đe dọa lớn hơn
+Động lực sáng tạo: Làm sao dựng được hệ thống sinh tồn bền vững giữa tận thế khan hiếm tài nguyên?
+Điểm khác biệt: Không phải "có hệ thống nên vô địch", mà là "hệ thống biến ta thành mục tiêu săn đuổi của tất cả"
+```
+
+### Ví dụ 3: Khoa huyễn — Dòng Cthulhu hạng nặng
+
+```text
+Quy tắc phá sáo lộ: GM-016 (Không biết trọn bộ quy tắc) + GM-017 (Quy tắc tự tiến hóa)
+Điểm sảng phá sáo lộ: GM-S05 (Cơ chế ẩn) + GM-S15 (Vén màn chân tướng)
+
+Xung đột cốt lõi: Nhân vật chính lý trí cố tìm quy luật giữa một thế giới phi lý trí, nhưng bản thân quy luật lại biến đổi không ngừng
+Động lực sáng tạo: Làm sao giữ được sự tỉnh táo trong một thế giới mà luật chơi liên tục tự biến dị?
+Điểm khác biệt: Không phải "tìm ra quy luật là thắng", mà là "bản thân quy luật cũng là một cái bẫy"
+```
+
+---
+
+## V. Hướng dẫn sử dụng
+
+### 5.1 Quy trình lựa chọn
+
+1. Chọn 1–2 mục trong phần "Ràng buộc phản thông lệ".
+2. Chọn 2–3 kiểu trong phần "Điểm sảng phá sáo lộ" làm mẫu điểm sảng chính.
+3. Kiểm tra xem tổ hợp đã tạo ra "phản ứng hóa học" hấp dẫn chưa.
+4. Thiết kế 2–3 lời giải cốt truyện độc đáo nảy sinh trực tiếp từ các ràng buộc đó.
+
+### 5.2 Lưu ý đặc biệt cho thể loại Trò chơi / Khoa huyễn
+
+- ✅ **Chương 1 bắt buộc phải xuất hiện bàn tay vàng**: Không được kéo sang tận Chương 2.
+- ✅ **Chương 3 bắt buộc phải xuất hiện đối thủ rõ ràng**: Chọn một trong ba dạng: môi trường / quy tắc / phản diện cụ thể.
+- ✅ **Phản hồi chỉ số phải trực quan**: Có đối chiếu trước và sau rõ ràng (chiến lực 50 → chiến lực 180).
+- ✅ **Bàn tay vàng phải có giới hạn trần**: Thẻ trải nghiệm có thời hạn, kỹ năng có tiêu hao.
+- ✅ **Mỗi chương tối thiểu 1 tiểu điểm sảng**: Không để mạch truyện đứt quãng cảm giác sảng quá 1 chương.
+- ❌ Hệ thống nói nhảm quá 1000 chữ (độc giả sẽ lướt thẳng).
+- ❌ 5 chương đầu thuyết minh thế giới quan quá đà.
+- ❌ Năng lực của nhân vật chính không có giới hạn hay cái giá nào.
+
+### 5.3 Tránh cạm bẫy
+
+- ❌ Chọn ràng buộc xong lại dùng bàn tay vàng đi đường vòng né sạch.
+- ❌ Ràng buộc chỉ có tác dụng ở giai đoạn đầu rồi biến mất tăm ở đoạn sau.
+- ❌ Ràng buộc tự mâu thuẫn với mẫu điểm sảng.
+- ✅ Ràng buộc phải xuyên suốt toàn bộ tác phẩm.
+- ✅ Ràng buộc phải là động cơ trực tiếp đẩy tiến cốt truyện.
+- ✅ Ràng buộc và điểm sảng phải nâng đỡ lẫn nhau.

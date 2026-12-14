@@ -1,183 +1,183 @@
 ---
 name: genre-tropes
-purpose: 项目初始化和大纲规划时加载，选择合适的题材套路
+purpose: Tải khi khởi tạo dự án và lập dàn ý để chọn môtíp (sáo lộ) phù hợp với thể loại
 ---
 
 <context>
-此文件用于题材套路参考。Claude 已知一般叙事套路，这里只补充中文网文特定的题材公式和爽点模板。
+Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô hình đã nắm sẵn các môtíp tự sự thông thường, nên ở đây chỉ bổ sung công thức thể loại và mẫu điểm sảng đặc thù của tiểu thuyết mạng quen thuộc với độc giả Việt Nam.
 </context>
 
 <instructions>
 
-## 修仙题材套路
+## Môtíp thể loại Tu tiên (`修仙` / `仙侠`)
 
-### 经典金手指
+### Bàn tay vàng kinh điển
 
-| 类型 | 核心机制 | 典型爽点 |
-|------|---------|---------|
-| 吞噬系统 | 吞噬敌人获得能力 | 越级击杀 → 实力暴涨 |
-| 签到系统 | 每日签到获得奖励 | 签到神器 → 秒杀同阶 |
-| 戒指老爷爷 | 强者灵魂指导 | 传授绝学 → 打脸天才 |
-| 重生流 | 带着前世记忆 | 先知先觉 → 夺取机缘 |
-| 特殊体质 | 天生修炼速度快 | 三天突破 → 震惊众人 |
+| Loại | Cơ chế cốt lõi | Điểm sảng tiêu biểu |
+|---|---|---|
+| Hệ thống Thôn Phệ | Thôn phệ kẻ địch để đoạt năng lực | Vượt cấp giết địch → thực lực tăng vọt |
+| Hệ thống Điểm Danh | Điểm danh hằng ngày nhận phần thưởng | Điểm danh ra thần khí → miểu sát đồng giai |
+| Lão gia gia trong nhẫn | Linh hồn cường giả chỉ điểm tu hành | Truyền thụ tuyệt học → tát mặt thiên tài |
+| Dòng Trọng Sinh | Mang theo ký ức kiếp trước | Biết trước tương lai → cướp sạch cơ duyên |
+| Thể chất đặc biệt | Trời sinh tốc độ tu luyện cực nhanh | Ba ngày đột phá → làm chấn động đám đông |
 
-### 典型剧情套路
+### Môtíp cốt truyện tiêu biểu
 
-**退婚流**: 悔婚 → 主角崛起 → 打脸 → 对方后悔
-**打脸路人流**: 嘲讽 → 展示实力 → 震惊/下跪
-**秘境夺宝流**: 进入 → 遇险 → 争夺 → 获宝 → 实力暴涨
-**宗门大比流**: 报名被嘲 → 连胜 → 决赛逆转 → 震惊全场
+**Dòng từ hôn (`退婚流`)**: Bội ước từ hôn → Nhân vật chính quật khởi → Tát mặt → Đối phương hối hận
+**Dòng tát mặt kẻ qua đường**: Bị chế nhạo → Phô diễn thực lực → Chấn động / quỳ sụp
+**Dòng đoạt bảo bí cảnh**: Tiến vào → Gặp hiểm cảnh → Tranh đoạt → Lấy bảo vật → Thực lực tăng vọt
+**Dòng đại hội tông môn**: Đăng ký bị cười nhạo → Thắng liên tiếp → Lội ngược dòng ở chung kết → Chấn động toàn trường
 
-## 都市题材套路
+## Môtíp thể loại Đô thị (`都市`)
 
-### 经典金手指
+### Bàn tay vàng kinh điển
 
-| 类型 | 核心机制 | 典型爽点 |
-|------|---------|---------|
-| 透视眼 | 看穿物品/人体 | 赌石暴富 |
-| 医术系统 | 治愈疑难杂症 | 治好权贵 → 获得资源 |
-| 武道传承 | 古武世家传承 | 击败外国高手 |
-| 超能力 | 念力/雷电/火焰 | 装逼打脸 |
+| Loại | Cơ chế cốt lõi | Điểm sảng tiêu biểu |
+|---|---|---|
+| Nhãn lực thấu thị | Nhìn xuyên vật thể / cơ thể người | Đổ thạch phát tài chớp nhoáng |
+| Hệ thống Y Thuật | Chữa khỏi bách bệnh nan y | Chữa cho nhân vật quyền quý → thu về tài nguyên |
+| Truyền thừa Võ Đạo | Truyền thừa từ cổ võ thế gia | Đánh bại cao thủ ngoại bang |
+| Siêu năng lực | Niệm lực / Lôi điện / Hỏa diễm | Ra vẻ tát mặt |
 
-### 典型剧情套路
+### Môtíp cốt truyện tiêu biểu
 
-**装逼打脸流**: 被看不起 → 展示身份 → 震惊后悔
-**扮猪吃虎流**: 隐藏身份 → 关键暴露 → 众人跪地
+**Dòng ra vẻ tát mặt**: Bị khinh thường → Lộ thân phận thật → Chấn động, hối hận muộn màng
+**Dòng giả heo ăn thịt hổ**: Giấu kín thân phận → Bộc lộ ở khoảnh khắc then chốt → Đám đông quỳ rạp
 
-## 替身文题材套路
+## Môtíp thể loại Truyện thế thân (`替身文`)
 
-### 核心情感线
+### Tuyến tình cảm cốt lõi
 
-| 阶段 | 女主心理 | 男主心理 | 典型爽点 |
-|------|---------|---------|---------|
-| 不自知期 | 沉浸在被宠爱中 | 把女主当白月光替身 | 甜宠日常 |
-| 察觉期 | 怀疑、内心动摇 | 混淆、对女主产生真实情感 | 情感拉扯 |
-| 确认期 | 情感崩溃、价值崩塌 | 确认爱上的是女主本人 | 虐心高峰 |
-| 决绝期 | 决定离开、找回自我 | 悔悟、想要弥补 | 女主觉醒 |
-| 放下期 | 真正释然、自我成长 | 追妻火葬场 | 反转爽点 |
+| Giai đoạn | Tâm lý nữ chính | Tâm lý nam chính | Điểm sảng tiêu biểu |
+|---|---|---|---|
+| Giai đoạn chưa hay biết | Đắm chìm trong cảm giác được chiều chuộng | Xem nữ chính là thế thân của ánh trăng sáng (bạch nguyệt quang) | Đời thường ngọt sủng |
+| Giai đoạn nghi ngờ | Sinh nghi, nội tâm dao động | Nhầm lẫn, bắt đầu nảy sinh tình cảm thật với nữ chính | Giằng co cảm xúc |
+| Giai đoạn xác nhận | Sụp đổ tình cảm, giá trị bản thân tan vỡ | Nhận ra mình đã yêu chính bản thân nữ chính | Cao trào ngược tâm |
+| Giai đoạn dứt khoát | Quyết định rời đi, tìm lại chính mình | Hối hận thức tỉnh, tìm cách bù đắp | Nữ chính thức tỉnh |
+| Giai đoạn buông bỏ | Thật sự thanh thản, tự trưởng thành | Truy thê hỏa táng tràng (hối hận đuổi theo chuộc lỗi) | Điểm sảng đảo chiều |
 
-### 典型剧情套路
+### Môtíp cốt truyện tiêu biểu
 
-**替身发现流**: 发现蛛丝马迹 → 确认替身身份 → 情感崩溃 → 离开
-**追妻火葬场流**: 男主悔悟 → 卑微挽回 → 女主拒绝 → 反复拉扯 → 和好/BE
-**身份反转流**: 女主才是真正的白月光 → 真相揭露 → 震撼反转
+**Dòng phát hiện mình là thế thân**: Lần ra manh mối → Xác nhận thân phận thế thân → Sụp đổ cảm xúc → Rời đi
+**Dòng truy thê hỏa táng tràng**: Nam chính hối hận → Hèn mọn níu kéo → Nữ chính khước từ → Kéo co qua lại → Gương vỡ lại lành hoặc kết buồn (BE)
+**Dòng đảo chiều thân phận**: Nữ chính mới thật sự là ánh trăng sáng năm xưa → Chân tướng hé lộ → Cú lật kèo chấn động
 
-### 金手指建议
-- 时空穿越（发现真相的契机）
-- 记忆觉醒（揭示隐藏身份）
-- 系统辅助（自我成长加速）
+### Gợi ý bàn tay vàng
+- Xuyên không thời không (cơ hội phát hiện chân tướng)
+- Thức tỉnh ký ức (vén màn thân phận ẩn giấu)
+- Hệ thống hỗ trợ (tăng tốc quá trình tự trưởng thành)
 
-## 多子多福题材套路
+## Môtíp thể loại Đa tử đa phúc (`多子多福`)
 
-### 核心系统机制
+### Cơ chế hệ thống cốt lõi
 
-| 机制 | 功能 | 典型爽点 |
-|------|------|---------|
-| 子嗣系统 | 生育、品质、能力继承 | 高品质子嗣出生 |
-| 后宫系统 | 好感度、收集、专属技能 | 攻略女主、后宫争宠 |
-| 升级系统 | 经验、等级、属性加点 | 子嗣数量暴涨升级 |
-| 奖励系统 | 抽奖、成就、里程碑 | 抽到神级奖励 |
+| Cơ chế | Chức năng | Điểm sảng tiêu biểu |
+|---|---|---|
+| Hệ thống Tử Tự | Sinh con, phẩm chất hậu duệ, kế thừa năng lực | Sinh ra hậu duệ phẩm chất cực cao |
+| Hệ thống Hậu Cung | Độ thiện cảm, thu thập, kỹ năng độc quyền | Chinh phục nữ chính, hậu cung tranh sủng |
+| Hệ thống Thăng Cấp | Kinh nghiệm, cấp bậc, cộng điểm thuộc tính | Số lượng con cháu tăng vọt giúp thăng cấp thần tốc |
+| Hệ thống Phần Thưởng | Rút thưởng, thành tựu, cột mốc | Quay trúng phần thưởng cấp thần |
 
-### 典型剧情套路
+### Môtíp cốt truyện tiêu biểu
 
-**后宫收集流**: 相遇 → 好感度提升 → 攻略成功 → 收入后宫
-**子嗣成才流**: 子嗣出生 → 成长培养 → 能力觉醒 → 为父争光
-**系统升级流**: 任务完成 → 经验暴涨 → 升级 → 解锁新功能
+**Dòng thu phục hậu cung**: Gặp gỡ → Tăng độ thiện cảm → Chinh phục thành công → Thu vào hậu cung
+**Dòng con cháu thành tài**: Hậu duệ chào đời → Bồi dưỡng trưởng thành → Thức tỉnh năng lực → Làm rạng danh gia tộc
+**Dòng thăng cấp nhờ hệ thống**: Hoàn thành nhiệm vụ → Kinh nghiệm tăng vọt → Thăng cấp → Mở khóa tính năng mới
 
-### 金手指建议
-- 多子多福系统（核心）
-- 好感度面板（辅助攻略）
-- 子嗣天赋系统（成长可视化）
+### Gợi ý bàn tay vàng
+- Hệ thống Đa Tử Đa Phúc (cốt lõi)
+- Bảng độ thiện cảm (hỗ trợ chinh phục)
+- Hệ thống thiên phú hậu duệ (trực quan hóa quá trình trưởng thành)
 
-## 黑暗题材套路
+## Môtíp Đề tài hắc ám (`黑暗题材`)
 
-### 核心吸引力
+### Sức hút cốt lõi
 
-| 类型 | 机制 | 典型爽点 |
-|------|------|---------|
-| 支配爽 | 绝对控制他人 | 敌人臣服、恐惧 |
-| 征服爽 | 攻城略地、势力扩张 | 吞并势力、建立帝国 |
-| 吞噬爽 | 掠夺能力/基因 | 吞噬进化、实力暴涨 |
-| 碾压爽 | 实力差距展示 | 一招秒杀、绝望恐惧 |
+| Loại | Cơ chế | Điểm sảng tiêu biểu |
+|---|---|---|
+| Sảng chi phối | Kiểm soát tuyệt đối kẻ khác | Kẻ địch thần phục, khiếp sợ |
+| Sảng chinh phạt | Công thành đoạt đất, bành trướng thế lực | Nuốt trọn thế lực khác, dựng nên đế chế |
+| Sảng thôn phệ | Cướp đoạt năng lực / gen | Thôn phệ tiến hóa, thực lực tăng vọt |
+| Sảng nghiền ép | Phô bày khoảng cách thực lực áp đảo | Một chiêu miểu sát, tuyệt vọng kinh hoàng |
 
-### 典型剧情套路
+### Môtíp cốt truyện tiêu biểu
 
-**黑暗觉醒流**: 被世界抛弃 → 觉醒黑暗力量 → 复仇/征服
-**势力建立流**: 收服第一批手下 → 建立基地 → 扩张势力 → 建立新秩序
-**吞噬进化流**: 吞噬低级 → 消化转化 → 进化突破 → 吞噬更强
+**Dòng hắc ám thức tỉnh**: Bị thế giới ruồng bỏ → Thức tỉnh sức mạnh hắc ám → Báo thù / chinh phạt
+**Dòng dựng lập thế lực**: Thu phục nhóm thủ hạ đầu tiên → Lập căn cứ → Bành trướng thế lực → Thiết lập trật tự mới
+**Dòng thôn phệ tiến hóa**: Thôn phệ kẻ yếu → Tiêu hóa chuyển hóa → Tiến hóa đột phá → Thôn phệ kẻ mạnh hơn
 
-### 金手指建议
-- 基因吞噬系统（生物型）
-- 暗影支配系统（控制型）
-- 毁灭重生系统（破坏型）
-- 寄生渗透系统（潜伏型）
+### Gợi ý bàn tay vàng
+- Hệ thống Thôn Phệ Gen (dạng sinh vật)
+- Hệ thống Chi Phối Ám Ảnh (dạng khống chế)
+- Hệ thống Hủy Diệt Trùng Sinh (dạng phá hủy)
+- Hệ thống Ký Sinh Thâm Nhập (dạng ẩn nấp)
 
-## 反派类型库
+## Kho phân loại phản diện
 
-| 类型 | 特征 | 打脸方式 | 适用阶段 |
-|------|------|---------|----------|
-| 纨绔少爷 | 嚣张跋扈 | 当众击败 | 前期 |
-| 伪君子长老 | 表面正派 | 当众揭露 | 中期 |
-| 同门师兄 | 嫉妒天赋 | 反杀 | 前期 |
-| 敌对宗门 | 宗门仇恨 | 歼灭小队 | 中后期 |
+| Loại | Đặc trưng | Cách tát mặt | Giai đoạn phù hợp |
+|---|---|---|---|
+| Công tử ăn chơi | Ngông cuồng hống hách | Đánh bại ngay trước đám đông | Giai đoạn đầu |
+| Trưởng lão ngụy quân tử | Ngoài mặt chính trực đạo mạo | Vạch trần bộ mặt thật trước thiên hạ | Giai đoạn giữa |
+| Sư huynh đồng môn | Đố kỵ thiên phú | Phản sát sòng phẳng | Giai đoạn đầu |
+| Tông môn đối địch | Thâm thù giữa hai môn phái | Tiêu diệt đội tinh nhuệ của địch | Giai đoạn giữa - cuối |
 
-## 套路使用建议
+## Khuyến nghị sử dụng môtíp (sáo lộ)
 
-**70% 套路 + 30% 创新**:
-- 70% 套路：满足读者预期，提供爽感
-- 30% 创新：制造惊喜，避免无聊
+**70% Môtíp quen thuộc + 30% Phá cách sáng tạo**:
+- 70% môtíp quen thuộc: Đáp ứng kỳ vọng đọc truyện, mang lại cảm giác sảng khoái đúng gu
+- 30% phá cách: Tạo bất ngờ mới mẻ, tránh nhàm chán rập khuôn
 
-**避免过度使用**:
-- 同一套路连续使用不超过 3 次
-- 反派台词不要完全一样
-- 插入意外元素（反派认怂/主角翻车）
+**Tránh lạm dụng quá đà**:
+- Không dùng cùng một môtíp quá 3 lần liên tiếp
+- Lời thoại của phản diện đừng đúc từ một khuôn giống hệt nhau
+- Chèn yếu tố bất ngờ (phản diện biết điều chịu thua sớm / nhân vật chính gặp sự cố lật kèo)
 
 </instructions>
 
 <examples>
 
 <example>
-<input>设计退婚流剧情</input>
+<input>Thiết kế cốt truyện dòng từ hôn</input>
 <output>
-**第 1-5 章**: 家族没落 → 未婚妻悔婚 → 主角获得金手指
-**第 6-10 章**: 主角低调修炼 → 小有成就
-**第 11-15 章**: 参加比武 → 击败未婚妻新欢 → 未婚妻震惊
-**第 16-20 章**: 未婚妻求复合 → 主角拒绝
+**Chương 1–5**: Gia tộc sa sút → Vị hôn thê bội ước từ hôn → Nhân vật chính nhận bàn tay vàng
+**Chương 6–10**: Nhân vật chính âm thầm tu luyện → Bắt đầu có thành tựu nhỏ
+**Chương 11–15**: Tham gia tỷ thí → Đánh bại tình địch mới của vị hôn thê → Vị hôn thê sững sờ
+**Chương 16–20**: Vị hôn thê cầu xin quay lại → Nhân vật chính dứt khoát từ chối
 
-经典对白: "当年你对我爱答不理，今日我让你高攀不起"
+Lời thoại kinh điển: "Năm xưa ngươi chê ta nghèo hèn chẳng buồn đoái hoài, hôm nay ta khiến ngươi ngước nhìn cũng không với tới."
 </output>
 </example>
 
 <example>
-<input>设计打脸路人场景</input>
+<input>Thiết kế cảnh tát mặt kẻ qua đường</input>
 <output>
-**路人**: "就你这废物也配参加大比？"
-**主角**: （不语，一招秒杀）
-**路人**: "怎么可能！他明明是练气九层，怎么有筑基期的实力？"
-**旁观者**: "那是...天雷掌！只有亲传弟子才能学会的绝技！"
+**Kẻ qua đường**: "Thứ phế vật như ngươi mà cũng xứng tham gia đại hội sao?"
+**Nhân vật chính**: (Không nói một lời, một chiêu miểu sát)
+**Kẻ qua đường**: "Sao có thể! Rõ ràng hắn mới Luyện Khí tầng chín, sao lại có thực lực kỳ Trúc Cơ?!"
+**Người đứng xem**: "Đó là... Thiên Lôi Chưởng! Tuyệt kỹ chỉ đệ tử thân truyền mới được học!"
 
-使用频率: 每 3-5 章插入 1 次
+Tần suất sử dụng: Cài 1 lần mỗi 3–5 chương
 </output>
 </example>
 
 <example>
-<input>设计秘境夺宝结构</input>
+<input>Thiết kế cấu trúc đoạt bảo bí cảnh</input>
 <output>
-**第 1 章**: 进入秘境 + 遇险（凶兽袭击）
-**第 2 章**: 发现宝物线索 + 遇到竞争对手
-**第 3-4 章**: 与竞争对手争夺 + 激战
-**第 5 章**: 主角获胜 + 夺得宝物
-**第 6 章**: 吸收宝物 + 实力暴涨 + 震惊同门
+**Chương 1**: Tiến vào bí cảnh + gặp nguy hiểm (hung thú tập kích)
+**Chương 2**: Phát hiện manh mối bảo vật + chạm trán đối thủ cạnh tranh
+**Chương 3–4**: Tranh đoạt với đối thủ + giao chiến kịch liệt
+**Chương 5**: Nhân vật chính thắng thế + đoạt lấy bảo vật
+**Chương 6**: Hấp thu bảo vật + thực lực tăng vọt + khiến đồng môn chấn động
 
-关键: 必须有竞争对手，宝物必须"千年难遇"
+Điểm then chốt: Bắt buộc phải có đối thủ cạnh tranh, và bảo vật phải thuộc hàng "nghìn năm khó gặp"
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 同一套路连续 3 次以上 → ✅ 套路变体或插入意外
-❌ 反派台词完全一样 → ✅ 根据反派类型定制
-❌ 完全照搬不改 → ✅ 结合项目设定调整细节
-❌ 爽点公式不完整 → ✅ 确保"震惊"环节不省略
+❌ Dùng cùng một môtíp quá 3 lần liên tiếp → ✅ Biến tấu môtíp hoặc chèn tình huống bất ngờ
+❌ Lời thoại phản diện y hệt nhau → ✅ Tùy biến theo từng loại phản diện
+❌ Bê nguyên xi khuôn mẫu không sửa → ✅ Điều chỉnh chi tiết cho khớp với bộ thiết lập dự án
+❌ Công thức điểm sảng bị thiếu nhịp → ✅ Đảm bảo không cắt bỏ nhịp "đám đông chấn động"
 </errors>

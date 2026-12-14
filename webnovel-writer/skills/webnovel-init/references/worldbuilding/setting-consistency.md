@@ -1,215 +1,215 @@
-# 设定自洽性检查指南 (Setting Consistency Check)
+# Hướng dẫn kiểm tra tính tự nhất quán của bộ thiết lập (Setting Consistency Check)
 
-> **核心原则**: 设定可以天马行空,但逻辑必须自洽。读者可以接受"魔法存在",但无法接受"这个世界的魔法时灵时不灵"。
-
----
-
-## 1. 自洽性的三大支柱
-
-### 物理法则自洽 (Physics Consistency)
-世界的基本规则一旦确立，就不能随意打破。
-
-#### 正面案例 ✅
-```
-设定: 修仙者飞行需要消耗灵力
-→ 第100章: 主角灵力耗尽，从空中坠落
-→ 逻辑自洽，读者认可
-```
-
-#### 反面案例 ❌
-```
-设定: 凡人无法修炼，需要觉醒灵根
-→ 第50章: 主角是凡人，通过刻苦努力修炼成功
-→ 前后矛盾，读者质疑："那要灵根干嘛？"
-
-修复方案:
-方案A: 主角其实是隐性灵根（后期觉醒）
-方案B: 主角获得外挂道具（如：夺灵珠，可窃取他人灵根）
-```
-
-### 力量体系自洽 (Power System Consistency)
-等级压制、战力对比必须前后一致。
-
-#### 常见问题
-| 问题类型 | 案例 | 修复方案 |
-|---------|------|---------|
-| **战力崩坏** | 第10章说"金丹强者一掌毁城"，<br/>第100章金丹只能打爆一座房子 | 引入新维度（城有护城大阵）或承认前期夸张了（回忆杀修正） |
-| **越级无限制** | 主角从练气越级打金丹，后来练气十层连筑基都打不过 | 设定越级条件（需要神兵/阵法/偷袭，不可常态化） |
-| **境界失效** | 设定境界越高寿命越长，但某大佬活了十万年却还是元婴 | 解释为特殊体质/夺舍/时间流速不同 |
-
-### 社会生态自洽 (Social Ecology Consistency)
-世界的经济、政治、文化必须符合基本逻辑。
-
-#### 自洽检查清单
-- [ ] **货币体系**: 灵石/金币的购买力是否稳定？（不要第10章一颗丹药1000灵石，第50章同样的丹药只要10灵石）
-- [ ] **势力平衡**: 为什么正邪两道能并存千年？（必须有制衡因素，如：绝世强者约定、共同敌人、资源互补）
-- [ ] **人口比例**: 修士与凡人的数量比是否合理？（如果人人都能修仙，谁来种地？）
+> **Nguyên tắc cốt lõi**: Thiết lập có thể bay bổng tùy ý, nhưng logic bên trong bắt buộc phải tự nhất quán. Độc giả sẵn sàng chấp nhận "thế giới này có phép thuật", nhưng không thể chấp nhận "phép thuật của thế giới này lúc linh lúc tịt không lý do".
 
 ---
 
-## 2. 常见逻辑漏洞与修复
+## 1. Ba trụ cột của tính tự nhất quán
 
-### 漏洞 1: "反派智商突然下降"
-**表现**: 前期深谋远虑的反派，到了主角要打脸时突然变蠢。
+### Tự nhất quán về quy luật vật lý (Physics Consistency)
+Quy tắc nền tảng của thế giới một khi đã lập ra thì không được tùy tiện phá vỡ.
 
-**修复方案**:
-- **预设陷阱**: 反派看似愚蠢,实际在钓鱼（将计就计）。
-- **信息差**: 反派不知道主角已突破/获得神器，所以轻敌。
-- **内部分裂**: 反派势力内部有叛徒，故意泄露情报。
+#### Ví dụ đạt chuẩn ✅
+```text
+Thiết lập: Tu tiên giả muốn phi hành bắt buộc phải tiêu hao linh lực
+→ Chương 100: Nhân vật chính cạn kiệt linh lực, rơi thẳng từ trên không trung xuống
+→ Logic tự nhất quán, độc giả tâm phục khẩu phục
+```
 
-### 漏洞 2: "设定为剧情服务而扭曲"
-**表现**:
-- 设定: 使用禁术会燃烧寿命
-- 剧情: 主角用了十次禁术，毫无副作用
-- 读者: "说好的燃烧寿命呢？"
+#### Ví dụ lỗi ❌
+```text
+Thiết lập: Phàm nhân không thể tu luyện, bắt buộc phải thức tỉnh linh căn
+→ Chương 50: Nhân vật chính là phàm nhân thuần túy, chỉ nhờ cần cù chịu khó mà tu luyện thành công
+→ Trước sau đá nhau, độc giả chất vấn: "Thế sinh ra linh căn để làm cảnh à?"
 
-**修复方案**:
-- **提前埋伏笔**: 主角获得"不死之身"类的外挂，可以免疫副作用。
-- **后期还债**: 寿命在暗中燃烧，后期突然爆发危机（触发新剧情）。
-- **等价交换**: 每次使用禁术后，明确展示主角付出的代价（如：头发变白、境界跌落）。
+Phương án sửa:
+Phương án A: Nhân vật chính thực chất mang ẩn linh căn (giai đoạn sau mới thức tỉnh)
+Phương án B: Nhân vật chính nhặt được đạo cụ ngoại hạng (như Đoạt Linh Châu, cướp linh căn của người khác)
+```
 
-### 漏洞 3: "时间线混乱"
-**表现**:
-- 第30章: "这个秘境只在百年一次的血月之夜开启，上次开启是50年前"
-- 第80章: "50年前血月之夜，那位前辈进入秘境后失踪"
-- 读者: "那这次血月是第几次？时间对不上啊！"
+### Tự nhất quán về hệ thống sức mạnh (Power System Consistency)
+Áp chế cấp bậc và đối chiếu chiến lực phải thống nhất từ đầu đến cuối.
 
-**修复方案**:
-- **建立时间轴文档**: 记录所有重大事件的时间点（见下方模板）。
-- **统一纪年法**: 使用"修真历XXX年"或"主角15岁那年"作为锚点。
+#### Các lỗi thường gặp
+| Loại vấn đề | Tình huống | Phương án sửa |
+|---|---|---|
+| **Vỡ khung sức mạnh** | Chương 10 nói "Cường giả Kim Đan một chưởng hủy diệt một tòa thành",<br/>tới Chương 100 Kim Đan chỉ đánh sập nổi một căn nhà | Đưa thêm chiều mới (tòa thành có hộ thành đại trận) hoặc thừa nhận đoạn đầu có phóng đại (sửa qua hồi ức) |
+| **Vượt cấp vô tội vạ** | Lúc trước nhân vật chính vượt cấp đánh Kim Đan, về sau Luyện Khí tầng 10 đánh một tên Trúc Cơ cũng không lại | Đặt rõ điều kiện vượt cấp (cần thần binh / trận pháp / đánh lén, không thể coi là chuyện thường) |
+| **Cảnh giới mất hiệu lực** | Đặt quy tắc cảnh giới càng cao thọ nguyên càng dài, nhưng có lão tiền bối sống mười vạn năm vẫn chỉ là Nguyên Anh | Giải thích bằng thể chất đặc biệt / đoạt xá / tốc độ dòng thời gian khác biệt |
+
+### Tự nhất quán về hệ sinh thái xã hội (Social Ecology Consistency)
+Kinh tế, chính trị, văn hóa của thế giới phải hợp lý ở mức cơ bản.
+
+#### Danh sách tự kiểm tra nhất quán
+- [ ] **Hệ thống tiền tệ**: Sức mua của linh thạch / tiền vàng có ổn định không? (Đừng để Chương 10 một viên đan dược giá 1000 linh thạch, sang Chương 50 cũng viên đó chỉ còn 10 linh thạch)
+- [ ] **Cân bằng thế lực**: Tại sao chính đạo và tà đạo cùng tồn tại được cả nghìn năm? (Phải có nhân tố kiềm chế lẫn nhau, như ước định của tuyệt thế cường giả, kẻ thù chung hoặc bù trừ tài nguyên)
+- [ ] **Tỷ lệ dân số**: Tỷ lệ giữa tu sĩ và phàm nhân có hợp lý không? (Nếu ai ai cũng đi tu tiên thì lấy ai trồng lúa cày ruộng?)
 
 ---
 
-## 3. 设定自洽检查模板
+## 2. Lỗ hổng logic thường gặp và cách vá
 
-### 世界法则自查表
+### Lỗ hổng 1: "Phản diện bỗng dưng tụt IQ"
+**Biểu hiện**: Phản diện đầu truyện mưu sâu kế hiểm, đến lúc cần nhân vật chính tát mặt thì tự dưng hóa ngốc.
+
+**Phương án sửa**:
+- **Bẫy ngầm đặt sẵn**: Phản diện làm bộ ngu ngơ nhưng thực chất đang thả câu (tương kế tựu kế).
+- **Chênh lệch thông tin**: Phản diện không biết nhân vật chính đã đột phá hoặc có thần khí nên mới khinh địch.
+- **Chia rẽ nội bộ**: Trong thế lực phản diện có nội gián cố tình tuồn tin giả.
+
+### Lỗ hổng 2: "Bẻ cong thiết lập để chiều theo cốt truyện"
+**Biểu hiện**:
+- Thiết lập: Dùng cấm thuật sẽ đốt cháy tuổi thọ
+- Cốt truyện: Nhân vật chính dùng liền mười lần cấm thuật mà chẳng hề hấn gì
+- Độc giả: "Ủa, bảo đốt tuổi thọ cơ mà?"
+
+**Phương án sửa**:
+- **Cắm phục bút trước**: Nhân vật chính có ngoại hạng dạng "Thân thể bất tử", miễn nhiễm tác dụng phụ.
+- **Trả nợ về sau**: Tuổi thọ vẫn âm thầm bị thiêu đốt, đến giai đoạn sau bỗng bùng phát khủng hoảng (mở ra nút thắt mới).
+- **Trao đổi ngang giá**: Mỗi lần dùng cấm thuật xong phải thể hiện rõ cái giá phải trả (tóc bạc trắng, rớt cảnh giới).
+
+### Lỗ hổng 3: "Loạn dòng thời gian"
+**Biểu hiện**:
+- Chương 30: "Bí cảnh này chỉ mở vào đêm Huyết Nguyệt trăm năm một lần, lần mở trước là 50 năm trước."
+- Chương 80: "50 năm trước vào đêm Huyết Nguyệt, vị tiền bối kia tiến vào bí cảnh rồi mất tích."
+- Độc giả: "Thế đêm Huyết Nguyệt lần này là lần thứ mấy? Thời gian lệch hết cả rồi!"
+
+**Phương án sửa**:
+- **Lập tài liệu trục thời gian**: Ghi chép mốc thời gian của mọi sự kiện trọng đại (xem mẫu bên dưới).
+- **Thống nhất kỷ nguyên**: Dùng mốc cố định như "Tu Chân Lịch năm XXX" hoặc "Năm nhân vật chính 15 tuổi" làm neo.
+
+---
+
+## 3. Mẫu kiểm tra tính tự nhất quán
+
+### Bảng tự rà soát quy luật thế giới
 ```markdown
-## 核心法则 (铁律，不可违背)
-1. **死亡不可逆**: 死人无法复活（除非……特殊条件）
-2. **境界压制**: 低境界无法伤害高境界（除非……外挂/阵法）
-3. **能量守恒**: 使用力量必有消耗（灵力/体力/寿命）
+## Quy luật cốt lõi (Thiết luật, tuyệt đối không được vi phạm)
+1. **Chết không thể sống lại**: Người chết không thể hồi sinh (trừ phi... có điều kiện đặc thù)
+2. **Áp chế cảnh giới**: Cảnh giới thấp không thể làm tổn thương cảnh giới cao (trừ phi... dùng đồ ngoại hạng / trận pháp)
+3. **Bảo toàn năng lượng**: Sử dụng sức mạnh tất yếu phải tiêu hao (linh lực / thể lực / tuổi thọ)
 
-## 可变法则 (有前置条件可打破)
-1. **飞行限制**: 筑基以下无法飞行
-   - 例外: 乘坐飞舟/被高手带飞
-2. **寿命上限**: 金丹寿命500年
-   - 例外: 服用延寿丹/特殊体质
+## Quy luật biến đổi (Có điều kiện tiên quyết thì phá vỡ được)
+1. **Giới hạn phi hành**: Dưới Trúc Cơ không thể bay
+   - Ngoại lệ: Ngồi phi chu / được cao thủ mang bay cùng
+2. **Trần tuổi thọ**: Kim Đan thọ 500 năm
+   - Ngoại lệ: Uống Diên Thọ Đan / mang thể chất đặc biệt
 
-## 当前版本号
-v1.2（每次修改设定时更新版本号，并记录变更理由）
+## Số phiên bản hiện tại
+v1.2 (Mỗi khi sửa thiết lập phải nâng số phiên bản và ghi lại lý do thay đổi)
 ```
 
-### 力量体系自查表
+### Bảng tự rà soát hệ thống sức mạnh
 ```markdown
-## 境界战力对照表
-| 境界 | 代表性战绩 | 寿命 | 灵力总量 |
-|------|-----------|------|---------|
-| 练气 | 徒手碎石 | 100年 | 100 |
-| 筑基 | 御剑飞行，一人灭百人军队 | 200年 | 1,000 |
-| 金丹 | 一掌毁小镇，可短时间改变地貌 | 500年 | 10,000 |
-| 元婴 | 毁灭一国，翻江倒海 | 1,000年 | 100,000 |
+## Bảng đối chiếu chiến lực theo cảnh giới
+| Cảnh giới | Chiến tích tiêu biểu | Tuổi thọ | Tổng linh lực |
+|---|---|---|---|
+| Luyện Khí | Tay không đập vỡ đá | 100 năm | 100 |
+| Trúc Cơ | Ngự kiếm phi hành, một người diệt trăm quân | 200 năm | 1,000 |
+| Kim Đan | Một chưởng hủy tiểu trấn, tạm thời đổi địa mạo | 500 năm | 10,000 |
+| Nguyên Anh | Hủy diệt một nước, dời non lấp biển | 1,000 năm | 100,000 |
 
-## 越级规则
-- **最大跨度**: 主角可越1个大境界（练气杀筑基）
-- **必要条件**: 神兵+阵法+偷袭+敌方轻敌
-- **不可常态化**: 每次越级必须付出惨重代价（重伤/消耗底牌）
+## Quy tắc vượt cấp
+- **Biên độ tối đa**: Nhân vật chính vượt được tối đa 1 đại cảnh giới (Luyện Khí giết Trúc Cơ)
+- **Điều kiện cần**: Thần binh + trận pháp + đánh lén + đối phương khinh địch
+- **Cấm bình thường hóa**: Mỗi lần vượt cấp bắt buộc phải trả giá thảm khốc (trọng thương / đốt cạn át chủ bài)
 ```
 
-### 时间轴自查表
+### Bảng tự rà soát trục thời gian
 ```markdown
-## 主线时间轴
-| 事件 | 主角年龄 | 修真历年份 | 备注 |
-|------|---------|-----------|------|
-| 出生 | 0岁 | 10050年 | - |
-| 觉醒灵根 | 15岁 | 10065年 | 双灵根，资质平平 |
-| 进入宗门 | 16岁 | 10066年 | 天剑宗外门弟子 |
-| 获得系统 | 17岁 | 10067年 | 掉落悬崖，奇遇 |
-| 筑基成功 | 20岁 | 10070年 | 用时3年（同代最快） |
+## Trục thời gian tuyến chính
+| Sự kiện | Tuổi nhân vật chính | Năm Tu Chân Lịch | Ghi chú |
+|---|---|---|---|
+| Ra đời | 0 tuổi | Năm 10050 | - |
+| Thức tỉnh linh căn | 15 tuổi | Năm 10065 | Song linh căn, tư chất bình thường |
+| Gia nhập tông môn | 16 tuổi | Năm 10066 | Đệ tử ngoại môn Thiên Kiếm Tông |
+| Nhận được Hệ thống | 17 tuổi | Năm 10067 | Rơi xuống vách đá, gặp kỳ ngộ |
+| Trúc Cơ thành công | 20 tuổi | Năm 10070 | Mất 3 năm (nhanh nhất cùng thế hệ) |
 
-## 副线时间轴（反派）
-| 事件 | 时间 | 影响 |
-|------|------|------|
-| 血神教建立 | 5000年前 | 正魔大战爆发 |
-| 上任血神教主陨落 | 100年前 | 当前教主上位（实力未恢复） |
-| 血神教密谋复活血神 | 当前 | 主线冲突起因 |
+## Trục thời gian tuyến phụ (Phản diện)
+| Sự kiện | Thời điểm | Tác động |
+|---|---|---|
+| Huyết Thần Giáo thành lập | 5000 năm trước | Bùng nổ đại chiến chính ma |
+| Giáo chủ đời trước ngã xuống | 100 năm trước | Giáo chủ hiện tại lên ngôi (thực lực chưa hồi phục) |
+| Huyết Thần Giáo mưu đồ hồi sinh Huyết Thần | Hiện tại | Nguyên nhân gốc rễ của xung đột tuyến chính |
 ```
 
 ---
 
-## 4. 动态维护：设定集文件结构
+## 4. Duy trì động: Cấu trúc tệp trong `设定集/` (Bộ thiết lập)
 
-在 `/webnovel-init` 生成的项目中，应包含以下文件：
+Trong dự án được tạo bởi `/webnovel-init`, hệ thống thư mục `设定集/` nên quản lý rõ ràng các thiết lập cốt lõi:
 
-```
-设定集/
-├── 世界观设定.md        # 物理法则、地理、历史
-├── 力量体系设定.md      # 境界、功法、战力对照表
-├── 势力设定.md          # 各大宗门/家族/势力关系
-├── 人物卡/             # 每个重要角色一个文件
-│   ├── 主角-林天.md
+```text
+设定集/  (thư mục bộ thiết lập)
+├── 世界观.md            # Quy luật vật lý, địa lý, lịch sử (tệp chuẩn do init tạo)
+├── 力量体系.md          # Cảnh giới, công pháp, bảng đối chiếu chiến lực
+├── 主角卡.md            # Hồ sơ nhân vật chính
+├── 反派设计.md          # Phân tầng & thiết kế phản diện
+├── 人物卡/              # Tùy chọn mở rộng: mỗi nhân vật phụ quan trọng một tệp
 │   ├── 反派-叶良辰.md
 │   └── 师尊-云仙子.md
-├── 时间轴.md            # 主线+副线时间轴
-└── 设定变更日志.md      # 记录每次修改设定的原因
+├── 时间轴.md            # Trục thời gian tuyến chính + tuyến phụ
+└── 设定变更日志.md      # Nhật ký ghi nhận lý do mỗi lần sửa thiết lập
 ```
 
-### 设定变更日志模板
+### Mẫu nhật ký thay đổi thiết lập
 ```markdown
-## v1.0 → v1.1 变更记录
-**日期**: 2025-01-01
-**变更内容**:
-- 修改：金丹寿命从300年改为500年
-- 原因：与第50章"那位金丹前辈活了400年"的描述冲突
-- 影响范围：需回查前30章所有涉及金丹寿命的描述
+## Nhật ký thay đổi v1.0 → v1.1
+**Ngày**: 2025-01-01
+**Nội dung thay đổi**:
+- Sửa: Tuổi thọ Kim Đan từ 300 năm nâng lên 500 năm
+- Nguyên nhân: Mâu thuẫn với chi tiết ở Chương 50 "vị tiền bối Kim Đan kia đã sống tới 400 năm"
+- Phạm vi ảnh hưởng: Cần rà soát lại toàn bộ mô tả liên quan đến tuổi thọ Kim Đan trong 30 chương đầu
 
-## v1.1 → v1.2 变更记录
-**日期**: 2025-01-10
-**变更内容**:
-- 新增：引入"法则感悟"维度
-- 原因：避免后期数值膨胀（不能一直靠灵力总量决胜负）
-- 影响范围：从元婴期开始，法则感悟成为新的战力维度
+## Nhật ký thay đổi v1.1 → v1.2
+**Ngày**: 2025-01-10
+**Nội dung thay đổi**:
+- Thêm mới: Đưa thêm chiều "Lĩnh ngộ pháp tắc"
+- Nguyên nhân: Tránh lạm phát chỉ số ở giai đoạn sau (không thể cứ lấy tổng lượng linh lực ra phân thắng thua mãi)
+- Phạm vi ảnh hưởng: Bắt đầu từ kỳ Nguyên Anh, lĩnh ngộ pháp tắc trở thành chiều chiến lực mới
 ```
 
 ---
 
-## 5. 实时检查工作流（写作中使用）
+## 5. Quy trình kiểm tra thời gian thực (dùng ngay khi đang viết)
 
-### 每次写新章节前
-1. **回顾设定集**: 确认本章涉及的设定（境界/势力/时间）
-2. **搜索历史章节**: 用关键词搜索之前是否写过类似设定
-3. **标记矛盾点**: 如发现前后矛盾，立即记录到`设定变更日志.md`
+### Trước mỗi lần viết chương mới
+1. **Xem lại `设定集/` (bộ thiết lập)**: Xác nhận các thiết lập liên quan đến chương này (cảnh giới / thế lực / thời gian).
+2. **Tìm kiếm trong các chương cũ**: Dùng từ khóa tra xem trước đây đã từng viết thiết lập tương tự chưa.
+3. **Đánh dấu điểm mâu thuẫn**: Nếu phát hiện trước sau đá nhau, ghi ngay vào nhật ký thay đổi thiết lập (`设定变更日志.md`).
 
-### 每完成一个大剧情后
-1. **更新时间轴**: 记录剧情发生的时间点
-2. **更新战力表**: 如有新境界/新强者出现，补充到对照表
-3. **检查副作用**: 主角使用过的禁术/外挂是否有后续代价展示
-
----
-
-## 🛠️ 自洽性检查清单
-
-在 `/webnovel-write` 生成章节后，必须通过以下检查：
-- [ ] **境界战力**: 本章的战斗场景是否符合力量体系设定？
-- [ ] **时间逻辑**: 事件发生的时间是否与之前矛盾？
-- [ ] **人物设定**: 角色的行为是否符合其性格/立场？
-- [ ] **道具限制**: 神器/丹药/法宝的使用是否超出设定范围？
-- [ ] **势力关系**: 本章涉及的势力互动是否符合既定关系网？
+### Sau mỗi lần hoàn tất một chặng cốt truyện lớn
+1. **Cập nhật trục thời gian**: Ghi nhận mốc thời gian diễn ra tình tiết vừa rồi.
+2. **Cập nhật bảng chiến lực**: Nếu xuất hiện cảnh giới mới hoặc cường giả mới, bổ sung ngay vào bảng đối chiếu.
+3. **Kiểm tra tác dụng phụ**: Các cấm thuật hoặc đồ ngoại hạng mà nhân vật chính đã dùng đã được thể hiện cái giá phải trả ở đoạn sau chưa.
 
 ---
 
-## 附录：常见读者质疑案例库
+## 🛠️ Danh sách tự kiểm tra nhất quán
 
-### 案例 1: "为什么主角不用XXX方法？"
-- **问题**: 主角明明有更简单的解决方案，却偏要走复杂路线。
-- **原因**: 作者忘记了主角之前获得的能力/道具。
-- **预防**: 维护一份"主角当前能力清单"，每次写作前浏览。
+Sau khi `/webnovel-write` sinh xong chương, bắt buộc phải kiểm tra các điểm sau:
+- [ ] **Chiến lực cảnh giới**: Cảnh chiến đấu chương này có khớp với thiết lập hệ thống sức mạnh không?
+- [ ] **Logic thời gian**: Thời điểm diễn ra sự kiện có mâu thuẫn với đoạn trước không?
+- [ ] **Thiết lập nhân vật**: Hành vi của nhân vật có khớp với tính cách và lập trường đã định không?
+- [ ] **Giới hạn đạo cụ**: Việc dùng thần khí / đan dược / pháp bảo có vượt quá phạm vi thiết lập không?
+- [ ] **Quan hệ thế lực**: Tương tác giữa các thế lực trong chương có khớp với mạng lưới quan hệ đã chốt không?
 
-### 案例 2: "这个反派怎么又活了？"
-- **问题**: 明明写死的反派又出现了，没有合理解释。
-- **原因**: 想让反派继续推动剧情，但没提前埋伏笔。
-- **修复**: 补充说明（分身/假死/被人救走），并在设定集标注"待填坑"。
+---
 
-### 案例 3: "这个世界的经济崩了"
-- **问题**: 灵石的购买力前后相差百倍。
-- **原因**: 没有建立货币锚定物（如：1斤灵米=10灵石）。
-- **预防**: 设定"物价参考表"，固定核心商品价格。
+## Phụ lục: Kho tình huống độc giả hay bắt lỗi nhất
+
+### Tình huống 1: "Sao nhân vật chính không dùng cách XXX?"
+- **Vấn đề**: Rõ ràng nhân vật chính có phương án giải quyết đơn giản hơn nhiều, nhưng cứ cố tình đi đường vòng phức tạp.
+- **Nguyên nhân**: Tác giả quên mất năng lực hoặc đạo cụ mà nhân vật chính từng nhặt được trước đó.
+- **Phòng tránh**: Duy trì một bản "Danh sách năng lực hiện có của nhân vật chính", liếc qua trước mỗi lần viết.
+
+### Tình huống 2: "Ủa tên phản diện này chết rồi sao lại sống dậy nữa?"
+- **Vấn đề**: Phản diện đã viết chết hẳn rồi bỗng xuất hiện trở lại mà không có lời giải thích hợp lý.
+- **Nguyên nhân**: Muốn kéo phản diện đó quay lại đẩy cốt truyện tiếp nhưng quên cắm phục bút từ trước.
+- **Cách vá**: Bổ sung lời giải thích (phân thân / giả chết / có người cứu đi) và đánh dấu "chờ lấp hố" trong bộ thiết lập.
+
+### Tình huống 3: "Kinh tế thế giới này sập tiệm rồi"
+- **Vấn đề**: Sức mua của linh thạch lúc đầu và lúc sau chênh nhau tới cả trăm lần.
+- **Nguyên nhân**: Chưa lập vật neo định giá tiền tệ (ví dụ: 1 cân linh mễ = 10 linh thạch).
+- **Phòng tránh**: Thiết lập "Bảng tham chiếu vật giá", khóa cứng giá trị của các mặt hàng cốt lõi.

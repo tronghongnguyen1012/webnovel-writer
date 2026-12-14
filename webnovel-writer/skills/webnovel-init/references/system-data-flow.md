@@ -1,43 +1,43 @@
 ---
 name: system-data-flow-redirect
-purpose: 重定向到权威版本
+purpose: Chuyển hướng tới phiên bản chuẩn chính thức
 ---
 
 <context>
-此文件已迁移到统一位置，避免多版本不同步问题。
+Tệp này đã được chuyển về một vị trí thống nhất để tránh tình trạng nhiều phiên bản không đồng bộ.
 </context>
 
 <instructions>
 
-## 权威版本位置
+## Vị trí phiên bản chuẩn chính thức
 
 `${CLAUDE_PLUGIN_ROOT}/skills/webnovel-query/references/system-data-flow.md`
 
-## 加载方式
+## Cách tải
 
 ```bash
 cat "${CLAUDE_PLUGIN_ROOT}/skills/webnovel-query/references/system-data-flow.md"
 ```
 
-## 快速参考
+## Tham khảo nhanh
 
-### 目录结构
-```
-项目根目录/
-├── 正文/           # 章节文件
-├── 大纲/           # 卷纲/章纲
-├── 设定集/         # 世界观/力量体系/角色卡
+### Cấu trúc thư mục
+```text
+Thư mục gốc dự án/
+├── 正文/           # Tệp chương truyện [Chính văn]
+├── 大纲/           # Dàn ý quyển / dàn ý chương [Dàn ý]
+├── 设定集/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật [Bộ thiết lập]
 └── .webnovel/
-    ├── state.json          # 权威状态
-    ├── workflow_state.json # 工作流断点
-    ├── index.db            # SQLite 索引
-    └── archive/            # 归档数据
+    ├── state.json          # Trạng thái chuẩn tinh gọn
+    ├── workflow_state.json # Điểm dừng quy trình (legacy)
+    ├── index.db            # Chỉ mục SQLite
+    └── archive/            # Dữ liệu lưu trữ dài hạn
 ```
 
-### 当前结构核心变化
-- **双 Agent 架构**: Context Agent (读) + Data Agent (写)
-- **无 XML 标签**: 纯正文写作，Data Agent AI 自动提取实体
-- **SQLite 存储**: entities/aliases/state_changes 迁移到 index.db
-- **state.json 精简**: 保持 < 5KB，主要包含 progress/protagonist_state/strand_tracker/disambiguation
+### Thay đổi cốt lõi của cấu trúc hiện tại
+- **Kiến trúc hai Agent**: Context Agent (Đọc) + Data Agent (Ghi)
+- **Không dùng XML tag**: Viết chính văn thuần túy, Data Agent AI tự động trích xuất thực thể
+- **Lưu trữ SQLite**: `entities`/`aliases`/`state_changes` đã chuyển sang `index.db`
+- **Tinh gọn `state.json`**: Giữ kích thước < 5KB, chủ yếu chứa `progress`/`protagonist_state`/`strand_tracker`/`disambiguation`
 
 </instructions>

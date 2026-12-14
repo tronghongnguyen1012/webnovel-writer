@@ -1,111 +1,111 @@
-# 人物设计指南 (Character Design)
+# Hướng dẫn thiết kế nhân vật (Character Design)
 
-> **核心原则**: 人物是剧情的载体。主角负责“爽”，反派负责“阻”，配角负责“捧”和“补”。
-
----
-
-## 1. 主角设计 (Protagonist)
-
-### D-F-W-N-C 五维模型
-
-1. **Desire (欲望)**: 他最想要什么？（长生？复仇？守护妹妹？回家？）
-   - 外在目标（例：成为首富）
-   - *必须足够强烈，贯穿全书。*
-2. **Flaw (缺陷)**: 他的性格缺陷是什么？（贪财？好色？傲慢？太重感情？）
-   - 性格弱点（例：过度自负、贪生怕死）
-   - *没有弱点的主角不可爱，完美的圣人令人厌烦。*
-3. **Wound (伤口)**: 过去的创伤是什么？
-   - 过去的创伤，决定了角色的底层行为逻辑
-   - 影响主角的核心决策模式
-4. **Need (需要)**: 内在成长需求是什么？
-   - 内在成长需求（例：学会信任他人）
-   - 主角真正缺少的东西
-5. **Change (变化)**: 故事结束时的心理层级跃迁
-   - 主角从开篇到结局的成长轨迹
-   - 性格/价值观的转变
-
-### 人设模板：网文经典款
-- **废柴流**: 起点低，被嘲讽，后期打脸。（适合小白文，爽感强）
-- **天才流**: 起点高，遭陷害，陨落再崛起。（适合老白文，虐主开局）
-- **苟道流**: 实力强，但极度谨慎，不出头。（适合轻松向，反套路）
-- **魔头流**: 利益至上，杀伐果断，不圣母。（适合现在的市场风向）
-
-### 代入感设计
-让读者觉得“这就是我”。
-- **身世**: 平凡（方便代入）或 极惨（引发同情）。
-- **三观**: 必须正向（至少底线要正，比如爱国、护短、孝顺），反派主角也要有原则。
+> **Nguyên tắc cốt lõi**: Nhân vật là vật mang cốt truyện. Nhân vật chính gánh phần "sảng", phản diện gánh phần "cản trở", còn nhân vật phụ gánh phần "tâng bốc" và "bổ khuyết".
 
 ---
 
-## 2. 反派设计 (Antagonist)
+## 1. Thiết kế nhân vật chính (Protagonist)
 
-### 反派的等级
-- **C 级 (脸谱怪)**: 纯粹为了送经验和嘲讽而存在。无脑，嚣张。"你敢惹我？你知道我是谁吗？"
-- **B 级 (利益冲突)**: 为了争夺资源/地位而与主角对立。智商在线，输在实力或运气。
-- **A 级 (理念之争)**: 有自己的信仰和正义，只是立场不同。令人敬佩的对手。
-- **S 级 (宿命之敌)**: 与主角互为镜像，深层羁绊。如：杀死主角父母的凶手，或者是主角失散多年的黑化兄弟。
+### Mô hình 5 chiều D-F-W-N-C
 
-### 镜像设计原则
+1. **Desire (Khát vọng)**: Hắn muốn gì nhất? (Trường sinh? Báo thù? Bảo vệ em gái? Trở về nhà?)
+   - Mục tiêu bên ngoài (ví dụ: trở thành người giàu nhất)
+   - *Phải đủ mãnh liệt để xuyên suốt toàn bộ tác phẩm.*
+2. **Flaw (Khuyết điểm)**: Khuyết điểm tính cách của hắn là gì? (Tham tiền? Háo sắc? Ngạo mạn? Quá trọng tình cảm?)
+   - Điểm yếu tính cách (ví dụ: tự phụ thái quá, tham sống sợ chết)
+   - *Nhân vật chính không có điểm yếu sẽ thiếu sức sống; thánh nhân hoàn hảo quá mức chỉ gây nhàm chán.*
+3. **Wound (Vết thương lòng)**: Tổn thương trong quá khứ là gì?
+   - Vết thương quá khứ quyết định logic hành vi tầng sâu của nhân vật
+   - Chi phối mô thức ra quyết định cốt lõi của nhân vật chính
+4. **Need (Nhu cầu nội tại)**: Nhu cầu trưởng thành bên trong là gì?
+   - Nhu cầu trưởng thành nội tâm (ví dụ: học cách tin tưởng người khác)
+   - Thứ mà nhân vật chính thật sự còn thiếu
+5. **Change (Biến chuyển)**: Bước nhảy vọt về tầng tâm lý khi kết thúc câu chuyện
+   - Quỹ đạo trưởng thành của nhân vật chính từ đầu đến cuối truyện
+   - Sự chuyển biến về tính cách / hệ giá trị
 
-**The Mirror (镜像关系)**：
-- 反派不应是脸谱化的坏人，而应该是**"走入歧途的主角"**
-- 他们拥有相似的目标，但选择了完全不同的价值观或手段
-- 通过反派，映射主角可能走向的另一种命运
+### Mẫu thiết lập nhân vật kinh điển trong truyện mạng
+- **Dòng phế vật**: Xuất phát điểm thấp, bị chế nhạo, về sau tát mặt ngẩng đầu. (Hợp với truyện giải trí nhẹ đầu óc, cảm giác sảng mạnh)
+- **Dòng thiên tài**: Xuất phát điểm cao, bị hãm hại, sa sút rồi quật khởi lại. (Hợp với độc giả lâu năm, mở đầu ngược nhẹ)
+- **Dòng cẩu đạo (ẩn nhẫn)**: Thực lực mạnh nhưng cực kỳ cẩn trọng, tuyệt đối không ra mặt khoe mẽ. (Hợp với truyện nhẹ nhàng hài hước, phá sáo lộ)
+- **Dòng ma đầu**: Lợi ích trên hết, sát phạt quyết đoán, không thánh mẫu. (Hợp với thị hiếu hiện nay)
 
-### 反派塑造技巧
-- **不要为了坏而坏**: 给他一个理由（为了复活爱人而毁灭世界）
-- **自我正义逻辑**: 反派必须有自己的正义观，在他的视角下，他的行为是合理的
-- **保持压迫感**: 反派必须比主角强（至少在前期），让主角感到恐惧和无力，这样反杀时才爽
-  - **实力威胁**：绝对的力量碾压
-  - **智力威胁**：阴谋与算计
-  - **影响力威胁**：掌握主角在意的人、名誉、社会资源
-- **智商在线**: 不要让反派犯低级错误，主角赢要赢得漂亮
-
----
-
-## 3. 女主设计 (Heroine)
-
-### 类型库
-- **青梅竹马**: 温柔、陪伴、白月光。
-- **冰山师尊/仙子**: 高冷、强大、反差萌。
-- **魔教妖女**: 古灵精怪、撩人、危险。
-- **傲娇大小姐**: 口嫌体正直、欢喜冤家。
-
-### 避免“花瓶”
-- 女主必须有自己的**高光时刻**和**剧情作用**（如：她是唯一能开启秘境的人，或者她替主角挡了一刀）。
-- 感情线要**服务于主线**，不要为了谈恋爱而拖慢升级节奏（除非是言情文）。
+### Thiết kế cảm giác nhập vai
+Làm sao để độc giả thấy "đây chính là mình":
+- **Xuất thân**: Bình phàm (dễ đồng cảm nhập vai) hoặc cực thảm (khơi gợi sự thương cảm).
+- **Tam quan**: Phải đúng đắn về mặt nền tảng (tối thiểu giới hạn hành vi phải ngay thẳng, ví dụ: trọng tình nghĩa, bảo vệ người thân, biết ơn); ngay cả nhân vật chính theo phe phản diện cũng phải có nguyên tắc riêng.
 
 ---
 
-## 4. 配角设计 (Supporting Cast)
+## 2. Thiết kế phản diện (Antagonist)
 
-### 黄金配角组合
-1. **死党/跟班**: 负责捧哏、收集情报、替主角吹牛。
-   - *功能*: 嘴替，借他的口说出主角有多牛。
-2. **导师/引路人**: 负责解说设定、提供庇护、最后献祭（刀子）。
-   - *功能*: 新手引导员。
-3. **搞笑担当**: 负责调节气氛，缓解紧张感。
+### Phân cấp phản diện
+- **Cấp C (Quái khuôn mẫu)**: Tồn tại thuần túy để tặng điểm kinh nghiệm và buông lời khiêu khích. Não tàn, hống hách: "Ngươi dám động vào ta? Biết ta là ai không?"
+- **Cấp B (Xung đột lợi ích)**: Đối đầu nhân vật chính vì tranh giành tài nguyên / địa vị. Có đầu óc, thua vì thực lực hoặc vận may kém hơn.
+- **Cấp A (Tranh chấp lý niệm)**: Có niềm tin và chính nghĩa riêng, chỉ là đứng ở hai chiến tuyến khác nhau. Là đối thủ đáng kính.
+- **Cấp S (Kẻ thù định mệnh)**: Tạo thành cặp đối xứng phản chiếu (gương soi) với nhân vật chính, có ràng buộc sâu sắc. Ví dụ: kẻ sát hại cha mẹ nhân vật chính, hoặc người anh em thất lạc nhiều năm đã hắc hóa.
 
-### “工具人”觉醒
-即使是只有几句台词的龙套，也要给他一个**记忆点**（如：口头禅、特殊的武器、奇怪的走路姿势）。
+### Nguyên tắc thiết kế đối xứng phản chiếu
+
+**The Mirror (Quan hệ gương soi)**:
+- Phản diện không nên chỉ là kẻ xấu một màu, mà phải là **"một phiên bản khác của nhân vật chính khi bước nhầm đường"**
+- Cả hai sở hữu mục tiêu hoặc khát vọng tương đồng, nhưng lại chọn hệ giá trị hoặc thủ đoạn hoàn toàn trái ngược
+- Thông qua phản diện, tác phẩm phản chiếu một ngã rẽ số phận khác mà nhân vật chính có thể đã đi vào
+
+### Kỹ thuật khắc họa phản diện
+- **Đừng ác chỉ để cho ác**: Cho hắn một lý do thuyết phục (ví dụ: hủy diệt thế giới chỉ để hồi sinh người mình yêu).
+- **Logic tự cho là chính nghĩa**: Phản diện phải có quan niệm chính nghĩa riêng; dưới góc nhìn của hắn, mọi việc hắn làm đều hợp lý.
+- **Giữ vững cảm giác áp lực**: Phản diện phải mạnh hơn nhân vật chính (ít nhất ở giai đoạn đầu), khiến nhân vật chính cảm thấy sợ hãi và bất lực — có vậy lúc phản sát mới thật sự sảng:
+  - **Uy hiếp thực lực**: Nghiền ép bằng sức mạnh tuyệt đối
+  - **Uy hiếp trí tuệ**: Âm mưu và toan tính tầng tầng lớp lớp
+  - **Uy hiếp tầm ảnh hưởng**: Nắm giữ người thân, danh dự hoặc tài nguyên xã hội mà nhân vật chính coi trọng
+- **Giữ trí thông minh ổn định**: Đừng bắt phản diện mắc mấy lỗi ngớ ngẩn cấp thấp; nhân vật chính thắng phải thắng cho đẹp và thuyết phục.
 
 ---
 
-## 🛠️ 人物卡模板 (Character Sheet)
+## 3. Thiết kế nữ chính (Heroine)
 
-在 `/webnovel-init` 生成的 `设定集/主角卡.md` 中，应包含：
+### Kho hình mẫu
+- **Thanh mai trúc mã**: Dịu dàng, đồng hành, ánh trăng sáng trong tim.
+- **Sư tôn / Tiên tử băng sơn**: Lạnh lùng cao ngạo, mạnh mẽ, nhưng có nét đối lập đáng yêu khi ở riêng.
+- **Yêu nữ ma giáo**: Tinh quái lanh lợi, quyến rũ, nguy hiểm.
+- **Tiểu thư kiêu ngạo (tsundere)**: Ngoài miệng chê bai nhưng lòng lại quan tâm, oan gia ngõ hẹp.
+
+### Tránh biến nữ chính thành "bình hoa di động"
+- Nữ chính phải có **khoảnh khắc tỏa sáng** và **vai trò cốt truyện** của riêng mình (ví dụ: cô là người duy nhất mở được bí cảnh, hoặc từng đỡ thay nhân vật chính một đao chí mạng).
+- Tuyến tình cảm phải **phục vụ cho tuyến chính**, tránh chỉ lo yêu đương làm chậm nhịp thăng cấp (trừ khi truyện viết theo dòng ngôn tình).
+
+---
+
+## 4. Thiết kế nhân vật phụ (Supporting Cast)
+
+### Bộ ba nhân vật phụ vàng
+1. **Bạn thân chí cốt / đàn em**: Lo phần tung hứng, thu thập tình báo, thay mặt nhân vật chính khoe chiến tích.
+   - *Chức năng*: "Cái miệng thay lời" — mượn lời cậu ta để độc giả thấy nhân vật chính bá đạo cỡ nào.
+2. **Sư phụ / người dẫn đường**: Lo phần giải thích thiết lập, che chở giai đoạn đầu, và cuối cùng hy sinh (rải dao).
+   - *Chức năng*: Người hướng dẫn tân thủ.
+3. **Cây hài**: Lo phần điều tiết không khí, giảm bớt sự căng thẳng quá mức.
+
+### Đánh thức "nhân vật công cụ"
+Ngay cả nhân vật quần chúng chỉ có vài câu thoại cũng nên cho hắn một **điểm dễ nhớ** (như câu cửa miệng, món vũ khí kỳ quặc, hoặc dáng đi khác người).
+
+---
+
+## 🛠️ Mẫu hồ sơ nhân vật (Character Sheet)
+
+Trong tệp `设定集/主角卡.md` (hồ sơ nhân vật chính) do `/webnovel-init` sinh ra, nên có đầy đủ các thông tin như sau:
 
 ```markdown
-**姓名**: 林天
-**称号**: 噬神者 / 天南第一狂人
-**外貌**: 清秀少年，眼神坚毅，嘴角常带一丝冷笑
-**性格**: 
-  - 显性: 随和、幽默、有点小贪财
-  - 隐性: 极度记仇、护短、疯狂
-**核心动机**: 复活死去的妹妹
-**金手指**: 吞噬系统
-**人际关系**:
-  - 妹妹（林雨）：逆鳞，触之必死
-  - 死党（王胖子）：钱袋子
-  - 宿敌（叶良辰）：夺妻之恨（误）
+**Họ tên**: Lâm Thiên
+**Danh hiệu**: Phệ Thần Giả / Thiên Nam Đệ Nhất Cuồng Nhân
+**Ngoại hình**: Thiếu niên thanh tú, ánh mắt kiên nghị, khóe môi thường vương một nét cười lạnh
+**Tính cách**:
+  - Bề ngoài: Dễ gần, hài hước, hơi tham tiền vặt
+  - Ẩn sâu: Cực kỳ thù dai, bao che người nhà, điên cuồng khi chạm giới hạn
+**Động cơ cốt lõi**: Hồi sinh em gái đã mất
+**Bàn tay vàng**: Hệ thống Thôn Phệ
+**Quan hệ nhân vật**:
+  - Em gái (Lâm Vũ): Nghịch lân, ai chạm vào tất chết
+  - Bạn thân (Vương Béo): Kho bạc di động
+  - Túc địch (Diệp Lương Thần): Mối thù đoạt vợ (hiểu lầm)
 ```

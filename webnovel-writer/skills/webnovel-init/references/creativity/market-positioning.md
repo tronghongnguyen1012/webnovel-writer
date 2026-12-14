@@ -1,424 +1,424 @@
-# 市场定位分析参考指南
+# Hướng dẫn tham khảo phân tích định vị thị trường
 
-> 时效说明：本文中的平台画像与“2025年趋势”仅作为历史样例。
-> 执行 Step 1 平台定位时，必须先用 WebSearch/WebFetch 核验当期平台规则与榜单信号，再决定是否采纳。
+> Lưu ý thời hiệu: Chân dung nền tảng và "xu hướng năm 2025" trong tài liệu này chỉ đóng vai trò ví dụ lịch sử.
+> Khi thực hiện định vị nền tảng ở Step 1, bắt buộc phải dùng `WebSearch`/`WebFetch` để kiểm chứng quy định nền tảng và tín hiệu bảng xếp hạng hiện hành trước khi quyết định áp dụng.
 
-## 核心定位
+## Định vị cốt lõi
 
-精准识别目标平台与读者群体，制定差异化竞争策略，确保作品在市场中找到最佳位置。
-
----
-
-## 1. 主流平台分析框架（2025样例）
-
-### 1.1 起点中文网
-
-**读者画像**：
-- **核心年龄**：25-35岁男性为主（占比70%+）
-- **付费习惯**：高付费意愿，月均消费50-200元
-- **阅读偏好**：深度世界观、逻辑自洽、长篇连载
-
-**题材优势**：
-- ✅ 玄幻修仙（传统强项）
-- ✅ 都市异能（稳定受众）
-- ✅ 科幻军事（垂直深度）
-- ✅ 游戏竞技（电竞崛起）
-
-**平台特色**：
-- 订阅付费模式（千字5分）
-- 推荐位竞争激烈（新书榜、分类榜）
-- 读者互动活跃（本章说、书评区）
-
-**2025年趋势样例**：
-- 🔥 多元宇宙/平行世界设定
-- 🔥 硬核升级流（数值可视化）
-- 🔥 群像多主角（非单一视角）
-- ❌ 过时：无脑打脸、后宫流水账、拖沓升级
-
-### 1.2 番茄小说
-
-**读者画像**：
-- **核心年龄**：18-28岁，下沉市场用户
-- **付费习惯**：免费阅读为主，广告变现
-- **阅读偏好**：快节奏、爽点密集、短中篇
-
-**题材优势**：
-- ✅ 赘婿逆袭（爽文经典）
-- ✅ 甜宠短篇（女频热门）
-- ✅ 快穿系统（节奏紧凑）
-- ✅ 乡村题材（贴近生活）
-
-**平台特色**：
-- 算法推荐驱动（CTR为王）
-- 免费模式（字数越多收益越高）
-- 短篇友好（5-20万字完本）
-
-**2025年趋势样例**：
-- 🔥 知乎体短篇（2-3万字）
-- 🔥 多题材融合（都市+玄幻）
-- 🔥 反套路创新（反转传统爽文）
-- ❌ 过时：拖沓铺垫、慢热开篇、复杂世界观
-
-### 1.3 七猫小说
-
-**读者画像**：
-- **核心年龄**：30-45岁，三四线城市为主
-- **付费习惯**：免费阅读，广告容忍度高
-- **阅读偏好**：家庭伦理、现实题材、情感共鸣
-
-**题材优势**：
-- ✅ 婆媳关系（现实共鸣）
-- ✅ 重生复仇（情感宣泄）
-- ✅ 乡村振兴（时代主题）
-- ✅ 职场奋斗（励志向上）
-
-**平台特色**：
-- 推荐算法（完读率>点击率）
-- 女频占比高（60%+）
-- 现实题材友好
-
-### 1.4 晋江文学城
-
-**读者画像**：
-- **核心年龄**：20-30岁女性（95%+）
-- **付费习惯**：高粘性付费用户
-- **阅读偏好**：耽美言情、古言仙侠、娱乐圈
-
-**题材优势**：
-- ✅ 耽美（平台标志性题材）
-- ✅ 古言宫斗（经典品类）
-- ✅ 娱乐圈（现实向甜文）
-- ✅ 无限流（女性向冒险）
-
-**平台特色**：
-- 积分付费（VIP订阅）
-- 文笔要求较高
-- 社区文化浓厚（读者粘性强）
+Nhận diện chính xác nền tảng phát hành và tệp độc giả mục tiêu, xây dựng chiến lược cạnh tranh khác biệt nhằm giúp tác phẩm tìm được vị trí tối ưu trên thị trường.
 
 ---
 
-## 2. 目标读者画像深度构建
+## 1. Khung phân tích các nền tảng lớn (Ví dụ mẫu năm 2025)
 
-### 2.1 基础特征四维度
+### 1.1 Khởi Điểm Trung Văn Võng (Qidian)
 
-| 维度 | 核心问题 | 分析要点 |
-|------|---------|---------|
-| **年龄分布** | 主要读者年龄段？ | 18-25（学生党）/ 25-35（职场人）/ 35+（资深读者） |
-| **性别比例** | 男女读者占比？ | 男频（70%+ 男性）/ 女频（70%+ 女性）/ 通吃型 |
-| **地域分布** | 主要来源地区？ | 一二线城市（高消费）/ 三四线（下沉市场）|
-| **消费能力** | 付费意愿如何？ | 高付费（月均100+）/ 中等（30-100）/ 低付费（<30） |
+**Chân dung độc giả**:
+- **Độ tuổi nòng cốt**: Chủ yếu nam giới 25–35 tuổi (chiếm trên 70%)
+- **Thói quen chi trả**: Sẵn sàng trả phí cao, mức chi trung bình 50–200 NDT/tháng
+- **Gu đọc**: Thế giới quan có chiều sâu, logic tự nhất quán, truyện dài kỳ
 
-### 2.2 阅读行为分析
+**Thế mạnh thể loại**:
+- ✅ Huyền huyễn tu tiên (thế mạnh truyền thống)
+- ✅ Đô thị dị năng (tệp độc giả ổn định)
+- ✅ Khoa huyễn quân sự (chiều sâu chuyên ngành)
+- ✅ Trò chơi thi đấu (eSports đang lên)
 
-**阅读场景识别**：
-- 🚇 通勤碎片时间（10-30分钟）→ 快节奏短篇
-- 🌙 睡前放松时段（30-60分钟）→ 轻松甜文
-- ⏰ 周末集中追更（1-3小时）→ 长篇深度文
+**Đặc trưng nền tảng**:
+- Mô hình trả phí theo chương đặt đọc (5 xu/1000 chữ)
+- Cạnh tranh suất đề xuất cực gắt (bảng tân thư, bảng phân loại)
+- Tương tác độc giả sôi nổi (bình luận từng đoạn, khu bình luận sách)
 
-**阅读设备偏好**：
-- 📱 手机为主（90%+）→ 排版需适配小屏
-- 💻 PC为辅（10%）→ 长评论区互动
+**Ví dụ xu hướng năm 2025**:
+- 🔥 Thiết lập đa vũ trụ / thế giới song song
+- 🔥 Dòng thăng cấp hạng nặng (chỉ số hóa trực quan)
+- 🔥 Quần tượng đa nhân vật chính (không chỉ một góc nhìn duy nhất)
+- ❌ Lỗi thời: Tát mặt vô não, nhật ký thu thập hậu cung, thăng cấp lê thê
 
-**追更习惯**：
-- 日更党：期望每日更新，断更即弃
-- 养肥党：等完本或积累章节再看
-- 随缘党：有空就看，不强求更新
+### 1.2 Phiên Gia Tiểu Thuyết (Tomato Novel)
 
-### 2.3 内容偏好深度分析
+**Chân dung độc giả**:
+- **Độ tuổi nòng cốt**: 18–28 tuổi, tệp người dùng phổ thông đại chúng
+- **Thói quen chi trả**: Đọc miễn phí là chính, kiếm tiền qua quảng cáo
+- **Gu đọc**: Nhịp nhanh, điểm sảng dày đặc, độ dài ngắn đến trung bình
 
-**核心爽点偏好**（按题材分类）：
+**Thế mạnh thể loại**:
+- ✅ Ở rể nghịch tập (kinh điển của dòng truyện sảng)
+- ✅ Đoản thiên ngọt sủng (rất hot bên nữ tần)
+- ✅ Xuyên nhanh hệ thống (nhịp gọn gàng dứt khoát)
+- ✅ Đề tài nông thôn / điền viên (gần gũi đời sống)
 
-| 题材 | 读者期待爽点 | 爽点频率要求 |
-|------|-------------|-------------|
-| **都市重生** | 打脸反转、装逼啪啪啪 | 每3-5章一个小高潮 |
-| **玄幻修仙** | 越级击杀、境界突破 | 每10章一次大战 |
-| **系统流** | 任务奖励、能力提升 | 每章至少一次签到/抽奖 |
-| **甜宠文** | 霸总宠溺、误会解除 | 每2-3章一次甜蜜互动 |
+**Đặc trưng nền tảng**:
+- Thuật toán đề xuất dẫn dắt lưu lượng (CTR là vua)
+- Mô hình miễn phí (càng nhiều chữ doanh thu quảng cáo càng cao)
+- Thân thiện với truyện ngắn (hoàn thành trong 5–20 vạn chữ)
 
-**情节模式偏好**：
-- ✅ 升级流：明确成长路径，数值可视化
-- ✅ 种田流：稳步发展，成就感积累
-- ✅ 群像流：多角色视角，剧情丰富
-- ❌ 避免：拖沓铺垫、重复情节、强行虐主
+**Ví dụ xu hướng năm 2025**:
+- 🔥 Truyện ngắn kiểu Zhihu (2–3 vạn chữ)
+- 🔥 Dung hợp đa thể loại (Đô thị + Huyền huyễn)
+- 🔥 Phá sáo lộ sáng tạo (đảo ngược các mô-típ truyện sảng truyền thống)
+- ❌ Lỗi thời: Dọn đường lê thê, mở đầu chậm chạp, thế giới quan quá rắc rối
 
-**人物期待**：
-- 主角：杀伐果断 > 圣母犹豫
-- 主角：智商在线 > 降智决策
-- 配角：立体鲜明 > 工具人脸谱化
-- 反派：动机合理 > 无脑送人头
+### 1.3 Thất Miêu Tiểu Thuyết (Qimao)
 
-**创新边界**：
-- ✅ 可接受：世界观微创新、人设反套路
-- ✅ 必须保留：核心爽点模式、基础升级逻辑
-- ❌ 禁区：完全颠覆读者期待、拒绝常规爽点
+**Chân dung độc giả**:
+- **Độ tuổi nòng cốt**: 30–45 tuổi, chủ yếu ở các đô thị tầm trung và nhỏ
+- **Thói quen chi trả**: Đọc miễn phí, độ dung thứ quảng cáo cao
+- **Gu đọc**: Tâm lý gia đình, đề tài hiện thực, đồng cảm cảm xúc
 
-### 2.4 读者雷区清单（必须规避）
+**Thế mạnh thể loại**:
+- ✅ Quan hệ mẹ chồng nàng dâu (đánh trúng đồng cảm đời thực)
+- ✅ Trọng sinh báo thù (giải tỏa cảm xúc)
+- ✅ Chấn hưng nông thôn (chủ đề thời sự)
+- ✅ Phấn đấu nơi công sở (truyền cảm hứng vươn lên)
 
-**通用雷区**：
-- ❌ 圣母主角（优柔寡断、滥发善心）
-- ❌ 降智反派（无脑送死、重复犯错）
-- ❌ 拖沓升级（十几章才升一级）
-- ❌ 后宫无脑收（女角色工具化）
-- ❌ NTR情节（绿帽/被背叛）
+**Đặc trưng nền tảng**:
+- Thuật toán đề xuất ưu tiên tỷ lệ đọc hết (tỷ lệ đọc hết > tỷ lệ bấm vào)
+- Tỷ trọng nữ tần cao (60%+)
+- Thân thiện với đề tài hiện thực
 
-**平台特定雷区**：
-- 起点：过度水字数、无逻辑金手指
-- 番茄：开篇节奏慢、前三章无爽点
-- 晋江：三观不正、性别歧视
+### 1.4 Tấn Giang Văn Học Thành (Jinjiang)
 
----
+**Chân dung độc giả**:
+- **Độ tuổi nòng cốt**: Nữ giới 20–30 tuổi (chiếm 95%+)
+- **Thói quen chi trả**: Tỷ lệ người dùng trả phí gắn bó cực cao
+- **Gu đọc**: Ngôn tình cổ đại / tiên hiệp, giới giải trí, truyện nữ tần có chiều sâu cảm xúc
 
-## 3. 市场趋势识别（2025样例）
+**Thế mạnh thể loại**:
+- ✅ Ngôn tình giàu tính văn học & cảm xúc (thế mạnh biểu tượng của nền tảng)
+- ✅ Ngôn tình cổ đại cung đấu (dòng kinh điển)
+- ✅ Giới giải trí (truyện ngọt ngào thiên hướng hiện thực)
+- ✅ Dòng vô hạn (phiêu lưu hướng độc giả nữ)
 
-### 3.1 题材生命周期判断
-
-**生命周期阶段**：
-
-| 阶段 | 特征 | 策略 |
-|------|------|------|
-| **萌芽期** | 少量试水作品，市场接受度未知 | 高风险高回报，适合创新者 |
-| **成长期** | 爆款出现，跟风作品增多 | 黄金入场期，需差异化 |
-| **成熟期** | 市场饱和，竞争激烈 | 必须有独特卖点 |
-| **衰退期** | 读者审美疲劳，新作难出头 | 避免入场或深度创新 |
-
-**2025年题材生命周期样例速查**：
-```
-萌芽期：AI觉醒流、元宇宙冒险
-成长期：规则怪谈、无限流女频
-成熟期：都市重生、玄幻修仙、系统流
-衰退期：传统后宫、无脑打脸流
-```
-
-### 3.2 新兴热门元素
-
-**2025年趋势关键词样例**：
-- 🔥 **群像多视角**：不再单一主角，多线叙事
-- 🔥 **反转真相**：悬念铺设+真相揭秘
-- 🔥 **规则怪谈**：SCP风格，规则破解
-- 🔥 **现实题材**：贴近生活，情感共鸣
-- 🔥 **女强不恋爱**：事业线为主，感情线为辅
-
-**正在过时的元素**：
-- ❌ 单一升级流（纯数值堆砌）
-- ❌ 无脑打脸（缺少智商博弈）
-- ❌ 后宫流水账（女角色脸谱化）
-- ❌ 拖沓铺垫（前期过慢）
-
-### 3.3 跨题材融合趋势
-
-**成功组合案例**：
-- 都市 + 玄幻 = 都市修仙（现代背景+修炼体系）
-- 悬疑 + 科幻 = 未来犯罪推理
-- 历史 + 穿越 = 架空历史争霸
-- 甜宠 + 悬疑 = 破案小甜文
-
-**融合原则**：
-1. 主题材占70%，辅题材30%
-2. 两者产生化学反应，非简单拼凑
-3. 目标读者群体有交集
+**Đặc trưng nền tảng**:
+- Trả phí bằng điểm nạp (đặt đọc VIP)
+- Đòi hỏi văn phong khá cao
+- Văn hóa cộng đồng đậm nét (độ gắn bó của độc giả rất cao)
 
 ---
 
-## 4. 三句话作品定位法
+## 2. Xây dựng sâu chân dung độc giả mục tiêu
 
-### 4.1 第一句：题材+卖点+承诺
+### 2.1 Bốn chiều đặc trưng cơ bản
 
-**模板**：
-```
-这是一部 [题材] 小说，核心卖点是 [独特卖点]，
-向读者承诺 [核心体验/情感满足]。
+| Chiều phân tích | Câu hỏi cốt lõi | Trọng tâm phân tích |
+|---|---|---|
+| **Phân bố độ tuổi** | Nhóm tuổi độc giả chính? | 18–25 (học sinh sinh viên) / 25–35 (dân văn phòng) / 35+ (độc giả lâu năm) |
+| **Tỷ lệ giới tính** | Tỷ lệ độc giả nam nữ? | Nam tần (70%+ nam) / Nữ tần (70%+ nữ) / Xuyên kênh (cả hai) |
+| **Phân bố địa lý** | Nguồn độc giả chính đến từ đâu? | Đô thị lớn (chi trả cao) / Tỉnh thành nhỏ & vùng ngoài (đại chúng) |
+| **Khả năng chi trả** | Mức độ sẵn lòng trả phí? | Trả phí cao (100+/tháng) / Trung bình (30–100) / Thấp (<30) |
+
+### 2.2 Phân tích hành vi đọc
+
+**Nhận diện bối cảnh đọc**:
+- 🚇 Thời gian vụn lúc di chuyển (10–30 phút) → Truyện ngắn nhịp nhanh
+- 🌙 Khoảng thư giãn trước khi ngủ (30–60 phút) → Truyện ngọt nhẹ nhàng
+- ⏰ Cày truyện tập trung cuối tuần (1–3 giờ) → Truyện dài có chiều sâu
+
+**Thói quen thiết bị đọc**:
+- 📱 Điện thoại là chủ yếu (90%+) → Bố cục trình bày phải tối ưu màn hình nhỏ
+- 💻 Máy tính là phụ (10%) → Tương tác bình luận dài
+
+**Thói quen theo dõi truyện**:
+- Phe đọc từng ngày: Mong ra chương đều mỗi ngày, đứt chương là bỏ
+- Phe "nuôi béo" rồi đọc: Đợi hoàn thành hoặc tích nhiều chương mới đọc một lèo
+- Phe tùy duyên: Rảnh thì đọc, không quá khắt khe lịch ra chương
+
+### 2.3 Phân tích sâu sở thích nội dung
+
+**Sở thích điểm sảng cốt lõi** (phân loại theo thể loại):
+
+| Thể loại | Điểm sảng độc giả mong chờ | Yêu cầu tần suất điểm sảng |
+|---|---|---|
+| **Đô thị trọng sinh** | Tát mặt đảo chiều, ra vẻ tát mặt liên hoàn | Mỗi 3–5 chương một tiểu cao trào |
+| **Huyền huyễn tu tiên** | Vượt cấp giết địch, đột phá cảnh giới | Mỗi 10 chương một trận đại chiến |
+| **Dòng hệ thống** | Thưởng nhiệm vụ, tăng cường năng lực | Mỗi chương tối thiểu 1 lần điểm danh / rút thưởng |
+| **Truyện ngọt sủng** | Tổng tài bá đạo cưng chiều, giải tỏa hiểu lầm | Mỗi 2–3 chương một pha tương tác ngọt ngào |
+
+**Sở thích mô thức cốt truyện**:
+- ✅ Dòng thăng cấp: Lộ trình mạnh lên rõ ràng, chỉ số trực quan
+- ✅ Dòng điền văn: Phát triển vững chắc, tích lũy cảm giác thành tựu
+- ✅ Dòng quần tượng: Nhiều góc nhìn nhân vật, cốt truyện phong phú
+- ❌ Cần tránh: Dọn đường lê thê, tình tiết lặp lại, ngược nhân vật chính gượng ép
+
+**Kỳ vọng đối với nhân vật**:
+- Nhân vật chính: Sát phạt quyết đoán > thánh mẫu do dự
+- Nhân vật chính: Giữ trí thông minh ổn định > quyết định hạ trí tuệ
+- Nhân vật phụ: Đa chiều sắc nét > nhân vật công cụ một màu
+- Phản diện: Động cơ hợp lý > lao đầu vào chỗ chết không não
+
+**Ranh giới sáng tạo**:
+- ✅ Chấp nhận được: Vi sáng tạo thế giới quan, phá sáo lộ thiết lập nhân vật
+- ✅ Bắt buộc giữ: Mẫu điểm sảng cốt lõi, logic thăng cấp nền tảng
+- ❌ Vùng cấm: Phủ nhận sạch kỳ vọng của độc giả, từ chối mọi điểm sảng cơ bản
+
+### 2.4 Danh sách mìn của độc giả (bắt buộc né tránh)
+
+**Mìn phổ biến (độc điểm chung)**:
+- ❌ Nhân vật chính thánh mẫu (nhu nhược, ban phát lòng thương bừa bãi)
+- ❌ Phản diện hạ trí tuệ (chủ động nạp mạng vô não, lặp lại sai lầm cũ)
+- ❌ Thăng cấp lê thê (cả chục chương mới nhích được một bậc)
+- ❌ Thu hậu cung vô tội vạ (nhân vật nữ biến thành món đồ công cụ)
+- ❌ Tình tiết NTR (cắm sừng / bị phản bội gây ức chế)
+
+**Mìn đặc thù theo nền tảng**:
+- Nền tảng trả phí dài hơi (như Qidian): Câu chữ quá đà, bàn tay vàng vô logic
+- Nền tảng miễn phí nhịp nhanh (như Tomato): Mở đầu chậm chạp, ba chương đầu không có điểm sảng
+- Nền tảng nữ tần (như Jinjiang): Tam quan lệch lạc, kỳ thị giới tính
+
+---
+
+## 3. Nhận diện xu hướng thị trường (Ví dụ mẫu năm 2025)
+
+### 3.1 Đánh giá vòng đời thể loại
+
+**Các giai đoạn vòng đời**:
+
+| Giai đoạn | Đặc trưng | Chiến lược |
+|---|---|---|
+| **Giai đoạn manh nha** | Số ít tác phẩm dò đường, độ đón nhận của thị trường chưa rõ | Rủi ro cao nhưng lợi nhuận cao, hợp với người tiên phong sáng tạo |
+| **Giai đoạn tăng trưởng** | Đã xuất hiện tác phẩm bùng nổ, truyện ăn theo tăng dần | Thời điểm vàng để vào cuộc, cần tạo sự khác biệt |
+| **Giai đoạn trưởng thành** | Thị trường bão hòa, cạnh tranh gay gắt | Bắt buộc phải có điểm bán độc đáo |
+| **Giai đoạn suy thoái** | Độc giả bội thực chán ngán, truyện mới cực khó bật lên | Tránh bước vào hoặc phải đổi mới thật sâu |
+
+**Tra nhanh vòng đời thể loại (ví dụ năm 2025)**:
+```text
+Manh nha: Dòng AI thức tỉnh, phiêu lưu Metaverse
+Tăng trưởng: Quy tắc quái đàm, dòng vô hạn nữ tần
+Trưởng thành: Đô thị trọng sinh, huyền huyễn tu tiên, dòng hệ thống
+Suy thoái: Hậu cung truyền thống, dòng tát mặt vô não
 ```
 
-**示例**：
-```
-这是一部都市重生文，核心卖点是「反派洗白+反转复仇」，
-向读者承诺极致的反转快感与情绪释放。
+### 3.2 Yếu tố mới đang lên
+
+**Ví dụ từ khóa xu hướng năm 2025**:
+- 🔥 **Quần tượng đa góc nhìn**: Không còn độc nhất một nhân vật chính, tự sự đa tuyến
+- 🔥 **Đảo chiều chân tướng**: Gài huyền nghi + bóc tách sự thật bất ngờ
+- 🔥 **Quy tắc quái đàm**: Phong cách SCP, giải mã bộ quy tắc
+- 🔥 **Đề tài hiện thực**: Sát đời sống, chạm vào đồng cảm cảm xúc
+- 🔥 **Nữ cường không nặng yêu đương**: Tuyến sự nghiệp làm chính, tuyến tình cảm làm phụ
+
+**Những yếu tố đang lỗi thời**:
+- ❌ Dòng thăng cấp đơn tuyến (thuần nhồi chỉ số)
+- ❌ Tát mặt vô não (thiếu đấu trí cân não)
+- ❌ Nhật ký hậu cung (nhân vật nữ dập khuôn một màu)
+- ❌ Dọn đường quá lê thê (giai đoạn đầu quá chậm)
+
+### 3.3 Xu hướng dung hợp liên thể loại
+
+**Các ví dụ tổ hợp thành công**:
+- Đô thị + Huyền huyễn = Đô thị tu tiên (bối cảnh hiện đại + hệ thống tu luyện)
+- Huyền nghi + Khoa huyễn = Trinh thám tội phạm tương lai
+- Lịch sử + Xuyên không = Giá không lịch sử tranh bá
+- Ngọt sủng + Huyền nghi = Phá án pha chút ngọt ngào
+
+**Nguyên tắc dung hợp**:
+1. Thể loại chính chiếm 70%, thể loại phụ chiếm 30%
+2. Hai bên tạo ra phản ứng hóa học chứ không phải ghép gượng ép
+3. Nhóm độc giả mục tiêu của hai thể loại phải có vùng giao nhau
+
+---
+
+## 4. Phương pháp định vị tác phẩm bằng ba câu
+
+### 4.1 Câu thứ nhất: Thể loại + Điểm bán + Lời hứa
+
+**Mẫu câu**:
+```text
+Đây là một bộ tiểu thuyết [Thể loại], điểm bán cốt lõi là [Điểm bán độc đáo],
+hứa hẹn mang lại cho độc giả [Trải nghiệm cốt lõi / sự thỏa mãn cảm xúc].
 ```
 
-### 4.2 第二句：目标读者+平台策略
-
-**模板**：
-```
-主要面向 [年龄+性别] 的 [平台] 读者，
-满足他们对 [核心需求] 的期待。
+**Ví dụ**:
+```text
+Đây là một bộ truyện đô thị trọng sinh, điểm bán cốt lõi là "tẩy trắng phản diện + đảo chiều báo thù",
+hứa hẹn mang lại cho độc giả khoái cảm lật kèo cực độ và sự giải tỏa cảm xúc trọn vẹn.
 ```
 
-**示例**：
-```
-主要面向25-35岁男性起点读者，
-满足他们对「智商在线+爽点密集+世界观完整」的期待。
+### 4.2 Câu thứ hai: Độc giả mục tiêu + Chiến lược nền tảng
+
+**Mẫu câu**:
+```text
+Tác phẩm hướng chủ yếu tới độc giả [Độ tuổi + Giới tính] trên [Nền tảng],
+đáp ứng kỳ vọng của họ về [Nhu cầu cốt lõi].
 ```
 
-### 4.3 第三句：差异化+竞争策略
-
-**模板**：
-```
-与同类作品相比，本作的差异化在于 [独特点]，
-通过 [具体策略] 实现市场竞争优势。
+**Ví dụ**:
+```text
+Tác phẩm hướng chủ yếu tới nam độc giả 25–35 tuổi thích dòng truyện dài chiều sâu,
+đáp ứng kỳ vọng của họ về "nhân vật chính giữ trí thông minh ổn định + điểm sảng dày + thế giới quan chặt chẽ".
 ```
 
-**示例**：
+### 4.3 Câu thứ ba: Khác biệt hóa + Chiến lược cạnh tranh
+
+**Mẫu câu**:
+```text
+So với các tác phẩm cùng thể loại, điểm khác biệt của bộ này nằm ở [Điểm độc đáo],
+tạo lợi thế cạnh tranh trên thị trường thông qua [Chiến lược cụ thể].
 ```
-与同类作品相比，本作的差异化在于「多视角群像+反转真相」，
-通过「每章一个小反转+每10章一个大反转」的节奏设计实现竞争优势。
+
+**Ví dụ**:
+```text
+So với các tác phẩm cùng thể loại, điểm khác biệt của bộ này nằm ở "quần tượng đa góc nhìn + đảo chiều chân tướng",
+tạo lợi thế cạnh tranh bằng thiết kế nhịp "mỗi chương một tiểu đảo chiều + mỗi 10 chương một đại đảo chiều".
 ```
 
 ---
 
-## 5. 对标作品分析法
+## 5. Phương pháp phân tích tác phẩm đối chuẩn
 
-### 5.1 成功案例研究
+### 5.1 Nghiên cứu các tác phẩm thành công
 
-**分析维度**（每部作品）：
-1. **核心卖点**：最吸引读者的要素是什么？
-2. **差异化**：与同题材作品有何不同？
-3. **节奏把控**：如何设置爽点与高潮？
-4. **人设亮点**：主角/配角/反派的特色？
-5. **读者好评**：评论区高频称赞点？
+**Các chiều phân tích** (cho từng tác phẩm):
+1. **Điểm bán cốt lõi**: Yếu tố nào hút độc giả nhất?
+2. **Điểm khác biệt**: Khác gì so với các truyện cùng thể loại?
+3. **Kiểm soát nhịp độ**: Bố trí điểm sảng và cao trào thế nào?
+4. **Điểm sáng nhân vật**: Đặc trưng của nhân vật chính / nhân vật phụ / phản diện là gì?
+5. **Lời khen từ độc giả**: Điểm nào được khen nhiều nhất trong khu bình luận?
 
-**示例分析表格**：
+**Bảng phân tích mẫu**:
 
-| 作品名 | 核心卖点 | 成功要素 | 读者好评点 |
-|--------|---------|---------|-----------|
-| 作品A | 反派洗白 | 节奏紧凑+反转密集 | "反转出人意料" |
-| 作品B | 系统签到 | 数值可视化+成长感 | "爽点频率高" |
+| Tên tác phẩm | Điểm bán cốt lõi | Yếu tố thành công | Điểm độc giả khen |
+|---|---|---|---|
+| Tác phẩm A | Tẩy trắng phản diện | Nhịp gọn + đảo chiều dày | "Đảo chiều không ngờ tới" |
+| Tác phẩm B | Hệ thống điểm danh | Chỉ số trực quan + cảm giác lớn mạnh | "Tần suất điểm sảng cao" |
 
-### 5.2 失败案例避坑
+### 5.2 Tránh vết xe đổ từ các tác phẩm thất bại
 
-**常见失败模式**：
-- 高开低走：开篇吸引人，后期崩盘
-- 节奏失控：前期拖沓 or 后期仓促
-- 人设崩塌：主角OOC（Out of Character）
-- 逻辑混乱：设定自相矛盾
+**Các mô hình thất bại phổ biến**:
+- Đầu voi đuôi chuột: Mở đầu cực hút, về sau sụp đổ hoàn toàn
+- Mất kiểm soát nhịp độ: Đầu quá lê thê hoặc cuối vội vàng hấp tấp
+- Sụp đổ nhân vật: Nhân vật chính bị OOC (Out of Character)
+- Loạn logic: Các thiết lập trước sau tự mâu thuẫn nhau
 
-**分析要点**：
-- 在哪个阶段开始走下坡路？
-- 读者流失的直接原因是什么？
-- 哪些错误可以提前规避？
+**Trọng tâm phân tích**:
+- Bắt đầu trượt dốc từ giai đoạn nào?
+- Nguyên nhân trực tiếp khiến độc giả bỏ truyện là gì?
+- Những lỗi nào có thể phòng tránh ngay từ đầu?
 
 ---
 
-## 6. 平台策略与发布规划
+## 6. Chiến lược nền tảng và kế hoạch đăng tải
 
-### 6.1 首发平台选择决策树
+### 6.1 Cây quyết định chọn nền tảng phát hành đầu tiên
 
-```
-是否有付费读者基础？
-├─ 是 → 起点/晋江（订阅收益高）
-└─ 否 → 番茄/七猫（免费流量大）
+```text
+Đã có tệp độc giả trả phí sẵn chưa?
+├─ Có → Nền tảng thu phí theo chương (Qidian / Jinjiang — doanh thu đặt đọc cao)
+└─ Chưa → Nền tảng đọc miễn phí (Tomato / Qimao — lưu lượng người đọc mới lớn)
     │
-    └─ 题材偏爽文？
-        ├─ 是 → 番茄（算法推荐快）
-        └─ 否 → 七猫（女频现实题材友好）
+    └─ Thể loại thiên về truyện sảng?
+        ├─ Có → Tomato (thuật toán đề xuất đẩy nhanh)
+        └─ Chưa → Qimao (thân thiện với nữ tần và đề tài hiện thực)
 ```
 
-### 6.2 多平台策略
+### 6.2 Chiến lược đa nền tảng
 
-**何时选择多平台**：
-- ✅ 题材受众广（都市、甜宠）
-- ✅ 有精力维护多个更新渠道
-- ✅ 不同平台内容差异化（如番茄版节奏更快）
+**Khi nào nên chọn đa nền tảng**:
+- ✅ Tệp độc giả của thể loại rộng (Đô thị, Ngọt sủng)
+- ✅ Đủ sức duy trì cập nhật nhiều kênh cùng lúc
+- ✅ Có sự điều chỉnh khác biệt giữa các nền tảng (như bản miễn phí nhịp nhanh hơn)
 
-**多平台发布策略**：
-1. **首发独占期**：选择一个平台独占1-3个月
-2. **分发期**：授权其他平台同步或延迟发布
-3. **内容差异化**：根据平台调整节奏/篇幅
-   - 起点版：深度世界观，长篇连载
-   - 番茄版：快节奏，章节精简
+**Chiến lược phát hành đa nền tảng**:
+1. **Giai đoạn độc quyền mở màn**: Chọn một nền tảng độc quyền trong 1–3 tháng đầu
+2. **Giai đoạn phân phối rộng**: Cấp phép phát hành đồng bộ hoặc trễ nhịp sang các nền tảng khác
+3. **Khác biệt hóa nội dung**: Điều chỉnh nhịp độ / độ dài chương tùy theo nền tảng:
+   - Bản thu phí dài kỳ: Thế giới quan có chiều sâu, trường thiên dài hơi
+   - Bản miễn phí nhịp nhanh: Nhịp dồn dập, độ dài chương tinh gọn
 
-### 6.3 更新策略
+### 6.3 Chiến lược cập nhật chương
 
-**更新频率建议**：
+**Khuyến nghị tần suất ra chương**:
 
-| 平台 | 建议频率 | 单章字数 | 理由 |
-|------|---------|---------|------|
-| 起点 | 日更 | 3000-4000字 | 榜单竞争需要稳定更新 |
-| 番茄 | 日更2-3章 | 2000-2500字 | 算法偏好高频更新 |
-| 晋江 | 隔日更或日更 | 3000-5000字 | 读者接受度高 |
+| Dạng nền tảng | Tần suất khuyến nghị | Số chữ mỗi chương | Lý do |
+|---|---|---|---|
+| Nền tảng thu phí dài kỳ | Ra hằng ngày | 3000–4000 chữ | Đua bảng đề xuất đòi hỏi lịch ra chương ổn định |
+| Nền tảng miễn phí nhịp nhanh | 2–3 chương/ngày | 2000–2500 chữ | Thuật toán ưu ái cập nhật tần suất cao |
+| Nền tảng nữ tần chiều sâu | Cách ngày hoặc hằng ngày | 3000–5000 chữ | Mức độ chấp nhận của độc giả cao |
 
-**免费章节数量**：
-- 起点：10-15章（约3-5万字）
-- 番茄：前20-30章免费（吸引流量）
-- 晋江：5-10章（快速进入VIP）
+**Số lượng chương miễn phí mở màn**:
+- Nền tảng thu phí: 10–15 chương (khoảng 3–5 vạn chữ)
+- Nền tảng miễn phí: Miễn phí 20–30 chương đầu (hút lưu lượng đọc thử)
+- Nền tảng nữ tần: 5–10 chương (vào VIP nhanh)
 
-### 6.4 商业化路径
+### 6.4 Lộ trình thương mại hóa
 
-**VIP上架时机**：
-- 字数标准：3-5万字
-- 章节数：10-20章
-- 数据指标：收藏≥500，推荐票≥200
+**Thời điểm mở khóa chương VIP**:
+- Tiêu chuẩn số chữ: 3–5 vạn chữ
+- Số chương: 10–20 chương
+- Chỉ số dữ liệu: Lượt lưu truyện ≥ 500, phiếu đề cử ≥ 200
 
-**推荐位申请策略**：
-1. **新书期**（0-30天）：争取新书榜、签约推荐
-2. **成长期**（1-3个月）：分类推荐、强推
-3. **稳定期**（3个月+）：精品推荐、首页推荐
+**Chiến lược xin đề xuất**:
+1. **Giai đoạn tân thư** (0–30 ngày): Tranh suất bảng sách mới, đề xuất ký hợp đồng
+2. **Giai đoạn tăng trưởng** (1–3 tháng): Đề xuất theo phân loại, đẩy mạnh (cường thôi)
+3. **Giai đoạn ổn định** (3 tháng+): Đề xuất tinh phẩm, đề xuất trang chủ
 
-**读者运营建议**：
-- 定期互动：每周至少回复一次评论
-- 单章说：提前预告剧情，吊读者胃口
-- 福利活动：加更、抽奖、角色投票
-
----
-
-## 7. 风险预警与规避
-
-### 7.1 市场竞争风险
-
-**风险描述**：
-- 同类作品过多，头部作品挤压市场空间
-- 新作难以突围，流量被分流
-
-**规避策略**：
-1. **差异化卖点**：避开红海，寻找蓝海细分
-2. **提升质量**：文笔/逻辑/节奏全面优化
-3. **精准定位**：深耕垂直读者群体
-
-### 7.2 读者需求变化风险
-
-**风险描述**：
-- 读者口味快速变化，题材过时
-- 目标读者群体过小，天花板低
-
-**规避策略**：
-1. **持续调研**：关注平台热榜、读者评论
-2. **灵活调整**：根据反馈微调剧情方向
-3. **多元尝试**：不把鸡蛋放在一个篮子
-
-### 7.3 平台规则风险
-
-**风险描述**：
-- 平台算法调整，推荐机制变化
-- 审核标准收紧，内容被下架
-
-**规避策略**：
-1. **研究规则**：定期查看平台公告
-2. **合规创作**：避开敏感题材与违禁词
-3. **多平台备份**：不依赖单一平台
+**Gợi ý chăm sóc độc giả**:
+- Tương tác định kỳ: Tối thiểu mỗi tuần trả lời bình luận một lần
+- Lời tác giả cuối chương: Hé lộ nhẹ diễn biến sắp tới để giữ tò mò
+- Hoạt động tri ân: Bạo chương (ra thêm chương), bốc thăm, bình chọn nhân vật
 
 ---
 
-## 8. 实战检查清单
+## 7. Cảnh báo và phòng tránh rủi ro
 
-在完成市场定位分析后，逐项确认：
+### 7.1 Rủi ro cạnh tranh thị trường
 
-- [ ] 明确首发平台及理由？
-- [ ] 绘制目标读者画像（年龄/性别/付费习惯）？
-- [ ] 列出核心爽点偏好与雷区清单？
-- [ ] 完成三句话作品定位？
-- [ ] 分析至少3部成功对标作品？
-- [ ] 制定更新策略（频率/字数/免费章节）？
-- [ ] 识别主要竞争风险并制定应对方案？
+**Mô tả rủi ro**:
+- Quá nhiều truyện cùng thể loại, các tác phẩm top đầu chèn ép hết không gian thị trường
+- Truyện mới khó bứt phá, lưu lượng bị phân tán
+
+**Chiến lược phòng tránh**:
+1. **Điểm bán khác biệt**: Né đại dương đỏ, tìm ngách đại dương xanh
+2. **Nâng chất lượng**: Tối ưu toàn diện câu chữ / logic / nhịp truyện
+3. **Định vị chuẩn xác**: Đào sâu đúng một tệp độc giả chuyên biệt
+
+### 7.2 Rủi ro thay đổi thị hiếu độc giả
+
+**Mô tả rủi ro**:
+- Khẩu vị độc giả đổi rất nhanh, thể loại cũ nhanh lỗi thời
+- Tệp độc giả mục tiêu quá hẹp, trần tăng trưởng thấp
+
+**Chiến lược phòng tránh**:
+1. **Khảo sát liên tục**: Theo dõi bảng xếp hạng nóng và bình luận độc giả
+2. **Điều chỉnh linh hoạt**: Tinh chỉnh hướng đi cốt truyện theo phản hồi thực tế
+3. **Thử nghiệm đa dạng**: Không bỏ hết trứng vào một giỏ
+
+### 7.3 Rủi ro quy định nền tảng
+
+**Mô tả rủi ro**:
+- Thuật toán nền tảng điều chỉnh, cơ chế đề xuất thay đổi
+- Tiêu chuẩn kiểm duyệt siết chặt, tác phẩm bị gỡ
+
+**Chiến lược phòng tránh**:
+1. **Nghiên cứu luật chơi**: Thường xuyên đọc thông báo từ nền tảng
+2. **Sáng tác đúng chuẩn**: Tránh đề tài nhạy cảm và từ khóa cấm
+3. **Sao lưu đa nền tảng**: Không phụ thuộc hoàn toàn vào một nền tảng duy nhất
 
 ---
 
-## 9. 关联参考文档
+## 8. Danh sách kiểm tra thực chiến
 
-本文档是「创意阶段」的第二步，完成后可参考：
+Sau khi hoàn tất phân tích định vị thị trường, xác nhận từng mục:
 
-- **上一步**：`inspiration-collection.md`（从灵感池中选定方向）
-- **下一步**：`selling-points.md`（提炼核心卖点）
-- **平行参考**：`creative-combination.md`（组合创新强化差异化）
+- [ ] Đã chốt nền tảng phát hành đầu tiên kèm lý do chưa?
+- [ ] Đã phác họa chân dung độc giả mục tiêu (độ tuổi / giới tính / thói quen chi trả) chưa?
+- [ ] Đã liệt kê sở thích điểm sảng cốt lõi và danh sách mìn cần tránh chưa?
+- [ ] Đã hoàn thành định vị tác phẩm bằng ba câu chưa?
+- [ ] Đã phân tích tối thiểu 3 tác phẩm đối chuẩn thành công chưa?
+- [ ] Đã lập chiến lược cập nhật (tần suất / số chữ / chương miễn phí) chưa?
+- [ ] Đã nhận diện các rủi ro cạnh tranh chính và lên phương án ứng phó chưa?
 
 ---
 
-**使用建议**：市场定位不是一次性工作，应在创作过程中持续追踪数据，根据读者反馈动态调整策略。
+## 9. Tài liệu tham khảo liên quan
+
+Đây là bước thứ hai của "Giai đoạn ý tưởng"; sau khi hoàn thành có thể tham khảo tiếp:
+
+- **Bước trước đó**: `inspiration-collection.md` (Chọn hướng đi từ kho cảm hứng)
+- **Bước tiếp theo**: `selling-points.md` (Chắt lọc điểm bán cốt lõi)
+- **Tham khảo song song**: `creative-combination.md` (Kết hợp sáng tạo để gia cố tính khác biệt)
+
+---
+
+**Khuyến nghị sử dụng**: Định vị thị trường không phải việc làm một lần rồi bỏ xó; bạn nên liên tục theo dõi số liệu trong suốt quá trình sáng tác và điều chỉnh chiến lược linh hoạt theo phản hồi của độc giả.

@@ -1,214 +1,214 @@
-# 规则怪谈反套路库 (Rules Mystery Anti-Tropes)
+# Kho phá sáo lộ dòng Quy tắc quái đàm (Rules Mystery Anti-Tropes)
 
-> **定位**：规则怪谈题材的反常规限制和非套路爽点，用于驱动创意差异化。
+> **Định vị**: Các ràng buộc phản thông lệ và điểm sảng phá sáo lộ cho thể loại quy tắc quái đàm, dùng để tạo sự khác biệt cho ý tưởng.
 
-## 目录
-- 一、常见套路（需要规避或反转）
-- 二、反常规限制（每项目至少选1条）
-- 三、非套路爽点（替代传统逃脱）
-- 四、组合示例
-- 五、规则设计模板
-- 六、使用指南
-
----
-
-## 一、常见套路（需要规避或反转）
-
-| 套路 | 问题 | 出现频率 |
-|------|------|---------|
-| 主角有特殊能力看穿规则 | 降低推理难度 | 极高 |
-| 规则总能被破解 | 缺乏真正的威胁感 | 高 |
-| 队友一个个死去 | 模式化死亡 | 高 |
-| 最后逃出生天 | 结局可预测 | 高 |
-| 规则来源是邪神/诅咒 | 解释单一 | 中 |
-| 主角是唯一幸存者 | 缺乏变化 | 中 |
+## Mục lục
+- I. Môtíp phổ biến (cần né tránh hoặc đảo chiều)
+- II. Ràng buộc phản thông lệ (mỗi dự án chọn tối thiểu 1 mục)
+- III. Điểm sảng phá sáo lộ (thay thế màn trốn thoát truyền thống)
+- IV. Ví dụ kết hợp
+- V. Mẫu thiết kế quy tắc
+- VI. Hướng dẫn sử dụng
 
 ---
 
-## 二、反常规限制（每项目至少选1条）
+## I. Môtíp phổ biến (cần né tránh hoặc đảo chiều)
 
-### 2.1 主角能力限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| RM-001 | 主角无法看到完整规则 | 必须通过试错/推理 | 规则手册有缺页 |
-| RM-002 | 主角的特殊能力有严重副作用 | 能力使用需要权衡 | 看穿规则会失去一段记忆 |
-| RM-003 | 主角的能力会被规则"学习" | 同一招只能用一次 | 规则会适应主角的破解方式 |
-| RM-004 | 主角是规则的一部分 | 主角行为影响规则本身 | 主角死亡会触发新规则 |
-| RM-005 | 主角无任何特殊能力 | 纯靠智慧和观察 | 普通人视角 |
-
-### 2.2 规则本身限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| RM-006 | 规则不可破解，只能适应 | 生存而非胜利 | 规则是世界法则，无法改变 |
-| RM-007 | 规则会进化/变异 | 动态威胁 | 每次有人死亡，规则会更新 |
-| RM-008 | 规则之间会冲突 | 利用规则对抗规则 | 遵守A规则必然违反B规则 |
-| RM-009 | 规则的惩罚是延迟的 | 不知道何时触发 | 违规后随机时间触发惩罚 |
-| RM-010 | 规则的真正含义与字面不同 | 文字游戏 | "不要说话"实际是"不要说谎" |
-
-### 2.3 环境/团队限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| RM-011 | 团队中有内鬼 | 信任危机 | 有人在故意触发规则 |
-| RM-012 | 逃出去不是结束 | 规则会跟随 | 逃出后规则在现实世界生效 |
-| RM-013 | 时间循环 | 重复尝试但有代价 | 死亡后回到起点，但记忆不完整 |
-| RM-014 | 规则空间在扩张 | 紧迫感 | 每小时规则区域扩大一倍 |
-| RM-015 | 遵守规则也有代价 | 没有安全选项 | 遵守规则会慢慢失去人性 |
-
-### 2.4 信息限制类
-
-| ID | 反套路规则 | 创意驱动 | 示例 |
-|----|-----------|---------|------|
-| RM-016 | 主角不知道自己在规则空间 | 发现真相是第一步 | 以为是正常世界 |
-| RM-017 | 规则手册是假的/不完整的 | 不能完全信任信息 | 手册是陷阱 |
-| RM-018 | 不同人看到的规则不同 | 信息不对称 | 每人只能看到部分规则 |
-| RM-019 | 规则会被遗忘 | 记忆管理 | 知道规则后会逐渐遗忘 |
-| RM-020 | 说出规则会让规则失效 | 沉默的博弈 | 告诉他人规则会让规则变化 |
+| Môtíp (sáo lộ) | Vấn đề | Tần suất xuất hiện |
+|---|---|---|
+| Nhân vật chính có năng lực đặc biệt nhìn thấu quy tắc | Làm giảm hẳn độ khó suy luận | Cực cao |
+| Quy tắc nào rồi cũng bị phá giải | Thiếu cảm giác đe dọa thật sự | Cao |
+| Đồng đội chết dần từng người một | Cái chết bị công thức hóa | Cao |
+| Cuối cùng trốn thoát bình an | Kết cục quá dễ đoán | Cao |
+| Nguồn gốc quy tắc đều do tà thần / lời nguyền | Lời giải thích một màu | Trung bình |
+| Nhân vật chính là kẻ sống sót duy nhất | Thiếu biến số bất ngờ | Trung bình |
 
 ---
 
-## 三、非套路爽点（替代传统逃脱）
+## II. Ràng buộc phản thông lệ (mỗi dự án chọn tối thiểu 1 mục)
 
-### 3.1 推理型爽点
+### 2.1 Nhóm giới hạn năng lực nhân vật chính
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| RM-S01 | 规则逆推 | 从结果推导规则 | 从死亡模式推断规则内容 |
-| RM-S02 | 规则组合 | 利用多条规则的组合效果 | A规则+B规则=安全区 |
-| RM-S03 | 规则边界测试 | 找到规则的精确边界 | "不能说话"的边界是什么？ |
-| RM-S04 | 规则来源推理 | 推断规则为什么存在 | 规则是某人的执念 |
-| RM-S05 | 伪规则识别 | 识别哪些是真规则哪些是假的 | 手册中混入了假规则 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| RM-001 | Nhân vật chính không nhìn thấy toàn bộ quy tắc | Buộc phải dò dẫm thử sai và suy luận | Sổ tay quy tắc bị xé mất nhiều trang |
+| RM-002 | Năng lực đặc biệt của nhân vật chính có tác dụng phụ nặng nề | Mỗi lần dùng năng lực đều phải cân nhắc đắn đo | Nhìn thấu một quy tắc sẽ mất đi một đoạn ký ức |
+| RM-003 | Năng lực của nhân vật chính bị quy tắc "học lỏm" | Một chiêu chỉ dùng hiệu quả đúng một lần | Quy tắc tự thích nghi với cách phá giải của nhân vật chính |
+| RM-004 | Nhân vật chính chính là một phần của quy tắc | Hành vi của nhân vật chính làm biến đổi chính quy tắc | Nếu nhân vật chính chết sẽ kích hoạt quy tắc mới |
+| RM-005 | Nhân vật chính hoàn toàn không có năng lực đặc biệt | Thuần túy dựa vào trí tuệ và quan sát | Góc nhìn của một người bình thường |
 
-### 3.2 博弈型爽点
+### 2.2 Nhóm giới hạn bản thân quy tắc
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| RM-S06 | 规则对抗规则 | 利用规则冲突 | 用A规则的惩罚抵消B规则 |
-| RM-S07 | 人性博弈 | 与其他幸存者的博弈 | 谁先违规谁先死 |
-| RM-S08 | 与规则制定者博弈 | 发现规则背后的意志 | 规则是某个存在的游戏 |
-| RM-S09 | 信息博弈 | 利用信息不对称 | 假装不知道规则 |
-| RM-S10 | 时间博弈 | 利用规则的时间特性 | 在惩罚触发前完成目标 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| RM-006 | Quy tắc không thể phá giải, chỉ có thể thích nghi | Sinh tồn chứ không phải chiến thắng | Quy tắc là định luật của thế giới, không thể thay đổi |
+| RM-007 | Quy tắc biết tiến hóa / biến dị | Mối đe dọa vận động không ngừng | Cứ có người chết là quy tắc lại tự cập nhật |
+| RM-008 | Các quy tắc xung đột lẫn nhau | Mượn quy tắc này để đối kháng quy tắc kia | Tuân thủ quy tắc A chắc chắn sẽ vi phạm quy tắc B |
+| RM-009 | Hình phạt của quy tắc có độ trễ | Không biết khi nào tai họa mới ập xuống | Phạm luật xong bị phạt vào thời điểm ngẫu nhiên |
+| RM-010 | Nghĩa thật của quy tắc khác hẳn nghĩa mặt chữ | Trò chơi chữ đầy hiểm họa | "Không được nói chuyện" thực chất nghĩa là "Không được nói dối" |
 
-### 3.3 反转型爽点
+### 2.3 Nhóm giới hạn môi trường / đội nhóm
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| RM-S11 | 规则反转 | 规则的真正含义揭露 | "不要开门"是保护门外的人 |
-| RM-S12 | 身份反转 | 主角/NPC身份揭露 | 主角是规则的创造者 |
-| RM-S13 | 目标反转 | 真正的目标不是逃脱 | 逃脱会导致更大灾难 |
-| RM-S14 | 时间线反转 | 时间顺序的真相 | 这是第N次循环 |
-| RM-S15 | 现实反转 | 规则空间与现实的关系 | 规则空间才是真实世界 |
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| RM-011 | Trong đội có nội gián | Khủng hoảng lòng tin | Có kẻ cố tình kích hoạt quy tắc để hại người khác |
+| RM-012 | Thoát ra ngoài chưa phải là hết | Quy tắc sẽ bám theo ra đời thực | Thoát khỏi phó bản xong quy tắc vẫn tiếp tục hiệu lực ngoài thế giới thực |
+| RM-013 | Vòng lặp thời gian | Thử lại nhiều lần nhưng luôn có cái giá | Chết đi quay lại điểm xuất phát nhưng ký ức bị khuyết |
+| RM-014 | Không gian quy tắc đang phình to | Tạo áp lực gấp gáp liên tục | Cứ mỗi giờ vùng quy tắc lại mở rộng gấp đôi |
+| RM-015 | Tuân thủ quy tắc cũng phải trả giá | Không tồn tại lựa chọn nào an toàn tuyệt đối | Càng tuân thủ quy tắc càng dần mất đi nhân tính |
 
-### 3.4 代价型爽点
+### 2.4 Nhóm giới hạn thông tin
 
-| ID | 爽点模式 | 描述 | 示例 |
-|----|---------|------|------|
-| RM-S16 | 牺牲换信息 | 用生命换取关键信息 | 队友死前传递规则 |
-| RM-S17 | 部分遵守 | 承受部分惩罚换取行动自由 | 故意触发轻微惩罚 |
-| RM-S18 | 代价转移 | 将惩罚转移给他人/物 | 让替身承受惩罚 |
-| RM-S19 | 延迟代价 | 先行动后付出代价 | 借用未来的生命 |
-| RM-S20 | 共同承担 | 分摊惩罚 | 多人分担一个惩罚 |
-
----
-
-## 四、组合示例
-
-### 示例1：信息不对称怪谈
-
-```
-反套路规则：RM-018（不同人看到不同规则）+ RM-020（说出规则会失效）
-非套路爽点：RM-S09（信息博弈）+ RM-S07（人性博弈）
-
-核心冲突：每人只知道部分规则，但不能分享
-创意驱动：如何在不能直接交流的情况下合作？
-差异化：社交推理型怪谈，重点在人与人的博弈
-```
-
-### 示例2：规则进化怪谈
-
-```
-反套路规则：RM-007（规则会进化）+ RM-003（规则会学习主角）
-非套路爽点：RM-S03（边界测试）+ RM-S06（规则对抗规则）
-
-核心冲突：每次破解都会让规则变得更难
-创意驱动：如何在规则不断进化的情况下生存？
-差异化：动态威胁，每次循环都不同
-```
-
-### 示例3：代价型怪谈
-
-```
-反套路规则：RM-015（遵守规则也有代价）+ RM-006（规则不可破解）
-非套路爽点：RM-S17（部分遵守）+ RM-S20（共同承担）
-
-核心冲突：遵守和违反都有代价，只能选择承受哪种
-创意驱动：如何最小化代价？
-差异化：没有安全选项，每个选择都有重量
-```
-
-### 示例4：身份型怪谈
-
-```
-反套路规则：RM-004（主角是规则的一部分）+ RM-016（主角不知道自己在规则空间）
-非套路爽点：RM-S12（身份反转）+ RM-S15（现实反转）
-
-核心冲突：主角发现自己就是规则的核心
-创意驱动：主角如何面对自己是"怪物"的真相？
-差异化：主角视角的颠覆，从受害者到加害者
-```
+| ID | Quy tắc phá sáo lộ | Động lực sáng tạo | Ví dụ |
+|---|---|---|---|
+| RM-016 | Nhân vật chính không biết mình đang ở trong không gian quy tắc | Nhận ra sự thật chính là bước đầu tiên | Tưởng rằng mình vẫn đang sống ở thế giới bình thường |
+| RM-017 | Sổ tay quy tắc là giả / bị thiếu hụt | Không thể tin tưởng tuyệt đối vào thông tin bày ra | Sổ tay thực chất là một cái bẫy |
+| RM-018 | Người khác nhau nhìn thấy bộ quy tắc khác nhau | Bất đối xứng thông tin | Mỗi người chỉ đọc được một phần quy tắc |
+| RM-019 | Quy tắc sẽ bị lãng quên | Cuộc chiến quản lý trí nhớ | Biết được quy tắc xong sẽ dần quên mất nếu không ghi dấu |
+| RM-020 | Nói ra quy tắc sẽ khiến quy tắc mất hiệu lực | Ván cờ trong im lặng | Kể quy tắc cho người khác sẽ khiến quy tắc lập tức biến đổi |
 
 ---
 
-## 五、规则设计模板
+## III. Điểm sảng phá sáo lộ (thay thế màn trốn thoát truyền thống)
 
-### 5.1 基础规则模板
+### 3.1 Điểm sảng kiểu suy luận
+
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| RM-S01 | Suy ngược quy tắc | Lần từ hậu quả để suy ra nội dung quy tắc | Suy ra điều luật từ mô thức tử vong của nạn nhân |
+| RM-S02 | Kết hợp quy tắc | Tận dụng hiệu ứng cộng hưởng của nhiều quy tắc | Quy tắc A + Quy tắc B = Vùng an toàn tạm thời |
+| RM-S03 | Kiểm thử ranh giới quy tắc | Tìm ra đường biên chính xác của điều luật | Rốt cuộc ranh giới của "không được nói chuyện" nằm ở đâu? |
+| RM-S04 | Suy luận nguồn gốc quy tắc | Giải mã lý do quy tắc ra đời | Quy tắc bắt nguồn từ chấp niệm của một người nào đó |
+| RM-S05 | Nhận diện quy tắc giả | Phân biệt đâu là luật thật, đâu là luật giả | Trong sổ tay bị trộn lẫn vài điều luật giả |
+
+### 3.2 Điểm sảng kiểu đấu trí
+
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| RM-S06 | Lấy quy tắc đánh quy tắc | Lợi dụng xung đột giữa các điều luật | Dùng hình phạt của quy tắc A để triệt tiêu quy tắc B |
+| RM-S07 | Đấu trí nhân tính | Đấu tâm lý với những người sống sót khác | Ai phạm luật trước kẻ đó chết trước |
+| RM-S08 | Đấu trí với kẻ lập luật | Phát hiện ý chí đứng sau bộ quy tắc | Quy tắc hóa ra là trò chơi của một thực thể nào đó |
+| RM-S09 | Đấu trí thông tin | Khai thác sự chênh lệch thông tin | Giả vờ như mình hoàn toàn không biết quy tắc |
+| RM-S10 | Đấu trí thời gian | Tận dụng đặc tính thời gian của quy tắc | Hoàn thành mục tiêu trước khi độ trễ hình phạt kích hoạt |
+
+### 3.3 Điểm sảng kiểu đảo chiều
+
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| RM-S11 | Đảo chiều quy tắc | Hé lộ ý nghĩa thật sự đằng sau điều luật | "Đừng mở cửa" hóa ra là để bảo vệ những người ở bên ngoài |
+| RM-S12 | Đảo chiều thân phận | Lật mở thân phận thật của nhân vật chính / NPC | Nhân vật chính chính là kẻ tạo ra bộ quy tắc này |
+| RM-S13 | Đảo chiều mục tiêu | Mục tiêu thật sự không phải là trốn thoát | Trốn thoát ra ngoài sẽ kéo theo thảm họa lớn hơn |
+| RM-S14 | Đảo chiều dòng thời gian | Sự thật về thứ tự trước sau của thời gian | Đây thực chất đã là vòng lặp thứ N rồi |
+| RM-S15 | Đảo chiều thực tại | Mối quan hệ giữa không gian quy tắc và đời thực | Không gian quy tắc mới là thế giới thật |
+
+### 3.4 Điểm sảng kiểu trả giá
+
+| ID | Mẫu điểm sảng | Mô tả | Ví dụ |
+|---|---|---|---|
+| RM-S16 | Đổi mạng lấy thông tin | Dùng sinh mạng để truyền về manh mối sống còn | Đồng đội truyền lại quy tắc ngay trước lúc chết |
+| RM-S17 | Tuân thủ một phần | Chủ động chịu một phần hình phạt để đổi lấy quyền hành động | Cố ý kích hoạt lỗi nhẹ để thoát khỏi thế kẹt |
+| RM-S18 | Chuyển giao cái giá | Đẩy hình phạt sang cho người hoặc vật khác gánh thay | Dùng thế thân hứng chịu trừng phạt |
+| RM-S19 | Trả giá trễ hạn | Hành động trước, trả giá về sau | Vay mượn tuổi thọ tương lai để phá cục trước mắt |
+| RM-S20 | Cùng nhau gánh chịu | Chia nhỏ hình phạt ra cho nhiều người | Nhiều người cùng chia sẻ một hình phạt chí mạng |
+
+---
+
+## IV. Ví dụ kết hợp
+
+### Ví dụ 1: Quái đàm bất đối xứng thông tin
+
+```text
+Quy tắc phá sáo lộ: RM-018 (Mỗi người thấy quy tắc khác nhau) + RM-020 (Nói ra quy tắc sẽ mất hiệu lực)
+Điểm sảng phá sáo lộ: RM-S09 (Đấu trí thông tin) + RM-S07 (Đấu trí nhân tính)
+
+Xung đột cốt lõi: Mỗi người chỉ biết một phần quy tắc, nhưng lại bị cấm chia sẻ cho nhau
+Động lực sáng tạo: Làm sao hợp tác sinh tồn khi không thể giao tiếp thẳng về luật chơi?
+Điểm khác biệt: Quái đàm nặng tính suy luận xã hội, trọng tâm nằm ở cuộc đấu trí giữa người với người
+```
+
+### Ví dụ 2: Quái đàm quy tắc tiến hóa
+
+```text
+Quy tắc phá sáo lộ: RM-007 (Quy tắc tự tiến hóa) + RM-003 (Quy tắc học theo cách giải của nhân vật chính)
+Điểm sảng phá sáo lộ: RM-S03 (Kiểm thử ranh giới) + RM-S06 (Lấy quy tắc đánh quy tắc)
+
+Xung đột cốt lõi: Cứ mỗi lần phá giải xong thì quy tắc lại biến đổi khó lường hơn
+Động lực sáng tạo: Làm sao sống sót khi quy tắc liên tục tiến hóa để bịt lỗ hổng?
+Điểm khác biệt: Mối đe dọa vận động liên tục, không vòng lặp nào giống vòng lặp nào
+```
+
+### Ví dụ 3: Quái đàm kiểu cái giá
+
+```text
+Quy tắc phá sáo lộ: RM-015 (Tuân thủ quy tắc cũng có cái giá) + RM-006 (Quy tắc không thể phá giải)
+Điểm sảng phá sáo lộ: RM-S17 (Tuân thủ một phần) + RM-S20 (Cùng nhau gánh chịu)
+
+Xung đột cốt lõi: Làm theo hay làm trái đều phải trả giá, chỉ có thể chọn xem mình chịu nổi cái giá nào
+Động lực sáng tạo: Làm sao tối thiểu hóa cái giá phải trả để sống sót?
+Điểm khác biệt: Không có lựa chọn an toàn tuyệt đối, mỗi quyết định đều nặng tựa ngàn cân
+```
+
+### Ví dụ 4: Quái đàm kiểu thân phận
+
+```text
+Quy tắc phá sáo lộ: RM-004 (Nhân vật chính là một phần của quy tắc) + RM-016 (Không biết mình đang ở trong không gian quy tắc)
+Điểm sảng phá sáo lộ: RM-S12 (Đảo chiều thân phận) + RM-S15 (Đảo chiều thực tại)
+
+Xung đột cốt lõi: Nhân vật chính phát hiện chính mình là hạt nhân của bộ quy tắc
+Động lực sáng tạo: Nhân vật chính đối diện thế nào với sự thật mình mới là "quái vật"?
+Điểm khác biệt: Đảo lộn hoàn toàn góc nhìn nhân vật chính, từ nạn nhân hóa thành kẻ gây họa
+```
+
+---
+
+## V. Mẫu thiết kế quy tắc
+
+### 5.1 Mẫu quy tắc cơ bản
 
 ```markdown
-【规则名称】
-触发条件：{什么情况下规则生效}
-规则内容：{规则的具体要求}
-违规惩罚：{违反规则的后果}
-隐藏含义：{规则的真正目的/深层含义}
-可利用点：{主角可以利用的漏洞/边界}
+[Tên quy tắc]
+Điều kiện kích hoạt: {Quy tắc có hiệu lực trong trường hợp nào}
+Nội dung quy tắc: {Yêu cầu cụ thể của quy tắc}
+Hình phạt vi phạm: {Hậu quả khi làm trái quy tắc}
+Hàm ý ẩn: {Mục đích thật sự / tầng nghĩa sâu của quy tắc}
+Điểm có thể lợi dụng: {Lỗ hổng / ranh giới mà nhân vật chính có thể khai thác}
 ```
 
-### 5.2 规则设计原则
+### 5.2 Nguyên tắc thiết kế quy tắc
 
-1. **内在逻辑**：规则必须有存在的理由
-2. **可推理性**：读者应该能推断规则
-3. **边界清晰**：规则的边界应该可测试
-4. **代价明确**：违规惩罚应该具体
-5. **可利用性**：规则应该有可利用的空间
+1. **Logic nội tại**: Quy tắc bắt buộc phải có lý do tồn tại hợp lý.
+2. **Khả năng suy luận**: Độc giả có thể tự xâu chuỗi để đoán ra quy tắc.
+3. **Ranh giới rõ ràng**: Ranh giới của quy tắc phải kiểm thử được bằng hành động.
+4. **Cái giá cụ thể**: Hình phạt khi phạm luật phải rạch ròi, không mập mờ.
+5. **Có khe hở khai thác**: Quy tắc phải chừa lại không gian để nhân vật chính vận dụng trí tuệ.
 
-### 5.3 规则复杂度控制
+### 5.3 Kiểm soát độ phức tạp của quy tắc
 
-| 篇幅 | 核心规则数 | 隐藏规则数 | 伪规则数 |
-|------|-----------|-----------|---------|
-| 短篇（5万字以下） | 3-5 | 1-2 | 0-1 |
-| 中篇（5-20万字） | 5-8 | 2-3 | 1-2 |
-| 长篇（20万字以上） | 8-12 | 3-5 | 2-3 |
+| Độ dài truyện | Số quy tắc cốt lõi | Số quy tắc ẩn | Số quy tắc giả |
+|---|---|---|---|
+| Truyện ngắn (dưới 5 vạn chữ) | 3–5 | 1–2 | 0–1 |
+| Truyện vừa (5–20 vạn chữ) | 5–8 | 2–3 | 1–2 |
+| Truyện dài (trên 20 vạn chữ) | 8–12 | 3–5 | 2–3 |
 
 ---
 
-## 六、使用指南
+## VI. Hướng dẫn sử dụng
 
-### 6.1 选择流程
+### 6.1 Quy trình lựa chọn
 
-1. 从"反常规限制"中选择 1-2 条
-2. 从"非套路爽点"中选择 2-3 种作为主要爽点模式
-3. 设计 3-5 条核心规则
-4. 为每条规则设计"可利用点"
-5. 检查规则之间是否有有趣的交互
+1. Chọn 1–2 mục trong phần "Ràng buộc phản thông lệ".
+2. Chọn 2–3 kiểu trong phần "Điểm sảng phá sáo lộ" làm mẫu điểm sảng chính.
+3. Thiết kế 3–5 quy tắc cốt lõi.
+4. Thiết kế sẵn "điểm có thể lợi dụng" cho từng quy tắc.
+5. Kiểm tra xem giữa các quy tắc có sự tương tác thú vị nào không.
 
-### 6.2 避免陷阱
+### 6.2 Tránh cạm bẫy
 
-- ❌ 规则太容易被破解
-- ❌ 规则惩罚不够可怕
-- ❌ 主角能力太强，规则形同虚设
-- ❌ 规则之间没有关联
-- ✅ 规则有真正的威胁感
-- ✅ 破解需要付出代价
-- ✅ 规则之间有有趣的交互
-- ✅ 主角的胜利来自智慧而非能力
+- ❌ Quy tắc quá dễ bị phá giải.
+- ❌ Hình phạt vi phạm không đủ sức răn đe.
+- ❌ Năng lực nhân vật chính quá bá đạo khiến quy tắc thành trò hề.
+- ❌ Các quy tắc rời rạc, chẳng liên quan gì đến nhau.
+- ✅ Quy tắc tạo được cảm giác đe dọa thật sự.
+- ✅ Muốn phá giải bắt buộc phải trả giá.
+- ✅ Giữa các quy tắc có tương tác chéo đầy kịch tính.
+- ✅ Chiến thắng của nhân vật chính đến từ trí tuệ chứ không phải hào quang.
