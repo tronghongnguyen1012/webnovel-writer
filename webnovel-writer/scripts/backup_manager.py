@@ -81,14 +81,14 @@ class GitBackupManager:
         self.git_available = is_git_available()
 
         if not self.git_available:
-            print("⚠️  Git 不可用，将使用本地备份模式")
-            print("💡 如需启用 Git 版本控制，请安装 Git: https://git-scm.com/")
+            print("⚠️  Git không khả dụng, sẽ dùng chế độ sao lưu cục bộ")
+            print("💡 Để bật kiểm soát phiên bản bằng Git, hãy cài đặt Git: https://git-scm.com/")
             return
 
         # 检查 Git 是否初始化
         if not self.git_dir.exists():
-            print("⚠️  Git 未初始化，请先运行 /webnovel-init 或手动执行 git init")
-            print("💡 现在自动初始化 Git...")
+            print("⚠️  Git chưa được khởi tạo, vui lòng chạy /webnovel-init trước hoặc tự chạy git init")
+            print("💡 Đang tự động khởi tạo Git ngay...")
             self._init_git()
 
     def _init_git(self) -> bool:
@@ -145,17 +145,17 @@ __pycache__/
                 capture_output=True
             )
 
-            print("✅ Git 仓库已初始化")
+            print("✅ Đã khởi tạo kho Git")
             return True
 
         except subprocess.CalledProcessError as e:
-            print(f"❌ Git 初始化失败: {e}")
+            print(f"❌ Khởi tạo Git thất bại: {e}")
             return False
 
     def _run_git_command(self, args: List[str], check: bool = True) -> Tuple[bool, str, str]:
         """执行 Git 命令（支持优雅降级）"""
         if not self.git_available:
-            return False, "", "Git 不可用"
+            return False, "", "Git không khả dụng"
 
         try:
             result = subprocess.run(
@@ -169,15 +169,15 @@ __pycache__/
             ok = result.returncode == 0
             if check and not ok:
                 message = (result.stderr or result.stdout).strip()
-                raise BackupError(f"git {' '.join(args)} 失败: {message}")
+                raise BackupError(f"git {' '.join(args)} thất bại: {message}")
             return ok, result.stdout, result.stderr
         except subprocess.TimeoutExpired:
             if check:
-                raise BackupError(f"git {' '.join(args)} 失败: Git 命令超时")
-            return False, "", "Git 命令超时"
+                raise BackupError(f"git {' '.join(args)} thất bại: Lệnh Git quá thời gian chờ")
+            return False, "", "Lệnh Git quá thời gian chờ"
         except OSError as e:
             if check:
-                raise BackupError(f"git {' '.join(args)} 失败: {e}")
+                raise BackupError(f"git {' '.join(args)} thất bại: {e}")
             return False, "", str(e)
 
     @staticmethod
@@ -218,14 +218,14 @@ __pycache__/
             for old_snapshot in snapshots[:-10]:
                 shutil.rmtree(old_snapshot)
 
-            print(f"✅ 本地备份完成: {backup_path}")
+            print(f"✅ Sao lưu cục bộ hoàn tất: {backup_path}")
             if copied:
-                print(f"📦 已备份: {', '.join(copied)}")
+                print(f"📦 Đã sao lưu: {', '.join(copied)}")
             else:
-                print("⚠️  未找到正文/大纲/设定集或 state.json 可备份")
+                print("⚠️  Không tìm thấy 正文/大纲/设定集 hoặc state.json để sao lưu")
             return True
         except OSError as e:
-            print(f"❌ 本地备份失败: {e}")
+            print(f"❌ Sao lưu cục bộ thất bại: {e}")
             return False
 
     def backup(self, chapter_num: int, chapter_title: str = "") -> bool:
@@ -236,7 +236,7 @@ __pycache__/
             chapter_num: 章节号
             chapter_title: 章节标题（可选）
         """
-        print(f"📝 正在备份第 {chapter_num} 章...")
+        print(f"📝 Đang sao lưu chương {chapter_num}...")
 
         # 如果 Git 不可用，使用本地备份
         if not self.git_available:
@@ -245,7 +245,7 @@ __pycache__/
         # Step 1: git add .
         success, stdout, stderr = self._run_git_command(["add", "."], check=False)
         if not success:
-            print(f"❌ 备份失败：git add 失败: {self._format_git_output(stdout, stderr)}")
+            print(f"❌ Sao lưu thất bại: git add thất bại: {self._format_git_output(stdout, stderr)}")
             return False
 
         # Step 2: git commit
@@ -266,16 +266,16 @@ __pycache__/
         commit_output = self._format_git_output(stdout, stderr)
 
         if not success and "nothing to commit" in commit_output.lower():
-            print("⚠️  本章无变更，跳过提交")
+            print("⚠️  Chương này không có thay đổi, bỏ qua commit")
             return True
         elif not success:
-            print(f"❌ 备份失败：git commit 失败")
+            print("❌ Sao lưu thất bại: git commit thất bại")
             if commit_output:
                 print(commit_output)
-            print("💡 请先运行: git config user.name \"你的名字\" && git config user.email \"you@example.com\"")
+            print('💡 Hãy chạy trước: git config user.name "Tên của bạn" && git config user.email "you@example.com"')
             return False
 
-        print(f"✅ Git 提交完成: {commit_message}")
+        print(f"✅ Đã commit Git: {commit_message}")
 
         # Step 3: git tag
         tag_name = f"ch{chapter_num:04d}"
@@ -285,9 +285,9 @@ __pycache__/
 
         success, stdout, stderr = self._run_git_command(["tag", tag_name], check=False)
         if not success:
-            print(f"⚠️  创建 tag 失败（非致命）: {self._format_git_output(stdout, stderr)}")
+            print(f"⚠️  Tạo tag thất bại (không nghiêm trọng): {self._format_git_output(stdout, stderr)}")
         else:
-            print(f"✅ Git tag 已创建: {tag_name}")
+            print(f"✅ Đã tạo Git tag: {tag_name}")
 
         return True
 
@@ -298,44 +298,44 @@ __pycache__/
 
         tag_name = f"ch{chapter_num:04d}"
 
-        print(f"🔄 正在回滚到第 {chapter_num} 章...")
-        print("💾 将在当前分支创建一个恢复提交，历史不会丢失")
+        print(f"🔄 Đang khôi phục về chương {chapter_num}...")
+        print("💾 Sẽ tạo một commit khôi phục trên nhánh hiện tại, lịch sử không bị mất")
 
         success, _, error = self._run_git_command(["rev-parse", "--verify", tag_name], check=False)
         if not success:
-            print(f"❌ 备份点 {tag_name} 不存在")
+            print(f"❌ Điểm sao lưu {tag_name} không tồn tại")
             return False
 
         success, branch, branch_error = self._run_git_command(["symbolic-ref", "--short", "HEAD"], check=False)
         if not success or not branch.strip():
-            print(f"❌ 当前不在分支上，无法创建前滚恢复提交: {self._format_git_output(branch, branch_error)}")
+            print(f"❌ Hiện không ở trên nhánh nào, không thể tạo commit khôi phục tiến: {self._format_git_output(branch, branch_error)}")
             return False
 
         success, stdout, stderr = self._run_git_command(["checkout", tag_name, "--", "."], check=False)
 
         if not success:
-            print(f"❌ 回滚失败: {self._format_git_output(stdout, stderr)}")
-            print(f"💡 提示：确保 tag '{tag_name}' 存在（运行 --list 查看所有备份）")
+            print(f"❌ Khôi phục thất bại: {self._format_git_output(stdout, stderr)}")
+            print(f"💡 Gợi ý: Đảm bảo tag '{tag_name}' tồn tại (chạy --list để xem tất cả bản sao lưu)")
             return False
 
         success, stdout, stderr = self._run_git_command(["add", "-A"], check=False)
         if not success:
-            print(f"❌ 回滚失败: {self._format_git_output(stdout, stderr)}")
+            print(f"❌ Khôi phục thất bại: {self._format_git_output(stdout, stderr)}")
             return False
 
         success, stdout, stderr = self._run_git_command(
-            ["commit", "-m", f"rollback: 恢复到 {tag_name} 备份点"],
+            ["commit", "-m", f"rollback: khôi phục điểm sao lưu {tag_name}"],
             check=False,
         )
         commit_output = self._format_git_output(stdout, stderr)
         if not success and "nothing to commit" not in commit_output.lower():
-            print(f"❌ 回滚提交失败: {commit_output}")
+            print(f"❌ Commit khôi phục thất bại: {commit_output}")
             return False
 
-        print(f"✅ 已在 {branch.strip()} 分支恢复到第 {chapter_num} 章！")
-        print(f"\n💡 提示:")
-        print(f"  - 所有文件（state.json + 正文/*.md）已同步恢复")
-        print(f"  - 历史提交保留，可用 git log 查看恢复记录")
+        print(f"✅ Đã khôi phục về chương {chapter_num} trên nhánh {branch.strip()}!")
+        print("\n💡 Gợi ý:")
+        print("  - Mọi tệp (state.json + 正文/*.md) đã được khôi phục đồng bộ")
+        print("  - Lịch sử commit được giữ nguyên, có thể dùng git log để xem bản ghi khôi phục")
 
         return True
 
@@ -345,19 +345,19 @@ __pycache__/
         tag_a = f"ch{chapter_a:04d}"
         tag_b = f"ch{chapter_b:04d}"
 
-        print(f"📊 对比第 {chapter_a} 章 与 第 {chapter_b} 章的差异...\n")
+        print(f"📊 So sánh khác biệt giữa chương {chapter_a} và chương {chapter_b}...\n")
 
         success, output, error = self._run_git_command(["diff", tag_a, tag_b, "--stat"], check=False)
 
         if not success:
-            print(f"❌ 对比失败: {self._format_git_output(output, error)}")
+            print(f"❌ So sánh thất bại: {self._format_git_output(output, error)}")
             return
 
-        print("📈 文件变更统计：")
+        print("📈 Thống kê thay đổi tệp:")
         print(output)
 
         # 显示 state.json 的详细差异
-        print("\n📝 state.json 详细差异：")
+        print("\n📝 Chi tiết thay đổi của state.json:")
         success, state_diff, _ = self._run_git_command(
             ["diff", tag_a, tag_b, "--", ".webnovel/state.json"],
             check=False,
@@ -366,20 +366,20 @@ __pycache__/
         if success and state_diff:
             print(state_diff[:2000])  # 限制输出长度
             if len(state_diff) > 2000:
-                print("\n...(输出过长，已截断)")
+                print("\n...(đầu ra quá dài, đã cắt bớt)")
         else:
-            print("(无变更)")
+            print("(không có thay đổi)")
 
     def list_backups(self):
         """列出所有备份（Git log + tags）"""
 
-        print("\n📚 备份列表（Git tags）：\n")
+        print("\n📚 Danh sách bản sao lưu (Git tags):\n")
 
         # 获取所有 tags
         success, tags_output, _ = self._run_git_command(["tag", "-l", "ch*"], check=False)
 
         if not success or not tags_output:
-            print("⚠️  暂无备份")
+            print("⚠️  Chưa có bản sao lưu nào")
             return
 
         tags = sorted(tags_output.strip().split('\n'))
@@ -397,10 +397,10 @@ __pycache__/
             if success:
                 print(f"📖 {tag} | {commit_info.strip()}")
 
-        print(f"\n总计：{len(tags)} 个备份")
+        print(f"\nTổng cộng: {len(tags)} bản sao lưu")
 
         # 显示最近 5 次提交
-        print("\n📜 最近提交历史：\n")
+        print("\n📜 Lịch sử commit gần đây:\n")
         success, log_output, _ = self._run_git_command(
             ["log", "--oneline", "-5"],
             check=False,
@@ -414,24 +414,24 @@ __pycache__/
 
         tag_name = f"ch{chapter_num:04d}"
 
-        print(f"🌿 从第 {chapter_num} 章创建分支: {branch_name}")
+        print(f"🌿 Tạo nhánh từ chương {chapter_num}: {branch_name}")
 
         # 检查 tag 是否存在
         success, _, _ = self._run_git_command(["rev-parse", tag_name], check=False)
 
         if not success:
-            print(f"❌ Tag '{tag_name}' 不存在")
+            print(f"❌ Tag '{tag_name}' không tồn tại")
             return False
 
         # 创建分支
         success, output, error = self._run_git_command(["branch", branch_name, tag_name], check=False)
 
         if not success:
-            print(f"❌ 创建分支失败: {self._format_git_output(output, error)}")
+            print(f"❌ Tạo nhánh thất bại: {self._format_git_output(output, error)}")
             return False
 
-        print(f"✅ 分支已创建: {branch_name}")
-        print(f"\n💡 切换到分支:")
+        print(f"✅ Đã tạo nhánh: {branch_name}")
+        print("\n💡 Chuyển sang nhánh:")
         print(f"  git checkout {branch_name}")
 
         return True
@@ -440,35 +440,35 @@ def main():
     import argparse
 
     parser = argparse.ArgumentParser(
-        description="Git 集成备份管理系统",
+        description="Hệ thống quản lý sao lưu tích hợp Git",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="""
-示例：
-  # 在第 45 章完成后自动备份
+Ví dụ:
+  # Tự động sao lưu sau khi hoàn thành chương 45
   python backup_manager.py --chapter 45
 
-  # 回滚到第 30 章（原子性：state.json + 所有 .md 文件）
+  # Khôi phục về chương 30 (nguyên tử: state.json + mọi tệp .md)
   python backup_manager.py --rollback 30
 
-  # 查看第 20 章和第 40 章的差异
+  # Xem khác biệt giữa chương 20 và chương 40
   python backup_manager.py --diff 20 40
 
-  # 从第 50 章创建分支
+  # Tạo nhánh từ chương 50
   python backup_manager.py --create-branch 50 --branch-name "alternative-ending"
 
-  # 列出所有备份
+  # Liệt kê tất cả bản sao lưu
   python backup_manager.py --list
         """
     )
 
-    parser.add_argument('--chapter', type=int, help='备份章节号')
-    parser.add_argument('--chapter-title', help='章节标题（可选）')
-    parser.add_argument('--rollback', type=int, metavar='CHAPTER', help='回滚到指定章节')
-    parser.add_argument('--diff', nargs=2, type=int, metavar=('A', 'B'), help='对比两个版本')
-    parser.add_argument('--create-branch', type=int, metavar='CHAPTER', help='从指定章节创建分支')
-    parser.add_argument('--branch-name', help='分支名称')
-    parser.add_argument('--list', action='store_true', help='列出所有备份')
-    parser.add_argument('--project-root', default='.', help='项目根目录')
+    parser.add_argument('--chapter', type=int, help='Số chương cần sao lưu')
+    parser.add_argument('--chapter-title', help='Tiêu đề chương (tùy chọn)')
+    parser.add_argument('--rollback', type=int, metavar='CHAPTER', help='Khôi phục về chương chỉ định')
+    parser.add_argument('--diff', nargs=2, type=int, metavar=('A', 'B'), help='So sánh hai phiên bản')
+    parser.add_argument('--create-branch', type=int, metavar='CHAPTER', help='Tạo nhánh từ chương chỉ định')
+    parser.add_argument('--branch-name', help='Tên nhánh')
+    parser.add_argument('--list', action='store_true', help='Liệt kê tất cả bản sao lưu')
+    parser.add_argument('--project-root', default='.', help='Thư mục gốc dự án')
 
     args = parser.parse_args()
 
@@ -476,7 +476,7 @@ def main():
     try:
         project_root = str(resolve_project_root(args.project_root))
     except FileNotFoundError as exc:
-        print(f"❌ 无法定位项目根目录（需要包含 .webnovel/state.json）: {exc}", file=sys.stderr)
+        print(f"❌ Không thể định vị thư mục gốc dự án (cần chứa .webnovel/state.json): {exc}", file=sys.stderr)
         sys.exit(1)
 
     # 创建管理器
@@ -494,7 +494,7 @@ def main():
 
     elif args.create_branch:
         if not args.branch_name:
-            print("❌ 创建分支需要 --branch-name 参数")
+            print("❌ Tạo nhánh cần có tham số --branch-name")
             sys.exit(1)
         manager.create_branch(args.create_branch, args.branch_name)
 
