@@ -1,17 +1,17 @@
 blank_issues_enabled: false
 contact_links:
-  - name: 提问与交流
+  - name: Hỏi đáp và thảo luận
     url: https://github.com/lingfengQAQ/webnovel-writer/discussions
-    about: 使用问题、创作思路或想法交流请到 Discussions，通常不必开 Issue。
-  - name: 文档中心
+    about: Nếu cần hỏi cách dùng, trao đổi ý tưởng sáng tác hoặc thảo luận, hãy vào Discussions thay vì mở Issue.
+  - name: Trung tâm tài liệu
     url: https://github.com/lingfengQAQ/webnovel-writer/tree/master/docs
-    about: 提 Issue 前建议先查看文档，确认是否已有说明。
-  - name: 命令详解
+    about: Nên xem qua tài liệu trước khi tạo Issue để kiểm tra xem nội dung bạn cần đã có hướng dẫn hay chưa.
+  - name: Chi tiết lệnh
     url: https://github.com/lingfengQAQ/webnovel-writer/blob/master/docs/guides/commands.md
-    about: 查看 Skill 命令、CLI 入口和常见工作流。
-  - name: v8 产品主页与使用教程
+    about: Tra cứu các lệnh Skill, cổng CLI và các luồng làm việc phổ biến.
+  - name: Trang chủ và hướng dẫn v8
     url: https://lingfengqaq.github.io/webnovel-writer/
-    about: DSH Scriptor 的安装、版本、首章流程和排错说明。
-  - name: 私密报告安全漏洞
+    about: Hướng dẫn cài đặt DSH Scriptor, thông tin phiên bản, quy trình chương đầu và xử lý sự cố.
+  - name: Báo cáo lỗ hổng bảo mật riêng tư
     url: https://github.com/lingfengQAQ/webnovel-writer/security/advisories/new
-    about: 不要在公开 Issue 中贴密钥、启动 token 或私人作品。
+    about: Không đăng khóa API, token khởi động hay tác phẩm riêng tư vào Issue công khai.
