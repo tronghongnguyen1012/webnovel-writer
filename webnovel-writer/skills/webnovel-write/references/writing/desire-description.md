@@ -1,260 +1,260 @@
 ---
 name: desire-description
-purpose: 欲念描写时按需加载
+purpose: Tải khi cần miêu tả dục niệm và sự rung động tình cảm
 ---
 
 <context>
-此文件用于欲念描写参考。核心原则：感官真实性 + 情感层次感 + 文学性升华 + 健康导向。感官描写服务于情感表达，暗示留白胜过直白描写。
+Tệp này dùng để tham khảo khi miêu tả dục niệm. Nguyên tắc cốt lõi: tính chân thực giác quan + chiều sâu cảm xúc + thăng hoa văn học + định hướng lành mạnh. Miêu tả giác quan phục vụ cho biểu đạt cảm xúc; gợi mở và khoảng lặng (lưu bạch) luôn đắt giá hơn tả thẳng thừng.
 </context>
 
 <instructions>
 
-## 一、核心原则
+## I. Nguyên tắc cốt lõi
 
 ```
-感官描写服务于情感表达
-情节推进优先于感官刺激
-文学美感与感官体验平衡
-暗示留白胜过直白描写
+Miêu tả giác quan phục vụ biểu đạt cảm xúc
+Đẩy tiến cốt truyện ưu tiên hơn kích thích giác quan
+Cân bằng giữa vẻ đẹp văn học và trải nghiệm giác quan
+Gợi mở khoảng lặng thắng tả trực diện
 ```
 
-**尺度把控**:
+**Kiểm soát chừng mực**:
 ```
-暗示 > 描写
-情感 > 感官
-美感 > 刺激
+Gợi mở > Tả trực diện
+Cảm xúc > Giác quan
+Vẻ đẹp > Kích thích
 ```
 
 ---
 
-## 二、五感基础
+## II. Nền tảng ngũ giác
 
-### 触觉描写
-| 层次 | 描写重点 | 示例词汇 |
-|------|----------|----------|
-| 温度 | 冷热感知 | 滚烫、冰凉、温热 |
-| 质感 | 粗糙光滑 | 丝滑、粗粝、柔软 |
-| 压力 | 轻重缓急 | 轻抚、紧握、按压 |
-| 电流感 | 触电般 | 酥麻、颤栗、战栗 |
+### Tả xúc giác
+| Tầng lớp | Trọng tâm miêu tả | Từ vựng gợi ý |
+|---|---|---|
+| Nhiệt độ | Cảm nhận nóng lạnh | Nóng rực, lạnh buốt, ấm áp |
+| Chất cảm | Thô ráp hay mịn màng | Mượt như lụa, thô ráp, mềm mại |
+| Lực chạm | Nhẹ nhàng hay dồn nén | Khẽ vuốt, siết chặt, ấn nhẹ |
+| Cảm giác tê dại | Như có dòng điện chạy qua | Tê rần, run rẩy, rùng mình |
 
-### 嗅觉描写
-| 类型 | 情感关联 | 示例 |
-|------|----------|------|
-| 体香 | 亲密、熟悉 | 淡淡的香气 |
-| 气息 | 存在感 | 温热的呼吸 |
-| 环境香 | 氛围营造 | 檀香、花香 |
+### Tả khứu giác
+| Loại | Liên kết cảm xúc | Ví dụ |
+|---|---|---|
+| Hương cơ thể | Thân mật, quen thuộc | Mùi hương thoang thoảng |
+| Hơi thở | Cảm giác hiện diện | Hơi thở ấm nóng |
+| Hương môi trường | Dựng bầu không khí | Hương trầm, hương hoa |
 
-### 听觉描写
-| 类型 | 效果 | 示例 |
-|------|------|------|
-| 呼吸声 | 情绪变化 | 急促、平稳、颤抖 |
-| 心跳声 | 内心状态 | 砰砰跳、漏跳一拍 |
-| 低语声 | 亲密感 | 耳畔呢喃 |
-| 环境音 | 氛围 | 雨声、风声 |
+### Tả thính giác
+| Loại | Hiệu ứng | Ví dụ |
+|---|---|---|
+| Nhịp thở | Biến chuyển tâm trạng | Gấp gáp, đều đặn, run rẩy |
+| Nhịp tim | Trạng thái nội tâm | Đập thình thịch, hẫng một nhịp |
+| Tiếng thì thầm | Cảm giác thân mật | Thì thào bên tai |
+| Âm thanh môi trường | Không khí | Tiếng mưa, tiếng gió |
 
-### 视觉描写
-| 焦点 | 描写重点 | 技巧 |
-|------|----------|------|
-| 眼神 | 情感传递 | 深邃、迷离、炽热 |
-| 表情 | 情绪变化 | 微红、颤抖、咬唇 |
-| 动作 | 状态展现 | 轻颤、僵硬、放松 |
-| 光影 | 氛围营造 | 昏暗、朦胧、斑驳 |
+### Tả thị giác
+| Tiêu điểm | Trọng tâm miêu tả | Kỹ thuật |
+|---|---|---|
+| Ánh mắt | Truyền tải tình cảm | Sâu thẳm, mơ màng, rực lửa |
+| Biểu cảm | Thay đổi cảm xúc | Ửng hồng, run nhẹ, cắn môi |
+| Động tác | Bộc lộ trạng thái | Khẽ run, cứng đờ, thả lỏng |
+| Ánh sáng - bóng tối | Dựng không khí | Mờ tối, mông lung, loang lổ |
 
-### 味觉描写
-| 类型 | 隐喻意义 | 示例 |
-|------|----------|------|
-| 甜 | 幸福、满足 | 甜蜜的滋味 |
-| 苦 | 苦涩、遗憾 | 苦涩的泪水 |
-| 咸 | 泪水、汗水 | 咸涩的味道 |
-
----
-
-## 三、感官交织
-
-### 交织模式
-| 模式 | 特点 | 适用场景 |
-|------|------|----------|
-| 并列式 | 多感官同时呈现 | 全面展现场景 |
-| 递进式 | 感官强度逐步升级 | 情感发展 |
-| 对比式 | 感官形成对比 | 制造张力 |
-| 通感式 | 感官混淆交融 | 诗意表达 |
-
-### 感官配合策略
-```
-视觉 + 触觉 → 临场感
-嗅觉 + 听觉 → 环境感
-味觉 + 触觉 → 亲密感
-视觉 + 听觉 → 电影感
-嗅觉 + 触觉 → 私密感
-```
-
-### 感官主次分配
-- 确定主导感官（1-2种）
-- 辅助感官点缀
-- 避免感官过载
-- 保持节奏变化
+### Tả vị giác
+| Loại | Nghĩa ẩn dụ | Ví dụ |
+|---|---|---|
+| Ngọt | Hạnh phúc, mãn nguyện | Dư vị ngọt ngào |
+| Đắng | Cay đắng, nuối tiếc | Nước mắt đắng chát |
+| Mặn | Nước mắt, mồ hôi | Vị mặn chát |
 
 ---
 
-## 四、欲念层次
+## III. Đan xen giác quan
+
+### Mô hình đan xen
+| Mô hình | Đặc điểm | Bối cảnh áp dụng |
+|---|---|---|
+| Song song | Đưa nhiều giác quan cùng lúc | Dựng toàn cảnh giàu chiều sâu |
+| Tăng tiến | Cường độ giác quan tăng dần | Khi cảm xúc phát triển |
+| Tương phản | Các giác quan tạo độ chênh đối lập | Tạo lực căng |
+| Ẩn dụ chuyển đổi cảm giác | Các giác quan hòa quyện lẫn nhau | Diễn đạt giàu chất thơ |
+
+### Chiến lược phối hợp giác quan
+```
+Thị giác + Xúc giác → Cảm giác hiện diện tại chỗ
+Khứu giác + Thính giác → Cảm giác không gian môi trường
+Vị giác + Xúc giác → Cảm giác thân mật
+Thị giác + Thính giác → Chất điện ảnh
+Khứu giác + Xúc giác → Cảm giác riêng tư
+```
+
+### Phân bổ giác quan chính - phụ
+- Xác định giác quan chủ đạo (1–2 loại)
+- Giác quan phụ chỉ điểm xuyết
+- Tránh quá tải giác quan
+- Giữ nhịp điệu biến hóa
+
+---
+
+## IV. Các tầng bậc dục niệm
 
 ```
-浅层吸引（外在吸引）
+Hấp dẫn bề ngoài (thu hút ngoại hình / khí chất)
     ↓
-中层渴望（情感需求）
+Khao khát tầng giữa (nhu cầu đồng điệu tình cảm)
     ↓
-深层欲念（本能驱动）
+Dục niệm tầng sâu (xung động bản năng)
 ```
 
-### 欲念表达方式
-| 方式 | 说明 | 效果 |
-|------|------|------|
-| 身体反应 | 生理变化 | 真实感 |
-| 心理活动 | 内心独白 | 代入感 |
-| 行为暗示 | 动作细节 | 含蓄美 |
-| 环境映射 | 环境呼应 | 氛围感 |
+### Cách biểu đạt dục niệm
+| Cách thức | Giải thích | Hiệu ứng |
+|---|---|---|
+| Phản ứng cơ thể | Biến đổi sinh lý | Chân thực |
+| Hoạt động tâm lý | Độc thoại nội tâm | Cảm giác nhập vai |
+| Gợi ý hành vi | Tiểu tiết động tác | Vẻ đẹp hàm súc |
+| Phản chiếu môi trường | Không gian đồng điệu | Tạo bầu không khí |
 
-### 欲念克制技巧
+### Kỹ thuật tiết chế dục niệm
 ```
-想要靠近 → 却保持距离
-想要触碰 → 却收回手
-想要开口 → 却沉默
-```
-
----
-
-## 五、氛围营造
-
-### 氛围要素
-| 要素 | 作用 | 技巧 |
-|------|------|------|
-| 光线 | 基调设定 | 昏暗、朦胧、柔和 |
-| 空间 | 私密感 | 封闭、狭小、独处 |
-| 时间 | 特殊性 | 深夜、黄昏、雨天 |
-| 声音 | 环境感 | 寂静、雨声、音乐 |
-
-### 氛围递进
-```
-日常氛围 → 暧昧氛围 → 紧张氛围 → 高潮氛围 → 余韵氛围
-```
-
-### 氛围与情感对应
-| 氛围 | 情感 | 描写重点 |
-|------|------|----------|
-| 温馨 | 安心、依赖 | 温暖、柔和 |
-| 暧昧 | 心动、期待 | 若即若离 |
-| 紧张 | 渴望、克制 | 呼吸、心跳 |
-| 炽热 | 释放、沉溺 | 感官爆发 |
-
----
-
-## 六、节奏把控
-
-### 情感节奏曲线
-```
-平静 → 波动 → 上升 → 高潮 → 余韵
-```
-
-### 节奏控制技巧
-| 阶段 | 节奏 | 描写重点 |
-|------|------|----------|
-| 铺垫期 | 慢 | 氛围、暗示 |
-| 发展期 | 渐快 | 感官递进 |
-| 高潮期 | 快 | 感官爆发 |
-| 收束期 | 慢 | 余韵、回味 |
-
-### 句式节奏
-```
-长句 → 舒缓、细腻
-短句 → 紧张、急促
-断句 → 强调、爆发
+Muốn lại gần → lại giữ khoảng cách
+Muốn chạm vào → lại rụt tay về
+Muốn mở lời → lại im lặng
 ```
 
 ---
 
-## 七、隐喻与留白
+## V. Dựng bầu không khí
 
-### 常用隐喻
-| 本体 | 喻体 | 效果 |
-|------|------|------|
-| 欲望 | 火焰 | 炽热、燃烧 |
-| 渴望 | 潮水 | 涌动、淹没 |
-| 克制 | 冰 | 冷却、压抑 |
-| 释放 | 决堤 | 爆发、失控 |
+### Yếu tố không khí
+| Yếu tố | Tác dụng | Kỹ thuật |
+|---|---|---|
+| Ánh sáng | Đặt tông cảm xúc | Mờ tối, mông lung, dịu nhẹ |
+| Không gian | Cảm giác riêng tư | Khép kín, chật hẹp, chỉ có hai người |
+| Thời gian | Tính đặc thù | Đêm khuya, hoàng hôn, ngày mưa |
+| Âm thanh | Cảm giác môi trường | Tĩnh mịch, tiếng mưa rơi, tiếng nhạc |
 
-### 留白技巧
+### Nhịp tăng tiến không khí
 ```
-❌ 直接描写过程
-✅ 描写前奏 + 省略号 + 描写余韵
+Không khí đời thường → Không khí mập mờ → Không khí căng thẳng → Không khí cao trào → Không khí dư âm
 ```
 
-### 暗示手法
-- 动作暗示：手指轻颤、呼吸急促
-- 环境暗示：窗帘飘动、烛火摇曳
-- 对话暗示：欲言又止、话中有话
-- 时间暗示：不知过了多久
+### Tương ứng giữa không khí và cảm xúc
+| Không khí | Cảm xúc | Trọng tâm miêu tả |
+|---|---|---|
+| Ấm áp | Yên lòng, nương tựa | Ấm dịu, mềm mại |
+| Mập mờ | Xao xuyến, mong chờ | Xa gần lửng lơ |
+| Căng thẳng | Khao khát, kìm nén | Nhịp thở, nhịp tim |
+| Rực cháy | Giải tỏa, đắm chìm | Giác quan bùng nổ |
 
 ---
 
-## 八、心理配合
+## VI. Kiểm soát nhịp điệu
 
-### 心理描写层次
+### Đường cong nhịp cảm xúc
 ```
-表层意识（在想什么）
+Bình lặng → Gợn sóng → Leo thang → Cao trào → Dư âm
+```
+
+### Kỹ thuật điều tiết nhịp
+| Giai đoạn | Nhịp độ | Trọng tâm miêu tả |
+|---|---|---|
+| Giai đoạn dọn đường | Chậm | Không khí, gợi ý |
+| Giai đoạn phát triển | Nhanh dần | Giác quan tăng tiến |
+| Giai đoạn cao trào | Nhanh | Giác quan bùng nổ |
+| Giai đoạn lắng lại | Chậm | Dư âm, ngẫm lại |
+
+### Nhịp câu văn
+```
+Câu dài → Êm ái, tinh tế
+Câu ngắn → Căng thẳng, dồn dập
+Câu ngắt nhịp → Nhấn mạnh, bùng nổ
+```
+
+---
+
+## VII. Ẩn dụ và khoảng lặng (lưu bạch)
+
+### Ẩn dụ thường dùng
+| Vật gốc | Vật ví | Hiệu ứng |
+|---|---|---|
+| Dục vọng | Ngọn lửa | Nóng bỏng, thiêu đốt |
+| Khát khao | Thủy triều | Cuộn dâng, nhấn chìm |
+| Kìm nén | Băng giá | Lạnh lẽo, đè nén |
+| Giải tỏa | Vỡ đê | Bùng nổ, mất kiểm soát |
+
+### Kỹ thuật khoảng lặng
+```
+❌ Tả thẳng tuột cả quá trình
+✅ Tả đoạn dạo đầu + dấu chấm lửng + tả dư âm phía sau
+```
+
+### Thủ pháp gợi mở
+- Gợi mở bằng động tác: đầu ngón tay khẽ run, hơi thở gấp gáp
+- Gợi mở bằng môi trường: rèm cửa khẽ lay, ánh nến chập chờn
+- Gợi mở bằng đối thoại: muốn nói lại thôi, lời nói ẩn ý
+- Gợi mở bằng thời gian: không biết đã trôi qua bao lâu
+
+---
+
+## VIII. Phối hợp tâm lý
+
+### Các tầng miêu tả tâm lý
+```
+Ý thức bề mặt (đang nghĩ gì)
     ↓
-情感波动（感受什么）
+Dao động cảm xúc (cảm nhận được gì)
     ↓
-本能反应（身体反应）
+Phản ứng bản năng (cơ thể phản hồi ra sao)
 ```
 
-### 心理与感官配合
-| 感官 | 心理反应 | 示例 |
-|------|----------|------|
-| 触觉 | 战栗、紧张 | 触碰时心跳加速 |
-| 嗅觉 | 沉醉、迷失 | 被气息包围 |
-| 听觉 | 敏感、期待 | 听到呼吸声 |
-| 视觉 | 心动、渴望 | 目光交汇 |
+### Phối hợp tâm lý và giác quan
+| Giác quan | Phản ứng tâm lý | Ví dụ |
+|---|---|---|
+| Xúc giác | Rùng mình, căng thẳng | Tim đập nhanh khi chạm khẽ |
+| Khứu giác | Say mê, lạc nhịp | Bị mùi hương quen thuộc bao vây |
+| Thính giác | Nhạy cảm, mong chờ | Nghe rõ tiếng thở của đối phương |
+| Thị giác | Rung động, khát khao | Ánh mắt giao nhau |
 
-### 内心独白技巧
+### Kỹ thuật độc thoại nội tâm
 ```
-❌ "她觉得很心动"
-✅ "心跳声大得仿佛他都能听见"
+❌ "Cô cảm thấy rất rung động"
+✅ "Tiếng tim đập lớn đến mức cô ngỡ như anh cũng nghe thấy"
 ```
 
 ---
 
-## 九、场景应用
+## IX. Ứng dụng theo bối cảnh
 
-### 初次心动
+### Lần đầu rung động
 ```
-感官：视觉为主
-心理：好奇、紧张
-节奏：慢、细腻
-重点：眼神、小动作
-```
-
-### 暧昧拉扯
-```
-感官：触觉+嗅觉
-心理：期待、克制
-节奏：时快时慢
-重点：若即若离
+Giác quan: Lấy thị giác làm chính
+Tâm lý: Tò mò, căng thẳng
+Nhịp độ: Chậm, tinh tế
+Trọng tâm: Ánh mắt, tiểu tiết hành động
 ```
 
-### 情感确认
+### Giằng co mập mờ
 ```
-感官：多感官交织
-心理：确定、满足
-节奏：递进到高潮
-重点：情感释放
+Giác quan: Xúc giác + khứu giác
+Tâm lý: Mong chờ, kìm nén
+Nhịp độ: Lúc nhanh lúc chậm
+Trọng tâm: Cảm giác lúc gần lúc xa
 ```
 
-### 分离思念
+### Xác nhận tình cảm
 ```
-感官：嗅觉+触觉回忆
-心理：怅然、渴望
-节奏：慢、沉重
-重点：感官记忆
+Giác quan: Nhiều giác quan đan xen
+Tâm lý: Chắc chắn, mãn nguyện
+Nhịp độ: Tăng tiến tới cao trào
+Trọng tâm: Giải tỏa cảm xúc
+```
+
+### Chia xa thương nhớ
+```
+Giác quan: Ký ức khứu giác + xúc giác
+Tâm lý: Bâng khuâng, khát khao
+Nhịp độ: Chậm, nặng trĩu
+Trọng tâm: Ký ức giác quan
 ```
 
 </instructions>
@@ -262,50 +262,50 @@ purpose: 欲念描写时按需加载
 <examples>
 
 <example>
-<input>并列式感官交织</input>
+<input>Đan xen giác quan kiểu song song</input>
 <output>
-他的手指划过她的脸颊【触觉】，
-带着淡淡的烟草味【嗅觉】，
-她听到自己心跳加速的声音【听觉】。
+Đầu ngón tay anh lướt nhẹ qua gò má cô [Xúc giác],
+mang theo mùi thuốc lá thoang thoảng [Khứu giác],
+giữa khoảng lặng, cô nghe rõ tiếng tim mình đập dồn dập [Thính giác].
 </output>
 </example>
 
 <example>
-<input>递进式感官升级</input>
+<input>Tăng tiến giác quan theo từng nấc</input>
 <output>
-先是若有若无的香气【嗅觉·弱】，
-然后是指尖的轻触【触觉·中】，
-最后是灼热的呼吸喷在耳边【触觉+听觉·强】。
+Ban đầu chỉ là làn hương lúc có lúc không [Khứu giác · Nhẹ],
+kế đến là cái chạm khẽ nơi đầu ngón tay [Xúc giác · Vừa],
+cuối cùng là hơi thở nóng rực phả bên vành tai [Xúc giác + Thính giác · Mạnh].
 </output>
 </example>
 
 <example>
-<input>欲念克制</input>
+<input>Tiết chế dục niệm</input>
 <output>
-他的手悬在半空，指尖离她的脸颊只有一寸。
-那么近，近得能感受到她肌肤的温度。
-但他终究没有碰下去。
-缓缓收回手，攥成拳。
+Bàn tay anh khựng lại giữa không trung, đầu ngón tay chỉ cách má cô đúng một tấc.
+Gần đến mức cảm nhận rõ hơi ấm từ làn da đối phương.
+Nhưng cuối cùng anh vẫn không chạm xuống.
+Từ tốn rụt tay lại, siết chặt thành nắm đấm.
 </output>
 </example>
 
 <example>
-<input>留白技巧</input>
+<input>Kỹ thuật khoảng lặng</input>
 <output>
-烛火摇曳，在墙上投下两道交缠的影子。
-……
-不知过了多久，窗外的雨已经停了。
-她靠在他怀里，听着他平稳的心跳声。
+Ánh nến chập chờn, hắt lên vách tường hai chiếc bóng quấn lấy nhau.
+...
+Không biết đã qua bao lâu, mưa ngoài cửa sổ đã tạnh từ lúc nào.
+Cô tựa vào lòng anh, lắng nghe nhịp tim đều đặn đang đập dưới lồng ngực.
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 感官堆砌（五感全用且篇幅相当） → ✅ 精简，突出主感官
-❌ 节奏单一（全程一个节奏） → ✅ 增加变化，长短句交替
-❌ 过于直白（直接描写过程） → ✅ 增加隐喻和留白
-❌ 与情感脱节（纯感官无情感） → ✅ 加强心理描写配合
-❌ 物化人物 → ✅ 尊重人物，感官服务情感
-❌ 低俗表达 → ✅ 追求文学美感
+❌ Nhồi nhét giác quan (dùng cả năm giác quan với dung lượng ngang nhau) → ✅ Tinh giản, làm nổi bật giác quan chính
+❌ Nhịp điệu đơn điệu (từ đầu đến cuối một nhịp) → ✅ Tạo biến hóa, câu dài câu ngắn đan xen
+❌ Quá lộ liễu (tả thẳng quá trình) → ✅ Tăng ẩn dụ và khoảng lặng
+❌ Tách rời cảm xúc (chỉ có xác thịt, thiếu tình cảm) → ✅ Tăng cường miêu tả tâm lý đi kèm
+❌ Vật hóa nhân vật → ✅ Tôn trọng nhân vật, giác quan phải phục vụ cảm xúc
+❌ Diễn đạt dung tục → ✅ Hướng tới vẻ đẹp văn chương
 </errors>

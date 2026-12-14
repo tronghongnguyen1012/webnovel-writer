@@ -1,7 +1,7 @@
 ---
 name: scene-description
-purpose: 场景描写时按需加载
+purpose: Tải khi cần miêu tả bối cảnh
 ---
 
-本文件内容已迁移到 CSV `写作技法`，运行时通过 `reference_search.py --table 写作技法` 检索（场景/环境/感官相关行如 WT-003/WT-016/WT-039/WT-046/WT-049）。
-此处不再维护正文（历史见 git）。
+Nội dung tệp này đã được chuyển sang bảng CSV `写作技法` (Kỹ pháp viết); khi chạy hãy tra cứu qua `reference_search.py --table 写作技法` (các dòng liên quan đến bối cảnh/môi trường/giác quan như WT-003/WT-016/WT-039/WT-046/WT-049).
+Không còn duy trì chính văn ở đây nữa (xem lịch sử trong git).
