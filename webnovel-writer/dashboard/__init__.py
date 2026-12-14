@@ -1,1 +1,1 @@
-# Webnovel Dashboard - 可视化小说管理面板
+# Webnovel Dashboard - Bảng điều khiển quản lý truyện trực quan
