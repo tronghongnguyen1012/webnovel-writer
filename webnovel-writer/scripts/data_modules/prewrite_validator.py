@@ -36,14 +36,14 @@ class PrewriteValidator:
             ]
         blocking_reasons = []
         if pending:
-            blocking_reasons.append("存在高优先级 disambiguation_pending")
+            blocking_reasons.append("Tồn tại disambiguation_pending mức ưu tiên cao")
         if missing_contracts:
             blocking_reasons.append(
-                "缺少 Story System 合同: " + ", ".join(missing_contracts)
+                "Thiếu contract Story System: " + ", ".join(missing_contracts)
             )
         related_placeholders = self._related_placeholders(story_contract)
         if related_placeholders:
-            blocking_reasons.append("当前章节相关设定存在未补齐占位")
+            blocking_reasons.append("Thiết lập liên quan tới chương hiện tại vẫn còn placeholder chưa điền")
         return {
             "chapter": chapter,
             "blocking": bool(pending) or bool(missing_contracts) or bool(related_placeholders),

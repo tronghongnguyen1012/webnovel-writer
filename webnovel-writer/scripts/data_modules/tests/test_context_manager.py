@@ -375,7 +375,7 @@ def test_context_manager_blocks_when_story_contract_missing(temp_project):
 
     prewrite = payload["prewrite_validation"]
     assert prewrite["blocking"] is True
-    assert any("合同" in reason for reason in prewrite["blocking_reasons"])
+    assert any("contract Story System" in reason for reason in prewrite["blocking_reasons"])
 
 
 def test_query_router():

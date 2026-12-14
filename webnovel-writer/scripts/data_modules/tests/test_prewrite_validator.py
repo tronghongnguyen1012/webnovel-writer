@@ -98,5 +98,5 @@ def test_prewrite_validator_blocks_related_entity_placeholders(tmp_path):
     )
 
     assert payload["blocking"] is True
-    assert any("占位" in reason for reason in payload["blocking_reasons"])
+    assert any("placeholder" in reason for reason in payload["blocking_reasons"])
     assert [item["file"] for item in payload["related_placeholders"]] == ["设定集/苏云.md"]

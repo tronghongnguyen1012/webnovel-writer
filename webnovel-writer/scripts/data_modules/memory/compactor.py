@@ -56,14 +56,14 @@ def compact_scratchpad(data: ScratchpadData, max_items: int = 500) -> Scratchpad
                 label = row.value or row.subject or row.field or row.id
                 if label:
                     samples.append(str(label))
-            summary_text = "；".join(samples) if samples else "早期关键事件"
+            summary_text = "; ".join(samples) if samples else "Sự kiện then chốt giai đoạn đầu"
             summary_item = MemoryItem(
                 id=f"timeline-summary-upto-{old[-1].source_chapter}",
                 layer="semantic",
                 category="story_fact",
                 subject="timeline_summary",
                 field=f"<=ch{old[-1].source_chapter}",
-                value=f"早期事件摘要：{summary_text}",
+                value=f"Tóm tắt sự kiện giai đoạn đầu: {summary_text}",
                 payload={
                     "from_chapter": old[0].source_chapter,
                     "to_chapter": old[-1].source_chapter,

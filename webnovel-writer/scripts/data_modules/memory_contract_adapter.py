@@ -305,7 +305,7 @@ class MemoryContractAdapter:
         try:
             data = json.loads(memory_path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as e:
-            logger.warning("project_memory.json 解析失败，跳过: %s", e)
+            logger.warning("Phân tích cú pháp project_memory.json thất bại, bỏ qua: %s", e)
             return []
         patterns = data.get("patterns") if isinstance(data, dict) else None
         if not isinstance(patterns, list):
