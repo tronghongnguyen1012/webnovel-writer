@@ -1,12 +1,12 @@
-# index.db 表结构说明
+# Mô tả cấu trúc bảng `index.db`
 
-> 以 SQLite 存储大规模数据（实体/别名/场景/关系）。
+> Lưu trữ dữ liệu quy mô lớn bằng SQLite (thực thể / biệt danh / cảnh / quan hệ).
 >
-> 当前结构包含追读力/可观测性相关表。
+> Cấu trúc hiện tại bao gồm các bảng liên quan đến sức hút đọc tiếp và khả năng quan sát (observability).
 
-## 表一览
+## Danh mục các bảng
 
-### 核心索引表
+### Các bảng chỉ mục cốt lõi
 
 ### chapters
 - chapter (INTEGER, PK)
@@ -68,17 +68,17 @@
 - description (TEXT)
 - chapter (INTEGER)
 
-### 追读力债务相关表
+### Các bảng liên quan đến nợ sức hút đọc tiếp (`chase_debt`)
 - override_contracts
 - chase_debt
 - debt_events
 - chapter_reading_power
 
-### 可观测性与审查相关表
+### Các bảng liên quan đến khả năng quan sát và thẩm định
 - invalid_facts
 - review_metrics
 - rag_query_log
 - tool_call_stats
 - writing_checklist_scores
 
-> 实际字段与约束以 `.claude/scripts/data_modules/index_manager.py` 为准。
+> Các trường và ràng buộc thực tế lấy theo `.claude/scripts/data_modules/index_manager.py`.
