@@ -989,8 +989,8 @@ def test_review_pipeline_main_creates_output_directories(tmp_path):
     assert report_file.is_file()
     report_text = report_file.read_text(encoding="utf-8")
     assert "# Báo cáo thẩm định chương 9" in report_text
-    assert "## 作者视图" in report_text
-    assert "本章结论：⚠️建议改" in report_text
+    assert "## Góc nhìn tác giả" in report_text
+    assert "Kết luận chương này: ⚠️ Nên sửa" in report_text
     assert "小问题" in report_text
     assert "## Vấn đề khác" in report_text
 
