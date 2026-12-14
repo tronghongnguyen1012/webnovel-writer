@@ -10,6 +10,7 @@ from typing import Any
 from .commit_artifacts import extraction_dict, extraction_list, extraction_text
 from .config import DataModulesConfig
 from .index_manager import ChapterMeta, IndexManager, SceneMeta, StateChangeMeta
+from .text_utils import count_chapter_words
 
 try:
     from chapter_paths import find_chapter_file
@@ -305,10 +306,7 @@ class IndexProjectionWriter:
             text = path.read_text(encoding="utf-8")
         except OSError:
             return 0
-        text = re.sub(r"```[\s\S]*?```", "", text)
-        text = re.sub(r"^#+ .*$", "", text, flags=re.MULTILINE)
-        text = re.sub(r"---", "", text)
-        return len(text.strip())
+        return count_chapter_words(text)
 
     def _stringify(self, value: Any) -> str:
         if value is None:

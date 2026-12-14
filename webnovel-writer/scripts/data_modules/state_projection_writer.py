@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 
-import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -11,6 +10,7 @@ import filelock
 
 from .commit_artifacts import entity_delta_metadata, extraction_dict, extraction_list, extraction_text
 from .story_contracts import read_json_if_exists
+from .text_utils import count_chapter_words
 
 try:
     from chapter_paths import find_chapter_file
@@ -422,10 +422,7 @@ class StateProjectionWriter:
         return total
 
     def _count_chapter_words(self, content: str) -> int:
-        text = re.sub(r"```[\s\S]*?```", "", content)
-        text = re.sub(r"^#+ .*$", "", text, flags=re.MULTILINE)
-        text = re.sub(r"---", "", text)
-        return len(text.strip())
+        return count_chapter_words(content)
 
     def _safe_int(self, value: object) -> int:
         try:

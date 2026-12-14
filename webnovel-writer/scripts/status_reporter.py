@@ -94,6 +94,7 @@ from runtime_compat import enable_windows_utf8_stdio
 try:
     from data_modules.config import get_config, DataModulesConfig
     from data_modules.index_manager import IndexManager
+    from data_modules.text_utils import count_chapter_words
     from data_modules.state_validator import (
         get_chapter_meta_entry,
         is_resolved_foreshadowing_status,
@@ -105,6 +106,7 @@ try:
 except ImportError:
     from scripts.data_modules.config import get_config, DataModulesConfig
     from scripts.data_modules.index_manager import IndexManager
+    from scripts.data_modules.text_utils import count_chapter_words
     from scripts.data_modules.state_validator import (
         get_chapter_meta_entry,
         is_resolved_foreshadowing_status,
@@ -376,11 +378,8 @@ class StatusReporter:
             with open(chapter_file, 'r', encoding='utf-8') as f:
                 content = f.read()
 
-            # 统计字数（去除 Markdown 标记）
-            text = re.sub(r'```[\s\S]*?```', '', content)  # 去除代码块
-            text = re.sub(r'#+ .+', '', text)  # 去除标题
-            text = re.sub(r'---', '', text)  # 去除分隔线
-            word_count = len(text.strip())
+            # Đếm số từ chương (hỗ trợ tiếng Việt và CJK)
+            word_count = count_chapter_words(content)
 
             # 主导 Strand / 爽点类型（优先从"本章统计"解析）
             dominant_strand = (self._extract_stats_field(content, "主导Strand") or "").lower()

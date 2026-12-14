@@ -18,6 +18,7 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
@@ -239,8 +240,9 @@ def _tokenize(text: str) -> List[str]:
     """Split text into reusable search terms without requiring a segmenter."""
     if not text:
         return []
+    normalized = unicodedata.normalize("NFC", text).lower()
     tokens: List[str] = []
-    for part in _TOKEN_SPLIT_RE.split(text):
+    for part in _TOKEN_SPLIT_RE.split(normalized):
         token = part.strip()
         if not token:
             continue

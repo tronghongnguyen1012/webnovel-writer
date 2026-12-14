@@ -33,6 +33,7 @@ from .api_client import get_client
 from .index_manager import IndexManager
 from .query_router import QueryRouter
 from .observability import safe_append_perf_timing, safe_log_tool_call
+from .text_utils import extract_query_ngrams, normalize_nfc, tokenize_for_bm25
 
 
 logger = logging.getLogger(__name__)
@@ -414,21 +415,6 @@ class RAGAdapter:
             cursor = conn.cursor()
 
             for chunk, embedding in zip(chunks, embeddings):
-                if embedding is None:
-                    # 嵌入失败，跳过该 chunk（仅存储 BM25 索引供关键词检索）
-                    skipped += 1
-                    chunk_id = chunk.get("chunk_id")
-                    if not chunk_id:
-                        if chunk.get("chunk_type") == "summary":
-                            chunk_id = f"ch{int(chunk['chapter']):04d}_summary"
-                        else:
-                            chunk_id = f"ch{int(chunk['chapter']):04d}_s{int(chunk['scene_index'])}"
-                    try:
-                        self._update_bm25_index(cursor, chunk_id, chunk.get("content", ""))
-                    except Exception as e:
-                        errors.append(f"BM25 index failed for {chunk_id}: {e}")
-                    continue
-
                 chunk_type = chunk.get("chunk_type") or "scene"
                 chunk_id = chunk.get("chunk_id")
                 if not chunk_id:
@@ -437,8 +423,12 @@ class RAGAdapter:
                     else:
                         chunk_id = f"ch{int(chunk['chapter']):04d}_s{int(chunk['scene_index'])}"
 
-                # 将向量序列化为 bytes
-                embedding_bytes = self._serialize_embedding(embedding)
+                if embedding is None:
+                    # 嵌入失败：仍写入 vectors（空 embedding）与 BM25 索引，供 BM25 检索与重建使用
+                    skipped += 1
+                    embedding_bytes = b""
+                else:
+                    embedding_bytes = self._serialize_embedding(embedding)
 
                 cursor.execute("""
                     INSERT OR REPLACE INTO vectors
@@ -461,7 +451,8 @@ class RAGAdapter:
                 except Exception as e:
                     errors.append(f"BM25 index failed for {chunk_id}: {e}")
 
-                stored += 1
+                if embedding is not None:
+                    stored += 1
 
             try:
                 conn.commit()
@@ -518,15 +509,35 @@ class RAGAdapter:
     # ==================== BM25 索引 ====================
 
     def _tokenize(self, text: str) -> List[str]:
-        """简单分词（中文按字符，英文按单词）"""
-        # 中文字符
-        chinese = re.findall(r'[\u4e00-\u9fff]+', text)
-        chinese_chars = list("".join(chinese))
+        """Phân tách từ cho BM25 (CJK theo ký tự, tiếng Việt/Latin giữ nguyên từ có dấu)."""
+        return tokenize_for_bm25(text)
 
-        # 英文单词
-        english = re.findall(r'[a-zA-Z]+', text.lower())
+    def rebuild_bm25_index(self) -> Dict[str, int]:
+        """Xây dựng lại toàn bộ chỉ mục BM25 và doc_stats từ bảng vectors."""
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute("SELECT chunk_id, content FROM vectors")
+            rows = cursor.fetchall()
 
-        return chinese_chars + english
+            cursor.execute("DELETE FROM bm25_index")
+            cursor.execute("DELETE FROM doc_stats")
+
+            rebuilt_chunks = 0
+            for chunk_id, content in rows:
+                if not chunk_id:
+                    continue
+                self._update_bm25_index(cursor, str(chunk_id), str(content or ""))
+                rebuilt_chunks += 1
+
+            cursor.execute("SELECT COUNT(DISTINCT term) FROM bm25_index")
+            distinct_row = cursor.fetchone()
+            distinct_terms = int(distinct_row[0] or 0) if distinct_row else 0
+            conn.commit()
+
+        return {
+            "rebuilt_chunks": rebuilt_chunks,
+            "distinct_terms": distinct_terms,
+        }
 
     def _update_bm25_index(self, cursor, chunk_id: str, content: str):
         """更新 BM25 索引"""
@@ -777,31 +788,44 @@ class RAGAdapter:
         return results
 
     def _extract_query_seed_entities(self, query: str) -> List[str]:
-        """从查询中提取种子实体（通过别名和实体 ID 匹配）。"""
-        tokens = set(re.findall(r"[\u4e00-\u9fff]{2,8}|[A-Za-z][A-Za-z0-9_]{1,24}", query))
+        """Trích xuất thực thể hạt giống từ truy vấn (qua bí danh, ID và khớp văn bản)."""
+        max_entities = int(self.config.graph_rag_max_expanded_entities)
+        if max_entities <= 0:
+            return []
+
+        tokens = extract_query_ngrams(query)
         entity_ids: List[str] = []
         for token in tokens:
-            if len(entity_ids) >= int(self.config.graph_rag_max_expanded_entities):
+            if len(entity_ids) >= max_entities:
                 break
 
-            # 1) 通过别名匹配
+            # 1) Khớp theo bí danh
             alias_hits = self.index_manager.get_entities_by_alias(token)
             for hit in alias_hits:
                 entity_id = str(hit.get("id") or "").strip()
                 if entity_id and entity_id not in entity_ids:
                     entity_ids.append(entity_id)
 
-            if len(entity_ids) >= int(self.config.graph_rag_max_expanded_entities):
+            if len(entity_ids) >= max_entities:
                 break
 
-            # 2) 通过实体 ID 直匹配
+            # 2) Khớp trực tiếp theo ID thực thể
             entity = self.index_manager.get_entity(token)
             if entity:
                 entity_id = str(entity.get("id") or "").strip()
                 if entity_id and entity_id not in entity_ids:
                     entity_ids.append(entity_id)
 
-        return entity_ids[: int(self.config.graph_rag_max_expanded_entities)]
+        if len(entity_ids) < max_entities and hasattr(self.index_manager, "find_entities_in_text"):
+            remaining = max_entities - len(entity_ids)
+            for hit in self.index_manager.find_entities_in_text(query, limit=remaining):
+                entity_id = str(hit.get("id") or "").strip()
+                if entity_id and entity_id not in entity_ids:
+                    entity_ids.append(entity_id)
+                if len(entity_ids) >= max_entities:
+                    break
+
+        return entity_ids[:max_entities]
 
     def _normalize_entity_ids(self, candidates: List[str]) -> List[str]:
         """将输入实体候选（名称/别名/ID）规范化为实体 ID 列表。"""
@@ -901,9 +925,14 @@ class RAGAdapter:
             text = str(content or "")
             if not text:
                 continue
+            text_cf = normalize_nfc(text).casefold()
             hit_score = 0
             for terms in entity_terms.values():
-                hit_score += sum(1 for term in terms if term and term in text)
+                hit_score += sum(
+                    1
+                    for term in terms
+                    if term and normalize_nfc(term).casefold() in text_cf
+                )
             if hit_score > 0:
                 scored.append((str(chunk_id), int(chapter_no or 0), hit_score))
 
@@ -950,10 +979,11 @@ class RAGAdapter:
         """为图谱候选增加先验分。"""
         score = float(result.score)
         content = str(result.content or "")
+        content_cf = normalize_nfc(content).casefold()
 
-        if any(term and term in content for term in seed_terms):
+        if any(term and normalize_nfc(term).casefold() in content_cf for term in seed_terms):
             score += float(self.config.graph_rag_boost_same_entity)
-        elif any(term and term in content for term in related_terms):
+        elif any(term and normalize_nfc(term).casefold() in content_cf for term in related_terms):
             score += float(self.config.graph_rag_boost_related_entity)
 
         if max_chapter > 0 and result.chapter is not None:
@@ -1402,6 +1432,9 @@ def main():
     # 获取统计
     subparsers.add_parser("stats")
 
+    # Xây dựng lại chỉ mục BM25
+    subparsers.add_parser("rebuild-bm25")
+
     # 写入索引
     index_parser = subparsers.add_parser("index-chapter")
     index_parser.add_argument("--chapter", type=int, required=True)
@@ -1472,6 +1505,10 @@ def main():
     if args.command == "stats":
         stats = adapter.get_stats()
         emit_success(stats, message="stats")
+
+    elif args.command == "rebuild-bm25":
+        stats = adapter.rebuild_bm25_index()
+        emit_success(stats, message="bm25_rebuilt")
 
     elif args.command == "index-chapter":
         scenes = load_json_arg(args.scenes, base_dir=config.project_root)

@@ -13,8 +13,20 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
+from .text_utils import normalize_nfc, strip_accents
+
 
 logger = logging.getLogger(__name__)
+_CJK_ALIAS_RE = re.compile(r"[\u4e00-\u9fff\u3400-\u4dbf]")
+
+
+def _alias_matches_text(alias_norm: str, text_norm: str, *, is_cjk: bool) -> bool:
+    """Khớp alias với văn bản bằng substring cho CJK hoặc biên từ cho Latin/Việt."""
+    if not alias_norm or not text_norm:
+        return False
+    if is_cjk:
+        return alias_norm in text_norm
+    return bool(re.search(rf"(?<!\w){re.escape(alias_norm)}(?!\w)", text_norm))
 
 
 class IndexEntityMixin:
@@ -335,6 +347,28 @@ class IndexEntityMixin:
             except sqlite3.IntegrityError:
                 return False
 
+    def _format_alias_rows(
+        self,
+        rows: List[sqlite3.Row],
+        *,
+        dedup_by_entity: bool = False,
+        limit: Optional[int] = None,
+    ) -> List[Dict]:
+        """Chuyển các dòng alias sang dict thực thể, khử trùng lặp và bỏ cột phụ."""
+        results: List[Dict] = []
+        seen: set[Any] = set()
+        for row in rows:
+            item = self._row_to_dict(row, parse_json=["current_json"])
+            item.pop("_matched_alias", None)
+            dedup_key = item.get("id") if dedup_by_entity else (item.get("id"), item.get("alias_type"))
+            if dedup_key in seen:
+                continue
+            seen.add(dedup_key)
+            results.append(item)
+            if limit is not None and len(results) >= limit:
+                break
+        return results
+
     def get_entities_by_alias(self, alias: str) -> List[Dict]:
         """
         根据别名查找实体 (一对多)
@@ -367,10 +401,110 @@ class IndexEntityMixin:
             """,
                 (alias,),
             )
-            return [
-                self._row_to_dict(row, parse_json=["current_json"])
-                for row in cursor.fetchall()
+            exact_rows = cursor.fetchall()
+            if exact_rows:
+                return [
+                    self._row_to_dict(row, parse_json=["current_json"])
+                    for row in exact_rows
+                ]
+
+            cursor.execute(
+                """
+                SELECT e.*, a.entity_type as alias_type, a.alias as _matched_alias
+                FROM entities e
+                JOIN aliases a ON e.id = a.entity_id
+                ORDER BY
+                    e.is_archived ASC,
+                    e.is_protagonist DESC,
+                    CASE e.tier
+                        WHEN '核心' THEN 0
+                        WHEN '重要' THEN 1
+                        WHEN '次要' THEN 2
+                        ELSE 3
+                    END,
+                    e.last_appearance DESC,
+                    e.id ASC
+            """
+            )
+            all_rows = cursor.fetchall()
+
+        target_cf = normalize_nfc(alias).casefold()
+        nfc_matches = [
+            row
+            for row in all_rows
+            if normalize_nfc(str(row["_matched_alias"])).strip().casefold() == target_cf
+        ]
+        if nfc_matches:
+            return self._format_alias_rows(nfc_matches)
+
+        target_ascii = strip_accents(alias).casefold()
+        if len(target_ascii) >= 2:
+            ascii_matches = [
+                row
+                for row in all_rows
+                if strip_accents(str(row["_matched_alias"])).strip().casefold() == target_ascii
             ]
+            if ascii_matches:
+                return self._format_alias_rows(ascii_matches)
+
+        return []
+
+    def find_entities_in_text(self, text: str, limit: int = 10) -> List[Dict]:
+        """Tìm các thực thể có alias xuất hiện trong đoạn văn bản (ưu tiên alias dài trước)."""
+        text_norm = normalize_nfc(text or "").strip()
+        if not text_norm or limit <= 0:
+            return []
+
+        with self._get_conn() as conn:
+            cursor = conn.cursor()
+            cursor.execute(
+                """
+                SELECT e.*, a.entity_type as alias_type, a.alias as _matched_alias
+                FROM entities e
+                JOIN aliases a ON e.id = a.entity_id
+                ORDER BY
+                    LENGTH(a.alias) DESC,
+                    e.is_archived ASC,
+                    e.is_protagonist DESC,
+                    CASE e.tier
+                        WHEN '核心' THEN 0
+                        WHEN '重要' THEN 1
+                        WHEN '次要' THEN 2
+                        ELSE 3
+                    END,
+                    e.last_appearance DESC,
+                    e.id ASC
+            """
+            )
+            all_rows = cursor.fetchall()
+
+        text_cf = text_norm.casefold()
+        matched_rows: List[sqlite3.Row] = []
+        for row in all_rows:
+            alias_norm = normalize_nfc(str(row["_matched_alias"])).strip()
+            if not alias_norm:
+                continue
+            is_cjk = bool(_CJK_ALIAS_RE.search(alias_norm))
+            if _alias_matches_text(alias_norm.casefold(), text_cf, is_cjk=is_cjk):
+                matched_rows.append(row)
+
+        if matched_rows:
+            return self._format_alias_rows(matched_rows, dedup_by_entity=True, limit=limit)
+
+        text_ascii = strip_accents(text_norm).casefold()
+        ascii_rows: List[sqlite3.Row] = []
+        for row in all_rows:
+            alias_norm = normalize_nfc(str(row["_matched_alias"])).strip()
+            if not alias_norm:
+                continue
+            is_cjk = bool(_CJK_ALIAS_RE.search(alias_norm))
+            alias_ascii = strip_accents(alias_norm).casefold()
+            if not alias_ascii or (not is_cjk and len(alias_ascii) < 2):
+                continue
+            if _alias_matches_text(alias_ascii, text_ascii, is_cjk=is_cjk):
+                ascii_rows.append(row)
+
+        return self._format_alias_rows(ascii_rows, dedup_by_entity=True, limit=limit)
 
     def get_entity_aliases(self, entity_id: str) -> List[str]:
         """获取实体的所有别名"""
