@@ -231,7 +231,7 @@ def test_story_system_unmatched_genre_raises_routing_error():
 
     message = str(exc.value)
     assert "赛博厨神" in message
-    assert "未命中任何路由行" in message
+    assert "không khớp dòng định tuyến nào" in message
     assert "玄幻退婚流" not in message
 
 
@@ -293,7 +293,7 @@ def test_story_system_rejects_english_explicit_genre_even_when_query_routes():
         message = str(exc.value)
         assert "rules-mystery" in message
         assert "规则怪谈" in message
-        assert "不会生成 .story-system contracts" in message
+        assert "Sẽ không tạo .story-system contracts" in message
 
 
 def test_route_output_includes_canonical_genre():

@@ -51,9 +51,9 @@ def _validate_explicit_genre_source(genre: Optional[str]) -> Optional[str]:
         return None
     if _ASCII_LETTER_RE.search(normalized):
         raise StorySystemRoutingError(
-            "story-system 题材参数必须使用中文名称，不能使用英文 profile key "
-            f"'{normalized}'。不会生成 .story-system contracts。"
-            "例如：规则怪谈、悬疑、玄幻。"
+            "Tham số thể loại của story-system phải dùng tên tiếng Trung, không dùng profile key tiếng Anh "
+            f"'{normalized}'. Sẽ không tạo .story-system contracts. "
+            "Ví dụ: 规则怪谈, 悬疑, 玄幻."
         )
     return normalized
 
@@ -590,12 +590,12 @@ class StorySystemEngine:
         query_text = str(query or "").strip()
         genre_text = str(genre or "").strip()
         if not route_rows:
-            detail = "题材与调性推理.csv 没有可用路由行"
+            detail = "题材与调性推理.csv không có dòng định tuyến khả dụng"
         else:
-            detail = f"query={query_text!r}, genre={genre_text!r} 未命中任何路由行"
+            detail = f"query={query_text!r}, genre={genre_text!r} không khớp dòng định tuyến nào"
         return StorySystemRoutingError(
-            f"无法匹配 story-system 题材路由：{detail}。"
-            "不会生成 .story-system contracts。"
-            "请使用中文题材/流派（例如：规则怪谈、玄幻、仙侠），"
-            "或先在 题材与调性推理.csv 添加路由行。"
+            f"Không thể khớp tuyến thể loại story-system: {detail}. "
+            "Sẽ không tạo .story-system contracts. "
+            "Vui lòng dùng thể loại/dòng truyện bằng tiếng Trung (ví dụ: 规则怪谈, 玄幻, 仙侠), "
+            "hoặc thêm dòng định tuyến vào 题材与调性推理.csv trước."
         )
