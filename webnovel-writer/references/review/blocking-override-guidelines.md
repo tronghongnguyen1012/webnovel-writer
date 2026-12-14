@@ -1,47 +1,47 @@
 ---
 name: blocking-override-guidelines
-purpose: review Step 6 blocking issue 用户裁决参考
+purpose: Tài liệu tham chiếu cho người dùng phán quyết blocking issue ở webnovel-review Step 6
 ---
 
-# Blocking Override Guidelines
+# Hướng dẫn miễn trừ lỗi gây chặn (Blocking Override Guidelines)
 
-> 主服务 skill: `webnovel-review` Step 6
-> 次服务 skill: `webnovel-write` Step 3（blocking 循环时参考）
-> 内容层级: 提醒层 / 缺陷补偿层 / 知识补充层
+> Skill phục vụ chính: `webnovel-review` Step 6
+> Skill phục vụ phụ: `webnovel-write` Step 3 (tham chiếu khi lặp vòng xử lý `blocking`)
+> Tầng nội dung: Tầng nhắc nhở / Tầng bù đắp khuyết điểm / Tầng bổ sung tri thức
 
 ---
 
-## 提醒层
+## Tầng nhắc nhở
 
-- 只有用户明确承担风险时才允许 override blocking issue
-- override 不等于"问题不存在"，而是"用户决定接受后果"
-- override 后仍应在审查报告中保留原始 issue 记录
+- Chỉ được phép `override` một `blocking issue` khi tác giả đã xác nhận rõ ràng là chấp nhận rủi ro.
+- `override` không có nghĩa là "vấn đề không tồn tại", mà là "tác giả quyết định chấp nhận hệ quả".
+- Sau khi `override`, vẫn phải giữ lại bản ghi `issue` gốc trong báo cáo thẩm định.
 
-## 缺陷补偿层
+## Tầng bù đắp khuyết điểm
 
-以下情况**禁止建议 override**：
+Các trường hợp sau **cấm đề xuất `override`**:
 
-- issue 涉及**设定冲突**（角色能力、世界规则、势力关系与设定集矛盾）
-- issue 涉及**时间线冲突**（事件顺序、时间跨度与已有章节矛盾）
-- issue 涉及**事实错误**（角色死亡后复活、已销毁道具再次出现等）
-- issue 涉及**连续性断裂**（上章结尾与本章开头无法衔接）
+- `issue` liên quan tới **xung đột thiết lập** (năng lực nhân vật, quy tắc thế giới, quan hệ thế lực mâu thuẫn với bộ thiết lập).
+- `issue` liên quan tới **xung đột dòng thời gian** (trình tự sự kiện, khoảng thời gian mâu thuẫn với các chương đã viết).
+- `issue` liên quan tới **sai lệch sự thật** (nhân vật đã chết lại sống lại, vật phẩm đã hủy lại xuất hiện...).
+- `issue` liên quan tới **đứt gãy tính liền mạch** (cuối chương trước và đầu chương này không khớp nối được với nhau).
 
-以下情况**可以考虑 override**（但仍需用户确认）：
+Các trường hợp sau **có thể cân nhắc `override`** (nhưng vẫn phải hỏi ý kiến tác giả xác nhận):
 
-- issue 是**节奏偏差**（本章偏慢/偏快，但不影响剧情正确性）
-- issue 是**角色风格软偏差**（如对话偏书面，但与人设相符）
-- issue 是**结构化节点未完全覆盖**（可选节点未落地，但必须节点已覆盖）
+- `issue` là **sai lệch nhịp truyện** (chương này hơi chậm hoặc hơi nhanh, nhưng không ảnh hưởng tính đúng đắn của cốt truyện).
+- `issue` là **lệch nhẹ văn phong nhân vật** (ví dụ thoại hơi thiên về văn viết, nhưng hợp với thiết lập nhân vật).
+- `issue` là **chưa phủ hết nút cấu trúc tùy chọn** (nút tùy chọn chưa thể hiện hết, nhưng toàn bộ nút bắt buộc đã phủ đủ).
 
-## 知识补充层
+## Tầng bổ sung tri thức
 
-### 可 override 的典型场景
+### Các tình huống điển hình có thể `override`
 
-1. **过渡章节奏偏慢**：reviewer 报告 pacing_score 低，但本章是故意铺垫，用户确认后 override
-2. **对话风格偏书面**：reviewer 标记 character（对话风格偏离），但角色设定就是学者/官员，书面语合理
-3. **可选节点未覆盖**：CPN 中某个可选推进节点在正文中隐含但未显式展开
+1. **Nhịp chương chuyển tiếp hơi chậm**: `reviewer` báo `pacing_score` thấp, nhưng chương này cố ý dọn đường lót nền, tác giả xác nhận rồi `override`.
+2. **Phong cách thoại hơi thiên văn viết**: `reviewer` gắn nhãn `character` (lệch kiểu thoại), nhưng thiết lập nhân vật là học giả hoặc quan lại nên dùng văn phong trang trọng là hợp lý.
+3. **Nút tùy chọn chưa phủ rõ**: Một nút tiến triển tùy chọn trong `CPN` được thể hiện ngầm trong chính văn thay vì viết thẳng ra.
 
-### 不可 override 的典型场景
+### Các tình huống điển hình không được `override`
 
-1. **角色能力超出当前境界**：主角使用了尚未觉醒的能力
-2. **地点穿越**：上章在 A 城，本章无交代突然在 B 城
-3. **已死角色复活**：被明确写死的角色在后续章节中出现
+1. **Năng lực nhân vật vượt quá cảnh giới hiện tại**: Nhân vật chính dùng kỹ năng mà theo hồ sơ vẫn chưa thức tỉnh.
+2. **Nhảy cóc địa điểm vô lý**: Chương trước đang ở thành A, chương này không giải thích gì đã xuất hiện ở thành B.
+3. **Nhân vật đã chết bỗng nhiên xuất hiện lại**: Nhân vật đã viết chết dứt khoát ở chương trước lại góp mặt bình thường ở chương sau mà không có cơ chế giải thích.

@@ -1,111 +1,111 @@
 ---
 name: core-constraints
-purpose: 每次章节写作前加载，确保三大定律执行
+purpose: Nạp trước mỗi lần viết chương để bảo đảm ba thiết luật cốt lõi được thực thi đúng
 ---
 
-> **主服务 skill**: `webnovel-write` Step 2
-> **次服务 skill**: `webnovel-review` Step 2
-> **内容层级**: 缺陷补偿层（网文特定防幻觉协议）
+> **Skill phục vụ chính**: `webnovel-write` Step 2
+> **Skill phục vụ phụ**: `webnovel-review` Step 2
+> **Tầng nội dung**: Tầng bù đắp khuyết điểm (giao thức chống ảo giác đặc thù cho truyện mạng)
 
 <context>
-此文件用于章节创作时的核心约束检查。Claude 已知一般写作规范，这里只补充网文特定的防幻觉协议。
-注意：此文件为 shared 单一事实源；禁止在各 Skill 的 references 下复制修改。若需更新，请修改本文件。
+Tệp này dùng để kiểm tra các ràng buộc cốt lõi khi sáng tác chương. LLM đã biết các quy tắc viết văn nói chung, ở đây chỉ bổ sung giao thức chống ảo giác đặc thù của truyện mạng.
+Lưu ý: Tệp này là nguồn chuẩn duy nhất (single source of truth) dùng chung; cấm sao chép và sửa riêng trong thư mục `references` của từng Skill. Nếu cần cập nhật, hãy sửa trực tiếp tệp này.
 </context>
 
 <instructions>
 
-## 三大定律（低自由度 - 必须精确执行）
+## Ba thiết luật (tự do thấp — bắt buộc thực thi chính xác)
 
-| 定律 | 规则 | 检查方式 |
-|------|------|----------|
-| **大纲即法律** | 严格执行大纲，不得擅自发挥 | 审查时对照大纲 |
-| **设定即物理** | 实力/招式/物品 ≤ index.db 记录 | 写作前查询确认 |
-| **发明需识别** | 新实体由 Data Agent 自动提取 | 章节完成后处理 |
+| Thiết luật | Quy tắc | Cách kiểm tra |
+|---|---|---|
+| **Dàn ý là pháp luật** | Tuân thủ nghiêm ngặt dàn ý chương, không tự ý viết chệch hướng | Đối chiếu dàn ý khi thẩm định |
+| **Thiết lập là vật lý** | Thực lực / chiêu thức / vật phẩm `≤` dữ liệu ghi trong `index.db` | Tra cứu xác nhận trước khi viết |
+| **Phát minh phải nhận diện** | Thực thể mới do Data Agent tự động trích xuất | Xử lý sau khi viết xong chương |
 
-## 新实体处理流程
+## Quy trình xử lý thực thể mới
 
-当前规则：正文不再要求 XML 标签：
+Quy tắc hiện hành: chính văn không còn yêu cầu gắn thẻ XML nữa:
 
-1. **写作时**: 直接写纯正文，新角色/地点/物品正常描写
-2. **完成后**: Data Agent 自动识别新实体并写入 index.db
-3. **不确定实体**: Data Agent 标记为 uncertain，由人工确认
+1. **Khi viết**: Viết thẳng chính văn thuần túy; nhân vật, địa điểm và vật phẩm mới được miêu tả bình thường trong câu văn.
+2. **Sau khi viết xong**: Data Agent tự động nhận diện thực thể mới và ghi vào `index.db`.
+3. **Thực thể chưa chắc chắn**: Data Agent gắn nhãn `uncertain` để tác giả xác nhận thủ công.
 
-## 章节约束分层
+## Phân tầng ràng buộc chương
 
-### Hard（必须）
+### Hard (Bắt buộc)
 
-- 本章可读性达标：读者能回答“发生了什么 / 谁在做什么 / 为什么”。
-- 本章必须存在清晰推进：问题、目标、代价、关系变化、信息变化至少一项可被识别。
-- 若上章有明确承诺（钩子/未闭合问题），本章必须回应（允许部分兑现，不要求一次性结清）。
-- 禁止输出占位正文（如 `[待补充]`、`[TODO]`、`...（省略）...`）。
+- Đạt ngưỡng dễ hiểu: độc giả phải trả lời được "chuyện gì vừa xảy ra / ai đang làm gì / vì sao".
+- Chương phải có tiến triển rõ ràng: nhận diện được ít nhất một trong các yếu tố gồm vấn đề, mục tiêu, cái giá, thay đổi quan hệ hoặc thay đổi thông tin.
+- Nếu chương trước có lời hứa rõ ràng (móc câu / câu hỏi mở cuối chương), chương này bắt buộc phải đáp lại (có thể trả thưởng một phần, không nhất thiết giải quyết dứt điểm một lần).
+- Cấm xuất chính văn giữ chỗ (như `[待补充]`, `[Cần bổ sung]`, `[TODO]`, `...（省略）...`, `...(lược bỏ)...`).
 
-### Soft（建议）
+### Soft (Khuyến khích)
 
-- 开头尽早进入冲突/风险/强情绪（建议前 200-400 字，不再固定 120 字）。
-- 未闭合问题或下一章期待锚点建议放在章末或后段（不限定“后 80-150 字”）。
-- 局面变化建议保持节奏感（参考 800-1400 字一个脉冲，短章至少一次实质变化）。
-- 微兑现频率按题材 profile 建议执行，不要求机械等间距。
+- Vào xung đột / rủi ro / cảm xúc mạnh càng sớm càng tốt (gợi ý trong 200–400 từ đầu chương, không đóng cứng ở mốc 120 từ).
+- Câu hỏi mở hoặc neo kỳ vọng cho chương sau nên đặt ở cuối hoặc đoạn sau của chương (không ép cứng vào 80–150 từ cuối).
+- Biến động cục diện nên giữ được nhịp độ (tham khảo một xung nhịp mỗi 800–1.400 từ; chương ngắn cần ít nhất một thay đổi thực chất).
+- Tần suất vi trả thưởng bám theo gợi ý của profile thể loại, không bắt buộc cách đều máy móc.
 
-### Style（可选强化）
+### Style (Tăng cường tùy chọn)
 
-- 对话尽量带意图（试探/回避/施压/诱导），减少纯说明句。
-- 避免连续大段纯解释；若必须解释，建议切分为”信息 + 行动/反应”。
-- 避免”回去休息了”式机械收尾；若使用平缓收尾，需同时保留未闭合期待。
+- Đối thoại nên mang ý đồ rõ ràng (thăm dò / né tránh / gây áp lực / dẫn dụ), giảm câu thoại thuần giải thích.
+- Tránh viết liên tiếp nhiều đoạn dài chỉ để giải thích; nếu buộc phải giải thích, nên cắt nhỏ theo nhịp "thông tin + hành động/phản ứng".
+- Tránh kiểu kết chương máy móc như "rồi về phòng nghỉ ngơi"; nếu chọn nhịp kết lắng xuống, vẫn phải giữ lại một kỳ vọng chưa khép kín.
 
-### Anti-AI（写作时预防）
+### Anti-AI (Phòng ngừa ngay khi viết)
 
-- 禁止连续 3 段以上使用相同句式结构。
-- 情绪描写必须通过行为/生理暗示，禁止直接标签（”他感到X”）。
-- 每 500 字至少有一次节奏变化（短句爆发、对话插入、场景切换）。
-- 对话必须带意图冲突，禁止纯信息传递。
-- 章末禁止”安全着陆”——必须保留至少一个未解决的问题或不安感。
-- 删掉万能副词（缓缓/淡淡/微微），用具体动作替代。
+- Cấm lặp lại cùng một cấu trúc câu từ 3 đoạn liên tiếp trở lên.
+- Miêu tả cảm xúc phải đi qua hành vi hoặc phản ứng sinh lý, cấm dán nhãn trực tiếp (kiểu `"hắn cảm thấy X"`).
+- Mỗi ~500 từ nên có ít nhất một lần đổi nhịp (chuỗi câu ngắn bùng nổ, chèn đối thoại, chuyển cảnh).
+- Đối thoại phải có va chạm ý đồ, cấm biến hội thoại thành truyền tin một chiều.
+- Cấm kết chương kiểu "hạ cánh an toàn" — bắt buộc giữ lại ít nhất một vấn đề chưa giải quyết hoặc cảm giác bất an.
+- Cắt bỏ các phó từ sáo rỗng vạn năng (`từ từ` / `nhàn nhạt` / `khẽ` / `nhẹ nhàng` lặp dày đặc), thay bằng hành động cụ thể.
 
-## 爽点与节奏（按题材 profile 调整）
+## Điểm sảng và nhịp truyện (điều chỉnh theo profile thể loại)
 
-- 爽点密度由题材与章型共同决定：过渡章允许低密度，但不允许“整章无收获”。
-- 组合爽点与里程碑爽点采用滚动窗口评估（5章/10-15章），用于预警而非逐章硬判。
-- 连续同类型爽点达到 3 章记为风险预警，优先通过类型变体或执行差异化修正。
+- Mật độ điểm sảng do thể loại và loại chương cùng quyết định: chương chuyển tiếp được phép mật độ thấp, nhưng không được phép "cả chương trắng tay không thu hoạch".
+- Điểm sảng tổ hợp và điểm sảng cột mốc đánh giá theo cửa sổ trượt (5 chương / 10–15 chương) để cảnh báo sớm, không phán cứng từng chương đơn lẻ.
+- Nếu cùng một loại điểm sảng lặp liên tiếp tới chương thứ 3, ghi nhận cảnh báo rủi ro; ưu tiên đổi biến thể hoặc cách triển khai khác.
 
-## Strand 平衡警告
+## Cảnh báo cân bằng Strand
 
-| 情节线 | 警告条件 |
-|--------|----------|
-| Quest（主线） | 连续 5+ 章 |
-| Fire（感情线） | >10 章未出现 |
-| Constellation（世界观） | >15 章未出现 |
+| Tuyến cốt truyện | Điều kiện cảnh báo |
+|---|---|
+| `Quest` (Tuyến chính) | Liên tiếp `5+` chương |
+| `Fire` (Tuyến tình cảm) | Vắng mặt `> 10` chương |
+| `Constellation` (Tuyến thế giới quan) | Vắng mặt `> 15` chương |
 
-## 禁止事项
+## Các điều cấm
 
-- `[待补充]`、`[TODO]`、`...（省略）...` → 必须完整写出
-- 战斗后无善后描述（都市异能题材）
+- Giữ nguyên khối giữ chỗ như `[待补充]`, `[Cần bổ sung]`, `[TODO]`, `...（省略）...` → phải viết đầy đủ thành văn hoàn chỉnh.
+- Đánh xong trận không có đoạn thu dọn hậu chiến (đặc biệt với thể loại đô thị dị năng).
 
 </instructions>
 
 <examples>
 
 <example>
-<input>主角需要使用"天雷掌"击败敌人</input>
+<input>Nhân vật chính cần dùng "Thiên Lôi Chưởng" để đánh bại kẻ địch</input>
 <output>
-1. 查询 index.db 中是否有"天雷掌"技能
-2. 若有：直接使用
-3. 若无：在正文中描写获得途径（如拜师/领悟/传承），Data Agent 会自动提取
+1. Tra cứu `index.db` xem đã có kỹ năng "Thiên Lôi Chưởng" chưa.
+2. Nếu đã có: dùng trực tiếp.
+3. Nếu chưa có: viết rõ quá trình lĩnh hội hoặc thu nhận trong chính văn (bái sư / ngộ ra / nhận truyền thừa), Data Agent sẽ tự động trích xuất.
 </output>
 </example>
 
 <example type="edge_case">
-<input>剧情需要主角展示筑基期实力，但 index.db 显示练气期</input>
+<input>Cốt truyện cần nhân vật chính lộ thực lực Trúc Cơ kỳ, nhưng index.db đang ghi Luyện Khí kỳ</input>
 <output>
-❌ 直接写筑基期战力 → 违反"设定即物理"
-✅ 先安排突破场景，Data Agent 更新 index.db，再展示新实力
+❌ Viết thẳng chiến lực Trúc Cơ kỳ → Vi phạm "Thiết lập là vật lý"
+✅ Sắp xếp cảnh đột phá trước, để Data Agent cập nhật `index.db`, rồi mới thể hiện thực lực mới
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 新实体描写模糊（无法自动识别） → ✅ 确保新实体有明确名称和描写
-❌ 主角突然会新技能 → ✅ 先描写获得途径
-❌ 实力设定不一致 → ✅ 写作前查询 index.db 确认
-❌ 整章无推进点（无目标/无代价/无变化） → ✅ 补至少一项可识别推进
+❌ Miêu tả thực thể mới quá mơ hồ (không tự động nhận diện được) → ✅ Bảo đảm thực thể mới có tên gọi và miêu tả rõ ràng
+❌ Nhân vật chính bỗng nhiên biết chiêu thức mới → ✅ Miêu tả con đường học/nhận chiêu thức trước khi dùng
+❌ Thiết lập thực lực trước sau bất nhất → ✅ Tra `index.db` xác nhận trước khi viết
+❌ Cả chương không có điểm tiến triển (không mục tiêu / không cái giá / không biến chuyển) → ✅ Bổ sung ít nhất một bước tiến nhận diện được
 </errors>

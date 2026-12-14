@@ -1,221 +1,221 @@
-# Reference CSV 数据规范
+# Quy chuẩn dữ liệu Reference CSV
 
-本目录存放供 `reference_search.py` 检索的结构化知识条目。
+Thư mục này lưu các mục tri thức có cấu trúc để `reference_search.py` truy vấn.
 
-核心目标：
+Mục tiêu cốt lõi:
 
-- 提升中文网文场景下的 BM25 字面召回率
-- 给大模型返回可直接执行的结构化上下文
-- 把适合条目化的知识沉淀到 CSV，保留方法论型 md 文件
+- Nâng cao tỷ lệ truy hồi từ khóa BM25 cho ngữ cảnh viết truyện mạng (giữ từ khóa gốc tiếng Trung và bổ sung từ khóa tiếng Việt qua dấu `|`).
+- Trả về ngữ cảnh có cấu trúc để LLM áp dụng trực tiếp được ngay.
+- Đưa tri thức dạng danh mục vào CSV, còn các tệp `md` giữ vai trò hướng dẫn phương pháp luận.
 
-硬边界：
+Ranh giới cứng:
 
-- `AI味`、去 AI 腔、润色替换类内容 **不进入 CSV**
-- 这类内容继续保留在独立 md reference 中
-- CSV 内容迁移 **只允许人工手动修改**
-- 禁止编写或使用任何自动迁移脚本、批量转换脚本、自动抽取脚本
+- Nội dung về `"vị AI"`, khử giọng AI, thay thế câu chữ khi trau chuốt **không đưa vào CSV**.
+- Nhóm nội dung đó tiếp tục giữ trong các tệp `md` tham chiếu độc lập.
+- Việc di trú hoặc chỉnh sửa nội dung CSV **chỉ được làm thủ công**.
+- Cấm viết hoặc chạy mọi script di trú tự động, script chuyển đổi hàng loạt hay script trích xuất tự động.
 
-所有 CSV 文件使用 **UTF-8 with BOM** 编码。
+Tất cả các tệp CSV trong `references/csv/` dùng mã hóa **UTF-8 with BOM** (`\ufeff`).
 
-## 通用列（所有表共享）
+## Các cột dùng chung (có ở mọi bảng)
 
-| 列名 | 必填 | 说明 | 示例 |
-|------|------|------|------|
-| `编号` | 是 | 唯一 ID，带表前缀 | `NR-001`、`SP-002`、`WT-003` |
-| `适用技能` | 是 | 多值字段，统一使用 `|` | `write|init|plan` |
-| `分类` | 是 | 主题分类 | `角色`、`战斗`、`情感` |
-| `层级` | 是 | `提醒` / `缺陷补偿` / `知识补充` | `缺陷补偿` |
-| `关键词` | 是 | 高权重触发词，多值字段，统一使用 `|` | `角色命名|人名|玄幻命名` |
-| `意图与同义词` | 否 | 用户自然语言问法、黑话、俗语，多值字段，统一使用 `|` | `名字怎么取|起名|主角叫什么` |
-| `适用题材` | 是 | `全部` 或多值题材名，统一使用 `|` | `玄幻|仙侠` |
-| `大模型指令` | 否 | 检索命中后直接拼给模型的执行指令 | `优先检查命名是否与题材语汇一致，避免现代感。` |
-| `核心摘要` | 是 | 供高权重召回与结果展示使用的简明摘要 | `玄幻角色命名要保留修仙感与古风意象，避免现代姓名直接套入。` |
-| `详细展开` | 否 | 作为补充说明参与低权重召回 | `姓氏宜偏古风，名字建议带世界观意象字，同时避免和核心角色重名。` |
+| Tên cột | Bắt buộc | Giải thích | Ví dụ |
+|---|---|---|---|
+| `编号` (Mã số) | Có | ID duy nhất có tiền tố bảng | `NR-001`, `SP-002`, `WT-003` |
+| `适用技能` (Skill áp dụng) | Có | Trường đa giá trị, thống nhất ngăn cách bằng `\|` | `write\|init\|plan` |
+| `分类` (Phân loại) | Có | Phân nhóm chủ đề | `角色` (Nhân vật), `战斗` (Chiến đấu), `情感` (Tình cảm) |
+| `层级` (Tầng phân cấp) | Có | `提醒` (Nhắc nhở) / `缺陷补偿` (Bù đắp khuyết điểm) / `知识补充` (Bổ sung tri thức) | `缺陷补偿` |
+| `关键词` (Từ khóa) | Có | Từ kích hoạt trọng số cao, trường đa giá trị, thống nhất dùng `\|` | `角色命名\|人名\|đặt tên nhân vật` |
+| `意图与同义词` (Ý định & Từ đồng nghĩa) | Không | Câu hỏi tự nhiên của tác giả, tiếng lóng, cách nói phổ biến, dùng `\|` | `名字怎么取\|起名\|đặt tên thế nào` |
+| `适用题材` (Thể loại áp dụng) | Có | `全部` (Tất cả) hoặc nhiều thể loại chuẩn, thống nhất dùng `\|` | `玄幻\|仙侠` |
+| `大模型指令` (Chỉ dẫn cho LLM) | Không | Mệnh lệnh thực thi ghép trực tiếp cho LLM khi truy vấn trúng | Kiểm tra xem tên gọi có hợp ngữ vựng thể loại không, tránh cảm giác hiện đại lạc quẻ. |
+| `核心摘要` (Tóm tắt cốt lõi) | Có | Tóm tắt ngắn phục vụ truy hồi trọng số cao và hiển thị kết quả | Đặt tên nhân vật huyền huyễn cần giữ chất tu tiên cổ phong, tránh lấy tên đời thường hiện đại. |
+| `详细展开` (Triển khai chi tiết) | Không | Giải thích bổ sung tham gia truy hồi trọng số thấp | Tên nên hợp khí chất thế giới quan, tránh trùng âm với nhân vật cốt lõi. |
 
-## 通用规则
+## Quy tắc chung
 
-### 1. 分隔符规范
+### 1. Quy chuẩn dấu phân tách
 
-- 所有列表型字段统一使用 `|`
-- 本规范覆盖：
-  - `适用技能`
-  - `关键词`
-  - `意图与同义词`
-  - `适用题材`
-- 旧数据中的 `,` / `，` 只作为迁移兼容格式，由代码侧兼容解析
-- 新增或修改条目时，不允许继续写逗号分隔
+- Mọi trường dạng danh sách thống nhất dùng `|`.
+- Phạm vi áp dụng gồm 4 cột:
+  - `适用技能` (Skill áp dụng)
+  - `关键词` (Từ khóa)
+  - `意图与同义词` (Ý định và từ đồng nghĩa)
+  - `适用题材` (Thể loại áp dụng)
+- Dấu `,` hoặc `，` trong dữ liệu cũ chỉ được mã nguồn hỗ trợ tương thích khi đọc dữ liệu cũ.
+- Khi thêm mới hoặc chỉnh sửa mục CSV, tuyệt đối không dùng dấu phẩy (đặc biệt là dấu phẩy Trung `，`) để ngăn cách danh sách.
 
-### 2. 长文本拆分
+### 2. Tách văn bản dài
 
-- 单字段建议不超过 200 字
-- 超出时必须拆为：
-  - `核心摘要`
-  - `详细展开`
-- `核心摘要` 负责高权重召回与结果展示
-- `详细展开` 只承担补充说明，不应堆放主要触发词
+- Mỗi ô nên ngắn gọn, không vượt quá ~200 ký tự.
+- Khi nội dung dài, phải tách thành:
+  - `核心摘要` (Tóm tắt cốt lõi)
+  - `详细展开` (Triển khai chi tiết)
+- `核心摘要` dùng cho truy hồi trọng số cao và hiển thị kết quả.
+- `详细展开` chỉ đóng vai trò giải thích bổ sung, không dồn từ khóa kích hoạt chính vào đây.
 
-### 3. 指令写法
+### 3. Cách viết chỉ dẫn (`大模型指令`)
 
-- `大模型指令` 使用直接、可执行的中文祈使句
-- 优先写“要检查什么、避免什么、如何裁决”
-- 避免空泛表达，如“写得更好一点”“注意文笔”
+- Dùng câu mệnh lệnh trực tiếp, rõ việc, thực thi được ngay.
+- Ưu tiên viết rõ "cần kiểm tra gì, cần tránh gì, phán quyết ra sao".
+- Tránh các câu chung chung như "viết hay hơn chút", "chú ý văn phong".
 
-### 4. 手动迁移规则
+### 4. Quy tắc chỉnh sửa thủ công
 
-- 允许：人工逐条编辑、人工复制后再整理、人工补摘要与同义词
-- 禁止：脚本批量转换、正则批量生成内容、程序自动抽取 md 到 CSV
-- 历史批量迁移脚本已移除；如需补条目，请人工编辑后运行 `scripts/validate_csv.py`
-- 原因：CSV 条目质量优先于迁移速度
+- Cho phép: biên tập thủ công từng dòng, sao chép thủ công rồi sắp xếp lại, bổ sung tóm tắt và từ đồng nghĩa thủ công.
+- Cấm: dùng script chuyển đổi hàng loạt, dùng regex sinh nội dung hàng loạt, dùng chương trình tự động rút trích `md` sang CSV.
+- Các script di trú hàng loạt cũ đã bị gỡ bỏ; sau khi sửa thủ công, chạy kiểm tra bằng `scripts/validate_csv.py`.
+- Lý do: chất lượng từng mục CSV quan trọng hơn tốc độ chuyển đổi.
 
-## 编号前缀
+## Tiền tố mã số (`编号`)
 
-| 前缀 | 表 |
-|------|------|
-| `NR-` | 命名规则 |
-| `SP-` | 场景写法 |
-| `WT-` | 写作技法 |
-| `TR-` | 桥段套路 |
-| `CH-` | 人设与关系 |
-| `PA-` | 爽点与节奏 |
-| `SY-` | 金手指与设定 |
-| `GR-` | 题材与调性推理 |
-| `RS-` | 裁决规则 |
+| Tiền tố | Bảng |
+|---|---|
+| `NR-` | `命名规则.csv` (Quy tắc đặt tên) |
+| `SP-` | `场景写法.csv` (Cách viết cảnh) |
+| `WT-` | `写作技法.csv` (Kỹ pháp viết) |
+| `TR-` | `桥段套路.csv` (Môtíp & Tình tiết) |
+| `CH-` | `人设与关系.csv` (Thiết lập nhân vật & Quan hệ) |
+| `PA-` | `爽点与节奏.csv` (Điểm sảng & Nhịp truyện) |
+| `SY-` | `金手指与设定.csv` (Bàn tay vàng & Thiết lập) |
+| `GR-` | `题材与调性推理.csv` (Suy luận thể loại & Tông truyện) |
+| `RS-` | `裁决规则.csv` (Quy tắc phán quyết) |
 
-## 表专属列
+## Các cột chuyên biệt theo từng bảng
 
-### 命名规则.csv
+### `命名规则.csv` (Quy tắc đặt tên)
 
-| 列名 | 说明 |
-|------|------|
-| `命名对象` | 角色、书名、地点、势力、功法、道具等 |
-| `规则` | 命名规则主体 |
-| `正例` | 正向示例 |
-| `反例` | 反向示例 |
+| Tên cột | Giải thích |
+|---|---|
+| `命名对象` (Đối tượng đặt tên) | Nhân vật, tên truyện, địa điểm, thế lực, công pháp, pháp bảo... |
+| `规则` (Quy tắc) | Nội dung chính của quy tắc đặt tên |
+| `正例` (Ví dụ đạt) | Ví dụ mẫu đúng chuẩn |
+| `反例` (Ví dụ tránh) | Ví dụ sai lệch cần tránh |
 
-### 场景写法.csv
+### `场景写法.csv` (Cách viết cảnh)
 
-| 列名 | 说明 |
-|------|------|
-| `场景类型` | 战斗、对话、叙事结构、桥段场景等 |
-| `模式名称` | 场景写法模式名 |
-| `说明` | 场景写法补充说明 |
-| `示例片段` | 正面示例 |
-| `反面写法` | 常见崩坏写法 |
+| Tên cột | Giải thích |
+|---|---|
+| `场景类型` (Loại cảnh) | Chiến đấu, đối thoại, cấu trúc tự sự, cảnh tình tiết... |
+| `模式名称` (Tên mẫu) | Tên mô hình cách viết cảnh |
+| `说明` (Giải thích) | Diễn giải bổ sung cho cách viết cảnh |
+| `示例片段` (Đoạn mẫu) | Đoạn minh họa tích cực |
+| `反面写法` / `毒点` (Lỗi tránh) | Kiểu viết dễ hỏng nhịp hoặc gây phản cảm |
 
-### 写作技法.csv
+### `写作技法.csv` (Kỹ pháp viết)
 
-| 列名 | 说明 |
-|------|------|
-| `技法类型` | 对话、情感、场景、节奏等 |
-| `技法名称` | 技法名称 |
-| `适用场景` | 适用写作场景 |
-| `常见误区` | 高频误区 |
-| `正例` | 正向示例 |
-| `反例` | 反向示例 |
+| Tên cột | Giải thích |
+|---|---|
+| `技法类型` (Loại kỹ pháp) | Đối thoại, cảm xúc, cảnh vật, nhịp truyện... |
+| `技法名称` (Tên kỹ pháp) | Tên kỹ thuật viết |
+| `适用场景` (Bối cảnh áp dụng) | Tình huống viết phù hợp |
+| `常见误区` / `毒点` (Ngộ nhận / Độc điểm) | Lỗi sai hay gặp |
+| `正例` (Ví dụ đạt) | Ví dụ minh họa đúng |
+| `反例` (Ví dụ tránh) | Ví dụ minh họa sai |
 
-### 桥段套路.csv
+### `桥段套路.csv` (Môtíp & Tình tiết)
 
-| 列名 | 说明 |
-|------|------|
-| `桥段名称` | 套路名 |
-| `前置铺垫` | 触发前必须具备的铺垫 |
-| `核心爽点` | 本桥段的主要爽点 |
-| `转折设计` | 关键反转点 |
-| `反套路变种` | 变体写法 |
+| Tên cột | Giải thích |
+|---|---|
+| `桥段名称` (Tên tình tiết) | Tên môtíp quen thuộc |
+| `前置铺垫` (Dọn đường trước) | Phần lót nền bắt buộc trước khi kích hoạt |
+| `核心爽点` (Điểm sảng cốt lõi) | Điểm sảng chính của tình tiết này |
+| `转折设计` (Thiết kế bước ngoặt) | Điểm đảo chiều then chốt |
+| `反套路变种` (Biến thể phá sáo lộ) | Cách biến tấu mới lạ |
 
-### 人设与关系.csv
+### `人设与关系.csv` (Thiết lập nhân vật & Quan hệ)
 
-| 列名 | 说明 |
-|------|------|
-| `人设类型` | 人设模板名 |
-| `核心动机` | 驱动行为的核心目标 |
-| `行为逻辑` | 行为规律 |
-| `互动模式` | 与其他角色的典型互动 |
-| `忌讳写法` | 容易降智或模板化的写法 |
+| Tên cột | Giải thích |
+|---|---|
+| `人设类型` (Kiểu nhân vật) | Tên khuôn mẫu thiết lập nhân vật |
+| `核心动机` (Động cơ cốt lõi) | Mục tiêu gốc thúc đẩy hành động |
+| `行为逻辑` (Logic hành vi) | Quy luật hành xử nhất quán |
+| `互动模式` (Kiểu tương tác) | Cách tương tác đặc trưng với nhân vật khác |
+| `忌讳写法` / `毒点` (Kiêng kỵ) | Cách viết dễ làm nhân vật mất não hoặc sáo rỗng |
 
-### 爽点与节奏.csv
+### `爽点与节奏.csv` (Điểm sảng & Nhịp truyện)
 
-| 列名 | 说明 |
-|------|------|
-| `节奏类型` | 压抑期、爆发期、兑现期等 |
-| `情绪调动手法` | 读者情绪调度方式 |
-| `常见崩盘误区` | 节奏常见问题 |
+| Tên cột | Giải thích |
+|---|---|
+| `节奏类型` (Kiểu nhịp) | Giai đoạn dồn nén, bùng nổ, trả thưởng... |
+| `情绪调动手法` (Cách điều phối cảm xúc) | Cách dẫn dắt tâm lý độc giả |
+| `常见崩盘误区` / `毒点` (Lỗi vỡ nhịp) | Sai lầm phổ biến làm gãy nhịp truyện |
 
-### 金手指与设定.csv
+### `金手指与设定.csv` (Bàn tay vàng & Thiết lập)
 
-| 列名 | 说明 |
-|------|------|
-| `设定类型` | 系统、传承、血脉、世界规则等 |
-| `数值控制边界` | 上限、冷却、代价、限制 |
-| `与剧情交互方式` | 如何和剧情推进、冲突、成长相互作用 |
+| Tên cột | Giải thích |
+|---|---|
+| `设定类型` (Loại thiết lập) | Hệ thống, truyền thừa, huyết mạch, quy tắc thế giới... |
+| `数值控制边界` (Giới hạn kiểm soát chỉ số) | Trần sức mạnh, hồi chiêu, cái giá, điều kiện giới hạn |
+| `与剧情交互方式` (Cách tương tác với cốt truyện) | Cách bàn tay vàng thúc đẩy xung đột, tiến trình và trưởng thành |
 
-### 题材与调性推理.csv
+### `题材与调性推理.csv` (Suy luận thể loại & Tông truyện)
 
-| 列名 | 说明 |
-|------|------|
-| `题材/流派` | 路由入口名，可用 platform_tag 或高频用户叫法 |
-| `canonical_genre` | 归属的 15 个 canonical genre 之一，或通用路由的 `全部` |
-| `题材别名` | 用户可能输入的别名与黑话 |
-| `核心调性` | MASTER_SETTING 的调性参考 |
-| `节奏策略` | MASTER_SETTING 的节奏参考 |
-| `推荐基础检索表` | story-system 构建 base_context 时检索的表 |
-| `推荐动态检索表` | story-system 构建 chapter dynamic_context 时检索的表 |
-| `默认查询词` | 路由命中后扩展给 BM25 的查询词 |
+| Tên cột | Giải thích |
+|---|---|
+| `题材/流派` (Thể loại / Dòng truyện) | Đầu vào định tuyến, thường dùng `platform_tag` hoặc tên gọi quen thuộc |
+| `canonical_genre` | Thuộc 1 trong 15 thể loại chuẩn (`canonical_genre`), hoặc `全部` cho tuyến chung |
+| `题材别名` (Tên gọi khác của thể loại) | Biệt danh và tiếng lóng tác giả có thể nhập |
+| `核心调性` (Tông truyện cốt lõi) | Tông giọng tham chiếu cho `MASTER_SETTING` |
+| `节奏策略` (Chiến lược nhịp) | Nhịp độ tham chiếu cho `MASTER_SETTING` |
+| `推荐基础检索表` (Bảng truy vấn nền gợi ý) | Danh sách bảng CSV dùng khi `story-system` tạo `base_context` |
+| `推荐动态检索表` (Bảng truy vấn động gợi ý) | Danh sách bảng CSV dùng khi `story-system` tạo `dynamic_context` theo chương |
+| `默认查询词` (Từ khóa truy vấn mặc định) | Từ khóa mở rộng cho BM25 sau khi khớp định tuyến |
 
-### 裁决规则.csv
+### `裁决规则.csv` (Quy tắc phán quyết)
 
-| 列名 | 说明 |
-|------|------|
-| `题材` | 15 个 canonical genre 之一 |
-| `风格优先级` | 同题材内风格裁决顺序 |
-| `爽点优先级` | 同题材内爽点裁决顺序 |
-| `节奏默认策略` | 写入 CHAPTER_BRIEF reasoning 的默认节奏 |
-| `毒点权重` | anti-pattern 排序依据 |
-| `冲突裁决` | 多表命中结果排序依据 |
-| `contract注入层` | 裁决结果进入 Story Contract 的目标位置 |
-| `反模式` | 题材级禁止模式，合并到 anti_patterns |
+| Tên cột | Giải thích |
+|---|---|
+| `题材` (Thể loại) | 1 trong 15 thể loại chuẩn (`canonical_genre`) |
+| `风格优先级` (Ưu tiên văn phong) | Thứ tự ưu tiên văn phong trong cùng thể loại |
+| `爽点优先级` (Ưu tiên điểm sảng) | Thứ tự ưu tiên điểm sảng trong cùng thể loại |
+| `节奏默认策略` (Chiến lược nhịp mặc định) | Nhịp mặc định ghi vào `CHAPTER_BRIEF` |
+| `毒点权重` (Trọng số độc điểm) | Căn cứ sắp xếp thứ tự `anti_patterns` |
+| `冲突裁决` (Phán quyết xung đột) | Căn cứ xếp hạng khi nhiều bảng cùng khớp kết quả |
+| `contract注入层` (Tầng nạp contract) | Vị trí đích trong Story Contract |
+| `反模式` (Phản mẫu / Anti-pattern) | Các mẫu cấm theo thể loại, gộp vào `anti_patterns` |
 
-## 适合迁入 CSV 的 md 类型
+## Loại tệp `md` nào phù hợp chuyển sang CSV
 
-适合人工提炼为 CSV 条目的 md：
+Phù hợp để tách thủ công thành các dòng CSV:
 
-- 条目库
-- 模板库
-- 规则清单
-- 高频误区与正反例集合
+- Kho mục quy tắc
+- Kho mẫu tình tiết
+- Danh sách ràng buộc ngắn
+- Tập hợp ngộ nhận phổ biến và ví dụ đạt/tránh
 
-不适合替代为 CSV 的 md：
+Không phù hợp thay thế bằng CSV:
 
-- 流程规范
-- 方法论总纲
-- 审查 schema
-- 项目硬约束
-- `AI味` 润色指导
+- Quy chuẩn quy trình
+- Tổng cương phương pháp luận
+- Schema thẩm định
+- Ràng buộc cứng cấp dự án
+- Hướng dẫn trau chuốt khử vị AI
 
-## 适用题材枚举
+## Bảng giá trị enum của `适用题材` (Thể loại áp dụng)
 
-`适用题材` 列只允许填写以下 15 个 canonical 值或 `全部`：
+Cột `适用题材` chỉ được điền 15 giá trị chuẩn (`canonical_genre`) dưới đây hoặc `全部` (Tất cả):
 
 ```
-都市  玄幻  仙侠  奇幻  科幻
-历史  悬疑  游戏  古言  现言
-幻言  年代  种田  快穿  衍生
+都市 (Đô thị)      玄幻 (Huyền huyễn)    仙侠 (Tiên hiệp)      奇幻 (Kỳ huyễn)          科幻 (Khoa huyễn)
+历史 (Lịch sử)     悬疑 (Huyền nghi)      游戏 (Trò chơi)       古言 (Ngôn tình cổ đại)  现言 (Ngôn tình hiện đại)
+幻言 (Huyễn ngôn)  年代 (Niên đại)        种田 (Điền văn)       快穿 (Xuyên nhanh)       衍生 (Đồng nhân)
 ```
 
-完整的两层题材体系（canonical + 番茄 `platform_tag` 映射）见 `genre-canonical.md`。
+Hệ thống thể loại 2 tầng đầy đủ (ánh xạ `canonical_genre` + `platform_tag` của Cà Chua / Tomato Novel) xem tại `genre-canonical.md`.
 
-**禁止**在 `适用题材` 列中填写：
+**Cấm** điền vào cột `适用题材`:
 
-- 番茄子分类名（如 `都市日常`、`战神赘婿`）: 这些是 `platform_tag`，只用于路由表
-- 套路名（如 `退婚流`、`系统流`）: 这些住在 `桥段套路.csv`
-- 调性 / 场景 / 形式标签（如 `爽文`、`动作`、`短篇`）: 不属于题材体系
+- Tên tiểu mục nền tảng (ví dụ `都市日常`, `战神赘婿`): đây là `platform_tag`, chỉ dùng ở bảng định tuyến.
+- Tên môtíp (ví dụ `退婚流`, `系统流`): nhóm này nằm trong `桥段套路.csv`.
+- Nhãn tông truyện / loại cảnh / hình thức (ví dụ `爽文`, `动作`, `短篇`): không thuộc hệ thống phân loại thể loại.
 
-## 检索方式
+## Cách truy vấn
 
-使用 `reference_search.py` 脚本进行检索：
+Dùng script `reference_search.py` để truy vấn (trên Windows luôn chạy bằng `py -X utf8`):
 
 ```bash
-python reference_search.py --skill write --query "角色命名" --genre 玄幻
-python reference_search.py --skill write --table 命名规则 --query "名字怎么取" --genre 玄幻
-python reference_search.py --skill write --table 写作技法 --query "情感描写 心理"
+py -X utf8 reference_search.py --skill write --query "角色命名" --genre 玄幻
+py -X utf8 reference_search.py --skill write --table 命名规则 --query "名字怎么取" --genre 玄幻
+py -X utf8 reference_search.py --skill write --table 写作技法 --query "情感描写 心理"
 ```

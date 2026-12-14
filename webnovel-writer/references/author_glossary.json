@@ -3,143 +3,143 @@
   "terms": [
     {
       "technical": "subagent",
-      "author": "写作助手",
-      "explanation": "负责某一类写作任务的辅助步骤，例如写前准备、写作检查或资料整理。"
+      "author": "Trợ lý viết truyện",
+      "explanation": "Bước hỗ trợ phụ trách một tác vụ viết cụ thể, như chuẩn bị trước khi viết, kiểm tra bản thảo hoặc sắp xếp tư liệu."
     },
     {
       "technical": "context-agent",
-      "author": "写前准备",
-      "explanation": "整理本章需要参考的前情、章纲、伏笔和设定。"
+      "author": "Chuẩn bị trước khi viết",
+      "explanation": "Tổng hợp diễn biến trước, dàn ý chương, phục bút và bộ thiết lập cần tham khảo cho chương này."
     },
     {
       "technical": "reviewer",
-      "author": "写作检查",
-      "explanation": "检查本章是否存在影响继续写作的问题。"
+      "author": "Kiểm tra bản thảo",
+      "explanation": "Kiểm tra xem chương này có vấn đề nào cản trở việc viết tiếp hay không."
     },
     {
       "technical": "data-agent",
-      "author": "保存本章故事事实",
-      "explanation": "提取本章新发生的事件、人物状态和设定变化。"
+      "author": "Lưu dữ kiện cốt truyện chương này",
+      "explanation": "Trích xuất các sự kiện mới xảy ra, trạng thái nhân vật và thay đổi thiết lập trong chương này."
     },
     {
       "technical": "deconstruction-agent",
-      "author": "参考作品拆解",
-      "explanation": "把参考作品的可借鉴结构整理成创意素材。"
+      "author": "Phân tích tác phẩm tham khảo",
+      "explanation": "Chuyển hóa cấu trúc đáng học hỏi từ tác phẩm tham khảo thành chất liệu sáng tạo."
     },
     {
       "technical": "artifact",
-      "author": "中间结果文件",
-      "explanation": "流程中保存的检查、提取或提交前材料。"
+      "author": "Tệp kết quả trung gian",
+      "explanation": "Tài liệu kiểm tra, trích xuất hoặc dữ liệu chuẩn bị trước khi commit được lưu lại trong quy trình."
     },
     {
       "technical": "review_results",
-      "author": "写作检查结果",
-      "explanation": "本章写作检查的结构化结果。"
+      "author": "Kết quả kiểm tra bản thảo",
+      "explanation": "Kết quả có cấu trúc từ bước thẩm định chương này."
     },
     {
       "technical": "fulfillment_result",
-      "author": "本章目标完成情况",
-      "explanation": "本章是否覆盖了章纲要求的关键节点。"
+      "author": "Mức độ hoàn thành mục tiêu chương",
+      "explanation": "Kết quả kiểm tra xem chương này đã phủ hết các nút cốt truyện trọng tâm theo dàn ý chương hay chưa."
     },
     {
       "technical": "disambiguation_result",
-      "author": "待确认的人名/设定歧义",
-      "explanation": "系统不确定某些称呼或设定指向，需要确认后再入库。"
+      "author": "Tên gọi/thiết lập mơ hồ cần xác nhận",
+      "explanation": "Hệ thống chưa chắc chắn một số danh xưng hoặc thiết lập trỏ về đâu, cần xác nhận trước khi lưu kho."
     },
     {
       "technical": "extraction_result",
-      "author": "本章新发生的故事事实",
-      "explanation": "本章可写入故事资料的事件、状态和关系变化。"
+      "author": "Dữ kiện cốt truyện mới trong chương",
+      "explanation": "Các biến cố, trạng thái và thay đổi quan hệ có thể ghi vào tư liệu cốt truyện của chương này."
     },
     {
       "technical": "chapter-commit",
-      "author": "提交本章事实",
-      "explanation": "把本章通过检查的故事事实正式保存进主链。"
+      "author": "Nộp dữ kiện chương này",
+      "explanation": "Lưu chính thức các dữ kiện cốt truyện đã qua kiểm tra của chương này vào mạch chính."
     },
     {
       "technical": "CHAPTER_COMMIT",
-      "author": "本章事实存档",
-      "explanation": "系统保存本章事实时生成的权威记录。"
+      "author": "Bản lưu dữ kiện chương",
+      "explanation": "Bản ghi chuẩn xác do hệ thống tạo ra khi lưu dữ kiện của chương này."
     },
     {
       "technical": "commit",
-      "author": "入账存档",
-      "explanation": "把本章已确认的事实正式记入故事资料。"
+      "author": "Lưu vào hồ sơ",
+      "explanation": "Ghi chính thức các dữ kiện đã xác nhận của chương này vào tư liệu cốt truyện."
     },
     {
       "technical": "projection",
-      "author": "更新故事资料",
-      "explanation": "把已保存的本章事实同步到状态、摘要、长期记忆和检索库。"
+      "author": "Cập nhật tư liệu cốt truyện",
+      "explanation": "Đồng bộ dữ kiện đã lưu của chương này sang trạng thái, tóm tắt, trí nhớ dài hạn và kho tra cứu."
     },
     {
       "technical": "state",
-      "author": "状态",
-      "explanation": "角色、地点和故事进度的当前状态。"
+      "author": "Trạng thái",
+      "explanation": "Trạng thái hiện tại của nhân vật, địa điểm và tiến độ câu chuyện."
     },
     {
       "technical": "index",
-      "author": "索引",
-      "explanation": "用于查询章节、角色和事件的资料索引。"
+      "author": "Chỉ mục",
+      "explanation": "Chỉ mục tư liệu dùng để tra cứu chương, nhân vật và sự kiện."
     },
     {
       "technical": "summary",
-      "author": "摘要",
-      "explanation": "章节或剧情的简要记录。"
+      "author": "Tóm tắt",
+      "explanation": "Bản ghi ngắn gọn về nội dung chương hoặc diễn biến cốt truyện."
     },
     {
       "technical": "memory",
-      "author": "长期记忆",
-      "explanation": "跨章节保持一致所需的长期资料。"
+      "author": "Trí nhớ dài hạn",
+      "explanation": "Tư liệu dài hạn cần thiết để giữ tính nhất quán xuyên suốt nhiều chương."
     },
     {
       "technical": "vector",
-      "author": "检索库",
-      "explanation": "用于相似内容召回和写前查询的资料库。"
+      "author": "Kho tra cứu",
+      "explanation": "Kho dữ liệu dùng để truy hồi nội dung tương đồng và tra cứu trước khi viết."
     },
     {
       "technical": "write-gate",
-      "author": "自检关卡",
-      "explanation": "写作流程在关键节点做的安全检查。"
+      "author": "Cổng tự kiểm tra",
+      "explanation": "Bước kiểm tra an toàn của quy trình viết tại các nút then chốt."
     },
     {
       "technical": "blocking issue",
-      "author": "会影响继续写作的问题",
-      "explanation": "不处理会影响提交、连贯性或后续写作的问题。"
+      "author": "Vấn đề cản trở viết tiếp",
+      "explanation": "Vấn đề mà nếu chưa xử lý sẽ ảnh hưởng tới việc lưu chương, tính liền mạch hoặc viết các chương sau."
     },
     {
       "technical": "fallback",
-      "author": "临时降级读取",
-      "explanation": "主资料不可用时，临时用较简单方式继续读取必要信息。"
+      "author": "Đọc dự phòng tạm thời",
+      "explanation": "Khi tư liệu chính không khả dụng, tạm thời dùng cách đơn giản hơn để đọc tiếp thông tin cần thiết."
     },
     {
       "technical": "runtime contract",
-      "author": "本章写作要求",
-      "explanation": "本章必须遵守的章纲、设定、禁区和检查规则。"
+      "author": "Yêu cầu viết chương",
+      "explanation": "Dàn ý chương, bộ thiết lập, vùng cấm và quy tắc kiểm tra mà chương này bắt buộc tuân thủ."
     },
     {
       "technical": "schema error",
-      "author": "中间结果格式不完整",
-      "explanation": "流程产物缺字段或形状不对，系统无法可靠继续。"
+      "author": "Định dạng kết quả trung gian chưa đầy đủ",
+      "explanation": "Tệp trung gian thiếu trường dữ liệu hoặc sai cấu trúc khiến hệ thống không thể chạy tiếp đáng tin cậy."
     },
     {
       "technical": "mainline_ready",
-      "author": "这本书的档案是否就绪",
-      "explanation": "Story System 主链是否已经具备继续写作所需的基础资料。"
+      "author": "Hồ sơ bộ truyện đã sẵn sàng chưa",
+      "explanation": "Mạch chính Story System đã có đủ tư liệu nền cần thiết để tiếp tục viết hay chưa."
     },
     {
       "technical": "pending",
-      "author": "等待确认",
-      "explanation": "还有事项没有确认，暂时不能当成完成。"
+      "author": "Chờ xác nhận",
+      "explanation": "Vẫn còn mục chưa xác nhận, tạm thời chưa thể coi là hoàn tất."
     },
     {
       "technical": "rejected",
-      "author": "本章事实未通过提交",
-      "explanation": "本章事实没有被正式保存进主链。"
+      "author": "Dữ kiện chương chưa qua bước lưu",
+      "explanation": "Dữ kiện của chương này chưa được lưu chính thức vào mạch chính."
     },
     {
       "technical": "accepted",
-      "author": "本章事实已通过提交",
-      "explanation": "本章事实已经正式保存进主链。"
+      "author": "Dữ kiện chương đã qua bước lưu",
+      "explanation": "Dữ kiện của chương này đã được lưu chính thức vào mạch chính."
     }
   ]
 }

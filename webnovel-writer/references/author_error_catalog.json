@@ -8,10 +8,10 @@
         "contains": ["mainline_ready=false"]
       },
       "severity": "must_handle",
-      "title": "这本书的写作档案还没就绪",
-      "reason": "系统还没有拿到继续写作所需的 Story System 主链资料。",
-      "impact": "继续写章可能会用旧资料或缺少本章写作要求。",
-      "next_action": "先运行 `/webnovel-init` 创建项目档案；如果已经初始化过，再运行 `/webnovel-doctor` 查缺项。",
+      "title": "Hồ sơ viết truyện của bộ này chưa sẵn sàng",
+      "reason": "Hệ thống chưa có đủ tư liệu mạch chính Story System cần thiết để tiếp tục viết.",
+      "impact": "Nếu viết tiếp ngay, hệ thống có thể đọc phải tư liệu cũ hoặc thiếu yêu cầu viết của chương này.",
+      "next_action": "Hãy chạy `/webnovel-init` để khởi tạo hồ sơ dự án; nếu đã khởi tạo rồi, hãy chạy `/webnovel-doctor` để kiểm tra mục còn thiếu.",
       "command": "/webnovel-doctor",
       "auto_handle": false
     },
@@ -22,10 +22,10 @@
         "contains": ["write-gate failed"]
       },
       "severity": "must_handle",
-      "title": "写作自检没有通过",
-      "reason": "系统在写前、提交前或提交后检查时发现阻断问题。",
-      "impact": "当前章节不能可靠进入下一步。",
-      "next_action": "按报告里的影响和修复建议处理后，重新运行同一条写作命令。",
+      "title": "Bước tự kiểm tra viết chương không đạt",
+      "reason": "Hệ thống phát hiện vấn đề gây chặn khi kiểm tra trước khi viết, trước khi commit hoặc sau khi commit.",
+      "impact": "Chương hiện tại chưa thể chuyển sang bước tiếp theo một cách an toàn.",
+      "next_action": "Xử lý theo phần ảnh hưởng và gợi ý sửa trong báo cáo, sau đó chạy lại đúng lệnh viết vừa dùng.",
       "command": "/webnovel-doctor",
       "auto_handle": false
     },
@@ -36,10 +36,10 @@
         "contains": ["chapter-commit rejected"]
       },
       "severity": "must_handle",
-      "title": "本章事实没有通过提交",
-      "reason": "本章仍有未覆盖节点、待确认歧义或阻断审查问题。",
-      "impact": "本章不会被当作已正式写入故事主链，后续章节不能直接依赖它。",
-      "next_action": "先修复 missed_nodes、pending 或 blocking 问题，再重新提交本章事实。",
+      "title": "Dữ kiện chương chưa được chấp nhận khi lưu",
+      "reason": "Chương này vẫn còn nút cốt truyện bị bỏ sót, mục mơ hồ chờ xác nhận hoặc lỗi thẩm định gây chặn.",
+      "impact": "Chương này chưa được ghi nhận là đã lưu chính thức vào mạch chính; các chương sau chưa thể dựa trực tiếp vào nó.",
+      "next_action": "Hãy xử lý các lỗi missed_nodes, pending hoặc blocking trước, rồi nộp lại dữ kiện chương này.",
       "command": "/webnovel-doctor",
       "auto_handle": false
     },
@@ -50,10 +50,10 @@
         "contains": ["schema error", "missing field", "字段"]
       },
       "severity": "must_handle",
-      "title": "中间结果格式不完整",
-      "reason": "某个检查或资料整理结果缺少必要字段。",
-      "impact": "系统无法确认本章事实是否完整，不能继续提交。",
-      "next_action": "重新运行产生该中间结果的步骤；如果仍失败，运行 `/webnovel-doctor` 并附日志反馈。",
+      "title": "Định dạng kết quả trung gian chưa đầy đủ",
+      "reason": "Một tệp kết quả kiểm tra hoặc sắp xếp tư liệu bị thiếu trường dữ liệu bắt buộc.",
+      "impact": "Hệ thống không thể xác nhận dữ kiện chương này đã đầy đủ hay chưa nên chưa thể lưu tiếp.",
+      "next_action": "Chạy lại bước tạo tệp kết quả trung gian đó; nếu vẫn lỗi, hãy chạy `/webnovel-doctor` và gửi kèm nhật ký để phản hồi.",
       "command": "/webnovel-doctor",
       "auto_handle": false
     },
@@ -64,10 +64,10 @@
         "contains": ["artifact missing", "missing artifact"]
       },
       "severity": "must_handle",
-      "title": "缺少中间结果文件",
-      "reason": "写作检查、目标完成情况或故事事实提取结果没有生成。",
-      "impact": "系统无法安全保存本章事实。",
-      "next_action": "重新运行同一条主命令，让系统从缺失步骤继续。",
+      "title": "Thiếu tệp kết quả trung gian",
+      "reason": "Kết quả kiểm tra bản thảo, mức độ hoàn thành mục tiêu hoặc kết quả trích xuất dữ kiện cốt truyện chưa được tạo.",
+      "impact": "Hệ thống chưa thể lưu dữ kiện chương này một cách an toàn.",
+      "next_action": "Chạy lại đúng lệnh chính vừa dùng để hệ thống tiếp tục từ bước bị thiếu.",
       "command": "/webnovel-doctor",
       "auto_handle": false
     },
@@ -78,10 +78,10 @@
         "contains": ["projection failed"]
       },
       "severity": "must_handle",
-      "title": "故事资料更新失败",
-      "reason": "本章事实已生成，但同步到状态、摘要、长期记忆或检索库时失败。",
-      "impact": "后续查询可能读不到本章最新变化。",
-      "next_action": "修复失败原因后补跑资料更新；也可以先运行 `/webnovel-doctor` 查看具体卡点。",
+      "title": "Cập nhật tư liệu cốt truyện thất bại",
+      "reason": "Dữ kiện chương này đã được tạo, nhưng đồng bộ sang trạng thái, tóm tắt, trí nhớ dài hạn hoặc kho tra cứu bị lỗi.",
+      "impact": "Các lần truy vấn sau có thể chưa đọc được thay đổi mới nhất của chương này.",
+      "next_action": "Khắc phục nguyên nhân lỗi rồi chạy bù bước cập nhật tư liệu; bạn cũng có thể chạy `/webnovel-doctor` trước để xem điểm kẹt cụ thể.",
       "command": "/webnovel-doctor",
       "auto_handle": true
     },
@@ -92,10 +92,10 @@
         "contains": ["projection pending"]
       },
       "severity": "needs_confirmation",
-      "title": "故事资料还没更新完成",
-      "reason": "本章事实同步到各处的状态仍在等待或缺少记录。",
-      "impact": "后续查询可能暂时不完整。",
-      "next_action": "等待或补跑资料更新；如果反复出现，运行 `/webnovel-doctor`。",
+      "title": "Tư liệu cốt truyện chưa cập nhật xong",
+      "reason": "Trạng thái đồng bộ dữ kiện chương này tới các tầng lưu trữ vẫn đang chờ xử lý hoặc thiếu bản ghi.",
+      "impact": "Các lần truy vấn tiếp theo có thể tạm thời chưa đầy đủ dữ liệu.",
+      "next_action": "Chờ hoàn tất hoặc chạy bù bước cập nhật tư liệu; nếu lỗi lặp lại nhiều lần, hãy chạy `/webnovel-doctor`.",
       "command": "/webnovel-doctor",
       "auto_handle": true
     },
@@ -106,20 +106,20 @@
         "contains": ["rag fallback"]
       },
       "severity": "auto_handled",
-      "title": "检索临时降级",
-      "reason": "向量检索不可用或响应失败，系统改用较简单的读取方式。",
-      "impact": "当前流程可以继续，但召回资料可能不如平时完整。",
-      "next_action": "本次无需处理；如果经常出现，检查 RAG API key 和网络配置。",
+      "title": "Tìm kiếm tạm thời hạ cấp",
+      "reason": "Truy vấn vector không khả dụng hoặc phản hồi lỗi nên hệ thống chuyển sang cách đọc đơn giản hơn.",
+      "impact": "Quy trình hiện tại vẫn tiếp tục được, nhưng tư liệu truy hồi có thể chưa đầy đủ như bình thường.",
+      "next_action": "Lần này bạn không cần xử lý; nếu tình trạng này xảy ra thường xuyên, hãy kiểm tra RAG API key và cấu hình mạng.",
       "command": "/webnovel-doctor",
       "auto_handle": true
     }
   ],
   "fallback": {
     "severity": "must_handle",
-    "title": "遇到未登记的问题",
-    "reason": "这里遇到一个系统还没有登记过的问题。",
-    "impact": "当前不会把它当成已完成。",
-    "next_action": "请先运行 `/webnovel-doctor`，或反馈时附上 `.webnovel/logs/run_last.log`。",
+    "title": "Gặp vấn đề chưa có trong danh mục",
+    "reason": "Phát sinh một lỗi mà hệ thống chưa ghi nhận trong danh mục lỗi.",
+    "impact": "Lượt chạy hiện tại sẽ chưa được tính là hoàn tất.",
+    "next_action": "Vui lòng chạy `/webnovel-doctor` trước, hoặc gửi kèm `.webnovel/logs/run_last.log` khi phản hồi lỗi.",
     "command": "/webnovel-doctor",
     "auto_handle": false
   }

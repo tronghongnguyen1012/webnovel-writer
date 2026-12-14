@@ -1,32 +1,32 @@
 ---
 name: strand-weave-pattern
-purpose: 章节规划时检查三线平衡，避免节奏单调
+purpose: Kiểm tra cân bằng ba tuyến truyện khi lập dàn ý chương để tránh nhịp truyện đơn điệu
 ---
 
 <context>
-此文件用于情节线平衡控制。Claude 已知多线叙事技巧，这里只补充网文特定的三线交织机制和 state.json 中的追踪器结构。
-注意：此文件为 shared 单一事实源；禁止在各 Skill 的 references 下复制修改。若需更新，请修改本文件。
+Tệp này dùng để kiểm soát cân bằng các tuyến cốt truyện. LLM đã biết kỹ thuật tự sự đa tuyến cơ bản, ở đây chỉ bổ sung cơ chế đan xen ba tuyến đặc thù của truyện mạng và cấu trúc bộ theo dõi trong `state.json`.
+Lưu ý: Tệp này là nguồn chuẩn duy nhất (single source of truth) dùng chung; cấm sao chép và sửa riêng trong thư mục `references` của từng Skill. Nếu cần cập nhật, hãy sửa trực tiếp tệp này.
 </context>
 
 <instructions>
 
-## 三条线定义与占比
+## Định nghĩa và tỷ trọng ba tuyến truyện
 
-| 线条 | 占比 | 定义 | 典型剧情 |
-|------|------|------|----------|
-| **Quest（主线）** | 55-65% | 核心任务、升级、战斗、夺宝 | 宗门大比、秘境、突破境界、复仇打脸 |
-| **Fire（感情线）** | 20-30% | 情感关系发展（爱情/友情/师徒） | 相识暧昧、英雄救美、确认关系 |
-| **Constellation（世界观线）** | 10-20% | 扩展设定、展示新势力/地点、势力关系、社交网络 | 揭示隐藏势力、介绍新大陆、主角身世 |
+| Tuyến (`Strand`) | Tỷ trọng | Định nghĩa | Tình tiết điển hình |
+|---|---|---|---|
+| **Quest (Tuyến chính)** | 55–65% | Nhiệm vụ cốt lõi, thăng cấp, chiến đấu, đoạt bảo | Đại hội tông môn, thám hiểm bí cảnh, đột phá cảnh giới, báo thù tát mặt |
+| **Fire (Tuyến tình cảm)** | 20–30% | Phát triển quan hệ tình cảm (tình yêu / tình bạn / sư đồ) | Gặp gỡ mập mờ, anh hùng cứu mỹ nhân, xác nhận quan hệ |
+| **Constellation (Tuyến thế giới quan)** | 10–20% | Mở rộng thiết lập, hé lộ thế lực/địa điểm mới, mạng lưới quan hệ xã hội | Tiết lộ thế lực ẩn giấu, giới thiệu đại lục mới, thân thế nhân vật chính |
 
-## 交织规则（低自由度 - 必须执行）
+## Quy tắc đan xen (tự do thấp — bắt buộc thực thi)
 
-| 规则 | 警告条件 | 建议操作 |
-|------|----------|----------|
-| Quest 不连续超过 5 章 | chapters_since_switch >= 5 | 切换到 Fire 或 Constellation |
-| Fire 不超过 10 章不出现 | current - last_fire > 10 | 安排感情戏（小甜蜜/吃醋） |
-| Constellation 不超过 15 章不出现 | current - last_constellation > 15 | 展示新设定/势力/伏笔 |
+| Quy tắc | Điều kiện cảnh báo | Thao tác gợi ý |
+|---|---|---|
+| `Quest` không chạy liên tục quá 5 chương | `chapters_since_switch >= 5` | Chuyển sang `Fire` hoặc `Constellation` |
+| `Fire` không vắng mặt quá 10 chương | `current - last_fire > 10` | Sắp xếp cảnh tình cảm (tương tác ngọt / ghen tuông nhỏ) |
+| `Constellation` không vắng mặt quá 15 chương | `current - last_constellation > 15` | Mở ra thiết lập mới / thế lực mới / phục bút |
 
-## state.json 中的 strand_tracker 结构
+## Cấu trúc `strand_tracker` trong `state.json`
 
 ```json
 {
@@ -41,24 +41,24 @@ purpose: 章节规划时检查三线平衡，避免节奏单调
 }
 ```
 
-兼容说明：
-- `history[].dominant` 为当前标准字段（update_state.py 写入）
-- 若项目存在旧数据 `history[].strand`，读取时应兼容映射到 dominant
+Ghi chú tương thích:
+- `history[].dominant` là trường chuẩn hiện tại (do `update_state.py` ghi).
+- Nếu dự án còn dữ liệu cũ dùng `history[].strand`, khi đọc cần ánh xạ tương thích sang `dominant`.
 
-## 前 30 章织网模板
+## Mẫu đan lưới 30 chương đầu
 
 ```
-第 1-5 章:   Quest ×5（开局快速推进主线）
-第 6 章:     Fire（首次与女主相遇）
-第 7-10 章:  Quest ×4（宗门大比）
-第 11 章:    Fire（英雄救美）
-第 12-14 章: Quest ×3（秘境夺宝）
-第 15 章:    Constellation（揭示"圣地"存在）
-第 16-19 章: Quest ×4（击败强敌）
-第 20 章:    Fire（确认关系）
-第 21-24 章: Quest ×4（突破境界）
-第 25 章:    Constellation（发现主角身世线索）
-第 26-30 章: Quest ×5（卷末高潮）
+Chương 1–5:   Quest ×5 (khởi đầu đẩy nhanh tuyến chính)
+Chương 6:     Fire (lần đầu gặp nữ chính)
+Chương 7–10:  Quest ×4 (đại hội tông môn)
+Chương 11:    Fire (anh hùng cứu mỹ nhân)
+Chương 12–14: Quest ×3 (bí cảnh đoạt bảo)
+Chương 15:    Constellation (hé lộ sự tồn tại của "Thánh Địa")
+Chương 16–19: Quest ×4 (đánh bại cường địch)
+Chương 20:    Fire (xác nhận quan hệ)
+Chương 21–24: Quest ×4 (đột phá cảnh giới)
+Chương 25:    Constellation (phát hiện manh mối thân thế nhân vật chính)
+Chương 26–30: Quest ×5 (cao trào cuối quyển)
 ```
 
 </instructions>
@@ -66,46 +66,46 @@ purpose: 章节规划时检查三线平衡，避免节奏单调
 <examples>
 
 <example>
-<input>当前第 46 章，last_quest=45, last_fire=43, last_constellation=40, current_dominant="quest", chapters_since_switch=3</input>
+<input>Hiện ở chương 46, last_quest=45, last_fire=43, last_constellation=40, current_dominant="quest", chapters_since_switch=3</input>
 <output>
-**警告判断**:
-- Quest 连续 3 章 < 5 章 → 暂无警告
-- 距离 Fire 3 章 < 10 章 → 暂无警告
-- 距离 Constellation 6 章 < 15 章 → 暂无警告
+**Đánh giá cảnh báo**:
+- `Quest` liên tiếp 3 chương `< 5` chương → chưa có cảnh báo
+- Cách `Fire` 3 chương `< 10` chương → chưa có cảnh báo
+- Cách `Constellation` 6 chương `< 15` chương → chưa có cảnh báo
 
-**本章建议**: 可继续 Quest，但建议下 1-2 章内安排 Fire 调节节奏
+**Gợi ý chương này**: Có thể tiếp tục `Quest`, nhưng nên cài một nhịp `Fire` trong 1–2 chương tới để điều tiết nhịp truyện.
 </output>
 </example>
 
 <example>
-<input>当前第 55 章，last_fire=42，连续 13 章无感情线</input>
+<input>Hiện ở chương 55, last_fire=42, đã 13 chương liên tiếp không có tuyến tình cảm</input>
 <output>
-⚠️ **警告**: 距离上次感情线 > 10 章！
+⚠️ **Cảnh báo**: Đã quá 10 chương chưa có tuyến tình cảm!
 
-**建议**: 本章安排 Fire 线
-- 选项 A: 女主出场，小甜蜜互动
-- 选项 B: 英雄救美场景
-- 选项 C: 吃醋/误会小剧情
+**Gợi ý**: Chương này sắp xếp tuyến `Fire`:
+- Phương án A: Nữ chính xuất hiện, tương tác ngọt ngào nhẹ
+- Phương án B: Cảnh anh hùng cứu mỹ nhân
+- Phương án C: Tình huống ghen tuông / hiểu lầm nhỏ
 </output>
 </example>
 
 <example type="edge_case">
-<input>开局前 10 章需要快速建立主线，感情线可以少一点吗？</input>
+<input>10 chương đầu cần dựng nhanh tuyến chính, tuyến tình cảm ít đi một chút có được không?</input>
 <output>
-✅ 可以。前 10 章占比可调整为：
-- Quest: 70-80%
-- Fire: 10-15%
-- Constellation: 5-10%
+✅ Được. Trong 10 chương đầu có thể chỉnh tỷ trọng thành:
+- `Quest`: 70–80%
+- `Fire`: 10–15%
+- `Constellation`: 5–10%
 
-但第 6-8 章必须安排至少 1 次 Fire（首次相遇/印象建立）
+Nhưng trong khoảng chương 6–8 bắt buộc phải có ít nhất 1 nhịp `Fire` (lần đầu gặp gỡ / tạo ấn tượng ban đầu).
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 连续 10 章纯 Quest → ✅ 最多 5 章后切换
-❌ 感情线超过 10 章不出现 → ✅ 每 5-10 章安排一次
-❌ 世界观线超过 15 章不出现 → ✅ 每 10-15 章展示新设定
-❌ 切换 Strand 后忘记更新 strand_tracker → ✅ 每章结束后自动更新
+❌ Chạy thuần `Quest` liên tục 10 chương → ✅ Chuyển tuyến sau tối đa 5 chương
+❌ Tuyến tình cảm vắng bóng quá 10 chương → ✅ Bố trí ít nhất 1 nhịp mỗi 5–10 chương
+❌ Tuyến thế giới quan vắng bóng quá 15 chương → ✅ Hé lộ thiết lập mới mỗi 10–15 chương
+❌ Đổi `Strand` xong quên cập nhật `strand_tracker` → ✅ Tự động cập nhật sau khi kết thúc mỗi chương
 </errors>

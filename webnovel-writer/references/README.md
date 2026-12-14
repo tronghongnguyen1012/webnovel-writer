@@ -1,37 +1,37 @@
-# References
+# Tài liệu tham chiếu (References)
 
-本目录存放 `webnovel-writer` 的所有参考资料，供 skills 和 scripts 在运行时读取。
+Thư mục này lưu toàn bộ tài liệu tham chiếu của `webnovel-writer` để các skill và script đọc khi chạy.
 
-## 目录结构
+## Cấu trúc thư mục
 
-| 子目录/文件 | 职责 | 消费方式 |
-|-------------|------|----------|
-| `csv/` | 结构化知识条目（9 张表） | `reference_search.py` BM25 检索 |
-| `csv/README.md` | CSV schema 规范与录入规则 | 人工参考 |
-| `csv/genre-canonical.md` | 题材权威枚举（canonical + platform_tag 映射） | 人工参考 + 代码常量对照 |
-| `genre-profiles.md` | 题材 profile（fallback，高频题材已迁入 Story Contracts） | `ContextManager` 直接读取 |
-| `reading-power-taxonomy.md` | 追读力分类学 | skills 直接读取 |
-| `review-schema.md` | 审查输出格式定义 | `webnovel-review` 读取 |
-| `index/` | 元数据索引（loading-map、gap-register） | 人工参考 |
-| `outlining/` | 大纲相关参考 | `webnovel-plan` 读取 |
-| `review/` | 审查相关参考 | `webnovel-review` 读取 |
-| `shared/` | 跨 skill 共享参考 | 多 skill 读取 |
+| Thư mục / Tệp | Vai trò | Cách sử dụng |
+|---|---|---|
+| `csv/` | Các mục tri thức có cấu trúc (9 bảng CSV) | Truy vấn BM25 qua `reference_search.py` |
+| `csv/README.md` | Quy chuẩn schema CSV và quy tắc nhập liệu | Tài liệu tham chiếu cho người biên tập |
+| `csv/genre-canonical.md` | Bảng enum thể loại chuẩn (ánh xạ `canonical_genre` + `platform_tag`) | Tham chiếu + đối chiếu hằng số trong mã nguồn |
+| `genre-profiles.md` | Hồ sơ thể loại (dự phòng; các thể loại phổ biến đã chuyển vào Story Contracts) | `ContextManager` đọc trực tiếp |
+| `reading-power-taxonomy.md` | Phân loại học về sức hút đọc tiếp | Các skill đọc trực tiếp |
+| `review-schema.md` | Định nghĩa định dạng đầu ra của bước thẩm định | `webnovel-review` đọc trực tiếp |
+| `index/` | Chỉ mục metadata (`loading-map`, `gap-register`) | Tài liệu tham chiếu |
+| `outlining/` | Tài liệu tham chiếu phần lập dàn ý | `webnovel-plan` đọc |
+| `review/` | Tài liệu tham chiếu phần thẩm định | `webnovel-review` đọc |
+| `shared/` | Tài liệu tham chiếu dùng chung giữa nhiều skill | Nhiều skill cùng đọc |
 
-## md vs CSV 边界
+## Ranh giới giữa Markdown (`md`) và CSV
 
-- `md`: 流程规范、方法论、审查 schema、硬约束、润色指导
-- `CSV`: 可条目化的写作知识、命名规则、场景技法、桥段模板
+- **`md`**: Quy trình chuẩn, phương pháp luận, schema thẩm định, ràng buộc cứng, hướng dẫn trau chuốt câu chữ.
+- **`CSV`**: Tri thức viết truyện có thể tách thành từng mục, quy tắc đặt tên, kỹ pháp viết cảnh, mẫu tình tiết.
 
-md 是写给大模型当行为闸门的，CSV 是写给搜索引擎当知识库的。
+Tệp `md` đóng vai trò cổng kiểm soát hành vi cho LLM, còn tệp `CSV` đóng vai trò kho tri thức cho công cụ tìm kiếm.
 
-## 消费链路
+## Chuỗi tiêu thụ tài liệu
 
-`init -> plan -> write -> review` 的完整 reference 消费路径见 `index/reference-loading-map.md`。
+Luồng tiêu thụ đầy đủ từ `init -> plan -> write -> review` xem tại `index/reference-loading-map.md`.
 
-## 校验
+## Kiểm tra hợp lệ
 
 ```bash
 cd webnovel-writer/scripts
-python validate_csv.py
-python validate_csv.py --format json
+py -X utf8 validate_csv.py
+py -X utf8 validate_csv.py --format json
 ```

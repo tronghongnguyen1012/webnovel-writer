@@ -1,288 +1,288 @@
-# 题材权威枚举表（Genre Canonical List）
+# Bảng enum thể loại chuẩn (Genre Canonical List)
 
-> 状态：`draft`（2026-04-16）
-> 数据来源：番茄小说排行榜实际分类（2026-04 抓取）
+> Trạng thái: `draft` (2026-04-16)
+> Nguồn dữ liệu: Phân loại bảng xếp hạng thực tế của Cà Chua Tiểu Thuyết (Tomato Novel, thu thập 2026-04)
 
-## 设计目标
+## Mục tiêu thiết kế
 
-建立一套两层题材体系，让所有 CSV 的 `适用题材` 列、路由表的 `题材/流派`、裁决表的 `题材` 都有统一的枚举值可以对齐。
+Xây dựng hệ thống thể loại 2 tầng để cột `适用题材` của toàn bộ 9 bảng CSV, cột `题材/流派` của bảng định tuyến và cột `题材` của bảng quy tắc phán quyết dùng chung một bộ giá trị enum thống nhất.
 
-## 题材 vs 套路：核心区分
+## Thể loại (`题材`) vs Môtíp (`套路`): Phân biệt cốt lõi
 
-**题材**回答"故事发生在什么世界"——都市、玄幻、仙侠、古言……
+**Thể loại (`题材`)** trả lời câu hỏi *"câu chuyện diễn ra trong thế giới nào"* — đô thị, huyền huyễn, tiên hiệp, ngôn tình cổ đại...
 
-**套路**回答"用什么模式讲故事"——退婚、系统、无限、重生、赘婿、快穿任务……
+**Môtíp (`套路`)** trả lời câu hỏi *"dùng khuôn mẫu nào để kể chuyện"* — từ hôn, hệ thống, vô hạn, trọng sinh, ở rể, nhiệm vụ xuyên nhanh...
 
-同一个套路可以跨题材：系统流可以在玄幻里，也可以在都市里。因此所有"X流"（退婚流、系统流、无限流、赘婿流、重生流、副本流……）**不是题材**，归入 `桥段套路.csv`。
+Cùng một môtíp có thể đi qua nhiều thể loại: dòng hệ thống có thể nằm trong huyền huyễn, cũng có thể nằm trong đô thị. Vì vậy mọi nhãn `"X流"` (`退婚流` [từ hôn], `系统流` [dòng hệ thống], `无限流` [dòng vô hạn], `赘婿流` [ở rể], `重生流` [trọng sinh], `副本流` [phó bản]...) **không phải thể loại**, mà thuộc về `桥段套路.csv`.
 
-当用户输入"我要写退婚流"时，路由需要做两件事：
-1. **题材判定**：退婚流最常见于传统玄幻 → canonical_genre = `玄幻`
-2. **套路匹配**：在 `桥段套路.csv` 中检索"退婚"相关条目
+Khi người dùng nhập *"Tôi muốn viết truyện từ hôn lưu"*, bộ định tuyến cần làm hai việc:
+1. **Xác định thể loại**: Môtíp từ hôn thường gặp nhất ở huyền huyễn truyền thống → `canonical_genre = 玄幻`.
+2. **Khớp môtíp**: Truy vấn các mục liên quan đến `"退婚"` (từ hôn) trong `桥段套路.csv`.
 
-路由表 `题材与调性推理.csv` 的 `题材别名` 列可以包含套路名作为识别入口，但 `题材/流派` 列本身只填 platform_tag（番茄分类名），不填套路名。
+Cột `题材别名` trong bảng định tuyến `题材与调性推理.csv` có thể chứa tên môtíp làm cửa ngõ nhận diện, nhưng cột `题材/流派` chỉ điền `platform_tag` (tên phân loại gốc của nền tảng), không điền tên môtíp.
 
 ---
 
-## 两层结构
+## Cấu trúc 2 tầng
 
 ```
-Layer 1: canonical_genre  （15 个，我们定义）
-    ├── 用于 CSV 所有表的 `适用题材` 列
-    ├── 用于 裁决规则.csv 的 `题材` 列（每个 canonical 至少一行裁决）
-    └── 用于 reference_search.py 的 --genre 筛选
+Layer 1: canonical_genre  (15 thể loại chuẩn do hệ thống định nghĩa)
+    ├── Dùng cho cột `适用题材` của tất cả các bảng CSV
+    ├── Dùng cho cột `题材` của `裁决规则.csv` (mỗi thể loại chuẩn có ít nhất 1 dòng phán quyết)
+    └── Dùng cho tham số `--genre` của `reference_search.py`
 
-Layer 2: platform_tag  （37 个，番茄原始分类）
-    ├── 用于 题材与调性推理.csv 的 `题材/流派` 列（路由入口粒度）
-    ├── 用于 题材与调性推理.csv 的 `题材别名` 列（输入识别，可含套路名以提升命中）
-    └── 每个 platform_tag 映射到且仅映射到一个 canonical_genre
+Layer 2: platform_tag  (37 nhãn phân loại gốc của nền tảng Tomato)
+    ├── Dùng cho cột `题材/流派` của `题材与调性推理.csv` (mức hạt chi tiết làm đầu vào định tuyến)
+    ├── Dùng cho cột `题材别名` của `题材与调性推理.csv` (nhận diện đầu vào, có thể kèm tên môtíp để tăng tỷ lệ trúng)
+    └── Mỗi `platform_tag` ánh xạ tới đúng một `canonical_genre` duy nhất
 
-不属于题材体系的概念（住在其他表里）：
-    - 套路/模式（退婚、系统、无限、重生……）→ 桥段套路.csv
-    - 调性标签（爽文、深度剧情、现实向……）→ 裁决规则.csv 的风格优先级
-    - 场景标签（战斗、推理、日常……）→ 场景写法.csv
-    - 形式标签（短篇、互动小说……）→ 不入库
+Các khái niệm không thuộc hệ thống thể loại (nằm ở bảng khác):
+    - Môtíp / khuôn mẫu (`退婚`, `系统`, `无限`, `重生`...) → `桥段套路.csv`
+    - Nhãn tông truyện (`爽文` [truyện sảng], `深度剧情` [cốt truyện sâu], `现实向` [hiện thực]...) → cột `风格优先级` của `裁决规则.csv`
+    - Nhãn cảnh (`战斗` [chiến đấu], `推理` [suy luận], `日常` [đời thường]...) → `场景写法.csv`
+    - Nhãn hình thức (`短篇` [đoản thiên], `互动小说` [truyện tương tác]...) → không đưa vào bộ thể loại
 ```
 
-**规则**：
-- `适用题材` 列只允许填写 canonical_genre 枚举值或 `全部`
-- `题材与调性推理.csv` 的 `题材/流派` 填 platform_tag（番茄子分类级别）
-- `裁决规则.csv` 的 `题材` 填 canonical_genre（大类级别）
-- 用户在 init 阶段输入任意文本 → `_route()` 先匹配 platform_tag → 再映射到 canonical_genre
-- 一个 canonical_genre 可以对应多个 platform_tag，但一个 platform_tag 只归属一个 canonical_genre
-- 套路名可以出现在路由表的 `题材别名` 列用于识别，但不作为题材枚举值
+**Quy tắc**:
+- Cột `适用题材` chỉ được điền giá trị trong enum `canonical_genre` hoặc `全部`.
+- Cột `题材/流派` của `题材与调性推理.csv` điền `platform_tag` (cấp tiểu mục nền tảng).
+- Cột `题材` của `裁决规则.csv` điền `canonical_genre` (cấp đại loại).
+- Khi người dùng nhập văn bản bất kỳ ở bước `init` → `_route()` khớp `platform_tag` trước → rồi ánh xạ sang `canonical_genre`.
+- Một `canonical_genre` có thể tương ứng với nhiều `platform_tag`, nhưng một `platform_tag` chỉ thuộc về một `canonical_genre`.
+- Tên môtíp có thể xuất hiện ở cột `题材别名` để nhận diện đầu vào, nhưng không dùng làm giá trị enum thể loại.
 
 ---
 
-## Layer 1: Canonical Genre 枚举
+## Layer 1: Bảng enum `canonical_genre`
 
-### 男频
+### Nam tần (`男频`)
 
-| # | canonical_genre | 说明 | 包含的 platform_tag |
-|---|----------------|------|-------------------|
-| 1 | `都市` | 现代都市背景，含日常/修真/高武/赘婿/种田/脑洞 | 都市日常、都市修真、都市高武、战神赘婿、都市种田、都市脑洞 |
-| 2 | `玄幻` | 东方玄幻世界观，升级/战斗/大陆争霸 | 传统玄幻、玄幻脑洞 |
-| 3 | `仙侠` | 道家修仙体系，宗门/天劫/飞升 | 东方仙侠 |
-| 4 | `奇幻` | 西方奇幻体系，魔法/种族/史诗 | 西方奇幻 |
-| 5 | `科幻` | 科幻/末世/赛博朋克 | 科幻末世 |
-| 6 | `历史` | 历史/古代/架空历史/军事/谍战 | 历史古代、历史脑洞、抗战谍战 |
-| 7 | `悬疑` | 悬疑/推理/灵异/惊悚 | 悬疑脑洞、悬疑灵异 |
-| 8 | `游戏` | 游戏/电竞/体育竞技 | 游戏体育 |
+| # | `canonical_genre` | Giải thích (Việt) | Các `platform_tag` trực thuộc |
+|---|---|---|---|
+| 1 | `都市` | **Đô thị** — bối cảnh thành thị hiện đại, gồm đời thường/tu chân/cao võ/ở rể/điền văn/não động | `都市日常`, `都市修真`, `都市高武`, `战神赘婿`, `都市种田`, `都市脑洞` |
+| 2 | `玄幻` | **Huyền huyễn** — thế giới quan huyền huyễn phương Đông, thăng cấp/chiến đấu/tranh bá đại lục | `传统玄幻`, `玄幻脑洞` |
+| 3 | `仙侠` | **Tiên hiệp** — hệ thống tu tiên Đạo gia, tông môn/thiên kiếp/phi thăng | `东方仙侠` |
+| 4 | `奇幻` | **Kỳ huyễn** — hệ thống kỳ ảo phương Tây, ma pháp/chủng tộc/sử thi | `西方奇幻` |
+| 5 | `科幻` | **Khoa huyễn** — khoa học viễn tưởng / mạt thế / cyberpunk | `科幻末世` |
+| 6 | `历史` | **Lịch sử** — lịch sử cổ đại / triều đại giá không / quân sự / điệp chiến | `历史古代`, `历史脑洞`, `抗战谍战` |
+| 7 | `悬疑` | **Huyền nghi** — trinh thám / suy luận / linh dị / kinh dị | `悬疑脑洞`, `悬疑灵异` |
+| 8 | `游戏` | **Trò chơi** — game / thể thao điện tử (eSports) / thi đấu thể thao | `游戏体育` |
 
-### 女频
+### Nữ tần (`女频`)
 
-| # | canonical_genre | 说明 | 包含的 platform_tag |
-|---|----------------|------|-------------------|
-| 9 | `古言` | 古代言情背景，宫廷/宅斗/江湖 | 古风世情、宫斗宅斗、古言脑洞 |
-| 10 | `现言` | 现代言情，含甜宠/豪门/职场/娱乐圈 | 现言脑洞、青春甜宠、星光璀璨、职场婚恋、豪门总裁 |
-| 11 | `幻言` | 玄幻/仙侠 + 言情 | 玄幻言情 |
-| 12 | `年代` | 民国/年代/近现代历史言情 | 年代、民国言情 |
-| 13 | `种田` | 种田/经营/基建/慢生活 | 种田 |
-| 14 | `快穿` | 快穿/世界穿梭/多世界任务 | 快穿 |
+| # | `canonical_genre` | Giải thích (Việt) | Các `platform_tag` trực thuộc |
+|---|---|---|---|
+| 9 | `古言` | **Ngôn tình cổ đại (cổ ngôn)** — cung đình / trạch đấu / giang hồ | `古风世情`, `宫斗宅斗`, `古言脑洞` |
+| 10 | `现言` | **Ngôn tình hiện đại (hiện ngôn)** — ngọt sủng / hào môn / công sở / giới giải trí | `现言脑洞`, `青春甜宠`, `星光璀璨`, `职场婚恋`, `豪门总裁` |
+| 11 | `幻言` | **Huyễn ngôn** — huyền huyễn / tiên hiệp + ngôn tình | `玄幻言情` |
+| 12 | `年代` | **Niên đại** — dân quốc / niên đại / ngôn tình lịch sử cận hiện đại | `年代`, `民国言情` |
+| 13 | `种田` | **Điền văn** — làm ruộng / kinh doanh / kiến thiết / nhịp sống chậm | `种田` |
+| 14 | `快穿` | **Xuyên nhanh** — xuyên qua nhiều thế giới / làm nhiệm vụ | `快穿` |
 
-### 跨频
+### Xuyên kênh (`跨频`)
 
-| # | canonical_genre | 说明 | 包含的 platform_tag |
-|---|----------------|------|-------------------|
-| — | `科幻` | 男女频共用 | 科幻末世（女频同名） |
-| — | `悬疑` | 男女频共用 | 悬疑脑洞（女频同名）、女频悬疑 |
-| — | `游戏` | 男女频共用 | 游戏体育（女频同名） |
-| 15 | `衍生` | 同人/二次创作（低优先级） | 动漫衍生、男频衍生、女频衍生 |
+| # | `canonical_genre` | Giải thích (Việt) | Các `platform_tag` trực thuộc |
+|---|---|---|---|
+| — | `科幻` | **Khoa huyễn** — dùng chung cho cả nam tần và nữ tần | `科幻末世` (nữ tần trùng tên) |
+| — | `悬疑` | **Huyền nghi** — dùng chung cho cả nam tần và nữ tần | `悬疑脑洞` (nữ tần trùng tên), `女频悬疑` |
+| — | `游戏` | **Trò chơi** — dùng chung cho cả nam tần và nữ tần | `游戏体育` (nữ tần trùng tên) |
+| 15 | `衍生` | **Đồng nhân** — sáng tác phái sinh (độ ưu tiên thấp) | `动漫衍生`, `男频衍生`, `女频衍生` |
 
-### 保留值
+### Giá trị bảo lưu
 
-| 值 | 含义 |
-|----|------|
-| `全部` | 该条目适用于所有题材，不做题材筛选 |
-
----
-
-## Layer 2: Platform Tag → Canonical 完整映射
-
-### 男频（19 个 platform_tag）
-
-| platform_tag | canonical_genre | 频道 | 调性特征（用于路由表区分同 canonical 下的差异） |
-|-------------|----------------|------|-------------------------------------------|
-| 都市日常 | `都市` | 男 | 日常轻松，低冲突，温情/搞笑 |
-| 都市修真 | `都市` | 男 | 现代背景 + 修炼体系，隐藏修炼者 |
-| 都市高武 | `都市` | 男 | 现代背景 + 武道/异能，战斗密度高 |
-| 战神赘婿 | `都市` | 男 | 身份反差，先压后爆，打脸主线 |
-| 都市种田 | `都市` | 男 | 都市背景 + 经营/积累/慢成长 |
-| 都市脑洞 | `都市` | 男 | 都市背景 + 高概念/奇思设定 |
-| 传统玄幻 | `玄幻` | 男 | 经典大陆/升级/宗门/争霸 |
-| 玄幻脑洞 | `玄幻` | 男 | 玄幻背景 + 非常规设定/反套路 |
-| 东方仙侠 | `仙侠` | 男 | 道家修仙，宗门/天劫/飞升/因果 |
-| 西方奇幻 | `奇幻` | 男 | 魔法/种族/骑士/史诗叙事 |
-| 科幻末世 | `科幻` | 男 | 科技/末世/生存/星际 |
-| 历史古代 | `历史` | 男 | 正统历史/架空朝代/争权/种田 |
-| 历史脑洞 | `历史` | 男 | 历史背景 + 穿越/系统/高概念 |
-| 抗战谍战 | `历史` | 男 | 近代战争/谍报/军事行动 |
-| 悬疑脑洞 | `悬疑` | 男 | 悬疑 + 脑洞设定/规则类 |
-| 悬疑灵异 | `悬疑` | 男 | 灵异/鬼怪/民俗恐怖 |
-| 游戏体育 | `游戏` | 男 | 电竞/游戏世界/体育竞技 |
-| 动漫衍生 | `衍生` | 男 | 动漫 IP 二创 |
-| 男频衍生 | `衍生` | 男 | 其他 IP 二创 |
-
-### 女频（18 个 platform_tag）
-
-| platform_tag | canonical_genre | 频道 | 调性特征 |
-|-------------|----------------|------|---------|
-| 古风世情 | `古言` | 女 | 古代日常/家族/人情世故 |
-| 宫斗宅斗 | `古言` | 女 | 宫廷/宅院权谋，女性博弈 |
-| 古言脑洞 | `古言` | 女 | 古代背景 + 穿越/重生/高概念 |
-| 现言脑洞 | `现言` | 女 | 现代言情 + 脑洞设定 |
-| 青春甜宠 | `现言` | 女 | 校园/青春/纯甜/低虐 |
-| 星光璀璨 | `现言` | 女 | 娱乐圈/明星/偶像 |
-| 职场婚恋 | `现言` | 女 | 职场 + 婚恋/契约/都市 |
-| 豪门总裁 | `现言` | 女 | 豪门/财阀/阶层差 |
-| 玄幻言情 | `幻言` | 女 | 玄幻/仙侠世界 + 言情主线 |
-| 年代 | `年代` | 女 | 50s-90s 中国/近现代日常 |
-| 民国言情 | `年代` | 女 | 民国背景 + 言情 |
-| 种田 | `种田` | 女 | 农村/经营/基建/慢节奏积累 |
-| 快穿 | `快穿` | 女 | 多世界穿梭/任务/攻略 |
-| 科幻末世 | `科幻` | 女 | 科幻/末世 + 生存/言情 |
-| 悬疑脑洞 | `悬疑` | 女 | 悬疑 + 脑洞设定 |
-| 女频悬疑 | `悬疑` | 女 | 女性视角悬疑/推理 |
-| 游戏体育 | `游戏` | 女 | 电竞/游戏/体育 + 言情 |
-| 女频衍生 | `衍生` | 女 | 女频 IP 二创 |
+| Giá trị | Ý nghĩa |
+|---|---|
+| `全部` | **Tất cả** — mục này áp dụng cho mọi thể loại, không lọc theo thể loại |
 
 ---
 
-## 常见用户输入别名 → 题材映射
+## Layer 2: Ánh xạ đầy đủ `platform_tag` → `canonical_genre`
 
-> 此表用于扩展 `题材与调性推理.csv` 的 `题材别名` 列，提升路由命中率。
-> 套路名（退婚、系统、无限……）可作为别名用于识别用户意图，但最终映射到 platform_tag 而非套路本身。
+### Nam tần (19 `platform_tag`)
 
-### 纯题材类别名
+| `platform_tag` | `canonical_genre` | Kênh | Đặc trưng tông truyện (dùng để phân biệt trong bảng định tuyến) |
+|---|---|---|---|
+| `都市日常` | `都市` | Nam | Đời thường nhẹ nhàng, ít xung đột, ấm áp/hài hước |
+| `都市修真` | `都市` | Nam | Bối cảnh hiện đại + hệ thống tu luyện, tu sĩ ẩn mình |
+| `都市高武` | `都市` | Nam | Bối cảnh hiện đại + võ đạo/dị năng, mật độ chiến đấu cao |
+| `战神赘婿` | `都市` | Nam | Chênh lệch thân phận, trước bị đè sau bùng nổ, tuyến chính tát mặt |
+| `都市种田` | `都市` | Nam | Bối cảnh đô thị + kinh doanh/tích lũy/trưởng thành chậm |
+| `都市脑洞` | `都市` | Nam | Bối cảnh đô thị + high-concept/thiết lập kỳ lạ |
+| `传统玄幻` | `玄幻` | Nam | Đại lục kinh điển/thăng cấp/tông môn/tranh bá |
+| `玄幻脑洞` | `玄幻` | Nam | Bối cảnh huyền huyễn + thiết lập phi truyền thống/phá sáo lộ |
+| `东方仙侠` | `仙侠` | Nam | Tu tiên Đạo gia, tông môn/thiên kiếp/phi thăng/nhân quả |
+| `西方奇幻` | `奇幻` | Nam | Ma pháp/chủng tộc/kỵ sĩ/tự sự sử thi |
+| `科幻末世` | `科幻` | Nam | Công nghệ/mạt thế/sinh tồn/tinh tế |
+| `历史古代` | `历史` | Nam | Lịch sử chính thống/triều đại giá không/tranh quyền/điền văn |
+| `历史脑洞` | `历史` | Nam | Bối cảnh lịch sử + xuyên không/hệ thống/high-concept |
+| `抗战谍战` | `历史` | Nam | Chiến tranh cận đại/tình báo/hành động quân sự |
+| `悬疑脑洞` | `悬疑` | Nam | Huyền nghi + thiết lập não động/dòng quy tắc |
+| `悬疑灵异` | `悬疑` | Nam | Linh dị/quỷ quái/kinh dị dân gian |
+| `游戏体育` | `游戏` | Nam | eSports/thế giới game/thi đấu thể thao |
+| `动漫衍生` | `衍生` | Nam | Phái sinh từ IP anime/manga |
+| `男频衍生` | `衍生` | Nam | Phái sinh từ IP khác phía nam tần |
 
-| 用户可能输入 | 映射到 platform_tag | canonical_genre |
-|-------------|-------------------|----------------|
-| 修仙、修真、修道 | 东方仙侠 / 都市修真 | 仙侠 / 都市 |
-| 末世、丧尸、废土 | 科幻末世 | 科幻 |
-| 甜宠、纯甜、齁甜 | 青春甜宠 | 现言 |
-| 宫斗、宅斗、后宫争斗 | 宫斗宅斗 | 古言 |
-| 总裁文、霸总 | 豪门总裁 | 现言 |
-| 娱乐圈、明星 | 星光璀璨 | 现言 |
-| 基建、经营、种地 | 种田 | 种田 |
-| 民国 | 民国言情 | 年代 |
-| 电竞、网游 | 游戏体育 | 游戏 |
-| 同人、二创 | 动漫衍生 / 女频衍生 | 衍生 |
-| 克苏鲁、诡秘 | 悬疑灵异 | 悬疑 |
-| 谍战、抗日 | 抗战谍战 | 历史 |
-| 赛博朋克、星际 | 科幻末世 | 科幻 |
-| 异能 | 都市高武 | 都市 |
+### Nữ tần (18 `platform_tag`)
 
-### 含套路名的别名（用于路由识别，套路本身住在 `桥段套路.csv`）
-
-| 用户可能输入 | 映射到 platform_tag | canonical_genre | 同时触发桥段套路检索 |
-|-------------|-------------------|----------------|-------------------|
-| 退婚流、莫欺少年穷、三年之约 | 传统玄幻 | 玄幻 | 退婚、废材逆袭 |
-| 赘婿流、上门女婿 | 战神赘婿 | 都市 | 赘婿、身份反转 |
-| 系统流、面板流、系统文 | 传统玄幻 / 都市修真 | 玄幻 / 都市 | 系统激活、系统升级 |
-| 无限流、副本流 | 悬疑脑洞 | 悬疑 | 副本、规则挑战 |
-| 规则怪谈、规则动物园 | 悬疑脑洞 | 悬疑 | 规则解读、违规惩罚 |
-| 重生、重生复仇 | 都市脑洞 / 古言脑洞 | 都市 / 古言 | 重生、信息差碾压 |
-| 穿越、穿书 | 历史脑洞 / 古言脑洞 | 历史 / 古言 | 穿越适应、知识碾压 |
-
-**注意**：部分别名（如"系统流""重生""穿越"）可映射到多个 platform_tag——路由表需要用 `关键词`+`意图与同义词`+`适用题材` 联合判定，不能只靠别名单字段。
-
----
-
-## 与现有 CSV 的对齐规则
-
-### 1. `适用题材` 列（所有 9 张表）
-
-- 只允许填写 canonical_genre 枚举值（上述 15 个）或 `全部`
-- 多值用 `|` 分隔：`都市|玄幻|仙侠`
-- **迁移计划**：现有数据中的非枚举值需逐条映射到 canonical，见下方 [迁移映射表](#现有非枚举值迁移映射)
-
-### 2. `裁决规则.csv` 的 `题材` 列
-
-- 只填 canonical_genre
-- 每个 canonical_genre 至少一行裁决规则
-- 粒度：大类级别（不按 platform_tag 拆行）
-
-### 3. `题材与调性推理.csv` 的 `题材/流派` 列
-
-- 填 platform_tag（子流派级别）
-- 每个 platform_tag 一行路由规则
-- `题材别名` 列填该 platform_tag 的所有别名
-- 新增 `canonical_genre` 列：显式声明该行归属的 canonical_genre
-
-### 4. `reference_search.py --genre` 参数
-
-- 接受 canonical_genre 或 platform_tag
-- 如果输入是 platform_tag，先映射到 canonical_genre 再做筛选
-- `_genre_matches()` 用 canonical_genre 匹配 CSV 中的 `适用题材` 列
+| `platform_tag` | `canonical_genre` | Kênh | Đặc trưng tông truyện |
+|---|---|---|---|
+| `古风世情` | `古言` | Nữ | Đời sống cổ đại/gia tộc/nhân tình thế thái |
+| `宫斗宅斗` | `古言` | Nữ | Quyền mưu hậu cung/nội trạch, đấu trí giữa các nhân vật nữ |
+| `古言脑洞` | `古言` | Nữ | Bối cảnh cổ đại + xuyên không/trọng sinh/high-concept |
+| `现言脑洞` | `现言` | Nữ | Ngôn tình hiện đại + thiết lập não động |
+| `青春甜宠` | `现言` | Nữ | Học đường/thanh xuân/thuần ngọt/ít ngược |
+| `星光璀璨` | `现言` | Nữ | Giới giải trí/minh tinh/thần tượng |
+| `职场婚恋` | `现言` | Nữ | Công sở + hôn nhân/hợp đồng tình cảm/đô thị |
+| `豪门总裁` | `现言` | Nữ | Hào môn/tài phiệt/chênh lệch giai tầng |
+| `玄幻言情` | `幻言` | Nữ | Thế giới huyền huyễn/tiên hiệp + tuyến tình cảm chính |
+| `年代` | `年代` | Nữ | Đời sống thường nhật Trung Quốc thập niên 50–90 |
+| `民国言情` | `年代` | Nữ | Bối cảnh dân quốc + ngôn tình |
+| `种田` | `种田` | Nữ | Nông thôn/kinh doanh/kiến thiết/tích lũy nhịp chậm |
+| `快穿` | `快穿` | Nữ | Xuyên qua nhiều thế giới/làm nhiệm vụ/công lược |
+| `科幻末世` | `科幻` | Nữ | Khoa huyễn/mạt thế + sinh tồn/ngôn tình |
+| `悬疑脑洞` | `悬疑` | Nữ | Huyền nghi + thiết lập não động |
+| `女频悬疑` | `悬疑` | Nữ | Huyền nghi/suy luận theo góc nhìn nữ giới |
+| `游戏体育` | `游戏` | Nữ | eSports/game/thể thao + ngôn tình |
+| `女频衍生` | `衍生` | Nữ | Phái sinh IP phía nữ tần |
 
 ---
 
-## 现有非枚举值迁移映射
+## Biệt danh đầu vào thường gặp → Ánh xạ thể loại
 
-> 以下值目前存在于各 CSV 的 `适用题材` 列中，但不属于 canonical 枚举。需迁移。
+> Bảng này dùng để mở rộng cột `题材别名` trong `题材与调性推理.csv`, tăng độ chính xác khi định tuyến.
+> Tên môtíp (`退婚`, `系统`, `无限`...) có thể làm biệt danh nhận diện ý định tác giả, nhưng đích ánh xạ cuối cùng luôn là `platform_tag`, không phải bản thân môtíp.
 
-| 现有值 | → canonical_genre | 说明 |
-|--------|------------------|------|
-| 东方仙侠 | `仙侠` | platform_tag，降级为 canonical |
-| 西方奇幻 | `奇幻` | 同上 |
-| 科幻末世 | `科幻` | 同上 |
-| 都市日常 | `都市` | 同上 |
-| 都市修真 | `都市` | 同上 |
-| 都市高武 | `都市` | 同上 |
-| 历史古代 | `历史` | 同上 |
-| 谍战 | `历史` | 归入历史大类 |
-| 刑侦 | `悬疑` | 归入悬疑大类 |
-| 惊悚 | `悬疑` | 归入悬疑大类 |
-| 推理 | `悬疑` | 归入悬疑大类 |
-| 规则怪谈 | `悬疑` | 归入悬疑大类 |
-| 末世 | `科幻` | 归入科幻大类 |
-| 赛博朋克 | `科幻` | 归入科幻大类 |
-| 军事 | `历史` | 归入历史大类 |
-| 武侠 | `历史` | 番茄已无独立武侠类，归入历史 |
-| 权谋 | `古言` / `历史` | 按频道：古言权谋→古言，历史权谋→历史 |
-| 轻小说 | `衍生` | 番茄归入衍生类 |
-| 网游 | `游戏` | 归入游戏大类 |
-| 电竞 | `游戏` | 归入游戏大类 |
-| 竞技 | `游戏` | 归入游戏大类 |
-| 体育 | `游戏` | 番茄合并为"游戏体育" |
-| 系统文 | 删除 | 套路名，不是题材。条目的 `适用题材` 改为实际背景题材（`玄幻`/`都市`），套路入 `桥段套路.csv` |
-| 无限流 | 删除 | 套路名。条目改为 `悬疑`，套路入 `桥段套路.csv` |
-| 狗血 | 删除 | 调性标签，不是题材 |
-| 爽文 | 删除 | 调性标签 |
-| 深度剧情 | 删除 | 调性标签 |
-| 现实向 | 删除 | 调性标签 |
-| 群像 | 删除 | 叙事结构标签 |
-| 史诗 | 删除 | 调性标签 |
-| 动作 | 删除 | 场景标签 |
-| 心理 | 删除 | 场景标签 |
-| 战争 | 删除 | 场景标签 |
-| 灾难 | 删除 | 场景标签 |
-| 长篇 | 删除 | 形式标签 |
-| 知乎短篇 | 删除 | 形式标签 |
-| 商战 / 商业 | `都市` / `现言` | 按频道 |
-| 校园 / 青春 | `现言` | 归入现言 |
-| 娱乐圈 | `现言` | 番茄"星光璀璨" |
-| 职场 | `现言` | 番茄"职场婚恋" |
-| 冒险 / 探险 | `奇幻` / `玄幻` | 按世界观判定 |
-| 同人 | `衍生` | |
-| 互动小说 / 小程序短篇风 / 知乎短篇风 | 删除 | 形式标签，不属于题材体系 |
-| 高武 | `都市` | 番茄"都市高武" |
-| 古董文 | `悬疑` / `历史` | 按侧重判定 |
+### Biệt danh thuần thể loại
 
-### "删除"的处理
+| Đầu vào tác giả có thể nhập | Ánh xạ tới `platform_tag` | `canonical_genre` |
+|---|---|---|
+| `修仙` / `修真` / `修道` (tu tiên / tu chân / tu đạo) | `东方仙侠` / `都市修真` | `仙侠` / `都市` |
+| `末世` / `丧尸` / `废土` (mạt thế / tang thi / phế thổ) | `科幻末世` | `科幻` |
+| `甜宠` / `纯甜` / `齁甜` (ngọt sủng / thuần ngọt) | `青春甜宠` | `现言` |
+| `宫斗` / `宅斗` / `后宫争斗` (cung đấu / trạch đấu) | `宫斗宅斗` | `古言` |
+| `总裁文` / `霸总` (truyện tổng tài / bá tổng) | `豪门总裁` | `现言` |
+| `娱乐圈` / `明星` (giới giải trí / minh tinh) | `星光璀璨` | `现言` |
+| `基建` / `经营` / `种地` (kiến thiết / kinh doanh / làm ruộng) | `种田` | `种田` |
+| `民国` (dân quốc) | `民国言情` | `年代` |
+| `电竞` / `网游` (eSports / võng du) | `游戏体育` | `游戏` |
+| `同人` / `二创` (đồng nhân / sáng tác phái sinh) | `动漫衍生` / `女频衍生` | `衍生` |
+| `克苏鲁` / `诡秘` (Cthulhu / quỷ bí) | `悬疑灵异` | `悬疑` |
+| `谍战` / `抗日` (điệp chiến / kháng chiến) | `抗战谍战` | `历史` |
+| `赛博朋克` / `星际` (cyberpunk / tinh tế) | `科幻末世` | `科幻` |
+| `异能` (dị năng) | `都市高武` | `都市` |
 
-标记为"删除"的值不是说条目要删——而是该条目的 `适用题材` 需要改填实际的 canonical_genre，或改为 `全部`。
+### Biệt danh kèm môtíp (dùng cho định tuyến; bản thân môtíp nằm ở `桥段套路.csv`)
 
-例如：一条标注 `适用题材=狗血` 的桥段套路，应该改为 `适用题材=现言|古言`（如果它只适用于言情类）或 `全部`（如果它跨题材通用）。
+| Đầu vào tác giả có thể nhập | Ánh xạ tới `platform_tag` | `canonical_genre` | Kích hoạt thêm truy vấn `桥段套路.csv` |
+|---|---|---|---|
+| `退婚流` / `莫欺少年穷` / `三年之约` (từ hôn / hẹn 3 năm) | `传统玄幻` | `玄幻` | Từ hôn, phế vật nghịch tập |
+| `赘婿流` / `上门女婿` (ở rể) | `战神赘婿` | `都市` | Ở rể, đảo chiều thân phận |
+| `系统流` / `面板流` / `系统文` (dòng hệ thống) | `传统玄幻` / `都市修真` | `玄幻` / `都市` | Kích hoạt hệ thống, nâng cấp hệ thống |
+| `无限流` / `副本流` (dòng vô hạn / phó bản) | `悬疑脑洞` | `悬疑` | Phó bản, thử thách quy tắc |
+| `规则怪谈` / `规则动物园` (quy tắc quái đàm) | `悬疑脑洞` | `悬疑` | Giải mã quy tắc, trừng phạt vi phạm |
+| `重生` / `重生复仇` (trọng sinh / báo thù) | `都市脑洞` / `古言脑洞` | `都市` / `古言` | Trọng sinh, nghiền ép bằng chênh lệch thông tin |
+| `穿越` / `穿书` (xuyên không / xuyên sách) | `历史脑洞` / `古言脑洞` | `历史` / `古言` | Thích nghi xuyên không, nghiền ép bằng tri thức |
+
+**Lưu ý**: Một số biệt danh (như `系统流`, `重生`, `穿越`) có thể trỏ sang nhiều `platform_tag` — bảng định tuyến cần kết hợp `关键词` + `意图与同义词` + `适用题材` để phán đoán, không dựa đơn thuần vào một cột biệt danh.
 
 ---
 
-## Canonical 枚举汇总（速查）
+## Quy tắc căn chỉnh với hệ thống CSV hiện tại
+
+### 1. Cột `适用题材` (cả 9 bảng)
+
+- Chỉ cho phép điền giá trị trong enum `canonical_genre` (15 giá trị nêu trên) hoặc `全部`.
+- Nhiều giá trị ngăn cách bằng `|`: `都市|玄幻|仙侠`.
+- **Kế hoạch chuyển đổi**: Các giá trị ngoài enum trong dữ liệu cũ phải được ánh xạ từng dòng về chuẩn `canonical_genre`, xem bảng [Ánh xạ chuyển đổi các giá trị ngoài enum](#ánh-xạ-chuyển-đổi-các-giá-trị-ngoài-enum) bên dưới.
+
+### 2. Cột `题材` của `裁决规则.csv`
+
+- Chỉ điền `canonical_genre`.
+- Mỗi `canonical_genre` có ít nhất một dòng quy tắc phán quyết.
+- Độ hạt: cấp đại loại (không tách dòng theo `platform_tag`).
+
+### 3. Cột `题材/流派` của `题材与调性推理.csv`
+
+- Điền `platform_tag` (cấp tiểu mục dòng truyện).
+- Mỗi `platform_tag` một dòng quy tắc định tuyến.
+- Cột `题材别名` điền toàn bộ biệt danh của `platform_tag` đó.
+- Cột `canonical_genre` khai báo tường minh thể loại chuẩn mà dòng đó trực thuộc.
+
+### 4. Tham số `reference_search.py --genre`
+
+- Chấp nhận `canonical_genre` hoặc `platform_tag`.
+- Nếu đầu vào là `platform_tag`, hệ thống ánh xạ sang `canonical_genre` trước khi lọc.
+- `_genre_matches()` dùng `canonical_genre` để so khớp với cột `适用题材` trong CSV.
+
+---
+
+## Ánh xạ chuyển đổi các giá trị ngoài enum
+
+> Dưới đây là danh sách các giá trị từng xuất hiện trong cột `适用题材` của CSV nhưng không thuộc bộ enum chuẩn `canonical_genre`, cùng hướng chuyển đổi tương ứng.
+
+| Giá trị cũ | → `canonical_genre` | Giải thích |
+|---|---|---|
+| `东方仙侠` | `仙侠` | Là `platform_tag`, hạ về chuẩn `canonical_genre` |
+| `西方奇幻` | `奇幻` | Tương tự |
+| `科幻末世` | `科幻` | Tương tự |
+| `都市日常` | `都市` | Tương tự |
+| `都市修真` | `都市` | Tương tự |
+| `都市高武` | `都市` | Tương tự |
+| `历史古代` | `历史` | Tương tự |
+| `谍战` (điệp chiến) | `历史` | Gom về đại loại lịch sử |
+| `刑侦` (hình sự) | `悬疑` | Gom về đại loại huyền nghi |
+| `惊悚` (kinh dị) | `悬疑` | Gom về đại loại huyền nghi |
+| `推理` (suy luận) | `悬疑` | Gom về đại loại huyền nghi |
+| `规则怪谈` (quy tắc quái đàm) | `悬疑` | Gom về đại loại huyền nghi |
+| `末世` (mạt thế) | `科幻` | Gom về đại loại khoa huyễn |
+| `赛博朋克` (cyberpunk) | `科幻` | Gom về đại loại khoa huyễn |
+| `军事` (quân sự) | `历史` | Gom về đại loại lịch sử |
+| `武侠` (võ hiệp) | `历史` | Nền tảng Tomato không còn mục võ hiệp tách riêng, gom về lịch sử |
+| `权谋` (quyền mưu) | `古言` / `历史` | Theo kênh: quyền mưu cổ ngôn → `古言`, quyền mưu lịch sử → `历史` |
+| `轻小说` (light novel) | `衍生` | Nền tảng Tomato gom vào đồng nhân/phái sinh |
+| `网游` (võng du) | `游戏` | Gom về đại loại trò chơi |
+| `电竞` (eSports) | `游戏` | Gom về đại loại trò chơi |
+| `竞技` (thi đấu) | `游戏` | Gom về đại loại trò chơi |
+| `体育` (thể thao) | `游戏` | Nền tảng Tomato gộp thành `游戏体育` |
+| `系统文` | Xóa nhãn | Tên môtíp, không phải thể loại. Sửa `适用题材` sang bối cảnh thực tế (`玄幻`/`都市`), môtíp đưa vào `桥段套路.csv` |
+| `无限流` | Xóa nhãn | Tên môtíp. Đổi sang `悬疑`, môtíp đưa vào `桥段套路.csv` |
+| `狗血` | Xóa nhãn | Nhãn tông truyện, không phải thể loại |
+| `爽文` | Xóa nhãn | Nhãn tông truyện |
+| `深度剧情` | Xóa nhãn | Nhãn tông truyện |
+| `现实向` | Xóa nhãn | Nhãn tông truyện |
+| `群像` | Xóa nhãn | Nhãn cấu trúc tự sự |
+| `史诗` | Xóa nhãn | Nhãn tông truyện |
+| `动作` | Xóa nhãn | Nhãn loại cảnh |
+| `心理` | Xóa nhãn | Nhãn loại cảnh |
+| `战争` | Xóa nhãn | Nhãn loại cảnh |
+| `灾难` | Xóa nhãn | Nhãn loại cảnh |
+| `长篇` | Xóa nhãn | Nhãn hình thức |
+| `知乎短篇` | Xóa nhãn | Nhãn hình thức |
+| `商战` / `商业` (thương chiến) | `都市` / `现言` | Theo kênh |
+| `校园` / `青春` (học đường / thanh xuân) | `现言` | Gom vào ngôn tình hiện đại |
+| `娱乐圈` (giới giải trí) | `现言` | Tương ứng `星光璀璨` trên Tomato |
+| `职场` (công sở) | `现言` | Tương ứng `职场婚恋` trên Tomato |
+| `冒险` / `探险` (mạo hiểm / thám hiểm) | `奇幻` / `玄幻` | Phân định theo thế giới quan |
+| `同人` (đồng nhân) | `衍生` | — |
+| `互动小说` / `小程序短篇风` / `知乎短篇风` | Xóa nhãn | Nhãn hình thức, không thuộc hệ thống thể loại |
+| `高武` (cao võ) | `都市` | Tương ứng `都市高武` trên Tomato |
+| `古董文` (truyện cổ vật) | `悬疑` / `历史` | Xác định theo trọng tâm câu chuyện |
+
+### Cách xử lý khi ghi "Xóa nhãn"
+
+Đánh dấu "Xóa nhãn" không có nghĩa là xóa dòng dữ liệu — mà là sửa cột `适用题材` của dòng đó sang giá trị `canonical_genre` thực tế, hoặc đổi thành `全部`.
+
+Ví dụ: một môtíp gắn `适用题材=狗血` cần sửa thành `适用题材=现言|古言` (nếu chỉ dùng cho ngôn tình) hoặc `全部` (nếu dùng chung cho nhiều thể loại).
+
+---
+
+## Bảng tra nhanh Canonical Enum
 
 ```
-都市  玄幻  仙侠  奇幻  科幻
-历史  悬疑  游戏  古言  现言
-幻言  年代  种田  快穿  衍生
-全部（保留值）
+都市 (Đô thị)      玄幻 (Huyền huyễn)    仙侠 (Tiên hiệp)      奇幻 (Kỳ huyễn)          科幻 (Khoa huyễn)
+历史 (Lịch sử)     悬疑 (Huyền nghi)      游戏 (Trò chơi)       古言 (Ngôn tình cổ đại)  现言 (Ngôn tình hiện đại)
+幻言 (Huyễn ngôn)  年代 (Niên đại)        种田 (Điền văn)       快穿 (Xuyên nhanh)       衍生 (Đồng nhân)
+全部 (Tất cả — giá trị bảo lưu)
 ```
 
-共 15 个 canonical_genre + 1 个保留值。
+Tổng cộng 15 `canonical_genre` + 1 giá trị bảo lưu.

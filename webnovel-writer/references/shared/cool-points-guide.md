@@ -1,313 +1,313 @@
 ---
 name: cool-points-guide
-purpose: 爽点设计参考，规划大纲时和写作时按需加载
+purpose: Tài liệu tham chiếu thiết kế điểm sảng, nạp theo nhu cầu khi lập dàn ý và khi viết chương
 ---
 
 <context>
-此文件用于爽点(cool-points)设计。Claude 已知基本叙事技巧，这里只补充网文特定的爽点工程方法论。
-注意：此文件为 shared 单一事实源；禁止在各 Skill 的 references 下复制修改。若需更新，请修改本文件。
+Tệp này phục vụ thiết kế điểm sảng (cool-points). LLM đã nắm vững kỹ thuật tự sự cơ bản, ở đây chỉ bổ sung phương pháp luận thiết kế điểm sảng đặc thù của truyện mạng.
+Lưu ý: Tệp này là nguồn chuẩn duy nhất (single source of truth) dùng chung; cấm sao chép và sửa riêng trong thư mục `references` của từng Skill. Nếu cần cập nhật, hãy sửa trực tiếp tệp này.
 </context>
 
 <instructions>
 
-## 一、六种爽点执行模式
+## I. Sáu mẫu thực thi điểm sảng
 
-### 1. 装逼打脸
+### 1. Ra vẻ tát mặt (`装逼打脸`)
 ```
-对方轻视 → 主角展示实力 → 对方震惊/后悔
+Đối phương khinh thường → Nhân vật chính lộ thực lực → Đối phương chấn động / hối hận
 ```
-**适用**：都市、玄幻、职场
+**Phù hợp**: Đô thị, Huyền huyễn, Công sở
 
-### 2. 扮猪吃虎
+### 2. Giả heo ăn thịt hổ (`扮猪吃虎`)
 ```
-表面弱小 → 关键时刻爆发 → 众人惊艳
+Bề ngoài tỏ ra yếu thế → Thời khắc then chốt bùng nổ → Đám đông kinh ngạc thán phục
 ```
-**适用**：重生、隐藏身份、低调流
+**Phù hợp**: Trọng sinh, Giấu thân phận, Dòng kín tiếng
 
-### 3. 越级反杀
+### 3. Vượt cấp phản sát (`越级反杀`)
 ```
-实力差距明显 → 主角逆袭 → 敌人不可置信
+Thực lực chênh lệch rõ rệt → Nhân vật chính lội ngược dòng → Kẻ địch không dám tin
 ```
-**适用**：玄幻、武侠、竞技
+**Phù hợp**: Huyền huyễn, Võ hiệp, Thi đấu đối kháng
 
-### 4. 打脸权威
+### 4. Phản bác quyền uy (`打脸权威`)
 ```
-权威质疑 → 主角用实力证明 → 权威认可/尴尬
+Giới quyền uy nghi ngờ → Nhân vật chính dùng thực lực chứng minh → Quyền uy phải công nhận / bẽ mặt
 ```
-**适用**：职场、学院、技术流
+**Phù hợp**: Công sở, Học viện, Dòng kỹ thuật
 
-### 5. 反派翻车
+### 5. Phản diện lật xe (`反派翻车`)
 ```
-反派得意 → 计划破产 → 反派狼狈
+Phản diện đắc ý → Kế hoạch phá sản → Phản diện thê thảm ê chề
 ```
-**适用**：所有题材
+**Phù hợp**: Mọi thể loại
 
-### 6. 甜蜜超预期
+### 6. Ngọt ngào vượt kỳ vọng (`甜蜜超预期`)
 ```
-平淡日常 → 意外惊喜 → 情感升温
+Đời thường bình lặng → Bất ngờ ngọt ngào → Tình cảm thăng hoa
 ```
-**适用**：言情、甜宠
+**Phù hợp**: Ngôn tình, Ngọt sủng
 
 ---
 
-## 二、爽点三段式结构 (30/40/30参考框架)
+## II. Cấu trúc điểm sảng 3 đoạn (khung tham khảo 30/40/30)
 
-### 铺垫阶段 (Setup, 30%篇幅)
-- **建立预期**：读者应该期待什么
-- **制造反差**：当前状态 vs 即将展现的状态
-- **信息差设置**：读者知道什么？角色知道什么？
+### Giai đoạn dọn đường (Setup, ~30% dung lượng)
+- **Tạo kỳ vọng**: Độc giả nên mong chờ điều gì?
+- **Tạo tương phản**: Trạng thái hiện tại so với trạng thái sắp bộc lộ.
+- **Đặt chênh lệch thông tin**: Độc giả biết gì? Nhân vật trong cảnh biết gì?
 
-### 兑现阶段 (Delivery, 40%篇幅)
-- **触发时机**：什么事件触发爽点
-- **展现方式**：用对话/动作/结果展现
-- **情绪高峰**：爽点的最高潮瞬间
+### Giai đoạn trả thưởng (Delivery, ~40% dung lượng)
+- **Thời điểm kích hoạt**: Biến cố nào châm ngòi điểm sảng?
+- **Cách thể hiện**: Thể hiện qua đối thoại, hành động và kết quả thực tế.
+- **Đỉnh cảm xúc**: Khoảnh khắc bùng nổ cao nhất của điểm sảng.
 
-### 微反转阶段 (Twist, 30%篇幅)
-- **假结束**：读者以为爽点结束了
-- **还有一手**：其实还有更厉害的
-- **余韵**：微反转后的状态与暗示
-
----
-
-## 三、压扬比例控制
-
-### 压扬比例标准
-| 题材类型 | 压扬比例 | 说明 |
-|---------|---------|------|
-| 传统爽文 | 压3扬7 | 轻度压迫，快速释放 |
-| 硬核正剧 | 压5扬5 | 平衡叙事 |
-| 虐恋/黑深残 | 压7扬3 | 长期压抑，爆发更爽 |
-
-### 压扬节奏控制
-```
-慢铺垫（压） → 快爆发（扬） → 停顿 → 再加速
-```
-
-### 句式节奏
-- **短句**：快节奏，动作密集
-- **长句**：慢节奏，细节描写
-- **交替**：制造节奏变化
+### Giai đoạn vi đảo chiều (Twist, ~30% dung lượng)
+- **Kết thúc giả**: Độc giả tưởng điểm sảng đã xong.
+- **Vẫn còn át chủ bài**: Hóa ra còn chiêu lợi hại hơn phía sau.
+- **Dư vị**: Trạng thái và gợi mở mới sau cú vi đảo chiều.
 
 ---
 
-## 四、爽点密度建议（滚动窗口）
+## III. Kiểm soát tỷ lệ đè nén / bùng nổ (`压扬比例`)
 
-| 周期 | 要求 |
-|------|------|
-| 逐章 | 优先保证有“爽点或同等兑现”，允许过渡章低密度 |
-| 每 5 章 | 建议 ≥1 个组合爽点（2种模式叠加） |
-| 每 10-15 章 | 建议 ≥1 个里程碑爽点（改变主角地位） |
+### Tiêu chuẩn tỷ lệ đè nén / bùng nổ
+| Nhóm thể loại | Tỷ lệ đè nén / bùng nổ | Giải thích |
+|---|---|---|
+| Truyện sảng truyền thống | Đè 3 – Bùng 7 | Áp lực vừa phải, giải tỏa nhanh |
+| Chính kịch nặng ký | Đè 5 – Bùng 5 | Tự sự cân bằng |
+| Ngược luyến / Hắc ám tàn khốc | Đè 7 – Bùng 3 | Dồn nén lâu hơn để khoảnh khắc bùng nổ sảng hơn |
 
-### 爽点强度分级
-| 级别 | 说明 | 频率 |
-|------|------|------|
-| 小爽点 | 单一模式，日常打脸，规模不大 | 常见（多数章节） |
-| 组合爽点 | 2种以上模式叠加，重要转折 | 中频（阶段节点） |
-| 里程碑爽点 | 改变主角地位的阶段性胜利 | 低频（大节点） |
+### Kiểm soát nhịp đè nén / bùng nổ
+```
+Dọn đường chậm (Đè) → Bùng nổ nhanh (Bùng) → Nhịp dừng → Tăng tốc tiếp
+```
+
+### Nhịp điệu câu chữ
+- **Câu ngắn**: Nhịp nhanh, hành động dồn dập.
+- **Câu dài**: Nhịp chậm, tả chi tiết và không khí.
+- **Xen kẽ**: Tạo biến đổi nhịp độ để người đọc không mệt.
 
 ---
 
-## 五、信息差设计
+## IV. Gợi ý mật độ điểm sảng (cửa sổ trượt)
 
-### 信息差层级
-| 层级 | 说明 |
-|------|------|
-| 读者已知 | 读者通过前文已经知道的信息 |
-| 角色已知 | 场景中的角色知道的信息 |
-| 信息差核心 | 读者知道但角色不知道的关键信息 |
-| 反转信息 | 微反转时揭示的新信息 |
+| Chu kỳ | Yêu cầu |
+|---|---|
+| Từng chương | Ưu tiên bảo đảm có "điểm sảng hoặc trả thưởng tương đương"; chương chuyển tiếp được phép mật độ thấp |
+| Mỗi 5 chương | Nên có `≥ 1` điểm sảng tổ hợp (chồng 2 mẫu trở lên) |
+| Mỗi 10–15 chương | Nên có `≥ 1` điểm sảng cột mốc (thay đổi vị thế nhân vật chính) |
 
-### 信息差运用
-```
-读者知道主角是隐藏大佬 + 角色不知道 = 期待感
-角色嘲讽主角 + 读者知道主角实力 = 爽感积累
-主角展示实力 + 角色震惊 = 爽感释放
-```
+### Phân cấp cường độ điểm sảng
+| Cấp độ | Mô tả | Tần suất |
+|---|---|---|
+| Điểm sảng nhỏ | Một mẫu đơn lẻ, tát mặt thường nhật, quy mô vừa | Phổ biến (đa số các chương) |
+| Điểm sảng tổ hợp | Kết hợp từ 2 mẫu trở lên, bước ngoặt quan trọng | Tần suất trung bình (các nút giai đoạn) |
+| Điểm sảng cột mốc | Thắng lợi giai đoạn làm thay đổi địa vị nhân vật chính | Tần suất thấp (nút lớn) |
 
 ---
 
-## 六、打脸四步法（核心套路）
+## V. Thiết kế chênh lệch thông tin
 
-**Step 1 铺垫**: 提前1-2章建立信息差（读者知道主角底牌，反派不知道）
+### Các tầng chênh lệch thông tin
+| Tầng | Mô tả |
+|---|---|
+| Độc giả đã biết | Thông tin độc giả nắm được từ các chương trước |
+| Nhân vật đã biết | Thông tin mà các nhân vật đang có mặt trong cảnh biết |
+| Lõi chênh lệch thông tin | Thông tin then chốt độc giả biết nhưng nhân vật chưa biết |
+| Thông tin đảo chiều | Thông tin mới lộ ra ở nhịp vi đảo chiều |
 
-**Step 2 挑衅**: 通过1-3次挑衅建立对照组（反派被追捧 vs 主角被贬低）
-
-**Step 3 拉扯**: 2-3轮交锋，主角示弱 → 反派得意 → 期待拉满
-
-**Step 4 爆发**: 物理碾压 + 精神打击 + 围观群众反应 + 实质收获
-
----
-
-## 七、微反转类型
-
-### 还有更强
-展示了一手，其实还有更厉害的
+### Cách vận dụng chênh lệch thông tin
 ```
-"你以为这就是我的全力？"
-```
-
-### 意外收获
-本来只想完成目标，结果还有意外好处
-```
-打败对手 → 获得宝物 → 宝物比预期更珍贵
-```
-
-### 对方更惨
-对方以为只是小失败，其实是大翻车
-```
-输了比赛 → 赌注曝光 → 身败名裂
-```
-
-### 情感升温
-本以为只是甜，其实更甜
-```
-以为只是普通礼物 → 发现是精心准备 → 感动落泪
-```
-
-### 真相揭示
-表面是A，其实是B，而且B更厉害
-```
-以为是普通玉佩 → 其实是上古神器 → 还认主了
+Độc giả biết nhân vật chính là đại lão ẩn mình + Nhân vật phụ không biết = Cảm giác mong chờ
+Nhân vật phụ chế giễu nhân vật chính + Độc giả biết rõ thực lực thật = Tích tụ cơn sảng
+Nhân vật chính lộ thực lực + Đám nhân vật phụ sững sờ = Giải tỏa cơn sảng
 ```
 
 ---
 
-## 八、爽点升级路径
+## VI. Bốn bước tát mặt (môtíp cốt lõi)
 
-### 维度1: 规模升级
+**Step 1 — Dọn đường**: Tạo chênh lệch thông tin trước 1–2 chương (độc giả biết át chủ bài của nhân vật chính, phản diện không biết).
+
+**Step 2 — Khiêu khích**: Tạo thế đối chiếu qua 1–3 lần khiêu khích (phản diện được tâng bốc vs nhân vật chính bị xem thường).
+
+**Step 3 — Giằng co**: Giao phong 2–3 hiệp, nhân vật chính tỏ ra yếu thế → phản diện càng đắc ý → kỳ vọng được kéo căng hết cỡ.
+
+**Step 4 — Bùng nổ**: Nghiền ép trực diện + đòn đánh tâm lý + phản ứng của đám đông chứng kiến + thu hoạch thực chất.
+
+---
+
+## VII. Các kiểu vi đảo chiều (lật kèo nhỏ)
+
+### Còn mạnh hơn nữa
+Vừa tung ra một chiêu, hóa ra vẫn còn bài tẩy lợi hại hơn:
 ```
-打脸小流氓 → 打脸世家少爷 → 打脸宗门长老 → 覆灭一个帝国
+"Ngươi tưởng đó đã là toàn bộ thực lực của ta sao?"
 ```
 
-### 维度2: 方式升级
+### Thu hoạch ngoài dự kiến
+Ban đầu chỉ định hoàn thành mục tiêu, kết quả còn hốt thêm lợi ích bất ngờ:
 ```
-暴力碾压 → 智谋碾压 → 规则掌控 → 因果抹杀
+Đánh bại đối thủ → Thu được bảo vật → Bảo vật quý giá hơn hẳn dự đoán
 ```
 
-### 维度3: 受众升级
+### Đối phương thảm hơn dự tính
+Đối phương tưởng chỉ thua nhẹ một ván, thực chất là sụp đổ hoàn toàn:
 ```
-让邻居震惊 → 让全城震惊 → 让全国震惊 → 让诸天神魔战栗
+Thua cuộc tỷ thí → Khoản cược bị phanh phui → Thân bại danh liệt
+```
+
+### Tình cảm thăng hoa thêm nấc nữa
+Tưởng chỉ là ngọt bình thường, hóa ra còn sâu sắc hơn nữa:
+```
+Tưởng chỉ là món quà bình thường → Phát hiện đối phương chuẩn bị kỳ công → Xúc động rơi nước mắt
+```
+
+### Lật mở chân tướng
+Bề ngoài là A, thực chất là B, và B còn lợi hại hơn gấp bội:
+```
+Tưởng chỉ là miếng ngọc bội tầm thường → Hóa ra là thượng cổ thần khí → Lại còn nhận chủ ngay tại chỗ
 ```
 
 ---
 
-## 九、题材适配
+## VIII. Lộ trình nâng cấp điểm sảng
 
-### 都市爽文
-- 注重装逼打脸
-- 用财力/人脉/身份反转
-- 社会地位碾压
+### Chiều 1: Nâng cấp quy mô
+```
+Tát mặt tên du côn → Tát mặt thiếu gia thế gia → Tát mặt trưởng lão tông môn → Đè bẹp cả một đế quốc
+```
 
-### 玄幻升级
-- 注重战力反转
-- 用实力碾压/等级差距打破
-- 越级战斗
+### Chiều 2: Nâng cấp phương thức
+```
+Nghiền ép bằng vũ lực → Nghiền ép bằng trí mưu → Chưởng khống quy tắc → Xóa sổ nhân quả
+```
 
-### 悬疑本格
-- 注重真相反转
-- 用证据/推理打脸
-- 智商碾压
-
-### 甜宠言情
-- 注重情感惊喜
-- 用意外浪漫/深情告白
-- 甜度超标
+### Chiều 3: Nâng cấp đối tượng chứng kiến
+```
+Khiến hàng xóm sững sờ → Khiến cả thành chấn động → Khiến cả nước bàng hoàng → Khiến chư thiên thần ma run rẩy
+```
 
 ---
 
-## 十、AI执行指令
+## IX. Tương thích thể loại
 
-创作时必须遵守：
+### Truyện sảng đô thị
+- Trọng tâm vào ra vẻ tát mặt
+- Lật kèo bằng tài lực / quan hệ / thân phận
+- Nghiền ép bằng địa vị xã hội
 
-1. **设计反转时**: 明确**信息差核心**（谁知道什么，谁不知道什么）
-2. **审核爽感时**: 爽感不足检查**铺垫篇幅（30%）**是否太少导致势能不足
-3. **节奏检查时**: 用 30/40/30 做诊断参考，不作为硬性配比
+### Huyền huyễn thăng cấp
+- Trọng tâm vào đảo chiều chiến lực
+- Nghiền ép thực lực / phá vỡ chênh lệch cấp bậc
+- Chiến đấu vượt cấp
+
+### Huyền nghi suy luận chính thống
+- Trọng tâm vào đảo chiều sự thật
+- Dùng bằng chứng và suy luận để tát mặt
+- Nghiền ép bằng trí tuệ
+
+### Ngôn tình ngọt sủng
+- Trọng tâm vào bất ngờ cảm xúc
+- Dùng sự lãng mạn bất ngờ và lời tỏ tình chân thành
+- Độ ngọt vượt kỳ vọng
 
 ---
 
-## 十一、伏笔三层级
+## X. Chỉ dẫn thực thi cho AI
 
-| 层级 | 回收周期 | 示例 |
-|------|----------|------|
-| 核心 | 50-300章 | 主角身世/终极敌人/金手指来历 |
-| 支线 | 30-100章 | 配角动机/神秘物品/师门秘密 |
-| 装饰 | 10-30章 | 场景细节/小习惯/路人提及 |
+Khi sáng tác bắt buộc tuân thủ:
+
+1. **Khi thiết kế đảo chiều**: Xác định rõ **lõi chênh lệch thông tin** (ai biết gì, ai không biết gì).
+2. **Khi kiểm tra độ sảng**: Nếu cảm giác sảng chưa tới, kiểm tra xem **dung lượng dọn đường (~30%)** có quá ít khiến thế năng chưa đủ hay không.
+3. **Khi kiểm tra nhịp truyện**: Dùng tỷ lệ 30/40/30 để chẩn đoán tham khảo, không áp đặt thành tỷ lệ chia chữ máy móc.
+
+---
+
+## XI. Ba tầng phục bút
+
+| Tầng | Chu kỳ thu hồi | Ví dụ |
+|---|---|---|
+| Cốt lõi (`核心`) | 50–300 chương | Thân thế nhân vật chính / kẻ địch tối hậu / lai lịch bàn tay vàng |
+| Tuyến phụ (`支线`) | 30–100 chương | Động cơ nhân vật phụ / vật phẩm bí ẩn / bí mật sư môn |
+| Trang trí (`装饰`) | 10–30 chương | Chi tiết bối cảnh / thói quen nhỏ / lời người qua đường nhắc thoáng qua |
 
 </instructions>
 
 <examples>
 
 <example>
-<input>设计一个打脸爽点：主角在宗门大比被嘲笑</input>
+<input>Thiết kế một điểm sảng tát mặt: nhân vật chính bị chế giễu tại đại hội tông môn</input>
 <output>
-**铺垫**(第45章): 主角已筑基但隐藏修为，王少以为主角只有练气七层
-**挑衅**: 王少当众嘲讽"废物也来参加？"，长老们追捧王少
-**拉扯**: 第1轮主角用三成力被轻视，第2轮继续示弱，王少大笑"不过如此"
-**爆发**: 主角爆发筑基威压，一拳击飞王少，全场震惊"十八岁筑基天才！"
-**收获**: 晋升内门 + 5000灵石 + 女主好感度+20
+**Dọn đường** (chương 45): Nhân vật chính đã Trúc Cơ nhưng giấu tu vi; Vương thiếu tưởng hắn mới ở Luyện Khí tầng bảy.
+**Khiêu khích**: Vương thiếu công khai mỉa mai "Phế vật cũng dám lên đài sao?", các trưởng lão thì vây quanh tâng bốc Vương thiếu.
+**Giằng co**: Hiệp 1 nhân vật chính chỉ dùng ba phần sức khiến đối phương càng khinh địch; hiệp 2 tiếp tục nhún nhường, Vương thiếu cười lớn "Chỉ có thế thôi à?".
+**Bùng nổ**: Nhân vật chính thả trọn uy áp Trúc Cơ, một quyền đánh bay Vương thiếu, cả trường đấu sững sờ: "Thiên tài Trúc Cơ mười tám tuổi!"
+**Thu hoạch**: Thăng lên nội môn + 5.000 linh thạch + độ hảo cảm của nữ chính +20.
 
-**压扬比例**: 压3扬7（铺垫2章+挑衅拉扯30% / 爆发+收获70%）
+**Tỷ lệ đè nén / bùng nổ**: Đè 3 – Bùng 7 (dọn đường 2 chương + khiêu khích/giằng co 30% / bùng nổ + thu hoạch 70%).
 </output>
 </example>
 
 <example>
-<input>设计越级反杀爽点：主角突破境界</input>
+<input>Thiết kế điểm sảng vượt cấp phản sát: nhân vật chính đột phá cảnh giới</input>
 <output>
-**困境**: 被追杀至悬崖，走投无路
-**机缘**: 发现隐藏洞府，获得天材地宝
-**突破**: 服用后突破至筑基期
-**展示**: 回头一掌拍飞追兵，"你们...还追吗？"
+**Khốn cảnh**: Bị truy sát tới vách núi, đường cùng không lối thoát.
+**Cơ duyên**: Phát hiện động phủ ẩn giấu, thu được thiên tài địa bảo.
+**Đột phá**: Nuốt bảo dược xong đột phá lên Trúc Cơ kỳ.
+**Phô diễn**: Ngoái lại tung một chưởng hất văng đám truy binh: "Các ngươi... còn muốn đuổi nữa không?"
 
-**30/40/30分配**:
-- 30%: 被追杀过程，生死危机（压）
-- 40%: 发现洞府、突破过程（扬）
-- 30%: 反杀追兵、展示威风（爆）
+**Phân bổ 30/40/30**:
+- 30%: Quá trình bị truy sát, hiểm cảnh sinh tử (Đè)
+- 40%: Phát hiện động phủ và đột phá cảnh giới (Bùng)
+- 30%: Phản sát truy binh và khẳng định uy thế (Nổ)
 </output>
 </example>
 
 <example>
-<input>节奏脉冲示例</input>
+<input>Ví dụ xung nhịp điệu</input>
 <output>
-【慢铺垫】
-"你？"王浩嗤笑一声，上下打量着萧炎，眼中满是不屑，"就凭你一个废物，也配站在这里？"
+【Dọn đường chậm】
+"Ngươi á?" Vương Hạo cười khẩy, liếc Tiêu Viêm từ đầu đến chân với ánh mắt đầy khinh miệt. "Chỉ bằng một tên phế vật như ngươi mà cũng xứng đứng ở đây sao?"
 
-【快爆发】
-萧炎动了。
-一步。
-王浩的笑容僵住。
-两步。
-他的瞳孔骤缩。
-三步。
-"砰！"
+【Bùng nổ nhanh】
+Tiêu Viêm động thủ.
+Một bước.
+Nụ cười trên mặt Vương Hạo cứng đờ.
+Hai bước.
+Đồng tử gã co rút mạnh.
+Ba bước.
+"Bùm!"
 
-【停顿】
-全场寂静。
-没有人说话。
-甚至没有人敢呼吸。
+【Nhịp dừng】
+Cả quảng trường chết lặng.
+Không một ai lên tiếng.
+Thậm chí không ai dám thở mạnh.
 
-【再加速】
-"还有谁？"萧炎淡淡开口，目光扫过全场。
+【Tăng tốc tiếp】
+"Còn ai nữa không?" Tiêu Viêm nhàn nhạt lên tiếng, ánh mắt quét qua toàn trường.
 </output>
 </example>
 
 <example type="edge_case">
-<input>连续3章都是打脸，如何调整？</input>
+<input>3 chương liên tiếp đều là cảnh tát mặt, điều chỉnh thế nào?</input>
 <output>
-❌ 继续打脸 → 审美疲劳
-✅ 第4章改为越级反杀或打脸权威
-✅ 或穿插 Fire Strand（感情线）调节节奏
+❌ Tiếp tục tát mặt giống hệt → Độc giả bị chai cảm xúc
+✅ Chương 4 đổi sang vượt cấp phản sát hoặc phản bác quyền uy
+✅ Hoặc xen kẽ Fire Strand (tuyến tình cảm) để điều tiết nhịp truyện
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 无铺垫的突然反转 → ✅ 提前1-2章埋信息差
-❌ 一招秒杀且无情绪势能 → ✅ 补一到两轮有效拉扯或代价
-❌ 降智反派 → ✅ 基于已知信息的合理轻视
-❌ 打完无收获 → ✅ 建议补战利品/认可/资格中的至少一项
-❌ 缺少围观群众 → ✅ 可用侧面反应替代（不强制群像围观）
-❌ 铺垫篇幅明显不足 → ✅ 适当补压迫或信息差，提升爽点势能
-❌ 压扬比例失衡 → ✅ 根据题材调整比例
-❌ 未标注信息差 → ✅ 明确读者和角色的认知差异
+❌ Đảo chiều đột ngột không dọn đường → ✅ Cắm chênh lệch thông tin trước 1–2 chương
+❌ Một chiêu giết gọn không có thế năng cảm xúc → ✅ Bổ sung 1–2 hiệp giằng co hiệu quả hoặc cái giá phải trả
+❌ Biến phản diện thành kẻ mất não → ✅ Xây dựng sự khinh địch hợp lý dựa trên thông tin gã đang biết
+❌ Đánh xong không thu được gì → ✅ Bổ sung ít nhất một phần thưởng: chiến lợi phẩm, sự công nhận hoặc tư cách mới
+❌ Thiếu phản ứng xung quanh → ✅ Có thể dùng phản ứng gián tiếp (không bắt buộc lúc nào cũng phải có đám đông vây xem)
+❌ Phần dọn đường quá mỏng → ✅ Tăng thêm áp lực hoặc chênh lệch thông tin để tích lực cho điểm sảng
+❌ Lệch tỷ lệ đè nén / bùng nổ → ✅ Điều chỉnh lại tỷ lệ theo đúng đặc trưng thể loại
+❌ Không làm rõ chênh lệch thông tin → ✅ Chỉ rõ sự khác biệt nhận thức giữa độc giả và các nhân vật
 </errors>
