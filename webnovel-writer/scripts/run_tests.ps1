@@ -1,4 +1,4 @@
-param(
+﻿param(
     [ValidateSet("smoke", "full")]
     [string]$Mode = "smoke",
     [string]$ProjectRoot = ""
@@ -47,8 +47,8 @@ except Exception as exc:
 '@ | python - 2>$null
 if ($LASTEXITCODE -ne 0) {
     Write-Host ""
-    Write-Host "❌ Python 临时目录预检失败（常见原因：WindowsApps 的 python.exe shim / 权限异常）"
-    Write-Host "建议：改用标准 Python（python.org 安装版）或用 uv/uvx 提供的 Python 运行测试。"
+    Write-Host "❌ Kiểm tra trước thư mục tạm Python thất bại (nguyên nhân thường gặp: python.exe shim của WindowsApps hoặc lỗi quyền truy cập)"
+    Write-Host "Gợi ý: Hãy chuyển sang dùng Python chuẩn (bản cài từ python.org) hoặc Python do uv/uvx cung cấp để chạy kiểm thử."
     exit 1
 }
 

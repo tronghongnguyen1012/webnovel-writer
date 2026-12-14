@@ -209,7 +209,7 @@ Không điền Embedding Key vẫn dùng được — hệ thống sẽ tự đ�
 /webnovel-plan 1      # Lập dàn ý quyển 1
 /webnovel-write 1     # Viết chương 1
 /webnovel-review 1-5  # Thẩm định chương 1–5
-/webnovel-query 伏笔  # Tra cứu phục bút / trạng thái dự án
+/webnovel-query "phục bút"  # Tra cứu phục bút / trạng thái dự án
 ```
 
 ### 6. Mở bảng điều khiển trực quan
