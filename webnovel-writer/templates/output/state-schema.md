@@ -1,8 +1,8 @@
-# state.json 结构说明
+# Mô tả cấu trúc `state.json`
 
-> 该文件为运行态精简状态，避免体量膨胀。实体等大数据存于 index.db。
+> Tệp này lưu trạng thái tinh gọn khi vận hành để tránh phình dung lượng. Dữ liệu lớn như thực thể được lưu trong `index.db`.
 >
-> 以下示例与 `update_state.py` 当前校验字段保持一致。
+> Ví dụ dưới đây đồng bộ với các trường kiểm định hiện tại của `update_state.py`.
 
 ```json
 {
