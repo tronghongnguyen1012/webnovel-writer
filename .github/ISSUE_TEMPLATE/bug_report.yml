@@ -1,120 +1,120 @@
-name: Bug 反馈
-description: 反馈命令、Agent、数据链或 Dashboard 中可复现的问题。
-title: "【Bug】"
+name: Báo cáo lỗi (Bug)
+description: Báo cáo lỗi có thể tái hiện trong lệnh, Agent, chuỗi dữ liệu hoặc Dashboard.
+title: "[Bug] "
 labels: ["bug"]
 body:
   - type: dropdown
     id: product_line
     attributes:
-      label: 产品线
+      label: Dòng sản phẩm
       options:
-        - v6（Claude Code / master）
-        - v8（DSH Scriptor / v8）
+        - v6 (Claude Code / master)
+        - v8 (DSH Scriptor / v8)
     validations:
       required: true
   - type: markdown
     attributes:
       value: |
-        感谢帮助改进 Webnovel Writer。请尽量提供可复现信息；如果涉及小说正文、API Key 或个人数据，请先脱敏。
+        Cảm ơn bạn đã góp phần cải thiện Webnovel Writer. Hãy cung cấp đủ thông tin để tái hiện lỗi; nếu có nội dung truyện, API Key hoặc dữ liệu cá nhân, vui lòng ẩn thông tin nhạy cảm trước khi gửi.
   - type: textarea
     id: summary
     attributes:
-      label: 问题概述
-      description: 简短说明发生了什么。
-      placeholder: "例如：执行 /webnovel-write 12 后 review-pipeline 通过，但没有生成 CHAPTER_COMMIT。"
+      label: Tóm tắt vấn đề
+      description: Mô tả ngắn gọn sự cố đã xảy ra.
+      placeholder: "Ví dụ: Sau khi chạy /webnovel-write 12, review-pipeline báo đạt nhưng không tạo CHAPTER_COMMIT."
     validations:
       required: true
   - type: dropdown
     id: area
     attributes:
-      label: 影响范围
-      description: 请选择问题涉及的模块。
+      label: Phạm vi ảnh hưởng
+      description: Chọn các phân hệ liên quan đến sự cố.
       multiple: true
       options:
-        - Claude Code Skill 命令
+        - Lệnh Skill trên Claude Code
         - Python CLI
         - Story System / CHAPTER_COMMIT
-        - RAG / reference search
+        - RAG / tìm kiếm tri thức (reference search)
         - Dashboard
-        - Agent 提示词 / 工作流
-        - 模板 / 题材画像
-        - 文档
-        - 其他
+        - Prompt Agent / Quy trình làm việc
+        - Mẫu (Template) / Hồ sơ thể loại
+        - Tài liệu
+        - Khác
     validations:
       required: true
   - type: input
     id: command
     attributes:
-      label: 触发命令或入口
-      description: 是哪个命令触发了问题？
-      placeholder: "/webnovel-write 12 或 python -X utf8 ... webnovel.py preflight"
+      label: Lệnh hoặc điểm kích hoạt
+      description: Lệnh nào đã dẫn đến lỗi này?
+      placeholder: "/webnovel-write 12 hoặc python -X utf8 ... webnovel.py preflight"
   - type: textarea
     id: reproduce
     attributes:
-      label: 复现步骤
-      description: 请写出最小、稳定的复现步骤。
+      label: Các bước tái hiện
+      description: Viết các bước tối giản và ổn định để tái hiện lại lỗi.
       placeholder: |
-        1. 使用 ... 安装插件
-        2. 在 ... 项目中执行 ...
-        3. 看到 ...
+        1. Cài đặt plugin bằng ...
+        2. Chạy ... trong dự án ...
+        3. Quan sát thấy ...
     validations:
       required: true
   - type: textarea
     id: expected
     attributes:
-      label: 预期行为
-      description: 正常情况下应该发生什么？
+      label: Hành vi mong đợi
+      description: Trong điều kiện bình thường, hệ thống cần hoạt động như thế nào?
     validations:
       required: true
   - type: textarea
     id: actual
     attributes:
-      label: 实际行为
-      description: 实际发生了什么？如有报错或日志，请贴出关键片段。
+      label: Hành vi thực tế
+      description: Thực tế hệ thống đã làm gì? Nếu có thông báo lỗi hoặc log, hãy dán đoạn quan trọng vào đây.
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: 运行环境
-      description: 请补充版本和平台信息。
+      label: Môi trường chạy
+      description: Bổ sung thông tin phiên bản và hệ điều hành.
       value: |
-        - 操作系统：
-        - Python 版本：
-        - Claude Code 版本：
-        - 插件版本：
-        - 安装范围：user / project
+        - Hệ điều hành:
+        - Phiên bản Python:
+        - Phiên bản Claude Code:
+        - Phiên bản plugin:
+        - Phạm vi cài đặt: user / project
     validations:
       required: true
   - type: input
     id: model
     attributes:
-      label: 使用模型
-      description: 请填写触发问题时使用的模型名称；不确定时请写“未知”。
-      placeholder: "例如：deepseek-v4-pro / gpt-5.5 / claude-opus-4-8 / claude-sonnet-4-6 / gemini-3.1-pro-preview / gemini-3.5-flash"
+      label: Model sử dụng
+      description: Điền tên model đang dùng khi gặp lỗi; nếu không rõ, ghi "Không rõ".
+      placeholder: "Ví dụ: deepseek-v4-pro / gpt-5.5 / claude-opus-4-8 / claude-sonnet-4-6 / gemini-3.1-pro-preview / gemini-3.5-flash"
     validations:
       required: true
   - type: textarea
     id: diagnostics
     attributes:
-      label: 诊断信息
-      description: 请贴出相关 preflight/status 输出。请先脱敏 API Key、私密正文和个人信息。
+      label: Thông tin chẩn đoán
+      description: Dán kết quả đầu ra của preflight/status liên quan. Nhớ xóa API Key, nội dung truyện riêng tư và thông tin cá nhân trước khi gửi.
       placeholder: |
         python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" preflight --format json
   - type: textarea
     id: files
     attributes:
-      label: 相关文件或状态
-      description: 请列出相关文件、commit artifact、截图或 Dashboard 页面。除非必要，不要粘贴私密章节全文。
+      label: Tệp hoặc trạng thái liên quan
+      description: Liệt kê các tệp liên quan, commit artifact, ảnh chụp màn hình hoặc trang Dashboard. Không dán toàn văn chương truyện riêng tư trừ khi thật sự cần thiết.
       placeholder: ".story-system/commits/chapter_012.commit.json, .webnovel/state.json, Dashboard > System"
   - type: checkboxes
     id: checklist
     attributes:
-      label: 提交前检查
+      label: Kiểm tra trước khi gửi
       options:
-        - label: 我已经搜索过现有 Issue，确认不是重复反馈。
+        - label: Tôi đã tìm trong các Issue hiện có và xác nhận đây không phải báo cáo trùng lặp.
           required: true
-        - label: 我已经移除或脱敏 API Key、私密小说内容和个人信息。
+        - label: Tôi đã xóa hoặc ẩn API Key, nội dung truyện riêng tư và thông tin cá nhân.
           required: true
-        - label: 我提供了足够用于复现或诊断的信息。
+        - label: Tôi đã cung cấp đủ thông tin để tái hiện hoặc chẩn đoán lỗi.
           required: true

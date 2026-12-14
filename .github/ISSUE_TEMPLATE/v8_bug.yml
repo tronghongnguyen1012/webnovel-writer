@@ -1,47 +1,47 @@
-name: v8 DSH 工作台 Bug
-description: DSH Scriptor 的安装、书仓、写作流程或界面问题。
+name: Báo lỗi bàn làm việc v8 DSH
+description: Vấn đề liên quan đến cài đặt, kho truyện, quy trình viết hoặc giao diện của DSH Scriptor.
 title: '[v8 Bug] '
 labels: [bug, 'version:v8']
 body:
   - type: input
     id: version
     attributes:
-      label: 工作台精确版本
+      label: Phiên bản chính xác của bàn làm việc
       placeholder: 0.1.0-preview.3
     validations:
       required: true
   - type: textarea
     id: environment
     attributes:
-      label: 环境与安装方式
+      label: Môi trường và cách cài đặt
       value: |
-        OS：
-        Node：
-        DSH：
-        安装包或源码 commit：
-        可选提供方版本（如有）：
+        OS:
+        Node:
+        DSH:
+        Gói cài đặt hoặc commit mã nguồn:
+        Phiên bản nhà cung cấp tùy chọn (nếu có):
     validations:
       required: true
   - type: textarea
     id: reproduction
     attributes:
-      label: 最小复现、预期行为与实际行为
-      description: 使用合成素材；不要上传原书、完整会话或配置导出。
+      label: Tái hiện tối giản, hành vi mong đợi và hành vi thực tế
+      description: Dùng dữ liệu mẫu tổng hợp; không tải lên bản thảo gốc, phiên trò chuyện đầy đủ hoặc tệp cấu hình xuất ra.
     validations:
       required: true
   - type: input
     id: model
     attributes:
-      label: 模型服务与模型标识（无关填不适用）
+      label: Dịch vụ model và mã định danh model (ghi Không áp dụng nếu không liên quan)
   - type: textarea
     id: logs
     attributes:
-      label: 脱敏错误片段或截图
-      description: 移除 API key、启动 token、用户路径与私人正文。
+      label: Đoạn lỗi hoặc ảnh chụp màn hình đã ẩn thông tin nhạy cảm
+      description: Xóa khóa API, token khởi động, đường dẫn người dùng và nội dung chương riêng tư.
   - type: checkboxes
     id: privacy
     attributes:
-      label: 提交前检查
+      label: Kiểm tra trước khi gửi
       options:
-        - label: 已搜索重复问题，并移除秘密值与私人作品内容。
+        - label: Đã tìm vấn đề trùng lặp và gỡ bỏ khóa bí mật cùng nội dung tác phẩm riêng tư.
           required: true
