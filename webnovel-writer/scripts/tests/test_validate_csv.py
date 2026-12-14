@@ -81,7 +81,7 @@ class TestValidateCsvRuns:
         import json
 
         data = json.loads(result.stdout)
-        assert any("字段数超过表头" in error for error in data["errors"])
+        assert any("số trường vượt quá tiêu đề cột" in error for error in data["errors"])
 
     def test_detects_invalid_skill_and_level(self):
         tmp_path = _make_local_tmp_path()
@@ -104,5 +104,5 @@ class TestValidateCsvRuns:
         import json
 
         data = json.loads(result.stdout)
-        assert any("适用技能值 'bogus' 不合法" in error for error in data["errors"])
-        assert any("层级值 '推理层' 不合法" in error for error in data["errors"])
+        assert any("giá trị 适用技能 'bogus' không hợp lệ" in error for error in data["errors"])
+        assert any("giá trị 层级 '推理层' không hợp lệ" in error for error in data["errors"])

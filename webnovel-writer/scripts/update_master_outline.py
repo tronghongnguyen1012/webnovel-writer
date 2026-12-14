@@ -277,10 +277,10 @@ def sync_master_outline(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sync minimal next-volume anchors into 大纲/总纲.md")
+    parser = argparse.ArgumentParser(description="Đồng bộ điểm neo tối thiểu cho quyển tiếp theo vào 大纲/总纲.md")
     parser.add_argument("--project-root", required=True)
-    parser.add_argument("--volume", type=int, required=True, help="当前已完成规划的卷号")
-    parser.add_argument("--writeback-file", default="", help="显式结构化写回 JSON；默认 大纲/第N卷-总纲写回.json")
+    parser.add_argument("--volume", type=int, required=True, help="Số quyển hiện tại đã lập kế hoạch xong")
+    parser.add_argument("--writeback-file", default="", help="JSON ghi ngược có cấu trúc tường minh; mặc định 大纲/第N卷-总纲写回.json")
     parser.add_argument("--format", choices=["json", "text"], default="json")
     args = parser.parse_args()
 

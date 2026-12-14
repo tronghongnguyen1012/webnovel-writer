@@ -24,9 +24,9 @@ def _load_json_required(path: Path) -> Dict[str, Any]:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
-        raise ValueError(f"JSON 解析失败: {path}: {exc}") from exc
+        raise ValueError(f"Phân tích JSON thất bại: {path}: {exc}") from exc
     if not isinstance(data, dict):
-        raise ValueError(f"JSON 顶层必须是 object: {path}")
+        raise ValueError(f"Tầng cao nhất của JSON phải là object: {path}")
     return data
 
 
@@ -60,12 +60,12 @@ def add_pattern(
     payload = _load_json_required(memory_path)
     patterns = payload.setdefault("patterns", [])
     if not isinstance(patterns, list):
-        raise ValueError(f"patterns 必须是数组: {memory_path}")
+        raise ValueError(f"patterns phải là mảng: {memory_path}")
 
     pattern_type = (pattern_type or "other").strip() or "other"
     description = (description or "").strip()
     if not description:
-        raise ValueError("description 不能为空")
+        raise ValueError("description không được để trống")
 
     for item in patterns:
         if not isinstance(item, dict):
@@ -93,11 +93,11 @@ def add_pattern(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Write .webnovel/project_memory.json safely")
+    parser = argparse.ArgumentParser(description="Ghi an toàn vào .webnovel/project_memory.json")
     parser.add_argument("--project-root", required=True)
     sub = parser.add_subparsers(dest="command", required=True)
 
-    add = sub.add_parser("add-pattern", help="追加一条项目经验记忆")
+    add = sub.add_parser("add-pattern", help="Thêm một ký ức kinh nghiệm dự án")
     add.add_argument("--pattern-type", default="other")
     add.add_argument("--description", required=True)
     add.add_argument("--category", default="")

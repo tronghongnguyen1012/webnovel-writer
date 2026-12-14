@@ -221,7 +221,7 @@ def validate_integer_input(value: str, field_name: str) -> int:
     try:
         return int(value)
     except ValueError:
-        print(f"❌ 错误：{field_name} 必须是整数，收到: {value}", file=sys.stderr)
+        print(f"❌ Lỗi: {field_name} phải là số nguyên, nhận được: {value}", file=sys.stderr)
         raise ValueError(f"Invalid integer input for {field_name}: {value}")
 
 
@@ -287,7 +287,7 @@ def git_graceful_operation(
     args: list,
     cwd: Union[str, Path],
     *,
-    fallback_msg: str = "Git 不可用，跳过版本控制操作"
+    fallback_msg: str = "Git không khả dụng, bỏ qua thao tác kiểm soát phiên bản"
 ) -> tuple:
     """
     优雅执行 Git 操作（Git 不可用时静默降级）
@@ -327,10 +327,10 @@ def git_graceful_operation(
         )
         return result.returncode == 0, result.stdout, False
     except subprocess.TimeoutExpired:
-        print(f"⚠️  Git 操作超时: git {' '.join(args)}", file=sys.stderr)
+        print(f"⚠️  Thao tác Git quá thời gian chờ: git {' '.join(args)}", file=sys.stderr)
         return False, "", False
     except OSError as e:
-        print(f"⚠️  Git 操作失败: {e}", file=sys.stderr)
+        print(f"⚠️  Thao tác Git thất bại: {e}", file=sys.stderr)
         return False, "", False
 
 
@@ -418,7 +418,7 @@ def atomic_write_json(
     try:
         json_content = json.dumps(data, ensure_ascii=False, indent=indent)
     except (TypeError, ValueError) as e:
-        raise AtomicWriteError(f"JSON 序列化失败: {e}")
+        raise AtomicWriteError(f"Tuần tự hóa JSON thất bại: {e}")
 
     # 锁文件路径
     lock_path = file_path.with_suffix(file_path.suffix + '.lock')
@@ -471,7 +471,7 @@ def atomic_write_json(
                 lock.release()
 
     except Exception as e:
-        raise AtomicWriteError(f"原子写入失败: {e}")
+        raise AtomicWriteError(f"Ghi nguyên tử thất bại: {e}")
 
     finally:
         # 清理：删除临时文件（如果仍存在说明写入失败）
@@ -510,7 +510,7 @@ def read_json_safe(
         with open(file_path, 'r', encoding='utf-8') as f:
             return json.load(f)
     except (json.JSONDecodeError, OSError) as e:
-        print(f"⚠️ 读取 JSON 失败 ({file_path}): {e}", file=sys.stderr)
+        print(f"⚠️ Đọc JSON thất bại ({file_path}): {e}", file=sys.stderr)
         return default
 
 
@@ -532,16 +532,16 @@ def restore_from_backup(file_path: Union[str, Path]) -> bool:
     backup_path = file_path.with_suffix(file_path.suffix + '.bak')
 
     if not backup_path.exists():
-        print(f"⚠️ 备份文件不存在: {backup_path}", file=sys.stderr)
+        print(f"⚠️ Tệp sao lưu không tồn tại: {backup_path}", file=sys.stderr)
         return False
 
     try:
         import shutil
         shutil.copy2(backup_path, file_path)
-        print(f"✅ 已从备份恢复: {file_path}")
+        print(f"✅ Đã khôi phục từ bản sao lưu: {file_path}")
         return True
     except OSError as e:
-        print(f"❌ 恢复失败: {e}", file=sys.stderr)
+        print(f"❌ Khôi phục thất bại: {e}", file=sys.stderr)
         return False
 
 

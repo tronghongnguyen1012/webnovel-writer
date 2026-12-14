@@ -155,14 +155,14 @@ def load_chapter_outline(project_root: Path, chapter_num: int, max_chars: int | 
 
     volume_outline = _find_volume_outline_file(project_root, chapter_num)
     if volume_outline is None:
-        return f"⚠️ 大纲文件不存在：第 {chapter_num} 章"
+        return f"⚠️ Tệp dàn ý không tồn tại: Chương {chapter_num}"
 
     outline = _extract_outline_section(volume_outline.read_text(encoding="utf-8"), chapter_num)
     if outline is None:
-        return f"⚠️ 未找到第 {chapter_num} 章的大纲"
+        return f"⚠️ Không tìm thấy dàn ý cho chương {chapter_num}"
 
     if max_chars and len(outline) > max_chars:
-        return outline[:max_chars] + "\n...(已截断)"
+        return outline[:max_chars] + "\n...(đã cắt bớt)"
     return outline
 
 _PLOT_SECTION_FIELD_MAP = {
