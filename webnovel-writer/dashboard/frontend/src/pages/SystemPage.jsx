@@ -21,8 +21,8 @@ function statusTone(status) {
 
 function projectionSummary(projectionStatus) {
     const values = Object.values(projectionStatus || {})
-    if (!values.length) return '无投影'
-    if (values.every(value => value === 'done')) return '5 路 projection OK'
+    if (!values.length) return 'Không có projection'
+    if (values.every(value => value === 'done')) return '5 luồng projection OK'
     return values.join(' / ')
 }
 
@@ -74,27 +74,27 @@ export default function SystemPage() {
             {
                 type: 'MASTER_SETTING',
                 count: contractsSummary.master?.exists ? 1 : 0,
-                desc: [contractsSummary.master?.primary_genre, contractsSummary.master?.core_tone].filter(Boolean).join(' · ') || '未检测到主合同',
+                desc: [contractsSummary.master?.primary_genre, contractsSummary.master?.core_tone].filter(Boolean).join(' · ') || 'Chưa phát hiện contract chính',
             },
             {
                 type: 'VOLUME_BRIEF',
                 count: contractsSummary.counts?.volumes || 0,
-                desc: `当前卷 ${contractsSummary.current_volume || '—'} · ${contractsSummary.current_contracts?.volume ? '存在' : '缺失'}`,
+                desc: `Quyển hiện tại ${contractsSummary.current_volume || '—'} · ${contractsSummary.current_contracts?.volume ? 'Đã có' : 'Còn thiếu'}`,
             },
             {
                 type: 'CHAPTER_BRIEF',
                 count: contractsSummary.counts?.chapters || 0,
-                desc: `${formatChapterLabel(contractsSummary.chapter)} · ${contractsSummary.current_contracts?.chapter ? '存在' : '缺失'}`,
+                desc: `${formatChapterLabel(contractsSummary.chapter)} · ${contractsSummary.current_contracts?.chapter ? 'Đã có' : 'Còn thiếu'}`,
             },
             {
                 type: 'REVIEW_CONTRACT',
                 count: contractsSummary.counts?.reviews || 0,
-                desc: `${contractsSummary.current_contracts?.review ? '当前章已生成审查合同' : '当前章缺少审查合同'}`,
+                desc: `${contractsSummary.current_contracts?.review ? 'Chương hiện tại đã có review contract' : 'Chương hiện tại thiếu review contract'}`,
             },
             {
                 type: 'COMMIT',
                 count: contractsSummary.counts?.commits || 0,
-                desc: `${contractsSummary.current_contracts?.commit ? '当前章已有 commit' : '当前章无 commit'}`,
+                desc: `${contractsSummary.current_contracts?.commit ? 'Chương hiện tại đã có commit' : 'Chương hiện tại chưa có commit'}`,
             },
         ]
     }, [contractsSummary])
@@ -113,17 +113,17 @@ export default function SystemPage() {
             {
                 name: 'embed',
                 ok: envStatus.embed?.api_key_present,
-                detail: `${envStatus.embed?.model || 'unknown'} · ${envStatus.embed?.base_url || 'no base url'}`,
+                detail: `${envStatus.embed?.model || 'chưa rõ'} · ${envStatus.embed?.base_url || 'chưa có base URL'}`,
             },
             {
                 name: 'rerank',
                 ok: envStatus.rerank?.api_key_present,
-                detail: `${envStatus.rerank?.model || 'unknown'} · ${envStatus.rerank?.base_url || 'no base url'}`,
+                detail: `${envStatus.rerank?.model || 'chưa rõ'} · ${envStatus.rerank?.base_url || 'chưa có base URL'}`,
             },
             {
                 name: 'vector_db',
                 ok: envStatus.vector_db?.exists && !envStatus.vector_db?.error,
-                detail: `${envStatus.vector_db?.record_count || 0} records · ${envStatus.vector_db?.size_bytes || 0} bytes`,
+                detail: `${envStatus.vector_db?.record_count || 0} bản ghi · ${envStatus.vector_db?.size_bytes || 0} bytes`,
             },
             {
                 name: 'rag_mode',
@@ -136,24 +136,24 @@ export default function SystemPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>系统状态</h2>
+                <h2>Trạng thái hệ thống</h2>
             </header>
 
             <div className="stat-grid">
                 <StatCard
                     label="Story Runtime"
                     value={runtimeHealth?.mainline_ready ? 'Mainline' : 'Fallback'}
-                    sub={`fallback: ${(runtimeHealth?.fallback_sources || []).join(', ') || 'none'}`}
+                    sub={`fallback: ${(runtimeHealth?.fallback_sources || []).join(', ') || 'không có'}`}
                 />
                 <StatCard
                     label="Latest Commit"
                     value={latestCommit?.status || runtimeHealth?.latest_commit_status || 'missing'}
-                    sub={latestCommit ? `${formatChapterLabel(latestCommit.chapter)} · ${projectionSummary(latestCommit.projection_status)}` : '暂无 commit 数据'}
+                    sub={latestCommit ? `${formatChapterLabel(latestCommit.chapter)} · ${projectionSummary(latestCommit.projection_status)}` : 'Chưa có dữ liệu commit'}
                 />
                 <StatCard
                     label="RAG Mode"
-                    value={envStatus?.rag_mode || 'unknown'}
-                    sub={`${envStatus?.embed?.api_key_present ? 'embed ready' : 'embed missing'} · ${envStatus?.rerank?.api_key_present ? 'rerank ready' : 'rerank missing'}`}
+                    value={envStatus?.rag_mode || 'chưa rõ'}
+                    sub={`${envStatus?.embed?.api_key_present ? 'embed sẵn sàng' : 'thiếu embed'} · ${envStatus?.rerank?.api_key_present ? 'rerank sẵn sàng' : 'thiếu rerank'}`}
                 />
                 <StatCard
                     label="Vector DB"
@@ -166,24 +166,24 @@ export default function SystemPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">CONTRACT TREE</div>
-                        <div className="card-title">合同树概览</div>
+                        <div className="card-title">Tổng quan cây Contract</div>
                     </div>
                     {contractsSummary ? <Badge tone="purple">{formatChapterLabel(contractsSummary.chapter)}</Badge> : null}
                 </div>
                 <DataTable
                     columns={[
-                        { key: 'type', label: '类型' },
+                        { key: 'type', label: 'Loại' },
                         {
                             key: 'count',
-                            label: '数量',
+                            label: 'Số lượng',
                             render: row => <Badge tone={row.count > 0 ? 'green' : 'red'}>{row.count}</Badge>,
                         },
-                        { key: 'desc', label: '说明' },
+                        { key: 'desc', label: 'Mô tả' },
                     ]}
                     rows={contractRows}
                     rowKey="type"
                     pageSize={6}
-                    emptyText="暂无合同树数据"
+                    emptyText="Chưa có dữ liệu cây contract"
                     minWidth={680}
                 />
             </article>
@@ -192,20 +192,20 @@ export default function SystemPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">RECENT COMMITS</div>
-                        <div className="card-title">最近 Commit 历史</div>
+                        <div className="card-title">Lịch sử Commit gần đây</div>
                     </div>
-                    <Badge tone="amber">{commits.length} 条</Badge>
+                    <Badge tone="amber">{commits.length} mục</Badge>
                 </div>
                 <DataTable
                     columns={[
                         {
                             key: 'chapter',
-                            label: '章节',
+                            label: 'Chương',
                             render: row => formatChapterLabel(row.chapter),
                         },
                         {
                             key: 'status',
-                            label: '状态',
+                            label: 'Trạng thái',
                             render: row => <Badge tone={statusTone(row.status)}>{row.status}</Badge>,
                         },
                         {
@@ -235,14 +235,14 @@ export default function SystemPage() {
                         },
                         {
                             key: 'updated_at',
-                            label: '更新时间',
+                            label: 'Thời gian cập nhật',
                             render: row => formatDateTime(row.updated_at),
                         },
                     ]}
                     rows={commits}
                     rowKey={(row, index) => `${row.chapter || 0}-${index}`}
                     pageSize={8}
-                    emptyText="暂无 commit 记录"
+                    emptyText="Chưa có bản ghi commit"
                     minWidth={980}
                 />
             </article>
@@ -251,7 +251,7 @@ export default function SystemPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">RAG DIAGNOSIS</div>
-                        <div className="card-title">RAG 环境</div>
+                        <div className="card-title">Môi trường RAG</div>
                     </div>
                     <button
                         type="button"
@@ -264,28 +264,28 @@ export default function SystemPage() {
                                 .finally(() => setProbing(false))
                         }}
                     >
-                        {probing ? '诊断中…' : '运行诊断'}
+                        {probing ? 'Đang chẩn đoán…' : 'Chạy chẩn đoán'}
                     </button>
                 </div>
                 {probeResult?.checked_at ? (
                     <div className="diagnosis-meta">
-                        上次诊断：{formatDateTime(probeResult.checked_at)} · {probeResult.ok ? '全部通过' : '存在缺项'}
+                        Lần chẩn đoán trước: {formatDateTime(probeResult.checked_at)} · {probeResult.ok ? 'Đạt toàn bộ' : 'Còn mục thiếu'}
                     </div>
                 ) : null}
                 <DataTable
                     columns={[
-                        { key: 'name', label: '组件' },
+                        { key: 'name', label: 'Thành phần' },
                         {
                             key: 'ok',
-                            label: '状态',
-                            render: row => <Badge tone={row.ok ? 'green' : 'red'}>{row.ok ? 'OK' : '缺失'}</Badge>,
+                            label: 'Trạng thái',
+                            render: row => <Badge tone={row.ok ? 'green' : 'red'}>{row.ok ? 'OK' : 'Thiếu'}</Badge>,
                         },
-                        { key: 'detail', label: '详情' },
+                        { key: 'detail', label: 'Chi tiết' },
                     ]}
                     rows={envRows}
                     rowKey="name"
                     pageSize={6}
-                    emptyText="暂无环境信息"
+                    emptyText="Chưa có thông tin môi trường"
                     minWidth={680}
                 />
             </article>

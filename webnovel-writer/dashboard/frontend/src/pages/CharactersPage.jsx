@@ -21,6 +21,36 @@ const TYPE_COLORS = {
 
 const CATEGORY_NAMES = ['角色', '势力', '地点', '其他']
 
+const ENTITY_TYPE_LABELS = {
+    角色: 'Nhân vật',
+    势力: 'Thế lực',
+    地点: 'Địa điểm',
+    法宝: 'Pháp bảo',
+    物品: 'Vật phẩm',
+    组织: 'Tổ chức',
+    招式: 'Chiêu thức',
+    其他: 'Khác',
+}
+
+const ENTITY_TIER_LABELS = {
+    主角: 'Nhân vật chính',
+    核心: 'Cốt lõi',
+    重要: 'Quan trọng',
+    支线: 'Tuyến phụ',
+    次要: 'Thứ yếu',
+    装饰: 'Trang trí',
+}
+
+function getEntityTypeLabel(type) {
+    if (!type) return 'Chưa rõ'
+    return ENTITY_TYPE_LABELS[type] || type
+}
+
+function getEntityTierLabel(tier) {
+    if (!tier) return '—'
+    return ENTITY_TIER_LABELS[tier] || tier
+}
+
 function parsePositiveChapter(value) {
     const number = Number(value)
     return Number.isFinite(number) && number > 0 ? number : null
@@ -102,7 +132,7 @@ function buildGraphData(entities, relationships, events, currentChapter) {
         .map(row => ({
             source: row.from_entity,
             target: row.to_entity,
-            name: row.description || row.event_type || row.type || '关联',
+            name: row.description || row.event_type || row.type || 'Liên kết',
             lineStyle: {
                 color: '#8f7f5c',
                 width: 2,
@@ -119,18 +149,19 @@ function buildGraphData(entities, relationships, events, currentChapter) {
 }
 
 function buildGraphOption(data) {
+    const categoryLabels = CATEGORY_NAMES.map(getEntityTypeLabel)
     return {
         tooltip: {
             formatter: params => {
                 if (params.dataType === 'edge') {
-                    return params.data?.name || '关系'
+                    return params.data?.name || 'Quan hệ'
                 }
-                return `${params.data?.name || '实体'}<br/>${params.data?.type || '未知类型'}`
+                return `${params.data?.name || 'Thực thể'}<br/>${getEntityTypeLabel(params.data?.type)}`
             },
         },
         legend: {
             bottom: 0,
-            data: CATEGORY_NAMES,
+            data: categoryLabels,
         },
         series: [
             {
@@ -141,7 +172,7 @@ function buildGraphOption(data) {
                 animationDuration: 300,
                 animationEasingUpdate: 'cubicOut',
                 categories: CATEGORY_NAMES.map(name => ({
-                    name,
+                    name: getEntityTypeLabel(name),
                     itemStyle: { color: TYPE_COLORS[name] || '#00b8d4' },
                 })),
                 force: {
@@ -171,7 +202,7 @@ function buildGraphOption(data) {
     }
 }
 
-function TypeFilter({ types, value, onChange }) {
+function TypeFilter({ options, value, onChange }) {
     return (
         <div className="filter-group">
             <button
@@ -179,16 +210,16 @@ function TypeFilter({ types, value, onChange }) {
                 className={`filter-btn ${value === '' ? 'active' : ''}`.trim()}
                 onClick={() => onChange('')}
             >
-                全部
+                Tất cả
             </button>
-            {types.map(type => (
+            {options.map(option => (
                 <button
-                    key={type}
+                    key={option.value}
                     type="button"
-                    className={`filter-btn ${value === type ? 'active' : ''}`.trim()}
-                    onClick={() => onChange(type)}
+                    className={`filter-btn ${value === option.value ? 'active' : ''}`.trim()}
+                    onClick={() => onChange(option.value)}
                 >
-                    {type}
+                    {option.label}
                 </button>
             ))}
         </div>
@@ -199,7 +230,7 @@ function EntityListTable({ rows, selectedId, onSelect }) {
     if (!rows.length) {
         return (
             <div className="empty-state">
-                <p>暂无实体数据</p>
+                <p>Chưa có dữ liệu thực thể</p>
             </div>
         )
     }
@@ -209,11 +240,11 @@ function EntityListTable({ rows, selectedId, onSelect }) {
             <table className="data-table entity-table">
                 <thead>
                     <tr>
-                        <th>名称</th>
-                        <th>类型</th>
-                        <th>层级</th>
-                        <th>首现</th>
-                        <th>末现</th>
+                        <th>Tên</th>
+                        <th>Loại</th>
+                        <th>Cấp bậc</th>
+                        <th>Xuất hiện đầu</th>
+                        <th>Xuất hiện cuối</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -227,9 +258,9 @@ function EntityListTable({ rows, selectedId, onSelect }) {
                                 {entity.canonical_name}
                             </td>
                             <td>
-                                <Badge tone="blue">{entity.type || '未知'}</Badge>
+                                <Badge tone="blue">{getEntityTypeLabel(entity.type)}</Badge>
                             </td>
-                            <td>{entity.tier || '—'}</td>
+                            <td>{getEntityTierLabel(entity.tier)}</td>
                             <td>{formatChapterLabel(entity.first_appearance)}</td>
                             <td>{formatChapterLabel(entity.last_appearance)}</td>
                         </tr>
@@ -327,6 +358,10 @@ export default function CharactersPage() {
         return [...new Set(entities.map(entity => entity.type).filter(Boolean))].sort()
     }, [entities])
 
+    const typeOptions = useMemo(() => {
+        return types.map(type => ({ value: type, label: getEntityTypeLabel(type) }))
+    }, [types])
+
     const filteredEntities = useMemo(() => {
         return typeFilter ? entities.filter(entity => entity.type === typeFilter) : entities
     }, [entities, typeFilter])
@@ -343,11 +378,11 @@ export default function CharactersPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>角色图鉴</h2>
-                <Badge tone="green">{filteredEntities.length} / {entities.length} 个实体</Badge>
+                <h2>Từ điển nhân vật</h2>
+                <Badge tone="green">{filteredEntities.length} / {entities.length} thực thể</Badge>
             </header>
 
-            <TypeFilter types={types} value={typeFilter} onChange={setTypeFilter} />
+            <TypeFilter options={typeOptions} value={typeFilter} onChange={setTypeFilter} />
 
             <div className="tab-strip">
                 <button
@@ -355,14 +390,14 @@ export default function CharactersPage() {
                     className={`tab-btn ${tab === 'list' ? 'active' : ''}`.trim()}
                     onClick={() => setTab('list')}
                 >
-                    实体列表
+                    Danh sách thực thể
                 </button>
                 <button
                     type="button"
                     className={`tab-btn ${tab === 'graph' ? 'active' : ''}`.trim()}
                     onClick={() => setTab('graph')}
                 >
-                    关系图谱
+                    Đồ thị quan hệ
                 </button>
             </div>
 
@@ -373,9 +408,9 @@ export default function CharactersPage() {
                             <div className="card-header">
                                 <div>
                                     <div className="section-label">ENTITY INDEX</div>
-                                    <div className="card-title">实体列表</div>
+                                    <div className="card-title">Danh sách thực thể</div>
                                 </div>
-                                <Badge tone="cyan">{typeFilter || '全部类型'}</Badge>
+                                <Badge tone="cyan">{typeFilter ? getEntityTypeLabel(typeFilter) : 'Tất cả loại'}</Badge>
                             </div>
                             <EntityListTable
                                 rows={filteredEntities}
@@ -390,27 +425,27 @@ export default function CharactersPage() {
                             <div className="card-header">
                                 <div>
                                     <div className="section-label">ENTITY DETAIL</div>
-                                    <div className="card-title">{selected?.canonical_name || '未选择实体'}</div>
+                                    <div className="card-title">{selected?.canonical_name || 'Chưa chọn thực thể'}</div>
                                 </div>
-                                {selected?.tier ? <Badge tone="purple">{selected.tier}</Badge> : null}
+                                {selected?.tier ? <Badge tone="purple">{getEntityTierLabel(selected.tier)}</Badge> : null}
                             </div>
                             {selected ? (
                                 <div className="entity-detail">
-                                    <p><strong>类型：</strong>{selected.type || '未知'}</p>
-                                    <p><strong>ID：</strong><code>{selected.id}</code></p>
-                                    <p><strong>首现：</strong>{formatChapterLabel(selected.first_appearance)}</p>
-                                    <p><strong>末现：</strong>{formatChapterLabel(selected.last_appearance)}</p>
+                                    <p><strong>Loại: </strong>{getEntityTypeLabel(selected.type)}</p>
+                                    <p><strong>ID: </strong><code>{selected.id}</code></p>
+                                    <p><strong>Xuất hiện đầu: </strong>{formatChapterLabel(selected.first_appearance)}</p>
+                                    <p><strong>Xuất hiện cuối: </strong>{formatChapterLabel(selected.last_appearance)}</p>
                                     {selected.desc ? <p className="entity-desc">{selected.desc}</p> : null}
                                     {selected.current_json ? (
                                         <div className="entity-current-block">
-                                            <div className="mini-label">当前状态</div>
+                                            <div className="mini-label">CURRENT STATE</div>
                                             <pre className="code-block">{formatJSONText(selected.current_json)}</pre>
                                         </div>
                                     ) : null}
                                 </div>
                             ) : (
                                 <div className="empty-state compact">
-                                    <p>从左侧选择一个实体查看详情</p>
+                                    <p>Chọn một thực thể ở bên trái để xem chi tiết</p>
                                 </div>
                             )}
 
@@ -419,28 +454,28 @@ export default function CharactersPage() {
                             <div className="card-header compact-header">
                                 <div>
                                     <div className="section-label">STATE CHANGES</div>
-                                    <div className="card-title">状态变化历史</div>
+                                    <div className="card-title">Lịch sử biến đổi trạng thái</div>
                                 </div>
-                                <Badge tone="amber">{changes.length} 条</Badge>
+                                <Badge tone="amber">{changes.length} mục</Badge>
                             </div>
                             <DataTable
                                 columns={[
                                     {
                                         key: 'chapter',
-                                        label: '章',
+                                        label: 'Chương',
                                         render: row => formatChapterLabel(row.chapter),
                                     },
-                                    { key: 'field', label: '字段' },
+                                    { key: 'field', label: 'Trường' },
                                     {
                                         key: 'change',
-                                        label: '变化',
+                                        label: 'Biến đổi',
                                         render: row => `${row.old_value ?? '—'} → ${row.new_value ?? '—'}`,
                                     },
                                 ]}
                                 rows={changes}
                                 rowKey={(row, index) => `${row.entity_id || 'entity'}-${row.chapter || 0}-${index}`}
                                 pageSize={6}
-                                emptyText="暂无状态变化记录"
+                                emptyText="Chưa có lịch sử biến đổi trạng thái"
                                 minWidth={420}
                             />
                         </article>
@@ -451,9 +486,9 @@ export default function CharactersPage() {
                     <div className="card-header">
                         <div>
                             <div className="section-label">RELATION GRAPH</div>
-                            <div className="card-title">关系图谱</div>
+                            <div className="card-title">Đồ thị quan hệ</div>
                         </div>
-                        <Badge tone="blue">ECharts graph · 力导向 · 时间轴</Badge>
+                        <Badge tone="blue">ECharts graph · Đồ thị lực đẩy · Dòng thời gian</Badge>
                     </div>
 
                     <div className="graph-toolbar">
@@ -471,9 +506,9 @@ export default function CharactersPage() {
                                 setPlaying(true)
                             }}
                         >
-                            {playing ? '暂停' : '播放'}
+                            {playing ? 'Tạm dừng' : 'Phát'}
                         </button>
-                        <span className="range-label">第 1 章</span>
+                        <span className="range-label">Chương 1</span>
                         <input
                             className="timeline-slider"
                             type="range"
@@ -489,8 +524,8 @@ export default function CharactersPage() {
                         />
                         <span className="range-label">{formatChapterLabel(latestChapter)}</span>
                         <Badge tone="blue">{formatChapterLabel(graphChapter)}</Badge>
-                        <Badge tone="green">{graphData.nodes.length} 节点</Badge>
-                        <Badge tone="purple">{graphData.links.length} 关系</Badge>
+                        <Badge tone="green">{graphData.nodes.length} nút</Badge>
+                        <Badge tone="purple">{graphData.links.length} quan hệ</Badge>
                     </div>
 
                     {graphData.nodes.length ? (
@@ -501,7 +536,7 @@ export default function CharactersPage() {
                         />
                     ) : (
                         <div className="empty-state">
-                            <p>当前章节窗口没有可视化关系</p>
+                            <p>Không có quan hệ hiển thị trong khoảng chương hiện tại</p>
                         </div>
                     )}
                 </article>

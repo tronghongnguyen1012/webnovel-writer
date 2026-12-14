@@ -2,6 +2,28 @@ const RESOLVED_STATUS = new Set(['已回收', '已完成', '已解决', 'resolve
 const CORE_TIER = new Set(['核心', 'core', 'main'])
 const DECOR_TIER = new Set(['装饰', 'decor', 'decoration'])
 
+export const TIER_LABELS = {
+    核心: 'Cốt lõi',
+    支线: 'Tuyến phụ',
+    装饰: 'Trang trí',
+}
+
+export const URGENCY_BADGE_LABELS = {
+    critical: 'Nghiêm trọng',
+    high: 'Cao',
+    medium: 'Trung bình',
+    resolved: 'Đã thu hồi',
+    normal: 'Bình thường',
+}
+
+export function getTierLabel(tier) {
+    return TIER_LABELS[tier] || tier || '—'
+}
+
+export function getUrgencyBadgeLabel(badge) {
+    return URGENCY_BADGE_LABELS[badge] || badge || '—'
+}
+
 function toPositiveInt(value) {
     if (value === null || value === undefined || value === '' || value === false) return null
     const number = Number.parseInt(String(value), 10)
@@ -43,10 +65,10 @@ function urgencyLevel(score, remaining, resolved) {
 }
 
 function urgencyText(level) {
-    if (level === 'overdue') return '超期'
-    if (level === 'urgent') return '紧急'
-    if (level === 'resolved') return '已回收'
-    return '活跃'
+    if (level === 'overdue') return 'Quá hạn'
+    if (level === 'urgent') return 'Khẩn cấp'
+    if (level === 'resolved') return 'Đã thu hồi'
+    return 'Đang hoạt động'
 }
 
 function urgencyBadge(score, level) {
@@ -101,8 +123,9 @@ export function buildForeshadowingRecords(projectInfo) {
 
         return {
             id: `${item?.content || 'foreshadowing'}-${index}`,
-            content: String(item?.content || item?.description || '未命名伏笔'),
+            content: String(item?.content || item?.description || 'Phục bút chưa đặt tên'),
             tier,
+            tierLabel: getTierLabel(tier),
             plantedChapter,
             targetChapter,
             resolvedChapter,
