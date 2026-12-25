@@ -1,220 +1,220 @@
-# 作者友好体验层设计:工程内核 + 作者外壳
+# Thiết kế tầng trải nghiệm thân thiện với tác giả: lõi kỹ thuật + lớp vỏ tác giả
 
-- 日期：2026-06-07
-- 状态：草案 v2 · 双向交叉验证后合并
-- 目标作者画像：**已在用 Claude Code、但非程序员的中文网文作者** —— 会敲 `/webnovel-write`，但被术语黑话、出错信息、长流程劝退
-- 选定方向：方向 C「面向作者重构」，以方向 B「作者呈现层」为地基分期落地
-- 定位与分工：本 spec 是**产品分层规格**（分层 / 组件职责 / 边界 / 红线）；配套的 `docs/architecture/author-friendly-reporting-plan-2026-06-07.md`（codex plan）是**工程落地计划**（Phase / 文件 / 测试 / 施工顺序）。两份互补、配套使用，非二选一。
+- Ngày: 2026-06-07
+- Trạng thái: bản thảo v2 · đã gộp sau kiểm chứng chéo hai chiều
+- Chân dung tác giả mục tiêu: **tác giả truyện mạng đã dùng Claude Code nhưng không phải lập trình viên** — biết gõ `/webnovel-write`, nhưng bị thuật ngữ, thông báo lỗi và quy trình dài làm nản
+- Hướng đã chọn: hướng C "tái cấu trúc hướng tới tác giả", lấy hướng B "tầng trình bày cho tác giả" làm nền, triển khai theo từng kỳ
+- Định vị và phân công: spec này là **đặc tả phân tầng sản phẩm** (phân tầng / trách nhiệm thành phần / ranh giới / lằn ranh đỏ); tài liệu đi kèm `docs/architecture/author-friendly-reporting-plan-2026-06-07.md` (codex plan) là **kế hoạch triển khai kỹ thuật** (Phase / tệp / test / thứ tự thi công). Hai bản bổ sung nhau, dùng kèm nhau, không phải chọn một.
 
 ---
 
-## 1. 背景与问题
+## 1. Bối cảnh và vấn đề
 
-`webnovel-writer` 有一条严谨的工程事实链：`Story System → 闸门(write-gate) → CHAPTER_COMMIT → 投影(projection)`，外加 RAG 与长期记忆。这条链保证「写到几百章仍不写崩」的一致性，是产品的核心价值。
+`webnovel-writer` có một chuỗi dữ kiện kỹ thuật chặt chẽ: `Story System → cửa kiểm tra (write-gate) → CHAPTER_COMMIT → projection`, cộng thêm RAG và trí nhớ dài hạn. Chuỗi này bảo đảm tính nhất quán "viết tới mấy trăm chương vẫn không vỡ", là giá trị cốt lõi của sản phẩm.
 
-问题在于：**这条链把工程语言、工程过程、工程错误，原样喷给了写作者。** 作者实际接触的不是「设计精良的写作工具」，而是 `preflight`、`write-gate prewrite/precommit/postcommit`、`projection_status`、`CHAPTER_COMMIT accepted/rejected`、`mainline_ready=false` 这类面向开发者的输出。
+Vấn đề nằm ở chỗ: **chuỗi này phun nguyên xi ngôn ngữ kỹ thuật, quá trình kỹ thuật, lỗi kỹ thuật vào mặt người viết.** Thứ tác giả thật sự chạm phải không phải "công cụ viết được thiết kế tinh tế", mà là các đầu ra dành cho lập trình viên như `preflight`, `write-gate prewrite/precommit/postcommit`, `projection_status`, `CHAPTER_COMMIT accepted/rejected`, `mainline_ready=false`.
 
-用户在四类痛点上明确表达了改善意愿（四项全选）：
+Người dùng đã bày tỏ rõ mong muốn cải thiện ở bốn nhóm điểm đau (chọn cả bốn):
 
-| 痛点 | 作者的真实体验 |
+| Điểm đau | Trải nghiệm thật của tác giả |
 |------|----------------|
-| 进度像黑箱 | 写一章时 Claude 刷一屏命令和 JSON，不知道在干嘛、是否正常、还要多久 |
-| 出错看不懂没法救 | 报错讲技术原因，不告诉作者「现在该敲哪条命令 / 改哪个文件」 |
-| 审查报告不好用 | 每章报告偏技术、偏长，难快速抓住「这章行不行、要不要改、改哪」 |
-| 术语劝退 | 合同 / 提交 / 投影 / 闸门 / commit accepted 等工程词贯穿全程，作者无对应心智模型，产生距离感 |
+| Tiến độ như hộp đen | Viết một chương mà Claude tuôn cả màn hình lệnh và JSON, không biết đang làm gì, có bình thường không, còn bao lâu |
+| Báo lỗi đọc không hiểu, không cứu được | Báo lỗi nói nguyên nhân kỹ thuật, không cho tác giả biết "giờ nên gõ lệnh nào / sửa tệp nào" |
+| Báo cáo thẩm định khó dùng | Báo cáo mỗi chương nặng kỹ thuật, dài, khó nắm nhanh "chương này được chưa, có cần sửa không, sửa đâu" |
+| Thuật ngữ gây nản | Hợp đồng / commit / projection / cửa kiểm tra / commit accepted... xuyên suốt, tác giả không có mô hình tư duy tương ứng, sinh cảm giác xa cách |
 
-## 2. 核心洞察
+## 2. Nhận định cốt lõi
 
-这**不是四个独立问题，是同一个缺口的四个切面**：
+Đây **không phải bốn vấn đề riêng, mà là bốn mặt cắt của cùng một khoảng trống**:
 
-> 系统缺少一层**「作者界面层」** —— 把工程事实翻译成作者语言、把工程过程压缩成作者关心的进度、把工程错误映射成作者能执行的下一步、把审查产物渲染成作者能决策的结论。
+> Hệ thống thiếu một **"tầng giao diện tác giả"** — dịch dữ kiện kỹ thuật thành ngôn ngữ tác giả, nén quá trình kỹ thuật thành tiến độ mà tác giả quan tâm, ánh xạ lỗi kỹ thuật thành bước tiếp theo tác giả làm được, kết xuất sản phẩm thẩm định thành kết luận để tác giả ra quyết định.
 
-| 痛点 | 本质 | 该层补什么 |
+| Điểm đau | Bản chất | Tầng này bổ sung gì |
 |------|------|------------|
-| 进度像黑箱 | 过程语言没翻译 | 把多步流水线压成作者里程碑 |
-| 出错没法救 | 错误没翻译 + 没给出路 | 错误码 → 人话 + 下一步行动；可重跑续跑 |
-| 审查报告不好用 | 结果没翻译 + 不可执行 | 一句结论 + 最多 3 条「怎么改」，技术细节按需展开 |
-| 术语劝退 | 概念没翻译 | 统一术语对照 |
+| Tiến độ như hộp đen | Ngôn ngữ quá trình chưa được dịch | Nén dây chuyền nhiều bước thành các mốc của tác giả |
+| Lỗi không cứu được | Lỗi chưa dịch + không chỉ lối ra | Mã lỗi → lời dễ hiểu + hành động tiếp theo; chạy lại là chạy tiếp được |
+| Báo cáo thẩm định khó dùng | Kết quả chưa dịch + không làm theo được | Một câu kết luận + nhiều nhất 3 mục "sửa thế nào", chi tiết kỹ thuật chỉ mở khi cần |
+| Thuật ngữ gây nản | Khái niệm chưa dịch | Bảng đối chiếu thuật ngữ thống nhất |
 
-结论：方案的核心是**在工程链与作者之间补一层翻译/呈现，工程事实源一个字不动**。工程严谨不牺牲，作者那一侧完全换一张脸。
+Kết luận: cốt lõi của phương án là **thêm một tầng dịch/trình bày giữa chuỗi kỹ thuật và tác giả, nguồn dữ kiện kỹ thuật không đổi một chữ**. Không hy sinh sự chặt chẽ kỹ thuật, phía tác giả thì thay hẳn bộ mặt.
 
-## 3. 目标与非目标
+## 3. Mục tiêu và phi mục tiêu
 
-**目标**
-- 让目标作者在日常使用中，默认不直接接触工程语言、工程过程、工程错误。
-- 出错时作者总能拿到「人话 + 下一步该做什么」，且能靠重跑同一命令自动续跑。
-- 审查结论可在三秒内被作者判读并据以决策。
-- 全程术语统一、可理解。
+**Mục tiêu**
+- Để tác giả mục tiêu khi dùng hằng ngày mặc định không chạm trực tiếp ngôn ngữ, quá trình và lỗi kỹ thuật.
+- Khi có lỗi, tác giả luôn nhận được "lời dễ hiểu + bước tiếp theo nên làm", và chạy lại cùng một lệnh là tự chạy tiếp.
+- Kết luận thẩm định đọc hiểu được trong ba giây và dựa vào đó để quyết định.
+- Thuật ngữ thống nhất, dễ hiểu xuyên suốt.
 
-**非目标（YAGNI）**
-- 不改写工程内核（Story System / 闸门 / commit / 投影 / RAG）的任何逻辑或数据结构。
-- 不重命名现有 `/webnovel-*` 命令，不破坏现有用户习惯与既有文档。
-- 不为非技术作者降低一致性校验强度。
-- **不引入任何新 UI**（无折叠面板、无进度条、无按钮）。作者外壳只落到文本提示、Skill 规范、Python helper、日志文件。
-- 不做「自动修复大循环」（见 §8）。
+**Phi mục tiêu (YAGNI)**
+- Không viết lại bất kỳ logic hay cấu trúc dữ liệu nào của lõi kỹ thuật (Story System / cửa kiểm tra / commit / projection / RAG).
+- Không đổi tên các lệnh `/webnovel-*` hiện có, không phá thói quen người dùng và tài liệu sẵn có.
+- Không giảm cường độ kiểm tra nhất quán vì tác giả không rành kỹ thuật.
+- **Không đưa vào bất kỳ UI mới nào** (không bảng gập, không thanh tiến độ, không nút bấm). Lớp vỏ tác giả chỉ nằm ở lời nhắc văn bản, quy chuẩn Skill, Python helper, tệp log.
+- Không làm "vòng lặp lớn tự sửa lỗi" (xem §8).
 
-## 4. 约束与红线
+## 4. Ràng buộc và lằn ranh đỏ
 
-两条贯穿全程的原则：
+Hai nguyên tắc xuyên suốt:
 
-1. **对作者隐去 ≠ 放松校验，也 ≠ 静默。** 所有 gate 照常跑、照常拦，事实链正确性零妥协。系统自动处理过的事（如投影补跑）**必须在最终报告说明**，绝不静默；区别只在「默认不主动展示工程细节、不为过程性小事打断作者」。
-2. **C 以 B 为地基，分三期落地。** 每期独立交付价值、风险递增、可随时叫停，避免一次性大爆炸。
+1. **Giấu với tác giả ≠ nới lỏng kiểm tra, cũng ≠ im lặng.** Mọi gate vẫn chạy, vẫn chặn như thường, tính đúng đắn của chuỗi dữ kiện không nhượng bộ. Việc hệ thống đã tự xử lý (như chạy bù projection) **bắt buộc phải nói rõ trong báo cáo cuối**, tuyệt đối không im lặng; khác biệt chỉ ở "mặc định không chủ động bày chi tiết kỹ thuật, không ngắt tác giả vì chuyện nhỏ trong quá trình".
+2. **C lấy B làm nền, triển khai ba kỳ.** Mỗi kỳ giao giá trị độc lập, rủi ro tăng dần, dừng được bất cứ lúc nào, tránh vỡ trận một lần.
 
-> 关于「Claude Code 能力边界」：本设计不假设宿主有折叠 UI、进度条、后台任务或图形按钮。所有「隐去工程细节」都通过 **Skill 约束少输出 + Python helper 渲染精简报告** 实现，不是任何界面级折叠。
+> Về "ranh giới năng lực của Claude Code": thiết kế này không giả định host có UI gập, thanh tiến độ, tác vụ nền hay nút đồ họa. Mọi việc "giấu chi tiết kỹ thuật" đều thực hiện bằng **Skill ràng buộc in ít + Python helper kết xuất báo cáo rút gọn**, không phải kiểu gập ở mức giao diện.
 
-## 5. 架构：工程内核 + 作者外壳
+## 5. Kiến trúc: lõi kỹ thuật + lớp vỏ tác giả
 
-三层。作者只跟最上层打交道，工程内核退到幕后。作者外壳**不是新程序/新界面**，而是 Skill 提示规范 + Python helper + 文本输出 + 日志这四样东西的合称。
+Ba tầng. Tác giả chỉ làm việc với tầng trên cùng, lõi kỹ thuật lui về hậu trường. Lớp vỏ tác giả **không phải chương trình mới/giao diện mới**, mà là tên gọi chung của bốn thứ: quy chuẩn lời nhắc trong Skill + Python helper + đầu ra văn bản + log.
 
 ```
 ┌─────────────────────────────────────────────┐
-│  作者外壳 (Author Shell)   ← 物理载体:Skill规范+helper+文本+日志 │
-│  · 导航尾巴:"接下来你可以…"                       │
-│  · 命令任务化(仅提示语言,不改命令名)               │
-│  · 可自动处理项:不打扰作者,但最终报告必说明          │
-│  · 工程细节默认不展示:作者看里程碑+结论,需要时给路径/命令 │
+│  Vỏ tác giả (Author Shell) ← vật mang: Skill+helper+văn bản+log │
+│  · Đuôi chỉ dẫn: "Tiếp theo bạn có thể…"          │
+│  · Gọi lệnh theo việc (chỉ lời nhắc, không đổi tên lệnh) │
+│  · Mục tự xử lý được: không làm phiền, nhưng báo cáo cuối phải nêu │
+│  · Mặc định không bày chi tiết kỹ thuật: xem mốc + kết luận, cần thì đưa đường dẫn/lệnh │
 ├─────────────────────────────────────────────┤
-│  呈现/翻译层 (Author Layer)  ← 地基,零侵入          │
-│  · 进度播报规范  · 错误→行动映射表(catalog)        │
-│  · 审查作者视图  · 术语对照表                      │
+│  Tầng trình bày/dịch (Author Layer) ← nền, không xâm lấn │
+│  · Quy chuẩn báo tiến độ  · Bảng ánh xạ lỗi→hành động (catalog) │
+│  · Góc nhìn tác giả của thẩm định  · Bảng thuật ngữ │
 ├─────────────────────────────────────────────┤
-│  工程内核 (Engine)  ← 一个字不动                   │
-│  Story System · 闸门 · commit · 投影 · RAG        │
+│  Lõi kỹ thuật (Engine)  ← không đổi một chữ       │
+│  Story System · cửa kiểm tra · commit · projection · RAG │
 └─────────────────────────────────────────────┘
 ```
 
-## 6. 组件设计
+## 6. Thiết kế thành phần
 
-七个职责单一、可独立交付的组件，按期归位。每个组件都明确了在 codex plan 里的工程落点。
+Bảy thành phần đơn trách nhiệm, giao độc lập được, xếp theo kỳ. Mỗi thành phần đều nêu rõ điểm triển khai kỹ thuật trong codex plan.
 
-### 6.1 术语对照表（Glossary）· 第一期
-- **职责**：工程词 → 作者词 + 一句话作者解释的单一事实源；其余组件都引用它。
-- **消费**：无（自身是词库）。
-- **产出**：受控词汇表，例：合同→设定档案、提交/commit→入账存档、投影/projection→同步到各处、闸门/gate→自检关卡、`mainline_ready`→这本书的档案是否就绪。
-- **依赖**：无。是其他三件的底座。
-- **落地形态**：单一事实源文件（`references/author_glossary.md` 或结构化 `author_glossary.json`），SKILL prompt 与脚本输出统一引用，禁止各处自造译法。codex plan §5 已给出初始译表，并入本组件。
+### 6.1 Bảng đối chiếu thuật ngữ (Glossary) · Kỳ một
+- **Trách nhiệm**: nguồn sự thật duy nhất cho từ kỹ thuật → từ của tác giả + một câu giải thích cho tác giả; các thành phần còn lại đều dẫn về nó.
+- **Tiêu thụ**: không (bản thân là kho từ).
+- **Tạo ra**: bảng từ được kiểm soát, ví dụ: hợp đồng→hồ sơ thiết lập, nộp/commit→ghi sổ lưu hồ sơ, projection→đồng bộ tới các nơi, cửa/gate→chốt tự kiểm, `mainline_ready`→hồ sơ của truyện đã sẵn sàng chưa.
+- **Phụ thuộc**: không. Là đế của ba món còn lại.
+- **Hình thái triển khai**: tệp nguồn sự thật duy nhất (`references/author_glossary.md` hoặc `author_glossary.json` có cấu trúc), prompt SKILL và đầu ra script thống nhất dẫn về đó, cấm mỗi nơi tự chế cách dịch. §5 của codex plan đã đưa bảng dịch ban đầu, gộp vào thành phần này.
 
-### 6.2 进度播报规范（Progress Narration）· 第一期
-- **职责**：把写章流水线压成作者里程碑并定义措辞模板。
-- **消费**：写章流程当前所处步骤。
-- **产出**：作者只看见「查前情 → 写正文 → 体检 → 入账存档 → 完成」。
-- **依赖**：术语对照表。
-- **落地形态**：写入各多步命令的播报约定，规定每个里程碑何时报、报什么。**默认不主动展示工程命令与 JSON**（靠 Skill 约束少输出 + helper 渲染精简，非 UI 折叠）；**失败信息必须浮出**。对应 codex plan §8。
+### 6.2 Quy chuẩn báo tiến độ (Progress Narration) · Kỳ một
+- **Trách nhiệm**: nén dây chuyền viết chương thành các mốc của tác giả và định nghĩa mẫu câu chữ.
+- **Tiêu thụ**: bước hiện tại của quy trình viết chương.
+- **Tạo ra**: tác giả chỉ thấy "tra phần trước → viết chính văn → khám → ghi sổ lưu hồ sơ → xong".
+- **Phụ thuộc**: bảng thuật ngữ.
+- **Hình thái triển khai**: viết vào quy ước báo tiến độ của từng lệnh nhiều bước, quy định mỗi mốc báo lúc nào, báo gì. **Mặc định không chủ động bày lệnh kỹ thuật và JSON** (nhờ Skill ràng buộc in ít + helper kết xuất gọn, không phải UI gập); **thông tin thất bại bắt buộc phải nổi lên**. Tương ứng §8 của codex plan.
 
-### 6.3 错误→行动映射表（Error Catalog）· 第一期
-- **职责**：把已知错误映射为「人话描述 + 下一步行动 + 严重度」。本方案价值最高的组件（codex 评审认同应纳入）。
-- **消费**：`preflight` / `write-gate` / `doctor` 等产出的错误码或特征。
-- **产出**：例 `mainline_ready=false` → 「这本书还没建档，先运行 `/webnovel-init`」。
-- **依赖**：术语对照表。
-- **落地形态**：`error_catalog.py` + `author_error_catalog.json`；未命中条目时降级到「诚实报错 + 指向 `/webnovel-doctor`」，绝不崩溃或乱翻译。
+### 6.3 Bảng ánh xạ lỗi→hành động (Error Catalog) · Kỳ một
+- **Trách nhiệm**: ánh xạ lỗi đã biết thành "mô tả dễ hiểu + hành động tiếp theo + mức nghiêm trọng". Thành phần có giá trị cao nhất của phương án (bên codex khi rà soát đồng ý nên đưa vào).
+- **Tiêu thụ**: mã lỗi hoặc đặc trưng do `preflight` / `write-gate` / `doctor`... tạo ra.
+- **Tạo ra**: ví dụ `mainline_ready=false` → "Truyện này chưa lập hồ sơ, hãy chạy `/webnovel-init` trước".
+- **Phụ thuộc**: bảng thuật ngữ.
+- **Hình thái triển khai**: `error_catalog.py` + `author_error_catalog.json`; không trúng mục nào thì hạ cấp thành "báo lỗi trung thực + chỉ tới `/webnovel-doctor`", tuyệt đối không sập hay dịch bừa.
 
-### 6.4 审查作者视图（Review Author View）· 第一期
-- **职责**：在现有审查报告之上渲染作者视图。
-- **消费**：`review-pipeline` 产出的 review_result（含 `blocking_count` 等）。
-- **产出**：报告顶部一句结论（✅过 / ⚠️建议改 / ⛔必须改）+ 最多 3 条「怎么改」可执行项，技术细节折在下面（按需展开，不是 UI 折叠，是排版分段）。
-- **依赖**：术语对照表；现有 review 产物结构。
-- **落地形态**：`review_pipeline.py` 报告渲染环节新增作者视图段，不改 reviewer schema、不改判定逻辑。
+### 6.4 Góc nhìn tác giả của thẩm định (Review Author View) · Kỳ một
+- **Trách nhiệm**: kết xuất góc nhìn tác giả bên trên báo cáo thẩm định hiện có.
+- **Tiêu thụ**: review_result do `review-pipeline` tạo ra (gồm `blocking_count`, v.v.).
+- **Tạo ra**: đầu báo cáo có một câu kết luận (✅ đạt / ⚠️ nên sửa / ⛔ bắt buộc sửa) + nhiều nhất 3 mục "sửa thế nào" làm theo được, chi tiết kỹ thuật xếp bên dưới (mở khi cần, không phải UI gập mà là chia đoạn khi dàn trang).
+- **Phụ thuộc**: bảng thuật ngữ; cấu trúc sản phẩm thẩm định hiện có.
+- **Hình thái triển khai**: khâu kết xuất báo cáo của `review_pipeline.py` thêm đoạn góc nhìn tác giả, không đổi reviewer schema, không đổi logic phán định.
 
-### 6.5 导航尾巴（Next-Step Advisor）· 第二期
-- **职责**：回答「我现在该干嘛」。**决策：嵌进各命令收尾**，不新增独立入口命令（codex 评审认同此判断）。
-- **消费**：`project-status` 输出的 phase 与下一步。
-- **产出**：每条命令跑完追加统一格式提示，例「接下来可以**写下一章** `/webnovel-write 5`」。天然寄生在 codex plan 三段式报告的第三段「下一步建议」。
-- **依赖**：术语对照表；`project-status`。
-- **落地形态**：作为 `user_report.py` 的一部分，被各命令收尾调用，输出统一格式 + 可复制命令。
+### 6.5 Đuôi chỉ dẫn (Next-Step Advisor) · Kỳ hai
+- **Trách nhiệm**: trả lời "giờ tôi nên làm gì". **Quyết định: nhúng vào phần kết của từng lệnh**, không thêm lệnh cửa vào riêng (bên codex khi rà soát đồng ý phán đoán này).
+- **Tiêu thụ**: phase và bước tiếp theo do `project-status` xuất ra.
+- **Tạo ra**: chạy xong mỗi lệnh thì thêm lời nhắc theo định dạng thống nhất, ví dụ "Tiếp theo bạn có thể **viết chương sau** `/webnovel-write 5`". Tự nhiên nằm trong đoạn ba "đề nghị bước tiếp theo" của báo cáo ba đoạn trong codex plan.
+- **Phụ thuộc**: bảng thuật ngữ; `project-status`.
+- **Hình thái triển khai**: là một phần của `user_report.py`, được phần kết của từng lệnh gọi, xuất định dạng thống nhất + lệnh sao chép được.
 
-### 6.6 命令任务化（Task Language）· 第二期
-- **职责**：用作者任务语言表达动作，降低「记 8 个命令名」的负担。
-- **消费**：导航尾巴的下一步建议。
-- **产出**：提示中以任务语言呈现（开新书 / 写下一章 / 看看这章怎么样 / 查个设定），并附原命令名。
-- **依赖**：导航尾巴；术语对照表。
-- **落地形态**：仅提示层映射，**保留 `/webnovel-*` 原命令名不动**，不做真实别名命令。
+### 6.6 Gọi lệnh theo việc (Task Language) · Kỳ hai
+- **Trách nhiệm**: diễn đạt hành động bằng ngôn ngữ công việc của tác giả, giảm gánh nặng "nhớ 8 tên lệnh".
+- **Tiêu thụ**: đề nghị bước tiếp theo của đuôi chỉ dẫn.
+- **Tạo ra**: lời nhắc trình bày bằng ngôn ngữ công việc (mở truyện mới / viết chương sau / xem chương này thế nào / tra một thiết lập), kèm tên lệnh gốc.
+- **Phụ thuộc**: đuôi chỉ dẫn; bảng thuật ngữ.
+- **Hình thái triển khai**: chỉ ánh xạ ở tầng lời nhắc, **giữ nguyên tên lệnh `/webnovel-*`**, không làm lệnh bí danh thật.
 
-### 6.7 可自动处理项 + 工程细节默认不展示（Auto-handled & Quiet）· 第三期
-- **职责**：保留系统已有的有限自动处理；默认不为过程性小事打扰作者；工程细节默认不主动展示。
-- **消费**：错误目录的分类；可重试的过程性错误信号。
-- **产出**：投影失败→自动 retry、合同缺失→重新 emit 等**继续保留**，但**过程不中断作者 + 最终报告必须说明处理了什么 + 细节写入日志**；默认只看里程碑与结论，需要时给路径/命令。
-- **依赖**：错误目录；进度播报规范；最终报告。
-- **落地形态**：在错误目录的「可自动处理」类目上挂动作，受 §8 边界约束。**不做自动修复大循环**；真正的「出错恢复」靠作者重跑 → 幂等续跑（见 §8，工程实现引 codex plan §9）。
+### 6.7 Mục tự xử lý được + mặc định không bày chi tiết kỹ thuật (Auto-handled & Quiet) · Kỳ ba
+- **Trách nhiệm**: giữ phần tự xử lý có giới hạn mà hệ thống đã có; mặc định không làm phiền tác giả vì chuyện nhỏ trong quá trình; mặc định không chủ động bày chi tiết kỹ thuật.
+- **Tiêu thụ**: phân loại của danh mục lỗi; tín hiệu lỗi quá trình có thể thử lại.
+- **Tạo ra**: projection lỗi→tự retry, thiếu hợp đồng→emit lại... **vẫn giữ nguyên**, nhưng **không ngắt tác giả giữa chừng + báo cáo cuối phải nêu đã xử lý gì + chi tiết ghi vào log**; mặc định chỉ thấy mốc và kết luận, cần thì đưa đường dẫn/lệnh.
+- **Phụ thuộc**: danh mục lỗi; quy chuẩn báo tiến độ; báo cáo cuối.
+- **Hình thái triển khai**: gắn hành động vào nhóm "tự xử lý được" của danh mục lỗi, chịu ràng buộc ranh giới ở §8. **Không làm vòng lặp lớn tự sửa lỗi**; "khôi phục khi lỗi" thật sự dựa vào việc tác giả chạy lại → chạy tiếp lũy đẳng (xem §8, hiện thực kỹ thuật dẫn §9 của codex plan).
 
-## 7. 数据流
+## 7. Luồng dữ liệu
 
-翻译层是**只读消费 + 重新渲染，绝不插进工程链的写路径**。
+Tầng dịch là **chỉ đọc + kết xuất lại, tuyệt đối không chen vào đường ghi của chuỗi kỹ thuật**.
 
 ```
-工程链照常产出事实产物
-(state.json / review_result.json / gate JSON / 错误码 / projection_log.jsonl)
-        │  (只读消费)
+Chuỗi kỹ thuật vẫn tạo sản phẩm dữ kiện như thường
+(state.json / review_result.json / JSON của gate / mã lỗi / projection_log.jsonl)
+        │  (chỉ đọc)
         ▼
-翻译层  查 术语表 / 错误目录 / 审查视图规范  → 渲染成作者语言
+Tầng dịch  tra bảng thuật ngữ / danh mục lỗi / quy chuẩn góc nhìn thẩm định  → kết xuất thành ngôn ngữ tác giả
         │
         ▼
-作者看到人话；他选择的"下一步"最终仍调用原工程命令
+Tác giả thấy lời dễ hiểu; "bước tiếp theo" họ chọn cuối cùng vẫn gọi lệnh kỹ thuật gốc
 ```
 
-**事实源永远是工程产物，不是翻译产物。** 翻译错了改翻译层即可，底层数据从没动过 —— 这是「隐去但不放松校验」的技术保证，也使翻译层可被独立测试与替换。
+**Nguồn dữ kiện luôn là sản phẩm kỹ thuật, không phải sản phẩm dịch.** Dịch sai thì sửa tầng dịch là xong, dữ liệu bên dưới chưa từng bị đụng — đây là bảo đảm kỹ thuật cho "giấu mà không nới lỏng kiểm tra", đồng thời giúp tầng dịch kiểm thử và thay thế độc lập được.
 
-## 8. 错误处理与恢复边界
+## 8. Xử lý lỗi và ranh giới khôi phục
 
-错误分三类区别对待，对应 codex plan 的异常分类（已自动处理 / 建议确认 / 必须处理）：
+Lỗi chia ba loại xử lý khác nhau, tương ứng phân loại bất thường của codex plan (đã tự xử lý / nên xác nhận / bắt buộc xử lý):
 
-1. **可自动处理（不打扰作者，但必须说明）** —— 仅限幂等、可重试、不碰作者内容的过程性错误（投影失败→retry、合同缺失→重 emit）。过程中不打断作者，**最终报告如实说明处理了什么、是否影响结果**，细节写日志。**绝不静默。**
-2. **请作者决策（浮出 + 给有限选项）** —— 涉及内容取舍或不可逆（审查 blocking 改不动、commit 因 `missed_nodes` 被 rejected）→ 人话说清 + 2-3 个有限选项（接受 / 手改 / 放弃）。
-3. **诚实报错 + 求助路径** —— 环境依赖级（RAG key 没配、Python 依赖缺失）→ 说人话 + 指向 `/webnovel-doctor`。
+1. **Tự xử lý được (không làm phiền tác giả, nhưng phải nói rõ)** — chỉ giới hạn ở lỗi quá trình lũy đẳng, thử lại được, không chạm nội dung của tác giả (projection lỗi→retry, thiếu hợp đồng→emit lại). Trong quá trình không ngắt tác giả, **báo cáo cuối nêu trung thực đã xử lý gì, có ảnh hưởng kết quả không**, chi tiết ghi log. **Tuyệt đối không im lặng.**
+2. **Mời tác giả quyết định (nổi lên + cho lựa chọn hữu hạn)** — liên quan chọn bỏ nội dung hoặc không đảo ngược được (blocking khi thẩm định sửa không xong, commit bị rejected vì `missed_nodes`) → nói rõ bằng lời dễ hiểu + 2-3 lựa chọn hữu hạn (chấp nhận / tự sửa tay / bỏ).
+3. **Báo lỗi trung thực + đường cầu cứu** — cấp độ môi trường phụ thuộc (chưa cấu hình RAG key, thiếu phụ thuộc Python) → nói lời dễ hiểu + chỉ tới `/webnovel-doctor`.
 
-**出错恢复 = 重跑即续跑（吸收 codex plan §9）。** 作者不需记补跑命令；重跑同一条命令，系统据「可信完成判据」识别已完成步骤，从失败点续，不重写已有成果。首版只覆盖 `/webnovel-write`。
+**Khôi phục khi lỗi = chạy lại là chạy tiếp (hấp thụ §9 của codex plan).** Tác giả không phải nhớ lệnh chạy bù; chạy lại đúng lệnh đó, hệ thống dựa vào "tiêu chí hoàn thành đáng tin" nhận ra bước đã xong, chạy tiếp từ điểm lỗi, không ghi đè thành quả đã có. Bản đầu chỉ phủ `/webnovel-write`.
 
-**重跑必须停下问作者的边界（codex §9.5，完全认同）：**
-- 正文被手动改过 → 问：沿用还是重写（**绝不覆盖作者手改**）。
-- 章纲更新晚于正文 → 问：旧正文还是重起草。
-- 同章已 accepted 又重跑 → 问：重写还是只看状态。
+**Ranh giới mà khi chạy lại phải dừng hỏi tác giả (§9.5 của codex, hoàn toàn đồng ý):**
+- Chính văn đã bị sửa tay → hỏi: dùng tiếp hay viết lại (**tuyệt đối không ghi đè phần tác giả tự sửa**).
+- Dàn ý chương cập nhật sau chính văn → hỏi: giữ chính văn cũ hay phác thảo lại.
+- Chương đã accepted mà lại chạy lại → hỏi: viết lại hay chỉ xem trạng thái.
 
-**红线**：绝不自动跳过校验、绝不把 rejected 伪装成 accepted、绝不吞掉影响事实正确性的错误、绝不静默修复（修了就要说）。**不做自动修复大循环**（自愈白名单极易膨胀成新故障点，风险/收益比最差，两边独立评审都否决）。
+**Lằn ranh đỏ**: tuyệt đối không tự bỏ qua kiểm tra, không giả rejected thành accepted, không nuốt lỗi ảnh hưởng tính đúng đắn của dữ kiện, không âm thầm sửa (đã sửa thì phải nói). **Không làm vòng lặp lớn tự sửa lỗi** (danh sách trắng tự chữa rất dễ phình thành điểm lỗi mới, tỷ lệ rủi ro/lợi ích tệ nhất, cả hai bên rà soát độc lập đều bác).
 
-## 9. 验证策略
+## 9. Chiến lược kiểm chứng
 
-测行为、不测文案字面（与项目「测试是探针不是约束」取向一致）：
+Kiểm hành vi, không kiểm câu chữ theo mặt chữ (khớp định hướng "test là đầu dò, không phải ràng buộc" của dự án):
 
-- **忠实性探针**：同一工程产物，翻译输出必须保住关键事实（过/不过、缺哪些节点、blocking 数），不得篡改或丢失。
-- **错误目录覆盖**：未知错误码自动降级到「诚实报错」，不崩、不乱翻译。
-- **不静默探针**：自动处理过的事（如投影补跑）必须出现在最终报告，不得被吞掉。
-- **续跑边界探针**：正文被手改 / 章纲更新晚于正文 / 已 accepted 等场景，重跑必须停下问作者，不得擅自覆盖。
+- **Đầu dò trung thực**: cùng một sản phẩm kỹ thuật, đầu ra sau dịch phải giữ được dữ kiện then chốt (đạt/không đạt, thiếu nút nào, số blocking), không được bóp méo hay làm mất.
+- **Độ phủ danh mục lỗi**: mã lỗi lạ tự hạ cấp thành "báo lỗi trung thực", không sập, không dịch bừa.
+- **Đầu dò không im lặng**: việc đã tự xử lý (như chạy bù projection) phải xuất hiện trong báo cáo cuối, không được bị nuốt.
+- **Đầu dò ranh giới chạy tiếp**: các tình huống như chính văn bị sửa tay / dàn ý chương cập nhật sau chính văn / đã accepted thì khi chạy lại phải dừng hỏi tác giả, không tự ý ghi đè.
 
-## 10. 分期落地路线
+## 10. Lộ trình triển khai theo kỳ
 
-| 期 | 范围 | 交付物 | 退出条件 |
+| Kỳ | Phạm vi | Sản phẩm giao | Điều kiện kết thúc |
 |----|------|--------|----------|
-| 一（地基） | 翻译层四件套 | 术语对照表、进度播报规范、错误目录、审查作者视图 | 四件套上线且通过忠实性/覆盖探针；零侵入工程内核 |
-| 二（外壳上半） | 导航尾巴 + 命令任务化 | 各命令收尾统一「下一步」提示、任务语言映射 | 每条命令收尾给出正确下一步；原命令名不变 |
-| 三（外壳下半） | 可自动处理项说明 + 工程细节默认不展示 + 重跑续跑 | 自动处理项写进报告、默认精简呈现、`/webnovel-write` 重跑续跑 | 不静默/续跑边界探针全过；默认视图只见里程碑与结论 |
+| Một (nền) | Bốn món của tầng dịch | Bảng thuật ngữ, quy chuẩn báo tiến độ, danh mục lỗi, góc nhìn tác giả của thẩm định | Bốn món lên sóng và qua đầu dò trung thực/độ phủ; không xâm lấn lõi kỹ thuật |
+| Hai (nửa trên lớp vỏ) | Đuôi chỉ dẫn + gọi lệnh theo việc | Phần kết của mọi lệnh thống nhất lời nhắc "bước tiếp theo", ánh xạ ngôn ngữ công việc | Phần kết của mỗi lệnh đưa đúng bước tiếp theo; tên lệnh gốc không đổi |
+| Ba (nửa dưới lớp vỏ) | Nêu rõ mục tự xử lý + mặc định không bày chi tiết kỹ thuật + chạy lại là chạy tiếp | Mục tự xử lý ghi vào báo cáo, mặc định trình bày gọn, `/webnovel-write` chạy lại chạy tiếp được | Đầu dò không im lặng/ranh giới chạy tiếp đều đạt; góc nhìn mặc định chỉ thấy mốc và kết luận |
 
-每期独立交付、可随时叫停。该排序与 codex plan 的优先级一致（见 §11）。
+Mỗi kỳ giao độc lập, dừng được bất cứ lúc nào. Thứ tự này khớp thứ tự ưu tiên của codex plan (xem §11).
 
-## 11. 双向交叉验证结论与合并方案
+## 11. Kết luận kiểm chứng chéo hai chiều và phương án gộp
 
-**更正一处自我推测**：本 spec v1 第 11 节曾推测 codex plan「聚焦 reporting、范围更窄」。经读其全文，此推测**错误** —— codex plan 范围很广，断点续跑、subagent 返回协议、耗时呈现、脱敏日志均已覆盖，在这些面上比本 spec 更全、更可落地。
+**Đính chính một suy đoán của chính mình**: mục 11 của spec v1 từng đoán codex plan "tập trung reporting, phạm vi hẹp hơn". Đọc toàn văn thì suy đoán này **sai** — phạm vi codex plan rất rộng, chạy tiếp từ điểm dừng, giao thức trả về của subagent, trình bày thời gian, log che thông tin nhạy cảm đều đã phủ, ở các mặt này còn đầy đủ và dễ triển khai hơn spec này.
 
-**双向交叉验证（两份独立产出 + 互审）达成的共识：**
+**Đồng thuận đạt được qua kiểm chứng chéo hai chiều (hai bản làm độc lập + rà soát lẫn nhau):**
 
-- 一致点：工程内核不动、只做呈现层；术语翻译/过程提示/错误可理解/下一步建议是核心；问题不静默、不把 rejected 伪装 accepted；runtime/结构化数据驱动优先于纯 prompt；作者默认不看工程细节但保留排查日志。
-- 本 spec 更强：Error Catalog、Review Author View、Next-Step Advisor（嵌收尾）、命令任务化、分期更克制 —— codex 评审认同，建议纳入其 plan。
-- codex plan 更强（本 spec 已吸收）：统一最终报告三段式 + 四状态、断点续跑/run ledger、subagent 返回协议、耗时呈现、脱敏日志、Phase 0-7 可施工细度。
-- codex 指出并已在本 v2 修正的本 spec 风险：①「折叠」改为「默认不主动展示工程细节」（CC 无折叠 UI）；②「静默自愈」改为「可自动处理但必须说明」；③「作者外壳」钉死物理载体为 Skill 规范 + helper + 文本 + 日志，杜绝范围膨胀。
+- Điểm chung: không đụng lõi kỹ thuật, chỉ làm tầng trình bày; dịch thuật ngữ/nhắc quá trình/lỗi dễ hiểu/đề nghị bước tiếp theo là cốt lõi; vấn đề không im lặng, không giả rejected thành accepted; ưu tiên dẫn dắt bằng runtime/dữ liệu có cấu trúc hơn là prompt thuần; tác giả mặc định không xem chi tiết kỹ thuật nhưng vẫn giữ log để tra lỗi.
+- Spec này mạnh hơn: Error Catalog, Review Author View, Next-Step Advisor (nhúng phần kết), gọi lệnh theo việc, chia kỳ tiết chế hơn — bên codex rà soát đồng ý, đề nghị đưa vào plan của họ.
+- Codex plan mạnh hơn (spec này đã hấp thụ): báo cáo cuối thống nhất ba đoạn + bốn trạng thái, chạy tiếp từ điểm dừng/run ledger, giao thức trả về của subagent, trình bày thời gian, log che thông tin nhạy cảm, độ mịn Phase 0-7 thi công được.
+- Các rủi ro của spec này mà codex chỉ ra và đã sửa trong v2: ① "gập lại" đổi thành "mặc định không chủ động bày chi tiết kỹ thuật" (CC không có UI gập); ② "tự chữa âm thầm" đổi thành "tự xử lý được nhưng phải nói rõ"; ③ "lớp vỏ tác giả" chốt vật mang là quy chuẩn Skill + helper + văn bản + log, chặn phình phạm vi.
 
-**合并分工**：本 spec 定**产品分层**（分层 / 组件职责 / 边界 / 红线），codex plan 定**工程落地**（Phase / 文件 / 测试 / 施工顺序）。本 spec 七组件并入 codex plan 的落点见各组件「落地形态」。
+**Phân công sau khi gộp**: spec này định **phân tầng sản phẩm** (phân tầng / trách nhiệm thành phần / ranh giới / lằn ranh đỏ), codex plan định **triển khai kỹ thuật** (Phase / tệp / test / thứ tự thi công). Điểm gộp bảy thành phần của spec này vào codex plan xem "Hình thái triển khai" của từng thành phần.
 
-**合并后实施优先级（与 codex 评审对齐）：**
-1. 术语表单一事实源
+**Thứ tự ưu tiên thực hiện sau khi gộp (đã khớp với rà soát của codex):**
+1. Bảng thuật ngữ làm nguồn sự thật duy nhất
 2. Error Catalog
 3. Review Author View
 4. Next-Step Advisor
-5. 过程提示规范
+5. Quy chuẩn nhắc quá trình
 6. `user_report` helper
-7. 断点续跑 / run ledger
-8. 可自动处理白名单（最克制，最后做）
+7. Chạy tiếp từ điểm dừng / run ledger
+8. Danh sách trắng mục tự xử lý được (tiết chế nhất, làm cuối)
 
-## 12. 风险与开放问题
+## 12. Rủi ro và câu hỏi mở
 
-- **风险：翻译层与工程内核漂移。** 工程新增错误码/产物字段时，错误目录与作者视图需同步；靠「未命中即诚实降级」兜底，但需把同步纳入发布校验。
-- **风险：进度精简掩盖真实卡顿。** 默认不主动展示工程细节后，须保证失败信号一定浮出、自动处理一定写报告（由 §9 不静默探针保证）。
-- **开放问题：术语对照表的载体**（纯 markdown 规范 vs 结构化数据 + 校验）—— 影响可测试性，留待实现计划定夺。
-- **开放问题：可自动处理白名单具体含哪些错误码** —— 最低优先级，进入第三期前基于错误目录真实条目逐条评定，宁缺毋滥。
+- **Rủi ro: tầng dịch trôi lệch so với lõi kỹ thuật.** Khi phía kỹ thuật thêm mã lỗi/trường sản phẩm mới, danh mục lỗi và góc nhìn tác giả phải đồng bộ theo; có "không trúng thì hạ cấp trung thực" đỡ phía dưới, nhưng cần đưa việc đồng bộ vào kiểm tra phát hành.
+- **Rủi ro: rút gọn tiến độ che mất tình trạng kẹt thật.** Sau khi mặc định không bày chi tiết kỹ thuật, phải bảo đảm tín hiệu thất bại chắc chắn nổi lên, việc tự xử lý chắc chắn vào báo cáo (đầu dò không im lặng ở §9 bảo đảm).
+- **Câu hỏi mở: vật mang của bảng thuật ngữ** (quy chuẩn markdown thuần hay dữ liệu có cấu trúc + kiểm tra) — ảnh hưởng khả năng kiểm thử, để kế hoạch hiện thực quyết.
+- **Câu hỏi mở: danh sách trắng tự xử lý cụ thể gồm mã lỗi nào** — ưu tiên thấp nhất, trước khi vào kỳ ba thì đánh giá từng mục theo mục thật trong danh mục lỗi, thà thiếu chứ không ẩu.

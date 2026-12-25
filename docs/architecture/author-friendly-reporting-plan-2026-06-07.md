@@ -1,170 +1,170 @@
-# 作者友好报告与异常可见性改造 Plan
+# Kế hoạch cải tạo báo cáo thân thiện với tác giả và khả năng nhìn thấy bất thường
 
-> 日期：2026-06-07
-> 状态：草案 v2 · 已对齐 `docs/superpowers/specs/2026-06-07-author-friendly-experience-design.md`
-> 范围：承接 spec 的「作者外壳 / 作者界面层」七组件，统一 `init / plan / write / review` 的最终汇报、subagent 返回协议、错误目录、审查作者视图、下一步建议、异常分类、耗时呈现与作者友好术语；先取消 token 统计
-> 核心原则：问题不静默、自动处理要说明、技术细节默认隐藏、最终报告面向作者而不是工程日志；工程内核不动
-> 实施方式：先用 Skill / Agent 契约固定行为，再用 runtime helper 收敛格式，避免只靠提示词导致输出漂移
+> Ngày: 2026-06-07
+> Trạng thái: bản nháp v2 · đã đối chiếu với `docs/superpowers/specs/2026-06-07-author-friendly-experience-design.md`
+> Phạm vi: tiếp nối bảy thành phần "lớp vỏ dành cho tác giả / tầng giao diện tác giả" của spec, thống nhất báo cáo cuối của `init / plan / write / review`, giao thức trả về của subagent, danh mục lỗi, góc nhìn tác giả khi thẩm định, gợi ý bước tiếp theo, phân loại bất thường, trình bày thời gian và thuật ngữ thân thiện với tác giả; tạm bỏ thống kê token
+> Nguyên tắc cốt lõi: vấn đề không được im lặng, đã tự xử lý thì phải nói, chi tiết kỹ thuật mặc định ẩn, báo cáo cuối hướng tới tác giả chứ không phải nhật ký kỹ thuật; nhân kỹ thuật giữ nguyên
+> Cách triển khai: dùng hợp đồng Skill / Agent để cố định hành vi trước, rồi dùng runtime helper gom định dạng, tránh để đầu ra trôi dạt vì chỉ dựa vào prompt
 
 ---
 
-## 0. 与产品 Spec 的对齐关系
+## 0. Quan hệ với spec sản phẩm
 
-本计划是 `docs/superpowers/specs/2026-06-07-author-friendly-experience-design.md` 的工程落地计划，不再另起一套产品口径。
+Kế hoạch này là bản triển khai kỹ thuật của `docs/superpowers/specs/2026-06-07-author-friendly-experience-design.md`, không đặt thêm một bộ quy ước sản phẩm khác.
 
-分工如下：
+Phân công như sau:
 
-| 文档 | 负责什么 | 不负责什么 |
+| Tài liệu | Phụ trách gì | Không phụ trách gì |
 |---|---|---|
-| 产品 spec | 定义「工程内核 + 作者外壳」分层、七个组件、错误恢复红线、分期价值 | 不展开具体文件、测试与施工顺序 |
-| 本 plan | 把七组件落到 Skill / Agent / runtime helper / 测试 / 文档 | 不重新定义产品目标，不放宽 spec 红线 |
+| Spec sản phẩm | Định nghĩa phân tầng "nhân kỹ thuật + lớp vỏ tác giả", bảy thành phần, lằn ranh đỏ khi khôi phục lỗi, giá trị từng đợt | Không đi vào tệp, kiểm thử và thứ tự thi công cụ thể |
+| Kế hoạch này | Đưa bảy thành phần vào Skill / Agent / runtime helper / kiểm thử / tài liệu | Không định nghĩa lại mục tiêu sản phẩm, không nới lằn ranh đỏ của spec |
 
-对齐后的共同边界：
+Ranh giới chung sau khi đối chiếu:
 
-- Story System、`write-gate`、`chapter-commit`、projection、RAG 等工程内核不改语义、不降校验强度。
-- 作者默认看到里程碑、结论、影响和下一步；工程命令、JSON、schema、traceback 默认写入日志或技术详情。
-- 自动处理只限幂等、可重试、不碰作者内容的过程性问题；最终报告必须说明处理过什么，不能静默。
-- 不新增 UI、按钮、进度条、命令别名或自动修复大循环。
+- Nhân kỹ thuật như Story System, `write-gate`, `chapter-commit`, projection, RAG không đổi ngữ nghĩa, không giảm độ chặt kiểm tra.
+- Mặc định tác giả thấy cột mốc, kết luận, ảnh hưởng và bước tiếp theo; lệnh kỹ thuật, JSON, schema, traceback mặc định ghi vào nhật ký hoặc phần chi tiết kỹ thuật.
+- Tự xử lý chỉ giới hạn ở vấn đề thuộc quy trình, lũy đẳng, thử lại được, không đụng nội dung tác giả; báo cáo cuối phải nói đã xử lý gì, không được im lặng.
+- Không thêm UI, nút bấm, thanh tiến độ, bí danh lệnh hay vòng lặp lớn tự sửa lỗi.
 
-七组件在本计划中的落点：
+Bảy thành phần nằm ở đâu trong kế hoạch này:
 
-| spec 组件 | 本 plan 落点 |
+| Thành phần trong spec | Vị trí trong kế hoạch này |
 |---|---|
-| 术语对照表 | §5 单一事实源；Phase 1 先落结构化词表 |
-| 进度播报规范 | §8 过程易用性；Phase 5A |
-| 错误→行动映射表 | §15 异常分类 + Phase 4 runtime helper；新增 `error_catalog.py` 与 `author_error_catalog.json` |
-| 审查作者视图 | §16 helper / `review_pipeline.py` 渲染；Phase 4 优先接 `review` |
-| 导航尾巴 | §4 三段式报告第三段；§20 推荐施工顺序中作为早期交付 |
-| 命令任务化 | §4 / §19 / §23 的下一步建议；只改提示语言，不新增别名 |
-| 可自动处理项 + 默认不展示工程细节 | §3.2-3.4、§11、§15、§21；第三期前只做说明和日志，不扩白名单 |
+| Bảng đối chiếu thuật ngữ | §5 nguồn sự thật duy nhất; Phase 1 đưa vào bảng từ có cấu trúc trước |
+| Quy ước thông báo tiến độ | §8 tính dễ dùng của quy trình; Phase 5A |
+| Bảng ánh xạ lỗi → hành động | §15 phân loại bất thường + Phase 4 runtime helper; thêm `error_catalog.py` và `author_error_catalog.json` |
+| Góc nhìn tác giả khi thẩm định | §16 helper / kết xuất trong `review_pipeline.py`; Phase 4 ưu tiên nối `review` |
+| Phần đuôi dẫn đường | §4 phần thứ ba của báo cáo ba phần; là phần giao sớm trong §20 thứ tự thi công khuyến nghị |
+| Diễn đạt lệnh theo việc cần làm | §4 / §19 / §23 gợi ý bước tiếp theo; chỉ đổi lời nhắc, không thêm bí danh |
+| Mục có thể tự xử lý + mặc định không hiện chi tiết kỹ thuật | §3.2-3.4, §11, §15, §21; trước đợt ba chỉ giải thích và ghi nhật ký, không mở rộng danh sách cho phép |
 
-## 1. 目标
+## 1. Mục tiêu
 
-本计划把 `webnovel-writer` 的交付体验从“流程执行完以后由主 agent 自行总结”改成“每次都有稳定、可读、可信的作者回执”。
+Kế hoạch này đổi trải nghiệm bàn giao của `webnovel-writer` từ "chạy xong quy trình rồi để agent chính tự tổng kết" thành "lần nào cũng có một phiếu báo ổn định, dễ đọc, đáng tin cho tác giả".
 
-核心交付：
+Sản phẩm cốt lõi:
 
-1. 统一最终报告规范：所有主 Skill 结尾都输出固定三段式报告，并以一句总状态开头。
-2. 全局作者友好约束：中文、少术语、不静默、自动处理要说明、技术细节按需展开。
-3. 阶段化报告模板：分别补强 `/webnovel-init`、`/webnovel-plan`、`/webnovel-write`、`/webnovel-review` 的最终汇报要求。
-4. Subagent 返回协议：主流程能汇总 `context-agent`、`reviewer`、`data-agent`、`deconstruction-agent` 的状态、问题、自动处理与耗时。
-5. 异常分类：所有问题归入“已自动处理 / 建议确认 / 必须处理”，重点暴露 subagent 失败、跳过、重试和输出不完整。
-6. 耗时可见：记录已耗时和关键步骤耗时；长时间无进展时说明可能原因和是否影响结果，不承诺固定完成时间。
-7. 术语翻译：工程词默认翻译成作者能理解的写作语义。
-8. Runtime helper：新增统一报告 helper，优先消费已有 `project-status`、`doctor`、`write-gate`、`review-pipeline`、`chapter-commit`、`projection_log` 等结构化输出。
-9. 过程易用性：在长流程执行中提供清晰进度、少打扰确认、可恢复状态和作者可理解的卡点说明。
-10. 断点续跑：重复执行同一主命令时，能识别已完成步骤，从最近可信断点继续，而不是要求作者记补跑命令。
-11. 交互式裁决：必须用户处理的问题优先给有限选项，减少“自己去改文件”的认知负担。
-12. 技术溯源：作者报告保持清爽，同时把工程细节写入本地日志，便于故障反馈和开发排查。
-13. 错误目录：把 runtime 错误码映射为作者能理解的原因、影响和下一步动作。
-14. 审查作者视图：在审查报告顶部提供一句结论和最多 3 条可执行修改建议。
-15. 下一步建议：每条主命令结束后给出任务化说明和可复制命令，不新增命令别名。
-
----
-
-## 2. 背景
-
-当前项目底层流程已经比较完整：
-
-- `project-status` 能判断项目阶段和下一步。
-- `doctor` 能给阶段感知体检。
-- `write-gate` 已覆盖写前、提交前、提交后三个边界。
-- `review-pipeline` 能规范化审查结果、生成报告并落库。
-- `chapter-commit` 能生成写后事实并驱动 state / index / summary / memory / vector 投影。
-- `projection_log` 能定位投影状态。
-
-问题不在于缺少检查，而在于这些检查结果没有稳定地翻译给作者：
-
-1. 最终回复格式不稳定，作者每次要重新判断“到底完成了没有”。
-2. 技术细节、JSON、命令输出容易直接暴露，阅读负担偏重。
-3. 某些降级、跳过、重试或自动处理只存在于流程内部，最终汇报不一定说明。
-4. subagent 成败、输出完整性和耗时没有统一汇总。
-5. `init / plan / write / review` 四条主流程的成功标准清楚，但“如何交付给作者”的要求不够清楚。
-6. 长流程执行过程中，作者不一定知道当前做到哪一步、为什么在等、是否需要介入、能不能中断后继续。
-7. 偶发失败后，作者往往需要理解内部步骤和补跑命令，恢复成本偏高。
-8. 必须用户裁决的问题容易变成“报错退出 + 长解释”，没有被收敛成清晰选择。
-
-本轮改造不重写写作主链，不新增自动修复大循环；重点补“作者可理解的交付层”。
+1. Thống nhất quy ước báo cáo cuối: mọi Skill chính đều kết thúc bằng báo cáo ba phần cố định, mở đầu bằng một câu trạng thái tổng.
+2. Ràng buộc thân thiện với tác giả trên toàn cục: dùng ngôn ngữ của tác giả, ít thuật ngữ, không im lặng, tự xử lý thì phải nói, chi tiết kỹ thuật mở ra khi cần.
+3. Mẫu báo cáo theo giai đoạn: lần lượt bổ sung yêu cầu báo cáo cuối của `/webnovel-init`, `/webnovel-plan`, `/webnovel-write`, `/webnovel-review`.
+4. Giao thức trả về của subagent: quy trình chính gom được trạng thái, vấn đề, phần tự xử lý và thời gian của `context-agent`, `reviewer`, `data-agent`, `deconstruction-agent`.
+5. Phân loại bất thường: mọi vấn đề đều xếp vào "đã tự xử lý / nên xác nhận / phải xử lý", nhấn mạnh việc subagent thất bại, bị bỏ qua, thử lại và đầu ra không đầy đủ.
+6. Nhìn thấy thời gian: ghi thời gian đã trôi qua và thời gian của bước then chốt; khi lâu không tiến triển thì nêu nguyên nhân có thể và có ảnh hưởng kết quả không, không hứa thời gian hoàn thành cố định.
+7. Dịch thuật ngữ: từ kỹ thuật mặc định được dịch thành ngữ nghĩa viết truyện mà tác giả hiểu.
+8. Runtime helper: thêm helper báo cáo thống nhất, ưu tiên dùng đầu ra có cấu trúc sẵn có như `project-status`, `doctor`, `write-gate`, `review-pipeline`, `chapter-commit`, `projection_log`.
+9. Tính dễ dùng của quy trình: trong lúc chạy dài, cung cấp tiến độ rõ ràng, ít hỏi xác nhận, trạng thái khôi phục được và giải thích chỗ kẹt bằng lời tác giả hiểu.
+10. Tiếp tục từ điểm dừng: khi chạy lại cùng lệnh chính, nhận ra bước đã hoàn thành và tiếp từ điểm dừng tin cậy gần nhất, thay vì bắt tác giả nhớ lệnh chạy bù.
+11. Phân xử tương tác: vấn đề bắt buộc người dùng xử lý thì ưu tiên đưa lựa chọn hữu hạn, giảm gánh nặng "tự đi sửa tệp".
+12. Truy nguồn kỹ thuật: báo cáo cho tác giả giữ gọn gàng, đồng thời ghi chi tiết kỹ thuật vào nhật ký trên máy để tiện báo lỗi và tìm nguyên nhân.
+13. Danh mục lỗi: ánh xạ mã lỗi runtime thành nguyên nhân, ảnh hưởng và hành động tiếp theo mà tác giả hiểu.
+14. Góc nhìn tác giả khi thẩm định: đầu báo cáo thẩm định có một câu kết luận và tối đa 3 gợi ý sửa làm được ngay.
+15. Gợi ý bước tiếp theo: mỗi lệnh chính kết thúc đều có lời giải thích theo việc cần làm và lệnh chép được, không thêm bí danh lệnh.
 
 ---
 
-## 3. 设计原则
+## 2. Bối cảnh
 
-### 3.0 Claude Code 能力边界
+Quy trình tầng dưới của dự án hiện đã khá đầy đủ:
 
-所有改造必须基于 Claude Code 已有能力和本插件可实现的 runtime 能力，不编造宿主不存在的 UI、后台任务或交互机制。
+- `project-status` xác định được giai đoạn dự án và bước tiếp theo.
+- `doctor` kiểm tra sức khỏe theo giai đoạn.
+- `write-gate` đã bao phủ ba ranh giới: trước khi viết, trước khi commit, sau khi commit.
+- `review-pipeline` chuẩn hóa kết quả thẩm định, tạo báo cáo và ghi vào kho.
+- `chapter-commit` tạo dữ kiện sau khi viết và dẫn động các projection state / index / summary / memory / vector.
+- `projection_log` định vị được trạng thái projection.
 
-已可依赖的能力：
+Vấn đề không phải là thiếu kiểm tra, mà là kết quả các kiểm tra này chưa được dịch ổn định cho tác giả:
 
-- Skill 通过 `SKILL.md` 约束流程和最终输出。
-- 主流程可使用 Claude Code 的 `Agent` 工具调用已注册 subagent。
-- 主流程可使用 `AskUserQuestion` 做关键裁决，前提是该 Skill frontmatter 已允许并且宿主环境支持。
-- 主流程可通过 `Read` / `Write` / `Edit` / `Bash` 等工具读取、写入和运行本插件脚本。
-- 插件 runtime 可通过 Python CLI 读写 `.webnovel/`、`.story-system/`、日志和中间产物。
+1. Định dạng câu trả lời cuối không ổn định, lần nào tác giả cũng phải tự đoán lại "rốt cuộc xong chưa".
+2. Chi tiết kỹ thuật, JSON, đầu ra lệnh dễ bị phơi ra trực tiếp, gánh nặng đọc lớn.
+3. Một số lần hạ cấp, bỏ qua, thử lại hoặc tự xử lý chỉ tồn tại bên trong quy trình, báo cáo cuối chưa chắc đã nói.
+4. Thành bại, độ đầy đủ của đầu ra và thời gian của subagent chưa được tổng hợp thống nhất.
+5. Tiêu chuẩn thành công của bốn quy trình chính `init / plan / write / review` thì rõ, nhưng yêu cầu "bàn giao cho tác giả thế nào" chưa đủ rõ.
+6. Trong quy trình dài, tác giả chưa chắc biết đang ở bước nào, vì sao phải chờ, có cần can thiệp không, ngắt giữa chừng có tiếp tục được không.
+7. Sau lỗi ngẫu nhiên, tác giả thường phải hiểu các bước nội bộ và lệnh chạy bù, chi phí khôi phục hơi cao.
+8. Vấn đề bắt buộc người dùng phân xử dễ thành "báo lỗi rồi thoát + giải thích dài", chưa được gom thành lựa chọn rõ ràng.
 
-不能假设的能力：
+Đợt cải tạo này không viết lại mạch viết chính, không thêm vòng lặp lớn tự sửa lỗi; trọng tâm là bổ sung "tầng bàn giao mà tác giả hiểu được".
 
-- 不能假设 Claude Code 有实时进度条、图形化按钮、后台任务队列或终端内原生选择菜单。
-- 不能假设 subagent 会自动返回结构化元数据；需要通过 prompt 协议和主流程记录来实现。
-- 不能假设重复运行 Skill 会天然断点续跑；断点续跑必须由本插件 runtime 读取产物、run ledger 和 gate 结果实现。
-- 不能假设 AskUserQuestion 可以承担复杂表单；裁决选项应保持 2-3 个短选项。
-- 不能假设日志、耗时、恢复点会自动存在；这些必须由脚本或主流程显式记录。
+---
 
-因此，本计划中的“过程提示”是主流程在关键节点输出短提示；“交互式裁决”是基于 `AskUserQuestion` 或普通对话提问的有限选择；“断点续跑”是插件 runtime 的文件与状态检查能力，不是 Claude Code 内置工作流引擎。
+## 3. Nguyên tắc thiết kế
 
-### 3.1 作者友好，不工程炫技
+### 3.0 Ranh giới năng lực của Claude Code
 
-默认用作者能理解的中文表达，不直接输出 `subagent`、`artifact`、`projection`、`schema`、`runtime contract` 等工程词。
+Mọi cải tạo phải dựa trên năng lực Claude Code đã có và năng lực runtime mà plugin này hiện thực được, không bịa ra UI, tác vụ nền hay cơ chế tương tác mà host không có.
 
-必要时可以在问题详情中保留文件路径和命令，但默认先讲影响：
+Năng lực đã có thể dựa vào:
+
+- Skill dùng `SKILL.md` để ràng buộc quy trình và đầu ra cuối.
+- Quy trình chính dùng được công cụ `Agent` của Claude Code để gọi subagent đã đăng ký.
+- Quy trình chính dùng được `AskUserQuestion` để phân xử việc then chốt, với điều kiện frontmatter của Skill đó đã cho phép và môi trường host hỗ trợ.
+- Quy trình chính đọc, ghi và chạy script của plugin bằng các công cụ như `Read` / `Write` / `Edit` / `Bash`.
+- Runtime của plugin đọc ghi `.webnovel/`, `.story-system/`, nhật ký và sản phẩm trung gian qua Python CLI.
+
+Năng lực không được giả định:
+
+- Không được giả định Claude Code có thanh tiến độ thời gian thực, nút bấm đồ họa, hàng đợi tác vụ nền hay menu chọn gốc trong terminal.
+- Không được giả định subagent tự trả về siêu dữ liệu có cấu trúc; phải thực hiện bằng giao thức trong prompt và ghi chép của quy trình chính.
+- Không được giả định chạy lại Skill là tự nhiên tiếp tục từ điểm dừng; việc đó phải do runtime của plugin đọc sản phẩm, run ledger và kết quả gate để thực hiện.
+- Không được giả định AskUserQuestion gánh được biểu mẫu phức tạp; lựa chọn phân xử nên giữ 2-3 mục ngắn.
+- Không được giả định nhật ký, thời gian, điểm khôi phục tự có; chúng phải do script hoặc quy trình chính ghi rõ ràng.
+
+Vì vậy, "lời nhắc trong quá trình" ở kế hoạch này là câu nhắc ngắn mà quy trình chính in ra ở nút then chốt; "phân xử tương tác" là lựa chọn hữu hạn dựa trên `AskUserQuestion` hoặc câu hỏi trong hội thoại thường; "tiếp tục từ điểm dừng" là năng lực kiểm tra tệp và trạng thái của runtime plugin, không phải động cơ quy trình có sẵn của Claude Code.
+
+### 3.1 Thân thiện với tác giả, không khoe kỹ thuật
+
+Mặc định dùng cách nói tác giả hiểu được, không in thẳng các từ kỹ thuật như `subagent`, `artifact`, `projection`, `schema`, `runtime contract`.
+
+Khi cần, có thể giữ đường dẫn tệp và lệnh trong chi tiết vấn đề, nhưng mặc định nói ảnh hưởng trước:
 
 ```text
-“保存本章故事事实”失败，会影响后续查询本章发生过什么。
+"Lưu dữ kiện câu chuyện của chương này" thất bại, sẽ ảnh hưởng việc tra cứu chương này đã xảy ra gì về sau.
 ```
 
-而不是：
+Chứ không phải:
 
 ```text
 data-agent artifact schema_error: extraction_result missing accepted_events
 ```
 
-### 3.2 问题不静默
+### 3.2 Vấn đề không được im lặng
 
-以下情况必须在最终报告中出现：
+Các trường hợp sau bắt buộc có mặt trong báo cáo cuối:
 
-- subagent 调用失败。
-- subagent 被用户模式选择跳过。
-- subagent 输出不完整。
-- reviewer 跳过或 `--minimal` 写 no-review artifact。
-- data-agent 三份结果缺失或 schema 不合格。
-- `write-gate` 任一阶段 failed。
+- Gọi subagent thất bại.
+- subagent bị người dùng chọn chế độ bỏ qua.
+- Đầu ra của subagent không đầy đủ.
+- Bỏ qua reviewer hoặc `--minimal` ghi no-review artifact.
+- Thiếu ba kết quả của data-agent hoặc schema không đạt.
+- Bất kỳ giai đoạn nào của `write-gate` failed.
 - `chapter-commit` rejected。
 - projection failed / pending / missing。
-- RAG 降级。
-- 备份失败。
-- 耗时异常。
+- RAG hạ cấp.
+- Sao lưu thất bại.
+- Thời gian bất thường.
 
-### 3.3 自动处理必须说明
+### 3.3 Đã tự xử lý thì phải nói
 
-系统自动做过的事要简短说明，包括：
+Những việc hệ thống đã tự làm phải nói ngắn gọn, gồm:
 
-- 自动补跑 projection。
-- 自动降级到关键词检索。
-- 自动应用白名单内的非阻断定点处理，例如格式整理或明确的错别字修正。
-- 自动覆盖旧的 no-review artifact。
-- 自动初始化 Git 或退回本地备份。
+- Tự chạy bù projection.
+- Tự hạ cấp về tìm kiếm từ khóa.
+- Tự áp dụng các xử lý điểm không gây chặn trong danh sách cho phép, ví dụ chỉnh định dạng hoặc sửa lỗi chính tả rõ ràng.
+- Tự ghi đè no-review artifact cũ.
+- Tự khởi tạo Git hoặc lùi về sao lưu cục bộ.
 
-说明不需要讲全部过程，只说明“处理了什么、是否影响结果”。
+Không cần kể toàn bộ quá trình, chỉ cần nói "đã xử lý gì, có ảnh hưởng kết quả không".
 
-### 3.4 技术细节默认隐藏
+### 3.4 Chi tiết kỹ thuật mặc định ẩn
 
-最终报告优先给结论和影响。只有当用户需要处理时，再给路径、命令或错误类型。
+Báo cáo cuối ưu tiên kết luận và ảnh hưởng. Chỉ khi người dùng cần xử lý mới đưa đường dẫn, lệnh hoặc loại lỗi.
 
-### 3.5 Runtime 优先，提示词兜底
+### 3.5 Runtime trước, prompt dự phòng
 
-能由 runtime 确认的状态，不靠主 agent 口头判断。
+Trạng thái nào runtime xác nhận được thì không dựa vào phán đoán bằng lời của agent chính.
 
-最终报告 helper 优先消费结构化数据：
+Helper báo cáo cuối ưu tiên dùng dữ liệu có cấu trúc:
 
 - `project-status --format json`
 - `doctor --format json`
@@ -174,128 +174,128 @@ data-agent artifact schema_error: extraction_result missing accepted_events
 - `projection_log`
 - subagent run summary
 
-Skill 文档只规定“必须汇报什么”，不让每个 Skill 自己发明报告格式。
+Tài liệu Skill chỉ quy định "bắt buộc báo cáo gì", không để từng Skill tự chế định dạng báo cáo.
 
-### 3.6 过程易用性也是交付的一部分
+### 3.6 Tính dễ dùng của quá trình cũng là một phần bàn giao
 
-最终报告只能降低“结束后的不确定感”，不能解决执行过程中的焦虑。
+Báo cáo cuối chỉ giảm được "cảm giác bất định sau khi kết thúc", không giải quyết được nỗi lo trong lúc chạy.
 
-长流程必须让作者持续知道四件事：
+Quy trình dài phải luôn để tác giả biết bốn điều:
 
-1. 当前在做哪一步。
-2. 这一步大概会产生什么。
-3. 是否需要作者做决定。
-4. 如果卡住，卡点是什么、会不会影响已有成果。
+1. Đang làm bước nào.
+2. Bước này đại khái sẽ tạo ra gì.
+3. Có cần tác giả quyết định không.
+4. Nếu kẹt thì kẹt ở đâu, có ảnh hưởng thành quả đã có không.
 
-过程提示应该短、少术语、少打扰。默认由系统继续推进，只有真正影响创作方向、事实一致性或文件安全时才打断用户。
+Lời nhắc trong quá trình phải ngắn, ít thuật ngữ, ít làm phiền. Mặc định hệ thống tự tiến hành, chỉ ngắt người dùng khi thật sự ảnh hưởng hướng sáng tác, tính nhất quán dữ kiện hoặc an toàn tệp.
 
-### 3.7 恢复应优先自动化
+### 3.7 Khôi phục nên ưu tiên tự động
 
-“告诉作者怎么恢复”是底线，“作者重新执行同一个命令即可自动续跑”才是目标。
+"Nói cho tác giả cách khôi phục" là mức tối thiểu, "tác giả chạy lại đúng lệnh đó là tự tiếp tục" mới là mục tiêu.
 
-主流程应逐步做到幂等：
+Quy trình chính nên từng bước đạt lũy đẳng:
 
-- 已完成且可信的产物不重复生成。
-- 失败后保留已有正文、审查报告和中间结果。
-- 再次执行同一命令时，先检查断点状态，再从最近失败步骤继续。
-- 只有产物过期、参数变更或用户明确要求重写时，才重新执行前置步骤。
+- Sản phẩm đã hoàn thành và đáng tin thì không tạo lại.
+- Sau khi lỗi, giữ chính văn, báo cáo thẩm định và kết quả trung gian đã có.
+- Khi chạy lại cùng lệnh, kiểm tra trạng thái điểm dừng trước, rồi tiếp từ bước lỗi gần nhất.
+- Chỉ khi sản phẩm hết hạn, tham số thay đổi hoặc người dùng yêu cầu viết lại rõ ràng mới chạy lại bước trước.
 
-### 3.8 技术溯源不打扰作者
+### 3.8 Truy nguồn kỹ thuật không làm phiền tác giả
 
-作者默认看不到 JSON、schema、traceback 和完整命令日志。
+Mặc định tác giả không thấy JSON, schema, traceback và nhật ký lệnh đầy đủ.
 
-但系统需要保留本地溯源材料：
+Nhưng hệ thống cần giữ tư liệu truy nguồn trên máy:
 
-- 用于开发者定位问题。
-- 用于用户反馈不可恢复故障。
-- 用于 runtime helper 判断断点和步骤状态。
+- Để người phát triển định vị vấn đề.
+- Để người dùng báo sự cố không khôi phục được.
+- Để runtime helper phán đoán điểm dừng và trạng thái bước.
 
-普通报告只给一条低干扰提示：
+Báo cáo thường chỉ có một dòng nhắc nhẹ:
 
 ```text
-如需反馈故障，可附上 .webnovel/logs/run_last.log。
+Nếu cần báo lỗi, có thể đính kèm .webnovel/logs/run_last.log.
 ```
 
 ---
 
-## 4. 统一最终报告规范
+## 4. Quy ước báo cáo cuối thống nhất
 
-所有主 Skill 最终输出统一为：
+Đầu ra cuối của mọi Skill chính thống nhất như sau:
 
 ```text
-总状态：已完成 / 部分完成 / 需要你处理 / 未完成。
+Trạng thái tổng: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành.
 
-一、产生的文件与完成情况
+I. Tệp đã tạo và mức độ hoàn thành
 - ...
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：...
-- 建议确认：...
-- 必须处理：...
-- 耗时异常：...
+II. Vấn đề gặp phải và thời gian bất thường
+- Đã tự xử lý: ...
+- Nên xác nhận: ...
+- Phải xử lý: ...
+- Thời gian bất thường: ...
 
-三、下一步建议
+III. Gợi ý bước tiếp theo
 - ...
 ```
 
-状态含义：
+Ý nghĩa các trạng thái:
 
-| 状态 | 含义 |
+| Trạng thái | Ý nghĩa |
 |---|---|
-| 已完成 | 当前阶段产物齐全，关键检查通过，可以进入下一步 |
-| 部分完成 | 有主要产物，但存在跳过、降级、未完成项或非阻断问题 |
-| 需要你处理 | 当前结果可保存，但必须由用户确认、裁决或补充信息 |
-| 未完成 | 关键产物缺失或阻断失败，不能继续下一阶段 |
+| Đã hoàn thành | Giai đoạn hiện tại đủ sản phẩm, kiểm tra then chốt đạt, có thể sang bước tiếp theo |
+| Hoàn thành một phần | Có sản phẩm chính, nhưng còn mục bỏ qua, hạ cấp, chưa xong hoặc vấn đề không gây chặn |
+| Cần bạn xử lý | Kết quả hiện tại lưu được, nhưng người dùng bắt buộc phải xác nhận, phân xử hoặc bổ sung thông tin |
+| Chưa hoàn thành | Thiếu sản phẩm then chốt hoặc lỗi gây chặn, không thể sang giai đoạn sau |
 
 ---
 
-## 5. 术语翻译表（单一事实源）
+## 5. Bảng dịch thuật ngữ (nguồn sự thật duy nhất)
 
-术语翻译不是每个 Skill 各写一份，而是作为 Author Layer 的单一事实源维护。
+Việc dịch thuật ngữ không để mỗi Skill viết một bản, mà duy trì như nguồn sự thật duy nhất của Author Layer.
 
-首版采用结构化数据，便于 runtime helper 和 prompt integrity 测试复用：
+Bản đầu dùng dữ liệu có cấu trúc, để runtime helper và test prompt integrity dùng lại:
 
 ```text
 webnovel-writer/references/author_glossary.json
 ```
 
-可选补一份面向文档阅读的 Markdown 摘要，但实现与测试只以 JSON 为准。
+Có thể bổ sung một bản tóm tắt Markdown để đọc tài liệu, nhưng hiện thực và kiểm thử chỉ lấy JSON làm chuẩn.
 
-维护规则：
+Quy tắc duy trì:
 
-- Skill / Agent 文档可以引用术语，但不得自造不同译法。
-- `user_report.py`、`error_catalog.py`、审查作者视图都从同一术语表取作者友好表达。
-- 未登记的新工程词默认保留原词，并在报告中优先解释影响；后续再补词表，不临场硬翻。
-- 词表测试只检查关键术语是否存在、是否有作者解释，不锁死完整文案。
+- Tài liệu Skill / Agent được trích dẫn thuật ngữ, nhưng không được tự chế cách dịch khác.
+- `user_report.py`, `error_catalog.py`, góc nhìn tác giả khi thẩm định đều lấy cách nói thân thiện với tác giả từ cùng bảng thuật ngữ.
+- Từ kỹ thuật mới chưa đăng ký thì mặc định giữ nguyên, và báo cáo ưu tiên giải thích ảnh hưởng; sau này bổ sung bảng từ, không dịch gượng tại chỗ.
+- Test bảng từ chỉ kiểm tra thuật ngữ then chốt có tồn tại và có lời giải thích cho tác giả không, không khóa cứng toàn bộ câu chữ.
 
-| 工程词 | 作者友好表达 |
+| Từ kỹ thuật | Cách nói thân thiện với tác giả |
 |---|---|
-| subagent | 写作助手 / 审查助手 / 资料整理助手 / 拆书助手 |
-| context-agent | 写前准备 |
-| reviewer | 写作检查 |
-| data-agent | 保存本章故事事实 |
-| deconstruction-agent | 参考作品拆解 |
-| artifact | 中间结果文件 |
-| review_results | 写作检查结果 |
-| fulfillment_result | 本章目标完成情况 |
-| disambiguation_result | 待确认的人名/设定歧义 |
-| extraction_result | 本章新发生的故事事实 |
-| chapter-commit | 提交本章事实 |
-| projection | 更新故事资料 |
-| state / index / summary / memory / vector | 状态 / 索引 / 摘要 / 长期记忆 / 检索库 |
-| blocking issue | 会影响继续写作的问题 |
-| fallback | 临时降级读取 |
-| runtime contract | 本章写作要求 |
-| schema error | 中间结果格式不完整 |
-| pending | 等待确认 |
-| rejected | 本章事实未通过提交 |
-| accepted | 本章事实已通过提交 |
+| subagent | Trợ lý viết / trợ lý thẩm định / trợ lý sắp xếp tư liệu / trợ lý phân tích truyện |
+| context-agent | Chuẩn bị trước khi viết |
+| reviewer | Kiểm tra bài viết |
+| data-agent | Lưu dữ kiện câu chuyện của chương này |
+| deconstruction-agent | Phân tích tác phẩm tham khảo |
+| artifact | Tệp kết quả trung gian |
+| review_results | Kết quả kiểm tra bài viết |
+| fulfillment_result | Tình hình hoàn thành mục tiêu chương này |
+| disambiguation_result | Tên nhân vật/thiết lập nhập nhằng chờ xác nhận |
+| extraction_result | Dữ kiện câu chuyện mới phát sinh trong chương này |
+| chapter-commit | Nộp dữ kiện của chương này |
+| projection | Cập nhật tư liệu truyện |
+| state / index / summary / memory / vector | Trạng thái / chỉ mục / tóm tắt / trí nhớ dài hạn / kho tìm kiếm |
+| blocking issue | Vấn đề ảnh hưởng việc viết tiếp |
+| fallback | Tạm hạ cấp khi đọc |
+| runtime contract | Yêu cầu viết của chương này |
+| schema error | Định dạng kết quả trung gian chưa đầy đủ |
+| pending | Chờ xác nhận |
+| rejected | Dữ kiện của chương này chưa được nộp thành công |
+| accepted | Dữ kiện của chương này đã được nộp thành công |
 
 ---
 
-## 6. 修改范围
+## 6. Phạm vi sửa đổi
 
-### 6.1 Skill / Agent 文档
+### 6.1 Tài liệu Skill / Agent
 
 - `webnovel-writer/skills/webnovel-init/SKILL.md`
 - `webnovel-writer/skills/webnovel-plan/SKILL.md`
@@ -308,7 +308,7 @@ webnovel-writer/references/author_glossary.json
 
 ### 6.2 Runtime helper
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/references/author_glossary.json`
 - `webnovel-writer/references/author_error_catalog.json`
@@ -325,257 +325,257 @@ webnovel-writer/references/author_glossary.json
 - `webnovel-writer/scripts/data_modules/tests/test_run_ledger.py`
 - `webnovel-writer/scripts/data_modules/tests/test_run_logger.py`
 
-修改：
+Sửa đổi:
 
 - `webnovel-writer/scripts/data_modules/webnovel.py`
 - `webnovel-writer/scripts/review_pipeline.py`
 - `webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py`
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
 
-### 6.3 Prompt / behavior 测试
+### 6.3 Kiểm thử prompt / hành vi
 
-修改或新增：
+Sửa hoặc thêm:
 
 - `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 - `webnovel-writer/evals/fixtures/behavior/fast.json`
 
 ---
 
-## 7. 能力映射与实现边界
+## 7. Ánh xạ năng lực và ranh giới hiện thực
 
-| 易用性目标 | 可用 Claude Code 能力 | 插件需新增 / 修改 | 不依赖 |
+| Mục tiêu dễ dùng | Năng lực Claude Code dùng được | Plugin cần thêm / sửa | Không phụ thuộc |
 |---|---|---|---|
-| 过程提示 | 主流程自然语言输出 | Skill 增加关键节点提示要求 | 实时进度条 |
-| 开始前预期管理 | 主流程开头输出短说明 | Skill 增加流程概览模板 | 后台任务估时系统 |
-| 最终报告 | 主流程最终回复 | `user_report.py` 渲染 text/json | Claude Code 自动格式化 |
-| subagent 状态汇总 | `Agent` 调用 + 主流程记录 | `SubagentRun` 协议和主流程汇总 | subagent 自动 telemetry |
-| 异常分类 | 主流程读取 runtime JSON | `user_report.py` 分类逻辑 | 宿主自动错误分类 |
-| 耗时记录 | Bash / Python 计时或主流程记录 | run ledger / helper 记录步骤时间 | Claude Code 内置性能面板 |
-| 断点续跑 | Bash 运行 Python CLI，读写本地文件 | `run_ledger.py`、产物可信度检查、gate 复用 | Claude Code 内置 resume 引擎 |
-| 交互式裁决 | `AskUserQuestion` 或普通对话提问 | Skill 定义有限选项和处理分支 | 图形化按钮 / 复杂表单 |
-| 技术溯源 | Python 写本地日志 | `run_logger.py`、敏感信息过滤 | 宿主自动日志导出 |
-| 下一步命令 | 最终报告文本 | `user_report.py` 填入建议命令 | 一键按钮 |
+| Lời nhắc trong quá trình | Quy trình chính in ngôn ngữ tự nhiên | Skill thêm yêu cầu nhắc ở nút then chốt | Thanh tiến độ thời gian thực |
+| Quản lý kỳ vọng trước khi bắt đầu | Quy trình chính in lời giải thích ngắn ở đầu | Skill thêm mẫu tóm lược quy trình | Hệ thống ước lượng thời gian tác vụ nền |
+| Báo cáo cuối | Câu trả lời cuối của quy trình chính | `user_report.py` kết xuất text/json | Claude Code tự định dạng |
+| Tổng hợp trạng thái subagent | Gọi `Agent` + ghi chép của quy trình chính | Giao thức `SubagentRun` và phần tổng hợp của quy trình chính | subagent tự gửi telemetry |
+| Phân loại bất thường | Quy trình chính đọc JSON của runtime | Logic phân loại trong `user_report.py` | Host tự phân loại lỗi |
+| Ghi thời gian | Bấm giờ bằng Bash / Python hoặc quy trình chính ghi | run ledger / helper ghi thời gian từng bước | Bảng hiệu năng có sẵn của Claude Code |
+| Tiếp tục từ điểm dừng | Bash chạy Python CLI, đọc ghi tệp trên máy | `run_ledger.py`, kiểm tra độ tin cậy sản phẩm, dùng lại gate | Động cơ resume có sẵn của Claude Code |
+| Phân xử tương tác | `AskUserQuestion` hoặc câu hỏi trong hội thoại thường | Skill định nghĩa lựa chọn hữu hạn và nhánh xử lý | Nút bấm đồ họa / biểu mẫu phức tạp |
+| Truy nguồn kỹ thuật | Python ghi nhật ký trên máy | `run_logger.py`, lọc thông tin nhạy cảm | Host tự xuất nhật ký |
+| Lệnh tiếp theo | Văn bản báo cáo cuối | `user_report.py` điền lệnh gợi ý | Nút bấm một chạm |
 
-实现原则：
+Nguyên tắc hiện thực:
 
-1. 先用现有 Skill / Agent / Bash / Python CLI 能力落地。
-2. 任何需要 runtime 判断的能力，都必须有本地文件、JSON 或命令输出作为依据。
-3. 任何看起来像 UI 的体验，都只能表现为文本提示、有限提问或最终报告，除非未来另做 Dashboard 改造。
-4. 不把 Claude Code 未承诺的行为写成验收标准。
+1. Dùng năng lực sẵn có của Skill / Agent / Bash / Python CLI để triển khai trước.
+2. Năng lực nào cần runtime phán đoán đều phải có tệp trên máy, JSON hoặc đầu ra lệnh làm căn cứ.
+3. Trải nghiệm nào trông giống UI chỉ được thể hiện bằng lời nhắc văn bản, câu hỏi hữu hạn hoặc báo cáo cuối, trừ khi sau này làm riêng phần Dashboard.
+4. Không viết hành vi mà Claude Code chưa cam kết thành tiêu chuẩn nghiệm thu.
 
 ---
 
-## 8. 过程易用性设计
+## 8. Thiết kế tính dễ dùng của quá trình
 
-### 8.1 目标
+### 8.1 Mục tiêu
 
-让作者在流程运行中不需要理解内部工程链路，也能知道：
+Để trong lúc quy trình chạy, tác giả không cần hiểu đường ống kỹ thuật bên trong mà vẫn biết:
 
-- 现在系统在做什么。
-- 这一步为什么必要。
-- 是否仍在推进。
-- 什么时候需要自己拍板。
-- 中途失败时已经完成了哪些部分，能从哪里继续。
+- Hệ thống đang làm gì.
+- Vì sao bước này cần thiết.
+- Có còn đang tiến triển không.
+- Khi nào cần tự mình quyết.
+- Khi lỗi giữa chừng thì phần nào đã xong, tiếp tục từ đâu được.
 
-过程体验不是把每条命令都打印出来，而是把长流程拆成作者能理解的“当前动作”。
+Trải nghiệm quá trình không phải in ra từng lệnh, mà là tách quy trình dài thành các "việc đang làm" mà tác giả hiểu.
 
-### 8.2 开始前预期管理
+### 8.2 Quản lý kỳ vọng trước khi bắt đầu
 
-长流程开始前，先给作者一个短概览：
-
-```text
-开始写第 13 章。本次会经过：整理依据 -> 起草正文 -> 写作检查 -> 润色 -> 保存本章故事事实 -> 更新资料并备份。
-不同 API、模型和网络速度差异很大，本流程不承诺固定耗时；中途只有遇到创作裁决或事实冲突时才会问你。
-```
-
-预期管理必须包含：
-
-- 本次目标。
-- 主要步骤。
-- 不承诺固定耗时的说明。
-- 是否需要用户守在旁边。
-
-### 8.3 统一过程提示格式
-
-过程提示使用短句，不超过两行：
+Trước khi quy trình dài bắt đầu, đưa cho tác giả một tóm lược ngắn:
 
 ```text
-正在整理本章写作依据：会读取章纲、最近剧情和未回收伏笔。
+Bắt đầu viết chương 13. Lần này sẽ qua: sắp xếp căn cứ -> phác thảo chính văn -> kiểm tra bài viết -> trau chuốt -> lưu dữ kiện câu chuyện của chương này -> cập nhật tư liệu và sao lưu.
+Tốc độ của API, model và mạng rất khác nhau nên quy trình không hứa thời gian cố định; giữa chừng chỉ hỏi bạn khi gặp việc phân xử sáng tác hoặc xung đột dữ kiện.
+```
+
+Quản lý kỳ vọng phải có:
+
+- Mục tiêu lần này.
+- Các bước chính.
+- Lời giải thích là không hứa thời gian cố định.
+- Người dùng có cần ngồi canh bên cạnh không.
+
+### 8.3 Định dạng lời nhắc thống nhất
+
+Lời nhắc trong quá trình dùng câu ngắn, không quá hai dòng:
+
+```text
+Đang sắp xếp căn cứ viết cho chương này: sẽ đọc dàn ý chương, diễn biến gần đây và phục bút chưa thu hồi.
 ```
 
 ```text
-正在保存本章故事事实：这一步会更新摘要、角色状态和后续检索资料。
+Đang lưu dữ kiện câu chuyện của chương này: bước này sẽ cập nhật tóm tắt, trạng thái nhân vật và tư liệu tìm kiếm về sau.
 ```
 
-避免：
+Tránh:
 
 ```text
 Running write-gate --stage precommit and validating artifacts...
 ```
 
-### 8.4 阶段名翻译
+### 8.4 Dịch tên giai đoạn
 
-| 内部步骤 | 过程提示名称 |
+| Bước nội bộ | Tên trong lời nhắc |
 |---|---|
-| preflight | 检查项目环境 |
-| placeholder-scan | 检查未补齐占位 |
-| story-system | 刷新本章写作要求 |
-| write-gate prewrite | 写前检查 |
-| context-agent | 整理写作依据 |
-| draft | 起草正文 |
-| reviewer | 写作检查 |
-| review-pipeline | 生成检查报告 |
-| polish | 润色与排版 |
-| data-agent | 保存本章故事事实 |
-| write-gate precommit | 提交前检查 |
-| chapter-commit | 提交本章事实 |
-| write-gate postcommit | 提交后确认 |
-| projections retry | 补跑故事资料更新 |
-| backup | 备份本章成果 |
+| preflight | Kiểm tra môi trường dự án |
+| placeholder-scan | Kiểm tra chỗ giữ chưa điền |
+| story-system | Làm mới yêu cầu viết của chương này |
+| write-gate prewrite | Kiểm tra trước khi viết |
+| context-agent | Sắp xếp căn cứ viết |
+| draft | Phác thảo chính văn |
+| reviewer | Kiểm tra bài viết |
+| review-pipeline | Tạo báo cáo kiểm tra |
+| polish | Trau chuốt và trình bày |
+| data-agent | Lưu dữ kiện câu chuyện của chương này |
+| write-gate precommit | Kiểm tra trước khi nộp |
+| chapter-commit | Nộp dữ kiện của chương này |
+| write-gate postcommit | Xác nhận sau khi nộp |
+| projections retry | Chạy bù cập nhật tư liệu truyện |
+| backup | Sao lưu thành quả chương này |
 
-### 8.5 少打扰确认策略
+### 8.5 Chiến lược ít hỏi xác nhận
 
-默认不打断作者，除非出现以下情况：
+Mặc định không ngắt tác giả, trừ các trường hợp sau:
 
-| 必须询问 | 原因 |
+| Bắt buộc hỏi | Lý do |
 |---|---|
-| init 最终方案确认 | 会写入新书核心设定 |
-| 参考作品拆解质量不足但用户想采用 | 可能污染新书创意 |
-| plan 发现总纲 / 设定冲突 | 需要创作裁决 |
-| write 发现无法定点修复的 blocking issue | 会影响本章继续提交 |
-| data-agent 出现低置信度歧义且会影响事实入库 | 后续状态可能写错 |
-| commit rejected 后用户仍想继续 | 需要明确风险接受 |
-| 文件写入范围异常 | 可能污染其他章节或项目 |
+| Xác nhận phương án cuối của init | Sẽ ghi vào thiết lập cốt lõi của truyện mới |
+| Chất lượng phân tích tác phẩm tham khảo chưa đủ nhưng người dùng muốn dùng | Có thể làm bẩn ý tưởng truyện mới |
+| plan phát hiện xung đột tổng cương / thiết lập | Cần phân xử về sáng tác |
+| write phát hiện blocking issue không sửa điểm được | Ảnh hưởng việc nộp tiếp chương này |
+| data-agent có nhập nhằng độ tin cậy thấp và ảnh hưởng việc đưa dữ kiện vào kho | Trạng thái về sau có thể ghi sai |
+| commit rejected mà người dùng vẫn muốn đi tiếp | Cần chấp nhận rủi ro rõ ràng |
+| Phạm vi ghi tệp bất thường | Có thể làm bẩn chương hoặc dự án khác |
 
-不应询问：
+Không nên hỏi:
 
-- 普通非阻断审查问题，系统可在润色中处理。
-- RAG 降级但不影响当前写作。
-- projection retry 可以自动补跑。
-- 备份从 Git 降级到本地备份且成功。
-- 单纯耗时偏长但结果正常。
+- Vấn đề thẩm định thường, không gây chặn; hệ thống xử lý được lúc trau chuốt.
+- RAG hạ cấp nhưng không ảnh hưởng việc viết hiện tại.
+- projection retry có thể tự chạy bù.
+- Sao lưu hạ từ Git xuống sao lưu cục bộ và thành công.
+- Chỉ là hơi lâu nhưng kết quả bình thường.
 
-### 8.6 长流程进度节点
+### 8.6 Nút tiến độ của quy trình dài
 
-每个主 Skill 建议最多展示 3-6 个过程节点，不展示每个内部命令。
+Mỗi Skill chính nên hiện tối đa 3-6 nút tiến độ, không hiện từng lệnh nội bộ.
 
 `/webnovel-init`：
 
-1. 收集故事核心。
-2. 整理创意约束。
-3. 等待最终确认。
-4. 创建项目文件。
-5. 生成写作主链基础资料。
-6. 验证项目能否进入规划。
+1. Thu thập phần cốt lõi của câu chuyện.
+2. Sắp xếp ràng buộc sáng tạo.
+3. Chờ xác nhận cuối.
+4. Tạo tệp dự án.
+5. Tạo tư liệu cơ bản cho mạch viết chính.
+6. Kiểm chứng dự án đã sang được bước quy hoạch chưa.
 
 `/webnovel-plan`：
 
-1. 读取总纲和已有剧情状态。
-2. 补齐设定基线。
-3. 规划卷节奏和时间线。
-4. 拆分章纲。
-5. 写回新增设定。
-6. 刷新写作要求。
+1. Đọc tổng cương và trạng thái cốt truyện đã có.
+2. Bổ sung mốc nền thiết lập.
+3. Quy hoạch nhịp quyển và dòng thời gian.
+4. Tách dàn ý chương.
+5. Ghi ngược thiết lập mới.
+6. Làm mới yêu cầu viết.
 
 `/webnovel-write`：
 
-1. 检查写前条件。
-2. 整理写作依据。
-3. 起草正文。
-4. 写作检查与润色。
-5. 保存本章故事事实。
-6. 提交、更新资料并备份。
+1. Kiểm tra điều kiện trước khi viết.
+2. Sắp xếp căn cứ viết.
+3. Phác thảo chính văn.
+4. Kiểm tra bài viết và trau chuốt.
+5. Lưu dữ kiện câu chuyện của chương này.
+6. Nộp, cập nhật tư liệu và sao lưu.
 
 `/webnovel-review`：
 
-1. 确认待审章节。
-2. 整理审查依据。
-3. 执行写作检查。
-4. 生成审查报告并落库。
-5. 如有阻断问题，等待用户裁决。
+1. Xác nhận các chương cần thẩm định.
+2. Sắp xếp căn cứ thẩm định.
+3. Thực hiện kiểm tra bài viết.
+4. Tạo báo cáo thẩm định và ghi vào kho.
+5. Nếu có vấn đề gây chặn thì chờ người dùng phân xử.
 
-### 8.7 卡住时的过程反馈
+### 8.7 Phản hồi khi bị kẹt
 
-流程卡住时不要只报错误，要说明三件事：
+Khi quy trình kẹt, đừng chỉ báo lỗi, mà phải nói ba điều:
 
-1. 卡在哪一步。
-2. 已经完成了什么。
-3. 下一步怎么恢复。
+1. Kẹt ở bước nào.
+2. Đã hoàn thành những gì.
+3. Khôi phục bước tiếp thế nào.
 
-示例：
+Ví dụ:
 
 ```text
-卡在“保存本章故事事实”：正文和审查报告已经完成，但本章事实提取结果缺少摘要字段。
-我会重跑资料整理助手；如果仍失败，会保留正文和审查报告，不会提交不完整事实。
+Kẹt ở "Lưu dữ kiện câu chuyện của chương này": chính văn và báo cáo thẩm định đã xong, nhưng kết quả trích xuất dữ kiện thiếu trường tóm tắt.
+Tôi sẽ chạy lại trợ lý sắp xếp tư liệu; nếu vẫn lỗi thì giữ chính văn và báo cáo thẩm định, không nộp dữ kiện chưa đầy đủ.
 ```
 
-### 8.8 可恢复状态提示
+### 8.8 Nhắc trạng thái khôi phục được
 
-流程中断或失败后，最终报告和过程反馈都应说明恢复点：
+Sau khi quy trình bị ngắt hoặc lỗi, báo cáo cuối và phản hồi trong quá trình đều phải nêu điểm khôi phục:
 
-| 卡点 | 恢复建议 |
+| Chỗ kẹt | Gợi ý khôi phục |
 |---|---|
-| context-agent 失败 | 补齐章纲 / 合同后重跑写章 |
-| 起草后 review 失败 | 保留正文，重跑写作检查 |
-| review 有 blocking | 定点修复或用户裁决后继续润色 |
-| data-agent artifact 缺失 | 重跑保存本章故事事实 |
-| precommit failed | 修复中间结果后重跑提交前检查 |
-| commit rejected | 修复 missed_nodes / pending / blocking 后重新提交 |
-| projection failed | 补跑 `projections retry` |
-| backup failed | 手动或重跑 backup，不影响已提交事实 |
+| context-agent thất bại | Bổ sung dàn ý chương / hợp đồng rồi chạy lại viết chương |
+| Đã phác thảo mà review thất bại | Giữ chính văn, chạy lại kiểm tra bài viết |
+| review có blocking | Sửa điểm hoặc người dùng phân xử rồi trau chuốt tiếp |
+| Thiếu data-agent artifact | Chạy lại lưu dữ kiện câu chuyện của chương này |
+| precommit failed | Sửa kết quả trung gian rồi chạy lại kiểm tra trước khi nộp |
+| commit rejected | Sửa missed_nodes / pending / blocking rồi nộp lại |
+| projection failed | Chạy bù `projections retry` |
+| backup failed | Sao lưu tay hoặc chạy lại backup, không ảnh hưởng dữ kiện đã nộp |
 
-### 8.9 作者可控的详细程度
+### 8.9 Mức chi tiết tác giả tự chỉnh
 
-后续可增加可选参数：
+Về sau có thể thêm tham số tùy chọn:
 
 ```text
---quiet      只显示关键确认和最终报告
---verbose    显示过程节点、异常原因和关键命令
+--quiet      Chỉ hiện xác nhận then chốt và báo cáo cuối
+--verbose    Hiện nút tiến độ, nguyên nhân bất thường và lệnh then chốt
 ```
 
-首版不强制实现参数，但 Skill 文档应遵循默认“简洁过程提示 + 详细最终报告”的体验。
+Bản đầu không bắt buộc hiện thực tham số, nhưng tài liệu Skill nên theo trải nghiệm mặc định "lời nhắc gọn + báo cáo cuối chi tiết".
 
 ---
 
-## 9. 断点续跑设计
+## 9. Thiết kế tiếp tục từ điểm dừng
 
-### 9.1 目标
+### 9.1 Mục tiêu
 
-让作者遇到偶发失败后，不需要理解内部补跑命令。重复执行同一主命令时，系统应自动识别已完成步骤，从最近可信断点继续。
+Để sau lỗi ngẫu nhiên, tác giả không cần hiểu lệnh chạy bù nội bộ. Khi chạy lại cùng lệnh chính, hệ thống phải tự nhận ra bước đã hoàn thành và tiếp từ điểm dừng tin cậy gần nhất.
 
-示例：
+Ví dụ:
 
 ```text
-检测到上一次第 13 章已完成“起草正文”和“写作检查”，但卡在“保存本章故事事实”。
-本次将从“保存本章故事事实”继续，不会重写正文。
+Phát hiện lần trước chương 13 đã xong "Phác thảo chính văn" và "Kiểm tra bài viết", nhưng kẹt ở "Lưu dữ kiện câu chuyện của chương này".
+Lần này sẽ tiếp từ "Lưu dữ kiện câu chuyện của chương này", không viết lại chính văn.
 ```
 
-### 9.2 断点状态来源
+### 9.2 Nguồn trạng thái điểm dừng
 
-优先复用现有产物和 gate：
+Ưu tiên dùng lại sản phẩm và gate sẵn có:
 
-| 步骤 | 可信完成判据 |
+| Bước | Căn cứ hoàn thành tin cậy |
 |---|---|
-| 写前检查 | `write-gate prewrite ok=true` 或当前重新运行通过 |
-| 写作依据 | `context-agent` 返回任务书且未过期 |
-| 正文起草 | 目标章节正文文件存在且非空 |
-| 写作检查 | `review_results.json` 标记目标章节，且 `review-pipeline` 已生成报告 |
-| 润色 | 正文修改时间晚于审查报告，且无 anti-ai 阻断记录 |
-| 保存事实 | 三份 data artifacts 存在且 `write-gate precommit` 通过 |
-| 提交事实 | commit 文件存在且 status accepted |
-| 更新资料 | `write-gate postcommit` 通过，projection 五项 done/skipped |
-| 备份 | backup 返回成功或存在本章备份记录 |
+| Kiểm tra trước khi viết | `write-gate prewrite ok=true` hoặc chạy lại và đạt |
+| Căn cứ viết | `context-agent` trả về phiếu nhiệm vụ và chưa hết hạn |
+| Phác thảo chính văn | Tệp chính văn của chương mục tiêu tồn tại và không rỗng |
+| Kiểm tra bài viết | `review_results.json` ghi đúng chương mục tiêu, và `review-pipeline` đã tạo báo cáo |
+| Trau chuốt | Chính văn được sửa muộn hơn báo cáo thẩm định, và không có bản ghi chặn anti-ai |
+| Lưu dữ kiện | Có đủ ba data artifacts và `write-gate precommit` đạt |
+| Nộp dữ kiện | Có tệp commit và status accepted |
+| Cập nhật tư liệu | `write-gate postcommit` đạt, năm projection đều done/skipped |
+| Sao lưu | backup trả về thành công hoặc có bản ghi sao lưu của chương này |
 
 ### 9.3 Run Ledger
 
-首版可以不新增复杂状态机，但建议新增轻量运行账本：
+Bản đầu có thể không thêm máy trạng thái phức tạp, nhưng nên thêm một sổ cái chạy gọn nhẹ:
 
 ```text
 .webnovel/runs/write_ch0013.json
 .webnovel/logs/run_last.log
 ```
 
-`write_ch0013.json` 保存机器可读进度：
+`write_ch0013.json` lưu tiến độ cho máy đọc:
 
 ```json
 {
@@ -585,282 +585,282 @@ Running write-gate --stage precommit and validating artifacts...
   "started_at": "",
   "updated_at": "",
   "steps": [
-    {"id": "draft", "label": "起草正文", "status": "done", "outputs": ["正文/第0013章.md"]},
-    {"id": "data", "label": "保存本章故事事实", "status": "failed", "problem": "API timeout"}
+    {"id": "draft", "label": "Phác thảo chính văn", "status": "done", "outputs": ["Chính-văn/Chương-0013.md"]},
+    {"id": "data", "label": "Lưu dữ kiện câu chuyện của chương này", "status": "failed", "problem": "API timeout"}
   ]
 }
 ```
 
-`run_last.log` 保存工程细节：
+`run_last.log` lưu chi tiết kỹ thuật:
 
-- 命令。
-- JSON 输出摘要。
+- Lệnh.
+- Tóm tắt đầu ra JSON.
 - traceback。
-- subagent 原始异常。
-- 耗时。
+- Ngoại lệ gốc của subagent.
+- Thời gian.
 
-作者报告不直接展开 `run_last.log`，只在不可恢复故障时提示路径。
+Báo cáo cho tác giả không mở thẳng `run_last.log`, chỉ nhắc đường dẫn khi gặp sự cố không khôi phục được.
 
-### 9.4 幂等策略
+### 9.4 Chiến lược lũy đẳng
 
-重复执行主命令时：
+Khi chạy lại lệnh chính:
 
-1. 先解析 `PROJECT_ROOT`、章节号和模式参数。
-2. 读取 run ledger 和现有产物。
-3. 校验已完成步骤是否仍可信。
-4. 从第一个不可信或失败步骤继续。
-5. 若用户参数改变、正文被手动修改、章纲更新时间晚于正文，则提示是否重跑前置步骤。
+1. Phân giải `PROJECT_ROOT`, số chương và tham số chế độ trước.
+2. Đọc run ledger và sản phẩm hiện có.
+3. Kiểm tra bước đã hoàn thành còn đáng tin không.
+4. Tiếp từ bước đầu tiên không đáng tin hoặc bị lỗi.
+5. Nếu người dùng đổi tham số, chính văn bị sửa tay, dàn ý chương cập nhật muộn hơn chính văn, thì hỏi có chạy lại bước trước không.
 
-### 9.5 必须询问的续跑分支
+### 9.5 Các nhánh tiếp tục bắt buộc phải hỏi
 
-| 场景 | 处理 |
+| Tình huống | Xử lý |
 |---|---|
-| 正文存在但本次用户要求重写 | 询问覆盖 / 另存 / 取消 |
-| 章纲更新晚于正文 | 询问沿用旧正文还是重新起草 |
-| 审查报告来自旧正文 | 自动重跑审查 |
-| commit 已 accepted，但用户再次执行写同章 | 询问是否重写本章或只查看状态 |
-| backup 失败但 commit 已完成 | 自动重跑 backup，不重写正文 |
+| Có chính văn nhưng lần này người dùng yêu cầu viết lại | Hỏi ghi đè / lưu bản khác / hủy |
+| Dàn ý chương cập nhật muộn hơn chính văn | Hỏi dùng tiếp chính văn cũ hay phác thảo lại |
+| Báo cáo thẩm định thuộc về chính văn cũ | Tự chạy lại thẩm định |
+| commit đã accepted nhưng người dùng chạy viết lại cùng chương | Hỏi viết lại chương này hay chỉ xem trạng thái |
+| backup thất bại nhưng commit đã xong | Tự chạy lại backup, không viết lại chính văn |
 
-### 9.6 阶段落地
+### 9.6 Triển khai theo giai đoạn
 
-第一阶段只做 `/webnovel-write` 的断点续跑，因为它步骤最长、失败点最多。
+Giai đoạn đầu chỉ làm tiếp tục từ điểm dừng cho `/webnovel-write`, vì nó nhiều bước nhất và nhiều điểm lỗi nhất.
 
-后续再扩展：
+Về sau mở rộng:
 
-- `/webnovel-plan`：批次级续跑，失败批次重做，不覆盖整卷。
-- `/webnovel-init`：用户确认前问答态不强行续跑；生成阶段可按文件补齐。
-- `/webnovel-review`：按章节范围跳过已审且正文未变更的章节。
+- `/webnovel-plan`: tiếp tục theo lô, làm lại lô lỗi, không ghi đè cả quyển.
+- `/webnovel-init`: trước khi người dùng xác nhận, phần hỏi đáp không ép tiếp tục; giai đoạn tạo tệp có thể bù theo tệp.
+- `/webnovel-review`: trong khoảng chương, bỏ qua chương đã thẩm định mà chính văn chưa đổi.
 
 ---
 
-## 10. 交互式裁决设计
+## 10. Thiết kế phân xử tương tác
 
-### 10.1 目标
+### 10.1 Mục tiêu
 
-遇到必须用户处理的问题时，优先给有限选项，而不是让作者自己理解错误并手改文件。
+Khi gặp vấn đề bắt buộc người dùng xử lý, ưu tiên đưa lựa chọn hữu hạn, thay vì để tác giả tự hiểu lỗi và sửa tệp bằng tay.
 
-### 10.2 裁决呈现格式
+### 10.2 Định dạng trình bày phân xử
 
 ```text
-需要你裁决：本章“沈照”的法宝与大纲冲突。
+Cần bạn phân xử: pháp bảo của "Thẩm Chiếu" trong chương này xung đột với dàn ý.
 
-大纲记录：青锋剑
-正文写成：紫金葫芦
+Dàn ý ghi: Thanh Phong Kiếm
+Chính văn viết: Tử Kim Hồ Lô
 
-请选择处理方式：
-1. 坚持大纲：自动把正文相关段落改回“青锋剑”
-2. 采用新设定：保留“紫金葫芦”，并把设定变更写入故事资料
-3. 我手动处理：暂停流程，修改后继续
+Hãy chọn cách xử lý:
+1. Giữ dàn ý: tự sửa đoạn liên quan trong chính văn về "Thanh Phong Kiếm"
+2. Dùng thiết lập mới: giữ "Tử Kim Hồ Lô", và ghi thay đổi thiết lập vào tư liệu truyện
+3. Tôi tự xử lý: tạm dừng quy trình, sửa xong thì tiếp tục
 ```
 
-### 10.3 标准裁决类型
+### 10.3 Các loại phân xử chuẩn
 
-| 类型 | 选项 |
+| Loại | Lựa chọn |
 |---|---|
-| 设定冲突 | 坚持既有设定 / 采用新设定 / 手动处理 |
-| 时间线冲突 | 按时间线修正文 / 调整时间线 / 手动处理 |
-| 角色 OOC | 按角色卡修正文 / 更新角色变化理由 / 手动处理 |
-| 低置信度消歧 | 采用 A / 采用 B / 暂不入库 |
-| commit rejected | 修复后重提 / 接受风险但不提交 / 手动处理 |
-| 文件写入范围异常 | 取消写入 / 只保留安全文件 / 查看详情 |
+| Xung đột thiết lập | Giữ thiết lập đã có / dùng thiết lập mới / tự xử lý |
+| Xung đột dòng thời gian | Sửa chính văn theo dòng thời gian / chỉnh dòng thời gian / tự xử lý |
+| Nhân vật OOC | Sửa chính văn theo hồ sơ nhân vật / cập nhật lý do nhân vật thay đổi / tự xử lý |
+| Khử nhập nhằng độ tin cậy thấp | Dùng A / dùng B / tạm không đưa vào kho |
+| commit rejected | Sửa rồi nộp lại / chấp nhận rủi ro nhưng không nộp / tự xử lý |
+| Phạm vi ghi tệp bất thường | Hủy ghi / chỉ giữ tệp an toàn / xem chi tiết |
 
-### 10.4 与 AskUserQuestion 的关系
+### 10.4 Quan hệ với AskUserQuestion
 
-在 Claude Code 环境中，优先使用 `AskUserQuestion` 做关键裁决。
+Trong môi trường Claude Code, ưu tiên dùng `AskUserQuestion` để phân xử việc then chốt.
 
-选项必须短，并说明影响：
+Lựa chọn phải ngắn và nêu ảnh hưởng:
 
-- 推荐项放第一。
-- 每个选项说明会改什么。
-- 不出现“其他”作为固定选项；用户可自由补充。
+- Mục khuyến nghị để đầu tiên.
+- Mỗi lựa chọn nói rõ sẽ sửa gì.
+- Không đặt "Khác" làm lựa chọn cố định; người dùng tự bổ sung được.
 
-### 10.5 不做自动裁决的红线
+### 10.5 Lằn ranh đỏ không được tự phân xử
 
-以下情况不能由系统擅自决定：
+Các trường hợp sau hệ thống không được tự ý quyết định:
 
-- 改变主角长期能力路线。
-- 改变核心反派身份。
-- 改变卷末高潮结果。
-- 将参考作品内容写入新书 canon。
-- 覆盖用户手动编辑的正文。
-- 把 rejected commit 当作 accepted 继续推进。
+- Đổi hướng năng lực lâu dài của nhân vật chính.
+- Đổi thân phận phản diện cốt lõi.
+- Đổi kết quả cao trào cuối quyển.
+- Ghi nội dung tác phẩm tham khảo vào canon của truyện mới.
+- Ghi đè chính văn người dùng đã sửa tay.
+- Coi rejected commit như accepted để đi tiếp.
 
 ---
 
-## 11. 技术溯源与日志
+## 11. Truy nguồn kỹ thuật và nhật ký
 
-### 11.1 目标
+### 11.1 Mục tiêu
 
-作者报告保持清爽，工程排查材料保留完整。
+Báo cáo cho tác giả giữ gọn gàng, tư liệu tìm lỗi kỹ thuật giữ đầy đủ.
 
-### 11.2 日志位置
+### 11.2 Vị trí nhật ký
 
-建议：
+Gợi ý:
 
 ```text
 .webnovel/logs/run_last.log
 .webnovel/logs/runs/YYYYMMDD-HHMMSS-{command}.log
 ```
 
-### 11.3 日志内容
+### 11.3 Nội dung nhật ký
 
-日志包含：
+Nhật ký gồm:
 
-- 命令与参数。
-- 解析后的项目根。
-- 每个过程节点开始 / 结束时间。
+- Lệnh và tham số.
+- Thư mục gốc dự án sau khi phân giải.
+- Thời gian bắt đầu / kết thúc của từng nút tiến độ.
 - subagent run summary。
-- runtime JSON 输出摘要。
-- 异常 traceback。
-- 最终 `user-report --format json`。
+- Tóm tắt đầu ra JSON của runtime.
+- Traceback của ngoại lệ.
+- `user-report --format json` cuối cùng.
 
-日志不应包含：
+Nhật ký không được chứa:
 
 - API key。
-- `.env` 原文。
-- 用户未确认写入的新书核心设定草稿，除非它已经作为本次运行输入出现。
+- Nguyên văn `.env`.
+- Bản nháp thiết lập cốt lõi của truyện mới mà người dùng chưa xác nhận ghi, trừ khi nó đã là đầu vào của lần chạy này.
 
-### 11.4 最终报告中的呈现
+### 11.4 Cách hiện trong báo cáo cuối
 
-只在以下情况展示日志路径：
+Chỉ hiện đường dẫn nhật ký trong các trường hợp:
 
-- 未完成。
-- 需要用户处理但问题不容易描述。
-- 用户使用 `--verbose`。
+- Chưa hoàn thành.
+- Cần người dùng xử lý nhưng vấn đề khó mô tả.
+- Người dùng dùng `--verbose`.
 
-示例：
+Ví dụ:
 
 ```text
-技术详情已保存：.webnovel/logs/run_last.log。反馈故障时可以附上它。
+Chi tiết kỹ thuật đã lưu: .webnovel/logs/run_last.log. Khi báo lỗi có thể đính kèm tệp này.
 ```
 
 ---
 
-## 12. Phase 0：基线审计
+## 12. Phase 0: Kiểm tra mốc nền
 
-### 12.1 目标
+### 12.1 Mục tiêu
 
-先确认现有报告、gate 和 agent 输出边界，避免改造后不知道格式漂移来自哪里。
+Xác nhận trước ranh giới đầu ra của báo cáo, gate và agent hiện có, tránh cải tạo xong không biết định dạng trôi dạt từ đâu.
 
-### 12.2 工作项
+### 12.2 Đầu việc
 
-- [ ] 记录四个主 Skill 的当前最终输出要求。
-- [ ] 记录四个 agent 当前输出格式与写入责任。
-- [ ] 记录 `project-status`、`doctor`、`write-gate`、`review-pipeline`、`chapter-commit` 的 JSON 字段。
-- [ ] 记录现有错误码、repair 文案、gate failure 特征与 projection 状态，作为 `author_error_catalog.json` 初始素材。
-- [ ] 记录 `review-pipeline` 可用于作者视图的字段：总分、blocking 数、维度问题、建议项、报告路径。
-- [ ] 记录当前文档和 Skill 中已出现的工程词，和 §5 术语表做一次去重。
-- [ ] 确认现有测试中哪些是文案级断言，哪些能改为行为级断言。
+- [ ] Ghi lại yêu cầu đầu ra cuối hiện tại của bốn Skill chính.
+- [ ] Ghi lại định dạng đầu ra và trách nhiệm ghi tệp hiện tại của bốn agent.
+- [ ] Ghi lại các trường JSON của `project-status`, `doctor`, `write-gate`, `review-pipeline`, `chapter-commit`.
+- [ ] Ghi lại mã lỗi, câu repair, đặc điểm gate failure và trạng thái projection hiện có, làm tư liệu ban đầu cho `author_error_catalog.json`.
+- [ ] Ghi lại các trường của `review-pipeline` dùng được cho góc nhìn tác giả: tổng điểm, số blocking, vấn đề theo chiều, mục gợi ý, đường dẫn báo cáo.
+- [ ] Ghi lại các từ kỹ thuật đã xuất hiện trong tài liệu và Skill hiện tại, đối chiếu bỏ trùng với bảng thuật ngữ ở §5.
+- [ ] Xác nhận trong bộ test hiện có, khẳng định nào ở mức câu chữ, khẳng định nào đổi được sang mức hành vi.
 
-### 12.3 验收
+### 12.3 Nghiệm thu
 
-- 当前可复用的结构化数据源已列明。
-- 明确哪些问题只能由 prompt 记录，哪些可以由 runtime helper 读取。
-- `author_glossary.json` 与 `author_error_catalog.json` 的首批条目来源清楚，不靠实现时临场猜。
+- Đã liệt kê các nguồn dữ liệu có cấu trúc dùng lại được.
+- Rõ vấn đề nào chỉ prompt mới ghi được, vấn đề nào runtime helper đọc được.
+- Nguồn của các mục đầu tiên trong `author_glossary.json` và `author_error_catalog.json` rõ ràng, không đoán tại chỗ lúc hiện thực.
 
 ---
 
-## 13. Phase 1：Skill 最终报告契约
+## 13. Phase 1: Hợp đồng báo cáo cuối của Skill
 
-### 13.1 目标
+### 13.1 Mục tiêu
 
-先用最小改动让四个主流程在最终回复中遵守统一格式。
+Dùng thay đổi nhỏ nhất để bốn quy trình chính tuân thủ định dạng thống nhất trong câu trả lời cuối.
 
 ### 13.2 `/webnovel-init`
 
-必须汇报：
+Bắt buộc báo cáo:
 
-- 项目目录。
+- Thư mục dự án.
 - `.webnovel/state.json`。
-- `设定集/世界观.md`、`设定集/力量体系.md`、`设定集/主角卡.md`、`设定集/反派设计.md`。
-- `大纲/总纲.md`。
+- `Thiết-lập/Thế-giới-quan.md`, `Thiết-lập/Hệ-thống-sức-mạnh.md`, `Thiết-lập/Hồ-sơ-nhân-vật-chính.md`, `Thiết-lập/Thiết-kế-phản-diện.md`.
+- `Dàn-ý/Tổng-cương.md`.
 - `.webnovel/idea_bank.json`。
 - `.story-system/MASTER_SETTING.json`。
-- 是否使用参考作品拆解。
-- 用户确认前未写入 canon 的情况。
-- 缺失信息是否会影响后续 plan。
+- Có dùng phần phân tích tác phẩm tham khảo không.
+- Những gì chưa ghi vào canon trước khi người dùng xác nhận.
+- Thông tin còn thiếu có ảnh hưởng plan về sau không.
 
-工作项：
+Đầu việc:
 
-- [ ] 在 `webnovel-init/SKILL.md` 增加“最终报告要求”段。
-- [ ] 将成功标准映射到“三段式报告”。
-- [ ] 明确参考作品拆解失败、输入不足或质量不过线时必须进入“建议确认 / 必须处理”。
+- [ ] Thêm mục "Yêu cầu báo cáo cuối" vào `webnovel-init/SKILL.md`.
+- [ ] Ánh xạ tiêu chuẩn thành công vào "báo cáo ba phần".
+- [ ] Nêu rõ khi phân tích tác phẩm tham khảo thất bại, thiếu đầu vào hoặc chất lượng chưa đạt thì phải vào "Nên xác nhận / Phải xử lý".
 
 ### 13.3 `/webnovel-plan`
 
-必须汇报：
+Bắt buộc báo cáo:
 
-- `大纲/第{volume_id}卷-节拍表.md`。
-- `大纲/第{volume_id}卷-时间线.md`。
-- `大纲/第{volume_id}卷-详细大纲.md`。
-- 新增设定写回了哪些设定集文件。
-- `大纲/第{volume_id}卷-总纲写回.json`。
-- `master-outline-sync` 是否完成。
-- `update-state` 是否完成。
-- Story System 合同是否刷新。
-- 占位符、时间线、节点承接是否通过。
+- `Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md`.
+- Thiết lập mới đã ghi ngược vào những tệp nào của bộ thiết lập.
+- `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json`.
+- `master-outline-sync` đã xong chưa.
+- `update-state` đã xong chưa.
+- Hợp đồng Story System đã làm mới chưa.
+- Placeholder, dòng thời gian, nối tiếp nút đã đạt chưa.
 
-工作项：
+Đầu việc:
 
-- [ ] 在 `webnovel-plan/SKILL.md` 增加“最终报告要求”段。
-- [ ] 明确时间线回跳、BLOCKER、占位符残留必须报告。
-- [ ] 明确只重做失败批次时要说明自动处理内容。
+- [ ] Thêm mục "Yêu cầu báo cáo cuối" vào `webnovel-plan/SKILL.md`.
+- [ ] Nêu rõ dòng thời gian quay ngược, BLOCKER, placeholder còn sót đều phải báo cáo.
+- [ ] Nêu rõ khi chỉ làm lại lô lỗi thì phải nói phần đã tự xử lý.
 
 ### 13.4 `/webnovel-write`
 
-必须汇报：
+Bắt buộc báo cáo:
 
-- 正文文件路径。
-- 写作检查报告路径。
+- Đường dẫn tệp chính văn.
+- Đường dẫn báo cáo kiểm tra bài viết.
 - `.webnovel/tmp/review_results.json`。
 - `.webnovel/tmp/fulfillment_result.json`。
 - `.webnovel/tmp/disambiguation_result.json`。
 - `.webnovel/tmp/extraction_result.json`。
 - `.story-system/commits/chapter_{NNN}.commit.json`。
-- state / index / summary / memory / vector 更新状态。
-- 备份状态。
-- 是否可以继续写下一章。
+- Trạng thái cập nhật state / index / summary / memory / vector.
+- Trạng thái sao lưu.
+- Có thể viết tiếp chương sau không.
 
-工作项：
+Đầu việc:
 
-- [ ] 在 `webnovel-write/SKILL.md` 增加“最终报告要求”段。
-- [ ] 明确 `--fast` 和 `--minimal` 的跳过项必须说明。
-- [ ] 明确 `chapter-commit rejected` 时最终状态不得写“已完成”。
-- [ ] 明确 projection retry 发生时要说明已自动处理和结果。
+- [ ] Thêm mục "Yêu cầu báo cáo cuối" vào `webnovel-write/SKILL.md`.
+- [ ] Nêu rõ các mục bỏ qua của `--fast` và `--minimal` đều phải nói.
+- [ ] Nêu rõ khi `chapter-commit rejected` thì trạng thái cuối không được ghi "Đã hoàn thành".
+- [ ] Nêu rõ khi có projection retry thì phải nói đã tự xử lý và kết quả.
 
 ### 13.5 `/webnovel-review`
 
-必须汇报：
+Bắt buộc báo cáo:
 
-- 审查报告文件。
+- Tệp báo cáo thẩm định.
 - `review_metrics.json`。
-- `review_metrics` 是否落库。
-- 阻断问题数量。
-- 用户裁决状态。
-- 如果无阻断，明确可以继续写作。
+- `review_metrics` đã ghi vào kho chưa.
+- Số vấn đề gây chặn.
+- Trạng thái phân xử của người dùng.
+- Nếu không có vấn đề gây chặn thì nêu rõ có thể viết tiếp.
 
-工作项：
+Đầu việc:
 
-- [ ] 在 `webnovel-review/SKILL.md` 增加“最终报告要求”段。
-- [ ] 明确 blocking 问题必须进入“必须处理”或“建议确认”。
-- [ ] 明确只保存报告、稍后处理时最终状态为“需要你处理”或“部分完成”。
+- [ ] Thêm mục "Yêu cầu báo cáo cuối" vào `webnovel-review/SKILL.md`.
+- [ ] Nêu rõ vấn đề blocking phải vào "Phải xử lý" hoặc "Nên xác nhận".
+- [ ] Nêu rõ khi chỉ lưu báo cáo để xử lý sau thì trạng thái cuối là "Cần bạn xử lý" hoặc "Hoàn thành một phần".
 
 ---
 
-## 14. Phase 2：Subagent 返回协议
+## 14. Phase 2: Giao thức trả về của subagent
 
-### 14.1 目标
+### 14.1 Mục tiêu
 
-让主流程可以稳定汇总每个 subagent 的完成状态、问题、自动处理内容和耗时。
+Để quy trình chính tổng hợp ổn định được trạng thái hoàn thành, vấn đề, phần tự xử lý và thời gian của từng subagent.
 
-### 14.2 统一协议
+### 14.2 Giao thức thống nhất
 
-主流程为每次 subagent 调用记录一份 `SubagentRun`：
+Quy trình chính ghi một `SubagentRun` cho mỗi lần gọi subagent:
 
 ```json
 {
   "name": "data-agent",
-  "user_label": "保存本章故事事实",
+  "user_label": "Lưu dữ kiện câu chuyện của chương này",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -870,127 +870,127 @@ Running write-gate --stage precommit and validating artifacts...
 }
 ```
 
-字段说明：
+Giải thích trường:
 
-| 字段 | 含义 |
+| Trường | Ý nghĩa |
 |---|---|
-| `name` | agent 名称 |
-| `user_label` | 作者友好名称 |
-| `status` | 完成状态 |
-| `problems` | 遇到的问题 |
-| `auto_handled` | 自动处理内容 |
-| `needs_user_action` | 是否需要用户处理 |
-| `duration_ms` | 耗时 |
-| `outputs` | 产生或返回的关键产物 |
+| `name` | Tên agent |
+| `user_label` | Tên thân thiện với tác giả |
+| `status` | Trạng thái hoàn thành |
+| `problems` | Vấn đề gặp phải |
+| `auto_handled` | Phần đã tự xử lý |
+| `needs_user_action` | Có cần người dùng xử lý không |
+| `duration_ms` | Thời gian |
+| `outputs` | Sản phẩm then chốt đã tạo hoặc trả về |
 
-### 14.3 工作项
+### 14.3 Đầu việc
 
-- [ ] `context-agent`：上下文不足、legacy fallback、伏笔数据缺失必须可被主流程记录。
-- [ ] `reviewer`：正文为空、读取状态失败、维度跳过必须写入 summary 或问题字段。
-- [ ] `data-agent`：三份 artifact 写入状态、长时间无进展、pending 消歧必须可被汇总。
-- [ ] `deconstruction-agent`：输入不足、质量不过线、降级 quick mode 必须可被汇总。
-- [ ] 主 Skill 调用 agent 后，必须记录 `SubagentRun` 供最终报告使用。
+- [ ] `context-agent`: thiếu ngữ cảnh, legacy fallback, thiếu dữ liệu phục bút đều phải để quy trình chính ghi được.
+- [ ] `reviewer`: chính văn rỗng, đọc trạng thái thất bại, bỏ qua chiều thẩm định đều phải ghi vào summary hoặc trường vấn đề.
+- [ ] `data-agent`: trạng thái ghi ba artifact, lâu không tiến triển, pending khử nhập nhằng đều phải tổng hợp được.
+- [ ] `deconstruction-agent`: thiếu đầu vào, chất lượng chưa đạt, hạ xuống quick mode đều phải tổng hợp được.
+- [ ] Sau khi Skill chính gọi agent, bắt buộc ghi `SubagentRun` để báo cáo cuối dùng.
 
-### 14.4 验收
+### 14.4 Nghiệm thu
 
-- 写章流程最终报告能列出写前准备、写作检查、保存本章故事事实三个助手的状态。
-- 任一 agent 跳过、失败、输出不完整时，最终报告不会写成完全成功。
+- Báo cáo cuối của quy trình viết chương liệt kê được trạng thái của ba trợ lý: chuẩn bị trước khi viết, kiểm tra bài viết, lưu dữ kiện câu chuyện của chương này.
+- Khi bất kỳ agent nào bị bỏ qua, thất bại, đầu ra không đầy đủ, báo cáo cuối không ghi thành hoàn toàn thành công.
 
 ---
 
-## 15. Phase 3：异常分类与耗时呈现
+## 15. Phase 3: Phân loại bất thường và trình bày thời gian
 
-### 15.1 异常分类
+### 15.1 Phân loại bất thường
 
-所有问题归为三类：
+Mọi vấn đề xếp vào ba loại:
 
-| 类型 | 定义 | 示例 |
+| Loại | Định nghĩa | Ví dụ |
 |---|---|---|
-| 已自动处理 | 系统已补跑、降级或完成白名单内定点处理，不需要用户处理 | projection retry 成功、RAG 降级但不影响结果 |
-| 建议确认 | 结果可用，但建议用户看一眼 | 参考拆解质量略低、某个角色命名有歧义但已采用 |
-| 必须处理 | 不处理会影响继续写作、提交或一致性 | blocking issue、正文缺失、commit rejected、projection failed |
+| Đã tự xử lý | Hệ thống đã chạy bù, hạ cấp hoặc hoàn thành xử lý điểm trong danh sách cho phép, người dùng không cần làm gì | projection retry thành công, RAG hạ cấp nhưng không ảnh hưởng kết quả |
+| Nên xác nhận | Kết quả dùng được, nhưng nên để người dùng liếc qua | Chất lượng phân tích tham khảo hơi thấp, tên một nhân vật có nhập nhằng nhưng đã dùng |
+| Phải xử lý | Không xử lý sẽ ảnh hưởng việc viết tiếp, nộp hoặc tính nhất quán | blocking issue, thiếu chính văn, commit rejected, projection failed |
 
 ### 15.2 Error Catalog
 
-`author_error_catalog.json` 是错误到作者行动的映射表，供 `error_catalog.py` 和 `user_report.py` 共同使用。它不改变错误判定，只负责把已知错误翻译成：
+`author_error_catalog.json` là bảng ánh xạ từ lỗi sang hành động của tác giả, dùng chung cho `error_catalog.py` và `user_report.py`. Nó không đổi cách phán đoán lỗi, chỉ dịch lỗi đã biết thành:
 
-- 人话原因。
-- 对当前章节 / 后续写作的影响。
-- 下一步动作或可复制命令。
-- 严重度与异常分类。
-- 是否允许自动处理。
+- Nguyên nhân bằng lời dễ hiểu.
+- Ảnh hưởng tới chương hiện tại / việc viết về sau.
+- Hành động tiếp theo hoặc lệnh chép được.
+- Mức nghiêm trọng và loại bất thường.
+- Có cho phép tự xử lý không.
 
-未知错误必须诚实降级：
-
-```text
-这里遇到一个系统还没有登记过的问题。当前不会把它当成已完成；请先运行 /webnovel-doctor，或反馈时附上日志。
-```
-
-错误目录只做翻译和分类；自动处理白名单必须单独显式登记，且第三期前不扩大现有自动处理范围。
-
-### 15.3 耗时呈现
-
-默认只展示：
-
-- 已耗时。
-- 当前步骤是否仍在推进。
-- 长时间无进展时的可能原因。
-- 是否影响已完成结果。
-
-不设置固定耗时阈值。不同 API、模型、网络、章节长度和审查复杂度差异过大，固定阈值会误导作者。
-
-过程提示可以使用相对表达：
+Lỗi chưa biết phải hạ cấp một cách trung thực:
 
 ```text
-“保存本章故事事实”已经运行了一段时间，可能是接口响应较慢或本章新增事实较多；当前不会影响已生成正文。
+Ở đây gặp một vấn đề hệ thống chưa từng đăng ký. Hiện sẽ không coi như đã hoàn thành; hãy chạy /webnovel-doctor trước, hoặc đính kèm nhật ký khi báo lỗi.
 ```
 
-### 15.4 工作项
+Danh mục lỗi chỉ dịch và phân loại; danh sách cho phép tự xử lý phải đăng ký riêng rõ ràng, và trước đợt ba không mở rộng phạm vi tự xử lý hiện có.
 
-- [ ] 在 Skill 最终报告要求中加入“异常分类”。
-- [ ] 新增 `author_error_catalog.json` 与 `error_catalog.py`。
-- [ ] 给 `mainline_ready=false`、`write-gate failed`、`chapter-commit rejected`、projection failed / pending、RAG 降级、artifact schema 不完整等场景建立首批条目。
-- [ ] 未命中错误码时降级到“诚实报错 + `/webnovel-doctor` + 日志路径”，不得崩溃或乱翻译。
-- [ ] 在 `data-agent.md` 中保留并规范“长时间无进展需说明原因和影响”。
-- [ ] 在 runtime helper 中实现耗时格式化。
-- [ ] 不做 token 统计，不在最终报告展示 token。
+### 15.3 Trình bày thời gian
 
-### 15.5 验收
+Mặc định chỉ hiện:
 
-- 最终报告不会把 warning、blocking、auto-handled 混在一起。
-- 已知错误能映射为作者可执行下一步，未知错误能诚实降级。
-- 长时间无进展的步骤必须有原因推测和影响判断。
-- token 不作为用户可见报告项。
+- Thời gian đã trôi qua.
+- Bước hiện tại có còn tiến triển không.
+- Nguyên nhân có thể khi lâu không tiến triển.
+- Có ảnh hưởng kết quả đã hoàn thành không.
+
+Không đặt ngưỡng thời gian cố định. API, model, mạng, độ dài chương và độ phức tạp thẩm định khác nhau quá nhiều, ngưỡng cố định sẽ khiến tác giả hiểu lầm.
+
+Lời nhắc trong quá trình có thể nói tương đối:
+
+```text
+"Lưu dữ kiện câu chuyện của chương này" đã chạy được một lúc, có thể do giao diện phản hồi chậm hoặc chương này có nhiều dữ kiện mới; hiện không ảnh hưởng chính văn đã tạo.
+```
+
+### 15.4 Đầu việc
+
+- [ ] Thêm "Phân loại bất thường" vào yêu cầu báo cáo cuối của Skill.
+- [ ] Thêm `author_error_catalog.json` và `error_catalog.py`.
+- [ ] Lập các mục đầu tiên cho tình huống `mainline_ready=false`, `write-gate failed`, `chapter-commit rejected`, projection failed / pending, RAG hạ cấp, artifact schema không đầy đủ, v.v.
+- [ ] Khi không khớp mã lỗi thì hạ về "báo lỗi trung thực + `/webnovel-doctor` + đường dẫn nhật ký", không được sập hay dịch bừa.
+- [ ] Trong `data-agent.md`, giữ và chuẩn hóa quy định "lâu không tiến triển thì phải nêu nguyên nhân và ảnh hưởng".
+- [ ] Hiện thực định dạng thời gian trong runtime helper.
+- [ ] Không thống kê token, không hiện token trong báo cáo cuối.
+
+### 15.5 Nghiệm thu
+
+- Báo cáo cuối không trộn lẫn warning, blocking, auto-handled.
+- Lỗi đã biết ánh xạ được thành bước tiếp theo tác giả làm được, lỗi chưa biết hạ cấp trung thực.
+- Bước lâu không tiến triển phải có phỏng đoán nguyên nhân và đánh giá ảnh hưởng.
+- token không phải mục báo cáo người dùng nhìn thấy.
 
 ---
 
-## 16. Phase 4：Runtime 报告 Helper
+## 16. Phase 4: Helper báo cáo runtime
 
-### 16.1 目标
+### 16.1 Mục tiêu
 
-新增统一 helper，把结构化运行结果渲染成作者友好报告。
+Thêm helper thống nhất, kết xuất kết quả chạy có cấu trúc thành báo cáo thân thiện với tác giả.
 
-本阶段同时落地 spec 的 Review Author View：在现有审查报告顶部增加作者视图，不改变 reviewer schema、不改变评分和 blocking 判定。
+Giai đoạn này đồng thời đưa vào Review Author View của spec: thêm góc nhìn tác giả ở đầu báo cáo thẩm định hiện có, không đổi reviewer schema, không đổi cách chấm điểm và phán đoán blocking.
 
-作者视图格式：
+Định dạng góc nhìn tác giả:
 
 ```text
-本章结论：✅可以继续 / ⚠️建议改 / ⛔必须先改
+Kết luận chương này: ✅ Có thể viết tiếp / ⚠️ Nên sửa / ⛔ Cần sửa trước
 
-最值得处理的 1-3 件事：
+1-3 việc đáng xử lý nhất:
 - ...
 ```
 
-生成规则：
+Quy tắc sinh:
 
-- `blocking_count > 0`：结论为“必须先改”，最多列 3 条 blocking 或高风险问题。
-- 无 blocking 但存在明显建议：结论为“建议改”，最多列 3 条对剧情、人物、节奏最有收益的建议。
-- 无 blocking 且建议较轻：结论为“可以继续”，只保留一句说明。
-- 技术指标、schema、原始 reviewer 维度放在下方报告细节，不放进顶部结论。
+- `blocking_count > 0`: kết luận là "Cần sửa trước", liệt kê tối đa 3 vấn đề blocking hoặc rủi ro cao.
+- Không có blocking nhưng có gợi ý rõ rệt: kết luận là "Nên sửa", liệt kê tối đa 3 gợi ý lợi nhất cho cốt truyện, nhân vật, nhịp truyện.
+- Không có blocking và gợi ý nhẹ: kết luận là "Có thể viết tiếp", chỉ giữ một câu giải thích.
+- Chỉ số kỹ thuật, schema, chiều thẩm định gốc của reviewer để ở phần chi tiết bên dưới, không đưa vào kết luận đầu trang.
 
-### 16.2 CLI 形态
+### 16.2 Hình thức CLI
 
-新增：
+Thêm mới:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" user-report \
@@ -999,7 +999,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
   --format text
 ```
 
-支持：
+Hỗ trợ:
 
 ```bash
 --stage init|plan|write|review
@@ -1008,9 +1008,9 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
 --format text|json
 ```
 
-### 16.3 数据模型
+### 16.3 Mô hình dữ liệu
 
-`user_report.py` 内部使用：
+Bên trong `user_report.py` dùng:
 
 ```json
 {
@@ -1034,55 +1034,55 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
 }
 ```
 
-### 16.4 数据来源
+### 16.4 Nguồn dữ liệu
 
-| 阶段 | 数据来源 |
+| Giai đoạn | Nguồn dữ liệu |
 |---|---|
-| init | 文件存在性、`project-status`、`.story-system/MASTER_SETTING.json` |
-| plan | 规划产物文件、`placeholder-scan`、`master-outline-sync` 输出、Story System 合同文件 |
-| write | `write-gate` 三阶段、review artifacts、commit payload、projection log、backup 输出、subagent runs |
-| review | `review_results.json`、`review_metrics.json`、报告文件、`review_metrics` 表 |
+| init | Sự tồn tại của tệp, `project-status`, `.story-system/MASTER_SETTING.json` |
+| plan | Tệp sản phẩm quy hoạch, `placeholder-scan`, đầu ra `master-outline-sync`, tệp hợp đồng Story System |
+| write | Ba giai đoạn `write-gate`, review artifacts, commit payload, projection log, đầu ra backup, subagent runs |
+| review | `review_results.json`, `review_metrics.json`, tệp báo cáo, bảng `review_metrics` |
 
-### 16.5 工作项
+### 16.5 Đầu việc
 
-- [ ] 新增 `review_author_view.py`，从现有 review payload 渲染一句结论 + 最多 3 条可执行建议。
-- [ ] 在 `review_pipeline.py` 的报告渲染环节插入作者视图段，不改 reviewer schema。
-- [ ] 新增 `user_report.py`。
-- [ ] 新增 `webnovel.py user-report` 子命令。
-- [ ] 先实现 `write` 阶段报告，因为它最复杂、收益最大。
-- [ ] 同步实现 `review` 阶段报告，复用审查作者视图。
-- [ ] 最后实现 `init` 和 `plan`。
-- [ ] 给 helper 加单元测试，不依赖真实 LLM。
+- [ ] Thêm `review_author_view.py`, kết xuất từ review payload hiện có một câu kết luận + tối đa 3 gợi ý làm được ngay.
+- [ ] Chèn phần góc nhìn tác giả vào khâu kết xuất báo cáo của `review_pipeline.py`, không đổi reviewer schema.
+- [ ] Thêm `user_report.py`.
+- [ ] Thêm lệnh con `webnovel.py user-report`.
+- [ ] Hiện thực báo cáo giai đoạn `write` trước, vì nó phức tạp nhất và lợi nhất.
+- [ ] Đồng thời hiện thực báo cáo giai đoạn `review`, dùng lại góc nhìn tác giả khi thẩm định.
+- [ ] Cuối cùng hiện thực `init` và `plan`.
+- [ ] Thêm test đơn vị cho helper, không phụ thuộc LLM thật.
 
-### 16.6 验收
+### 16.6 Nghiệm thu
 
-- 审查报告顶部有一句作者可判读结论，且最多 3 条可执行建议。
-- 作者视图保留 blocking 数等关键事实，不把必须处理的问题写成“可以继续”。
-- `user-report --stage write --format json` 输出稳定 schema。
-- `user-report --stage write --format text` 输出三段式中文报告。
-- projection failed、commit rejected、missing artifact 等场景能被正确归类。
-- helper 输出不包含 token 统计。
+- Đầu báo cáo thẩm định có một câu kết luận tác giả đọc là hiểu, và tối đa 3 gợi ý làm được ngay.
+- Góc nhìn tác giả giữ dữ kiện then chốt như số blocking, không viết vấn đề phải xử lý thành "Có thể viết tiếp".
+- `user-report --stage write --format json` xuất schema ổn định.
+- `user-report --stage write --format text` xuất báo cáo ba phần cho tác giả.
+- Các tình huống projection failed, commit rejected, missing artifact được phân loại đúng.
+- Đầu ra của helper không có thống kê token.
 
 ---
 
-## 17. Phase 5：断点续跑与交互验证
+## 17. Phase 5: Tiếp tục từ điểm dừng và kiểm chứng tương tác
 
 ### 17.1 Prompt integrity
 
-新增或调整断言：
+Thêm hoặc chỉnh khẳng định:
 
-- [ ] 四个主 Skill 都包含过程提示要求。
-- [ ] 四个主 Skill 都包含“少打扰确认策略”。
-- [ ] `/webnovel-write` 的过程节点不超过 6 个作者可理解阶段。
-- [ ] 过程提示使用作者友好阶段名，不直接暴露工程命令作为主提示。
-- [ ] 卡住时必须说明卡点、已完成内容和恢复建议。
-- [ ] `/webnovel-write` 必须说明重复执行同一命令时可从可信断点继续。
-- [ ] 必须用户裁决的问题应优先给有限选项。
-- [ ] 技术详情默认写入 `.webnovel/logs/run_last.log`，不直接污染作者报告。
+- [ ] Cả bốn Skill chính đều có yêu cầu nhắc trong quá trình.
+- [ ] Cả bốn Skill chính đều có "chiến lược ít hỏi xác nhận".
+- [ ] Nút tiến độ của `/webnovel-write` không quá 6 giai đoạn tác giả hiểu được.
+- [ ] Lời nhắc trong quá trình dùng tên giai đoạn thân thiện với tác giả, không lấy lệnh kỹ thuật làm lời nhắc chính.
+- [ ] Khi kẹt phải nêu chỗ kẹt, phần đã xong và gợi ý khôi phục.
+- [ ] `/webnovel-write` phải nói rõ khi chạy lại cùng lệnh thì có thể tiếp từ điểm dừng tin cậy.
+- [ ] Vấn đề bắt buộc người dùng phân xử nên ưu tiên lựa chọn hữu hạn.
+- [ ] Chi tiết kỹ thuật mặc định ghi vào `.webnovel/logs/run_last.log`, không làm bẩn báo cáo cho tác giả.
 
 ### 17.2 Runtime tests
 
-新增：
+Thêm mới:
 
 - [ ] `test_run_ledger_records_write_step_status`
 - [ ] `test_write_resume_skips_completed_draft_and_review`
@@ -1091,65 +1091,65 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
 - [ ] `test_run_log_redacts_env_values`
 - [ ] `test_user_report_includes_log_path_only_on_failure`
 
-首版如果暂不实现 run ledger，则这些测试先作为 Phase 5 待实现契约，不并入默认必过集合。
+Nếu bản đầu tạm chưa hiện thực run ledger thì các test này để làm hợp đồng chờ hiện thực của Phase 5, chưa gộp vào bộ bắt buộc mặc định.
 
 ### 17.3 Behavior eval
 
-新增：
+Thêm mới:
 
-- [ ] `/webnovel-write` 执行过程中能说明当前处于写前检查、起草、审查、保存事实、提交备份中的哪一段。
-- [ ] RAG 降级不打断用户，但最终报告说明。
-- [ ] projection retry 自动补跑不询问用户，但过程提示说明正在补跑。
-- [ ] blocking issue 无法定点处理时才询问用户。
-- [ ] data-agent 输出不完整时说明已保留正文和审查报告，不提交不完整事实。
-- [ ] 同章重复运行 `/webnovel-write` 时，不重写已可信正文，自动从失败步骤继续。
-- [ ] 设定冲突类 blocking issue 使用有限选项裁决。
-- [ ] 不可恢复故障报告中给出 `.webnovel/logs/run_last.log`。
+- [ ] Trong lúc chạy, `/webnovel-write` nói được đang ở đoạn nào: kiểm tra trước khi viết, phác thảo, thẩm định, lưu dữ kiện, nộp và sao lưu.
+- [ ] RAG hạ cấp không ngắt người dùng, nhưng báo cáo cuối có nói.
+- [ ] projection retry tự chạy bù không hỏi người dùng, nhưng lời nhắc có nói đang chạy bù.
+- [ ] Chỉ khi blocking issue không xử lý điểm được mới hỏi người dùng.
+- [ ] Khi đầu ra data-agent không đầy đủ thì nói đã giữ chính văn và báo cáo thẩm định, không nộp dữ kiện chưa đầy đủ.
+- [ ] Khi chạy lại `/webnovel-write` cho cùng chương, không viết lại chính văn đã tin cậy, tự tiếp từ bước lỗi.
+- [ ] blocking issue kiểu xung đột thiết lập dùng lựa chọn hữu hạn để phân xử.
+- [ ] Báo cáo sự cố không khôi phục được có nêu `.webnovel/logs/run_last.log`.
 
-### 17.4 验收
+### 17.4 Nghiệm thu
 
-- 作者在长流程中能判断“现在在做什么”。
-- 非关键问题不会频繁打断作者。
-- 关键创作裁决不会被系统擅自跳过。
-- 失败后能看到明确恢复点。
-- 偶发失败后，重复执行同一主命令可以从最近可信步骤继续。
-- 工程日志可用于排查，但默认不打扰作者。
+- Trong quy trình dài, tác giả xác định được "giờ đang làm gì".
+- Vấn đề không then chốt không ngắt tác giả liên tục.
+- Việc phân xử sáng tác then chốt không bị hệ thống tự ý bỏ qua.
+- Sau khi lỗi thấy được điểm khôi phục rõ ràng.
+- Sau lỗi ngẫu nhiên, chạy lại cùng lệnh chính thì tiếp được từ bước tin cậy gần nhất.
+- Nhật ký kỹ thuật dùng được để tìm lỗi, nhưng mặc định không làm phiền tác giả.
 
 ---
 
-## 18. Phase 6：测试与行为验证
+## 18. Phase 6: Kiểm thử và kiểm chứng hành vi
 
 ### 18.1 Prompt integrity
 
-新增或调整断言：
+Thêm hoặc chỉnh khẳng định:
 
-- [ ] 四个主 Skill 都包含最终报告要求。
-- [ ] 四个主 Skill 都要求总状态 + 三段式报告。
-- [ ] `webnovel-write` 必须汇报正文、审查、data artifacts、commit、projection、backup。
-- [ ] `webnovel-review` 必须汇报审查报告、metrics 和 blocking 裁决。
-- [ ] Agent 协议中必须可汇总 status / problems / auto_handled / needs_user_action / duration。
-- [ ] 不要求具体措辞，只检查契约是否存在。
+- [ ] Cả bốn Skill chính đều có yêu cầu báo cáo cuối.
+- [ ] Cả bốn Skill chính đều yêu cầu trạng thái tổng + báo cáo ba phần.
+- [ ] `webnovel-write` phải báo cáo chính văn, thẩm định, data artifacts, commit, projection, backup.
+- [ ] `webnovel-review` phải báo cáo báo cáo thẩm định, metrics và việc phân xử blocking.
+- [ ] Trong giao thức Agent phải tổng hợp được status / problems / auto_handled / needs_user_action / duration.
+- [ ] Không yêu cầu câu chữ cụ thể, chỉ kiểm tra hợp đồng có tồn tại không.
 
 ### 18.2 Runtime tests
 
-新增：
+Thêm mới:
 
 - [ ] `test_user_report.py::test_render_write_report_success`
 - [ ] `test_user_report.py::test_render_write_report_commit_rejected`
 - [ ] `test_user_report.py::test_render_write_report_projection_failed`
 - [ ] `test_user_report.py::test_render_review_report_blocking`
-- [ ] `test_webnovel_unified_cli.py` 覆盖 `user-report` 注册。
+- [ ] `test_webnovel_unified_cli.py` bao phủ việc đăng ký `user-report`.
 
 ### 18.3 Behavior eval
 
-在 fast eval 中补：
+Bổ sung trong fast eval:
 
-- [ ] `/webnovel-write --minimal` 最终报告必须说明跳过写作检查。
-- [ ] data-agent 输出缺失时最终报告不能写“已完成”。
-- [ ] projection retry 成功时最终报告归入“已自动处理”。
-- [ ] reviewer 有 blocking 时最终报告归入“必须处理”。
+- [ ] Báo cáo cuối của `/webnovel-write --minimal` phải nói đã bỏ qua kiểm tra bài viết.
+- [ ] Khi thiếu đầu ra data-agent, báo cáo cuối không được ghi "Đã hoàn thành".
+- [ ] Khi projection retry thành công, báo cáo cuối xếp vào "Đã tự xử lý".
+- [ ] Khi reviewer có blocking, báo cáo cuối xếp vào "Phải xử lý".
 
-### 18.4 验证命令
+### 18.4 Lệnh kiểm chứng
 
 ```bash
 python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py -q --no-cov
@@ -1160,161 +1160,161 @@ python -X utf8 webnovel-writer/scripts/run_behavior_evals.py --format json
 
 ---
 
-## 19. Phase 7：文档与 README
+## 19. Phase 7: Tài liệu và README
 
-### 19.1 目标
+### 19.1 Mục tiêu
 
-让用户知道每次命令结束后应该如何理解最终报告。
+Để người dùng biết sau mỗi lệnh nên hiểu báo cáo cuối thế nào.
 
-### 19.2 修改范围
+### 19.2 Phạm vi sửa đổi
 
 - `README.md`
 - `docs/guides/commands.md`
 - `docs/operations/operations.md`
 
-### 19.3 工作项
+### 19.3 Đầu việc
 
-- [ ] 在 README 的写章工作流中补“最终报告怎么看”。
-- [ ] 在 README 或 commands 文档中补“执行过程中会看到哪些提示”。
-- [ ] 在 commands 文档中说明重复执行主命令会优先尝试断点续跑。
-- [ ] 在 commands 文档中说明四种总状态。
-- [ ] 在 operations 文档中说明哪些情况会询问用户，哪些会自动处理。
-- [ ] 在 operations 文档中说明 `.webnovel/logs/run_last.log` 的用途和敏感信息规则。
-- [ ] 在 operations 文档中说明异常分类和常见处理。
-- [ ] 不写 token 统计说明。
+- [ ] Bổ sung "Cách đọc báo cáo cuối" trong phần quy trình viết chương của README.
+- [ ] Bổ sung "Trong lúc chạy sẽ thấy những lời nhắc nào" trong README hoặc tài liệu commands.
+- [ ] Nêu trong tài liệu commands rằng chạy lại lệnh chính sẽ ưu tiên thử tiếp tục từ điểm dừng.
+- [ ] Nêu bốn trạng thái tổng trong tài liệu commands.
+- [ ] Nêu trong tài liệu operations trường hợp nào hỏi người dùng, trường hợp nào tự xử lý.
+- [ ] Nêu trong tài liệu operations công dụng của `.webnovel/logs/run_last.log` và quy tắc về thông tin nhạy cảm.
+- [ ] Nêu trong tài liệu operations cách phân loại bất thường và cách xử lý thường gặp.
+- [ ] Không viết phần giải thích thống kê token.
 
-### 19.4 验收
+### 19.4 Nghiệm thu
 
-- 用户能从文档理解“已完成 / 部分完成 / 需要你处理 / 未完成”的区别。
-- 用户能知道哪些问题可以忽略，哪些必须处理。
-- 用户知道遇到偶发失败后可以重新执行原命令。
-- 用户知道反馈故障时可以附日志，但平时不需要看日志。
-
----
-
-## 20. 推荐施工顺序
-
-1. Phase 0：基线审计。
-2. Phase 1A：建立 `author_glossary.json`，四个主 Skill 引用同一术语口径。
-3. Phase 1B：先改四个主 Skill 的最终报告要求，并补“下一步建议”的任务化尾巴。
-4. Phase 3A：建立 `author_error_catalog.json` / `error_catalog.py`，固定异常分类与未知错误降级。
-5. Phase 4A：实现 `review_author_view.py`，在审查报告顶部给一句结论 + 最多 3 条建议。
-6. Phase 2：补 subagent 返回协议，保证主流程有素材可汇总。
-7. Phase 4B：实现 `user_report.py`，先接 `/webnovel-write` 和 `/webnovel-review`。
-8. Phase 5A：补过程提示、开始前预期、确认策略和恢复点。
-9. Phase 5B：实现 `/webnovel-write` 的 run ledger、日志和断点续跑。
-10. Phase 5C：把 blocking 类问题收敛为交互式裁决。
-11. Phase 6：补 prompt integrity、unit tests、behavior eval。
-12. Phase 7：更新 README / docs。
-
-原因：
-
-- 术语表和错误目录是 Author Layer 的单一事实源，先做能避免后续文案和 helper 各翻各的。
-- Skill 契约和下一步尾巴能立刻改善用户可见输出，且风险最低。
-- 审查作者视图是最短路径高收益改造，独立于写章主链，适合早交付。
-- runtime helper 解决长期一致性，但首版保持只读渲染，不改变写作链路。
-- run ledger、自动处理白名单和断点续跑风险更高，放到后面，并优先只覆盖 `/webnovel-write`。
+- Từ tài liệu, người dùng hiểu được khác biệt giữa "Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành".
+- Người dùng biết vấn đề nào bỏ qua được, vấn đề nào bắt buộc xử lý.
+- Người dùng biết gặp lỗi ngẫu nhiên thì có thể chạy lại lệnh ban đầu.
+- Người dùng biết khi báo lỗi có thể đính kèm nhật ký, còn bình thường không cần xem.
 
 ---
 
-## 21. 风险与控制
+## 20. Thứ tự thi công khuyến nghị
 
-| 风险 | 影响 | 控制 |
+1. Phase 0: Kiểm tra mốc nền.
+2. Phase 1A: Lập `author_glossary.json`, bốn Skill chính dùng chung một quy ước thuật ngữ.
+3. Phase 1B: Sửa yêu cầu báo cáo cuối của bốn Skill chính trước, và bổ sung phần đuôi "gợi ý bước tiếp theo" theo việc cần làm.
+4. Phase 3A: Lập `author_error_catalog.json` / `error_catalog.py`, cố định phân loại bất thường và cách hạ cấp lỗi chưa biết.
+5. Phase 4A: Hiện thực `review_author_view.py`, đầu báo cáo thẩm định có một câu kết luận + tối đa 3 gợi ý.
+6. Phase 2: Bổ sung giao thức trả về của subagent, bảo đảm quy trình chính có tư liệu để tổng hợp.
+7. Phase 4B: Hiện thực `user_report.py`, nối `/webnovel-write` và `/webnovel-review` trước.
+8. Phase 5A: Bổ sung lời nhắc trong quá trình, kỳ vọng trước khi bắt đầu, chiến lược xác nhận và điểm khôi phục.
+9. Phase 5B: Hiện thực run ledger, nhật ký và tiếp tục từ điểm dừng cho `/webnovel-write`.
+10. Phase 5C: Gom vấn đề loại blocking thành phân xử tương tác.
+11. Phase 6: Bổ sung prompt integrity, unit tests, behavior eval.
+12. Phase 7: Cập nhật README / docs.
+
+Lý do:
+
+- Bảng thuật ngữ và danh mục lỗi là nguồn sự thật duy nhất của Author Layer, làm trước thì tránh cảnh câu chữ và helper mỗi nơi dịch một kiểu.
+- Hợp đồng Skill và phần đuôi bước tiếp theo cải thiện ngay đầu ra người dùng thấy, lại ít rủi ro nhất.
+- Góc nhìn tác giả khi thẩm định là cải tạo đường ngắn mà lợi cao, độc lập với mạch viết chính, hợp để giao sớm.
+- runtime helper giải quyết tính nhất quán lâu dài, nhưng bản đầu chỉ kết xuất đọc, không đổi đường viết.
+- run ledger, danh sách cho phép tự xử lý và tiếp tục từ điểm dừng rủi ro cao hơn, để sau, và ưu tiên chỉ bao phủ `/webnovel-write`.
+
+---
+
+## 21. Rủi ro và kiểm soát
+
+| Rủi ro | Ảnh hưởng | Kiểm soát |
 |---|---|---|
-| 只改提示词导致格式漂移 | 不同 Skill 最终报告仍不一致 | Phase 4 增加 runtime helper |
-| 报告太长 | 作者不想看 | 默认只给三段式，技术细节只在必须处理时展开 |
-| 报告太短 | 问题被隐藏 | 明确不可静默场景 |
-| 工程词太多 | 作者读不懂 | 使用术语翻译表 |
-| helper 过早侵入主流程 | 引入新故障点 | 先做只读渲染，不改变写作链路 |
-| 耗时记录不准 | 误导用户 | 先记录步骤级粗粒度耗时，不做精确性能诊断 |
-| subagent 无法直接返回协议字段 | 主流程难汇总 | 主流程包一层 `SubagentRun`，不强迫 agent 改原始产物格式 |
-| token 统计取消后缺少成本感知 | 少一项工程指标 | token 只留内部观察，不做作者最终报告项 |
-| 过程提示太频繁 | 打断作者沉浸感 | 每个主流程最多展示 3-6 个过程节点 |
-| 该问不问 | 创作方向或事实状态被系统擅自决定 | 少打扰策略中列明必须询问场景 |
-| 不该问却问 | 作者被细碎技术问题打断 | 自动处理类问题默认不询问，只在最终报告说明 |
-| 卡住时只报错误 | 作者不知道成果是否丢失 | 卡住反馈必须包含已完成内容和恢复点 |
-| 断点续跑误判产物可信 | 用旧正文或旧审查继续提交 | 断点恢复必须检查文件更新时间、章节号、模式参数和 gate 状态 |
-| 自动续跑覆盖用户手改 | 用户创作被覆盖 | 检测到正文或章纲有新修改时必须询问 |
-| 交互式裁决选项过多 | 用户仍然困惑 | 每次只给 2-3 个明确选择 |
-| 日志泄露敏感信息 | API key 或私密配置外泄 | 日志写入前过滤 `.env`、API key、secret 类字段 |
+| Chỉ sửa prompt khiến định dạng trôi dạt | Báo cáo cuối của các Skill vẫn không thống nhất | Phase 4 thêm runtime helper |
+| Báo cáo quá dài | Tác giả không muốn đọc | Mặc định chỉ có ba phần, chi tiết kỹ thuật chỉ mở khi bắt buộc xử lý |
+| Báo cáo quá ngắn | Vấn đề bị che | Nêu rõ các tình huống không được im lặng |
+| Quá nhiều từ kỹ thuật | Tác giả không hiểu | Dùng bảng dịch thuật ngữ |
+| helper xâm nhập quy trình chính quá sớm | Sinh điểm lỗi mới | Làm kết xuất chỉ đọc trước, không đổi đường viết |
+| Ghi thời gian không chuẩn | Khiến người dùng hiểu lầm | Ghi thời gian thô theo bước trước, không chẩn đoán hiệu năng chính xác |
+| subagent không trả thẳng được các trường của giao thức | Quy trình chính khó tổng hợp | Quy trình chính bọc thêm lớp `SubagentRun`, không ép agent đổi định dạng sản phẩm gốc |
+| Bỏ thống kê token nên thiếu cảm nhận chi phí | Mất một chỉ số kỹ thuật | token chỉ để quan sát nội bộ, không là mục báo cáo cuối cho tác giả |
+| Lời nhắc quá dày | Phá sự tập trung của tác giả | Mỗi quy trình chính hiện tối đa 3-6 nút tiến độ |
+| Cần hỏi mà không hỏi | Hướng sáng tác hoặc trạng thái dữ kiện bị hệ thống tự quyết | Chiến lược ít làm phiền liệt kê rõ các tình huống bắt buộc hỏi |
+| Không cần hỏi mà lại hỏi | Tác giả bị ngắt bởi vấn đề kỹ thuật vụn vặt | Vấn đề loại tự xử lý mặc định không hỏi, chỉ nói trong báo cáo cuối |
+| Khi kẹt chỉ báo lỗi | Tác giả không biết có mất thành quả không | Phản hồi khi kẹt phải có phần đã xong và điểm khôi phục |
+| Tiếp tục từ điểm dừng đánh giá nhầm sản phẩm là tin cậy | Nộp tiếp bằng chính văn cũ hoặc bản thẩm định cũ | Khôi phục điểm dừng phải kiểm tra thời gian cập nhật tệp, số chương, tham số chế độ và trạng thái gate |
+| Tự tiếp tục ghi đè phần người dùng sửa tay | Sáng tác của người dùng bị ghi đè | Phát hiện chính văn hoặc dàn ý chương có sửa đổi mới thì bắt buộc hỏi |
+| Phân xử tương tác quá nhiều lựa chọn | Người dùng vẫn lúng túng | Mỗi lần chỉ đưa 2-3 lựa chọn rõ ràng |
+| Nhật ký lộ thông tin nhạy cảm | API key hoặc cấu hình riêng tư bị lộ | Trước khi ghi nhật ký phải lọc `.env`, API key, các trường kiểu secret |
 
 ---
 
 ## 22. Out of Scope
 
-本计划不包含：
+Kế hoạch này không gồm:
 
-- 自动修复 / 自动重审所有 review blocking issue。
-- 新增多轮 reviewer 重审循环。
-- 改写 chapter commit 或 projection 主链。
-- Dashboard 前端大改版。
-- token 成本统计。
-- 自动生成 PR / git commit。
-- 重构所有 Skill 文案瘦身。
-- 实时进度条 UI。
-- Dashboard 流程进度可视化。
-- 完整事务型工作流引擎。
-- 跨所有 Skill 的全量断点续跑；首版优先 `/webnovel-write`。
+- Tự sửa / tự thẩm định lại mọi review blocking issue.
+- Thêm vòng lặp reviewer thẩm định lại nhiều lượt.
+- Viết lại mạch chính chapter commit hoặc projection.
+- Đại tu frontend Dashboard.
+- Thống kê chi phí token.
+- Tự tạo PR / git commit.
+- Tái cấu trúc để rút gọn câu chữ của mọi Skill.
+- UI thanh tiến độ thời gian thực.
+- Trực quan hóa tiến độ quy trình trên Dashboard.
+- Động cơ quy trình kiểu giao dịch đầy đủ.
+- Tiếp tục từ điểm dừng cho toàn bộ Skill; bản đầu ưu tiên `/webnovel-write`.
 
-这些应单独规划。
+Những phần này nên lập kế hoạch riêng.
 
 ---
 
-## 23. 最小可落地版本
+## 23. Phiên bản nhỏ nhất triển khai được
 
-如果要快速得到收益，建议先做最小版本：
+Nếu muốn có lợi ích nhanh, nên làm phiên bản nhỏ nhất trước:
 
-1. 建立 `author_glossary.json`，把术语翻译收成单一事实源。
-2. 建立 `author_error_catalog.json`，至少覆盖 `mainline_ready=false`、`write-gate failed`、`chapter-commit rejected`、projection failed / pending、RAG 降级、artifact schema 不完整；未知错误诚实降级到 `/webnovel-doctor`。
-3. 给四个主 Skill 增加最终报告要求：总状态 + 三段式报告 + 下一步建议。
-4. 给四个 agent 增加可汇总的状态 / 问题 / 自动处理 / 耗时协议。
-5. 在 `review_pipeline.py` 顶部增加审查作者视图：一句结论 + 最多 3 条可执行建议。
-6. 在 `webnovel-write` 的最终报告中强制汇报：
-   - 正文
-   - 审查报告
+1. Lập `author_glossary.json`, gom việc dịch thuật ngữ về nguồn sự thật duy nhất.
+2. Lập `author_error_catalog.json`, ít nhất bao phủ `mainline_ready=false`, `write-gate failed`, `chapter-commit rejected`, projection failed / pending, RAG hạ cấp, artifact schema không đầy đủ; lỗi chưa biết hạ cấp trung thực về `/webnovel-doctor`.
+3. Thêm yêu cầu báo cáo cuối cho bốn Skill chính: trạng thái tổng + báo cáo ba phần + gợi ý bước tiếp theo.
+4. Thêm giao thức trạng thái / vấn đề / tự xử lý / thời gian tổng hợp được cho bốn agent.
+5. Thêm góc nhìn tác giả khi thẩm định ở đầu `review_pipeline.py`: một câu kết luận + tối đa 3 gợi ý làm được ngay.
+6. Trong báo cáo cuối của `webnovel-write`, bắt buộc báo cáo:
+   - Chính văn
+   - Báo cáo thẩm định
    - data artifacts
-   - commit 状态
-   - projection 状态
-   - 备份状态
-   - 下一章是否可继续
-7. 暂不实现完整 `user_report.py`，但把 helper 作为下一阶段明确目标。
-8. 给 `/webnovel-write` 增加 6 个作者友好过程节点和卡住恢复说明。
-9. 在 `/webnovel-write` 中说明重复执行同一命令会尽量从失败步骤继续；实际 run ledger 作为下一阶段。
-10. 最终报告的下一步建议包含任务化说明和可复制命令。
+   - Trạng thái commit
+   - Trạng thái projection
+   - Trạng thái sao lưu
+   - Có thể viết tiếp chương sau không
+7. Tạm chưa hiện thực `user_report.py` đầy đủ, nhưng ghi helper là mục tiêu rõ ràng của giai đoạn sau.
+8. Thêm cho `/webnovel-write` 6 nút tiến độ thân thiện với tác giả và lời giải thích khôi phục khi kẹt.
+9. Nêu trong `/webnovel-write` rằng chạy lại cùng lệnh sẽ cố tiếp từ bước lỗi; run ledger thật để giai đoạn sau.
+10. Gợi ý bước tiếp theo trong báo cáo cuối có lời giải thích theo việc cần làm và lệnh chép được.
 
-最小版本完成后，作者至少能稳定知道：
+Xong phiên bản nhỏ nhất, tác giả ít nhất sẽ luôn biết:
 
-- 文件有没有生成。
-- 本章能不能继续往下写。
-- 哪些问题系统已经处理。
-- 哪些问题必须自己确认。
-- 流程中当前走到哪一步。
-- 失败后从哪里恢复。
-- 下一步可以直接执行什么命令。
+- Tệp đã tạo chưa.
+- Chương này có viết tiếp được không.
+- Vấn đề nào hệ thống đã xử lý.
+- Vấn đề nào phải tự mình xác nhận.
+- Quy trình đang ở bước nào.
+- Lỗi rồi thì khôi phục từ đâu.
+- Bước tiếp theo chạy thẳng lệnh gì.
 
 ---
 
-## 24. 最终效果
+## 24. Hiệu quả cuối cùng
 
-完成后，作者看到的不是一串命令和 JSON，而是一份稳定交付单：
+Khi hoàn thành, tác giả không còn thấy một chuỗi lệnh và JSON, mà là một phiếu bàn giao ổn định:
 
 ```text
-总状态：已完成，可以继续写第 13 章。
+Trạng thái tổng: Đã hoàn thành, có thể viết tiếp chương 13.
 
-一、产生的文件与完成情况
-- 正文/第0012章-风雪夜归人.md：已生成并通过写作检查。
-- 审查报告/第12章审查报告.md：已生成，无阻断问题。
-- 本章故事事实：已保存，状态、摘要、长期记忆和检索库已更新。
-- 备份：已完成。
+I. Tệp đã tạo và mức độ hoàn thành
+- Chính-văn/Chương-0012-Người về trong đêm gió tuyết.md: đã tạo và qua kiểm tra bài viết.
+- Báo-cáo-thẩm-định/Chương-12-báo-cáo-thẩm-định.md: đã tạo, không có vấn đề gây chặn.
+- Dữ kiện câu chuyện của chương này: đã lưu; trạng thái, tóm tắt, trí nhớ dài hạn và kho tìm kiếm đã cập nhật.
+- Sao lưu: đã xong.
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：检索库更新较慢，系统已等待完成，不影响结果。
-- 建议确认：本章新增角色“沈照”已写入故事资料，建议你看一眼名字是否满意。
-- 必须处理：无。
+II. Vấn đề gặp phải và thời gian bất thường
+- Đã tự xử lý: kho tìm kiếm cập nhật hơi chậm, hệ thống đã chờ xong, không ảnh hưởng kết quả.
+- Nên xác nhận: nhân vật mới "Thẩm Chiếu" của chương này đã ghi vào tư liệu truyện, bạn nên xem tên có ưng không.
+- Phải xử lý: không có.
 
-三、下一步建议
-- 可以继续执行：
+III. Gợi ý bước tiếp theo
+- Có thể chạy tiếp:
   /webnovel-write 13
 ```
 
-这份报告的价值不是“更好看”，而是让作者每次都能安心判断：这一轮到底靠不靠谱，下一步能不能继续。
+Giá trị của báo cáo này không phải "đẹp hơn", mà là để lần nào tác giả cũng yên tâm phán đoán được: lượt này rốt cuộc có đáng tin không, bước sau có đi tiếp được không.

@@ -1,33 +1,33 @@
-# Webnovel Writer 多宿主与多智能体适配 Spec
+# Spec thích ứng nhiều host và nhiều agent của Webnovel Writer
 
-> 日期：2026-06-05
-> 状态：草案 v2
-> 基线：`master` 当前插件形态，`.claude-plugin/plugin.json` 与 marketplace 版本为 `6.1.0`
-> 来源：基于 PR #110 的 review 结论重写，修正过期的 7 Skill / hooks / doctor / runtime 状态描述
-> 定位：把 Webnovel Writer 在不破坏 Claude Code 现有体验的前提下，演进为可验证、可生成、可降级的多宿主写作插件
-
----
-
-## 1. 背景
-
-PR #110 的方向是对的：Webnovel Writer 不应该永远只被 Claude Code 的表达方式绑定。它已经有完整的写作运行时、Story System、RAG、Dashboard、Agent 分工和发布校验，下一步可以考虑多宿主适配。
-
-但 PR #110 的原始 spec 使用了旧基线：
-
-- 只列出 7 个 Skill，漏掉 `/webnovel-doctor`。
-- 把 hooks 描述为“当前未形成 bootstrap”，但当前主干已经有 `hooks/hooks.json`、`session_start.py` 和 `guard_runtime_write.py`。
-- 没有把 `project-status`、`doctor`、`write-gate`、`projections retry/replay`、`.webnovel/projection_log.jsonl` 纳入最终形态。
-- 新增文档放在 `docs/superpowers/specs/`，但当前 `superpowers` 已归档到 `docs/archive/superpowers/`。
-
-因此，本 spec 以当前 `v6.1.0` 运行时为基线重新定义多宿主适配方案。
+> Ngày: 2026-06-05
+> Trạng thái: bản nháp v2
+> Mốc nền: hình thái plugin hiện tại trên `master`, phiên bản `.claude-plugin/plugin.json` và marketplace là `6.1.0`
+> Nguồn: viết lại theo kết luận review của PR #110, sửa các mô tả lỗi thời về 7 Skill / hooks / doctor / trạng thái runtime
+> Định vị: trong điều kiện không phá trải nghiệm Claude Code hiện có, phát triển Webnovel Writer thành plugin viết nhiều host kiểm chứng được, sinh ra được, hạ cấp được
 
 ---
 
-## 2. 当前真实基线
+## 1. Bối cảnh
 
-### 2.1 Claude Code 插件结构
+Hướng của PR #110 là đúng: Webnovel Writer không nên mãi bị buộc vào cách thể hiện của riêng Claude Code. Nó đã có runtime viết hoàn chỉnh, Story System, RAG, Dashboard, phân công Agent và kiểm tra phát hành, bước tiếp theo có thể xét tới việc thích ứng nhiều host.
 
-当前插件根为 `webnovel-writer/`，符合官方 `plugin-dev` 对 Claude Code 插件结构的要求：
+Nhưng spec gốc của PR #110 dùng mốc nền cũ:
+
+- Chỉ liệt kê 7 Skill, sót `/webnovel-doctor`.
+- Mô tả hooks là "hiện chưa hình thành bootstrap", nhưng nhánh chính hiện đã có `hooks/hooks.json`, `session_start.py` và `guard_runtime_write.py`.
+- Chưa đưa `project-status`, `doctor`, `write-gate`, `projections retry/replay`, `.webnovel/projection_log.jsonl` vào hình thái cuối.
+- Tài liệu mới đặt ở `docs/superpowers/specs/`, nhưng `superpowers` hiện đã lưu trữ vào `docs/archive/superpowers/`.
+
+Vì vậy, spec này lấy runtime `v6.1.0` hiện tại làm mốc để định nghĩa lại phương án thích ứng nhiều host.
+
+---
+
+## 2. Mốc nền thật hiện tại
+
+### 2.1 Cấu trúc plugin Claude Code
+
+Gốc plugin hiện là `webnovel-writer/`, đúng yêu cầu của `plugin-dev` chính thức về cấu trúc plugin Claude Code:
 
 ```text
 webnovel-writer/
@@ -58,106 +58,106 @@ webnovel-writer/
 └── dashboard/
 ```
 
-### 2.2 当前 8 个 Skill
+### 2.2 8 Skill hiện tại
 
-| Skill | 当前职责 | 多宿主适配时的地位 |
+| Skill | Trách nhiệm hiện tại | Vị thế khi thích ứng nhiều host |
 |---|---|---|
-| `/webnovel-init` | 初始化新书项目 | 保留为项目创建入口 |
-| `/webnovel-plan` | 规划卷纲、章纲、运行时合同 | 保留为规划入口 |
-| `/webnovel-write` | 写章主链，调用 gate、agent、commit、projection | 多宿主适配的最高优先级主流程 |
-| `/webnovel-review` | 审查章节范围 | 保留为可独立调用的质量入口 |
-| `/webnovel-query` | 只读查询项目状态、设定和记忆 | 保留为跨宿主只读查询入口 |
-| `/webnovel-learn` | 追加项目经验记忆 | 保留为受控写入入口 |
-| `/webnovel-dashboard` | 启动只读 Dashboard | 保留 Claude Code 主路径，其他宿主可降级为 CLI 提示 |
-| `/webnovel-doctor` | 阶段感知体检目录、文件、DB、RAG、依赖 | 必须纳入所有宿主的安装后自检路径 |
+| `/webnovel-init` | Khởi tạo dự án truyện mới | Giữ làm cửa vào tạo dự án |
+| `/webnovel-plan` | Quy hoạch dàn ý quyển, dàn ý chương, hợp đồng lúc chạy | Giữ làm cửa vào quy hoạch |
+| `/webnovel-write` | Mạch viết chương, gọi gate, agent, commit, projection | Quy trình chính ưu tiên cao nhất khi thích ứng nhiều host |
+| `/webnovel-review` | Thẩm định khoảng chương | Giữ làm cửa vào chất lượng gọi độc lập được |
+| `/webnovel-query` | Truy vấn chỉ đọc trạng thái dự án, thiết lập và trí nhớ | Giữ làm cửa vào truy vấn chỉ đọc xuyên host |
+| `/webnovel-learn` | Bổ sung trí nhớ kinh nghiệm dự án | Giữ làm cửa vào ghi có kiểm soát |
+| `/webnovel-dashboard` | Khởi động Dashboard chỉ đọc | Giữ đường chính Claude Code, host khác có thể hạ xuống gợi ý CLI |
+| `/webnovel-doctor` | Kiểm tra theo giai đoạn thư mục, tệp, DB, RAG, phụ thuộc | Phải đưa vào đường tự kiểm tra sau khi cài của mọi host |
 
-### 2.3 当前 4 个 Agent
+### 2.3 4 Agent hiện tại
 
-| 当前文件 | 当前职责 | 目标规范名 |
+| Tệp hiện tại | Trách nhiệm hiện tại | Tên chuẩn mục tiêu |
 |---|---|---|
-| `context-agent.md` | 写前上下文与任务书组装 | `webnovel-context-agent` |
-| `reviewer.md` | 多维审查与 blocking issue 输出 | `webnovel-reviewer` |
-| `data-agent.md` | 提取 commit artifacts，不直接写 projection | `webnovel-data-agent` |
-| `deconstruction-agent.md` | 拆解参考书和结构学习 | `webnovel-deconstruction-agent` |
+| `context-agent.md` | Dựng ngữ cảnh trước khi viết và phiếu nhiệm vụ | `webnovel-context-agent` |
+| `reviewer.md` | Thẩm định nhiều chiều và xuất blocking issue | `webnovel-reviewer` |
+| `data-agent.md` | Trích xuất commit artifacts, không ghi thẳng projection | `webnovel-data-agent` |
+| `deconstruction-agent.md` | Phân tích sách tham khảo và học cấu trúc | `webnovel-deconstruction-agent` |
 
-当前文件名不能直接删除或重命名，因为现有 Skill 文案和用户习惯可能仍引用旧名。目标规范名必须通过兼容迁移引入。
+Không được xóa hay đổi tên thẳng các tệp hiện tại, vì văn bản Skill hiện có và thói quen người dùng có thể vẫn dùng tên cũ. Tên chuẩn mục tiêu phải được đưa vào qua chuyển đổi tương thích.
 
-### 2.4 当前 Runtime CLI
+### 2.4 Runtime CLI hiện tại
 
-所有确定性动作已经统一从 `scripts/webnovel.py` 进入。多宿主适配必须复用这些 runtime 命令，不为每个宿主重写一套业务逻辑。
+Mọi hành động tất định đã thống nhất đi vào từ `scripts/webnovel.py`. Thích ứng nhiều host phải dùng lại các lệnh runtime này, không viết lại một bộ logic nghiệp vụ cho từng host.
 
-关键命令：
+Các lệnh then chốt:
 
-| 命令 | 作用 |
+| Lệnh | Tác dụng |
 |---|---|
-| `preflight` | 快速环境与项目根检查 |
-| `project-status` | 机器可读短状态、phase、下一步 |
-| `doctor` | 阶段感知项目体检与修复建议 |
-| `write-gate` | 写前、提交前、提交后三个自然边界校验 |
-| `story-system` | Story System 合同与运行时数据 |
-| `chapter-commit` | 章节事实提交，驱动 projection |
-| `projections retry/replay` | 基于已有 commit 补跑或重放投影 |
-| `status` | 旧宏观创作健康报告，保持原语义 |
+| `preflight` | Kiểm tra nhanh môi trường và gốc dự án |
+| `project-status` | Trạng thái ngắn cho máy đọc, phase, bước tiếp theo |
+| `doctor` | Kiểm tra sức khỏe dự án theo giai đoạn và gợi ý sửa |
+| `write-gate` | Kiểm tra ba ranh giới tự nhiên: trước khi viết, trước commit, sau commit |
+| `story-system` | Hợp đồng Story System và dữ liệu lúc chạy |
+| `chapter-commit` | Nộp dữ kiện chương, dẫn động projection |
+| `projections retry/replay` | Chạy bù hoặc phát lại projection từ commit đã có |
+| `status` | Báo cáo sức khỏe sáng tác tổng quan cũ, giữ nguyên nghĩa |
 
-### 2.5 当前 Hook
+### 2.5 Hook hiện tại
 
-当前已经存在 Claude Code 插件级 hooks：
+Hiện đã có hooks cấp plugin của Claude Code:
 
-- `SessionStart`：只运行 `project-status --format summary`，给新会话提供短状态。
-- `PreToolUse`：对直接写 `.story-system/commits/`、`.webnovel/state.json`、`index.db`、`vectors.db`、`memory_scratchpad.json`、`projection_log.jsonl` 等危险路径做兜底阻断。
+- `SessionStart`: chỉ chạy `project-status --format summary`, cung cấp trạng thái ngắn cho phiên mới.
+- `PreToolUse`: chặn dự phòng việc ghi thẳng các đường dẫn nguy hiểm như `.story-system/commits/`, `.webnovel/state.json`, `index.db`, `vectors.db`, `memory_scratchpad.json`, `projection_log.jsonl`.
 
-hook 是轻量守卫，不是业务状态机。
+hook là lính canh nhẹ, không phải máy trạng thái nghiệp vụ.
 
-### 2.6 当前验证能力
+### 2.6 Khả năng kiểm chứng hiện tại
 
-当前已有两类基础验证：
+Hiện đã có hai loại kiểm chứng cơ bản:
 
-- `scripts/validate_plugin_package.py`：按官方 `plugin-dev` 思路检查 manifest、Skill / Agent frontmatter、hooks wrapper、README 版本、路径可移植性。
-- `scripts/run_behavior_evals.py` + `evals/fixtures/behavior/fast.json`：检查 8 个 Skill 的关键行为契约、Agent 边界、commit/projection、Dashboard 只读语义。
+- `scripts/validate_plugin_package.py`: theo cách của `plugin-dev` chính thức để kiểm tra manifest, frontmatter của Skill / Agent, hooks wrapper, phiên bản README, tính di động của đường dẫn.
+- `scripts/run_behavior_evals.py` + `evals/fixtures/behavior/fast.json`: kiểm tra hợp đồng hành vi then chốt của 8 Skill, ranh giới Agent, commit/projection, ngữ nghĩa chỉ đọc của Dashboard.
 
-多宿主适配必须扩展这两类验证，而不是新造一套互不相干的检查。
-
----
-
-## 3. 目标
-
-### 3.1 一句话目标
-
-把 Webnovel Writer 从“Claude Code 单宿主插件”升级为：
-
-> 以现有 Python runtime 和 Story System 为唯一业务核心，向多个宿主生成轻量 adapter 的长篇写作插件。
-
-### 3.2 具体目标
-
-1. 保留 Claude Code 现有安装、Skill、Agent、hook 和 CLI 体验。
-2. 让 Codex、Cursor、Gemini CLI、OpenCode、GitHub Copilot CLI 等宿主可以通过 adapter 消费同一套写作能力。
-3. 所有宿主都复用 `scripts/webnovel.py` 和 `data_modules`，不复制 Story System、commit、projection、doctor、gate 逻辑。
-4. 每个宿主的支持状态必须可验证，有 manifest 校验、smoke 测试和行为 eval。
-5. 当宿主不支持 subagent 或 hook 时，有明确降级模式，不假装已经调用了不存在的能力。
-6. 所有新增插件组件继续符合官方 `plugin-dev` 的结构、frontmatter、hooks、路径和验证要求。
+Thích ứng nhiều host phải mở rộng hai loại kiểm chứng này, chứ không dựng thêm một bộ kiểm tra không liên quan.
 
 ---
 
-## 4. 非目标
+## 3. Mục tiêu
 
-本 spec 不做这些事：
+### 3.1 Mục tiêu trong một câu
 
-- 不重写 Story System 主链。
-- 不拆掉现有 8 个 Skill。
-- 不改变 `webnovel.py status` 的旧健康报告语义。
-- 不把 `doctor`、`project-status`、`write-gate`、`projection_log` 重新设计成另一套平行系统。
-- 不把 hooks 变成隐藏业务流程。
-- 不自动启动 Docker、Dashboard、RAG 服务或外部依赖。
-- 不把 `docs/superpowers/` 重新作为活跃文档区；活跃架构 spec 进入 `docs/architecture/`。
-- 不承诺未经官方文档和本地验证的外部宿主能力。
+Nâng Webnovel Writer từ "plugin một host Claude Code" thành:
+
+> Plugin viết truyện dài lấy Python runtime và Story System hiện có làm lõi nghiệp vụ duy nhất, sinh adapter gọn nhẹ cho nhiều host.
+
+### 3.2 Mục tiêu cụ thể
+
+1. Giữ trải nghiệm cài đặt, Skill, Agent, hook và CLI hiện có của Claude Code.
+2. Để các host như Codex, Cursor, Gemini CLI, OpenCode, GitHub Copilot CLI dùng được cùng một bộ năng lực viết qua adapter.
+3. Mọi host đều dùng lại `scripts/webnovel.py` và `data_modules`, không sao chép logic Story System, commit, projection, doctor, gate.
+4. Trạng thái hỗ trợ của từng host phải kiểm chứng được, có kiểm tra manifest, smoke test và behavior eval.
+5. Khi host không hỗ trợ subagent hoặc hook thì có chế độ hạ cấp rõ ràng, không giả như đã gọi năng lực không tồn tại.
+6. Mọi thành phần plugin mới tiếp tục đúng yêu cầu của `plugin-dev` chính thức về cấu trúc, frontmatter, hooks, đường dẫn và kiểm chứng.
 
 ---
 
-## 5. 设计原则
+## 4. Không phải mục tiêu
 
-### 5.1 Runtime 是唯一业务真源
+Spec này không làm các việc sau:
 
-Skill、Agent、hook、adapter 都只是入口或调度层。真正能修改项目事实的动作必须进入 runtime：
+- Không viết lại mạch chính Story System.
+- Không tháo 8 Skill hiện có.
+- Không đổi nghĩa báo cáo sức khỏe cũ của `webnovel.py status`.
+- Không thiết kế lại `doctor`, `project-status`, `write-gate`, `projection_log` thành một hệ thống song song khác.
+- Không biến hooks thành quy trình nghiệp vụ ẩn.
+- Không tự khởi động Docker, Dashboard, dịch vụ RAG hay phụ thuộc bên ngoài.
+- Không đưa `docs/superpowers/` trở lại làm khu tài liệu đang dùng; spec kiến trúc đang dùng vào `docs/architecture/`.
+- Không hứa năng lực của host ngoài khi chưa kiểm chứng qua tài liệu chính thức và trên máy.
+
+---
+
+## 5. Nguyên tắc thiết kế
+
+### 5.1 Runtime là nguồn sự thật nghiệp vụ duy nhất
+
+Skill, Agent, hook, adapter đều chỉ là cửa vào hoặc tầng điều phối. Hành động thật sự sửa được dữ kiện dự án phải vào runtime:
 
 ```text
 Skill / host command
@@ -171,76 +171,76 @@ data_modules
 projection read-models
 ```
 
-任何宿主 adapter 都不能直接写 `.story-system/commits/` 或 `.webnovel/*` read-model。
+Không adapter host nào được ghi thẳng `.story-system/commits/` hay read-model `.webnovel/*`.
 
-### 5.2 Claude Code 是第一支持宿主
+### 5.2 Claude Code là host được hỗ trợ số một
 
-Claude Code 当前体验必须保持稳定：
+Trải nghiệm Claude Code hiện tại phải giữ ổn định:
 
-- `.claude-plugin/plugin.json` 保持官方位置。
-- `skills/`、`agents/`、`hooks/` 保持插件根层级。
-- Claude hooks 继续使用 `${CLAUDE_PLUGIN_ROOT}`，符合官方 `plugin-dev`。
-- `/webnovel-*` Skill 名称继续有效。
+- `.claude-plugin/plugin.json` giữ vị trí chính thức.
+- `skills/`, `agents/`, `hooks/` giữ ở tầng gốc plugin.
+- Claude hooks tiếp tục dùng `${CLAUDE_PLUGIN_ROOT}`, đúng `plugin-dev` chính thức.
+- Tên các Skill `/webnovel-*` tiếp tục có hiệu lực.
 
-### 5.3 Adapter 尽量薄
+### 5.3 Adapter càng mỏng càng tốt
 
-各宿主 adapter 只负责：
+adapter của từng host chỉ phụ trách:
 
 - manifest / metadata
 - tool name mapping
-- agent frontmatter 转换
-- command 暴露方式
-- hook 能力降级
-- smoke/eval 启动方式
+- Chuyển đổi agent frontmatter
+- Cách phơi bày command
+- Hạ cấp năng lực hook
+- Cách khởi động smoke/eval
 
-adapter 不负责：
+adapter không phụ trách:
 
-- 改写写作流程
-- 解释 Story System
-- 校验 chapter artifacts
-- 执行 projection
-- 自己维护项目状态
+- Viết lại quy trình viết
+- Giải thích Story System
+- Kiểm tra chapter artifacts
+- Chạy projection
+- Tự giữ trạng thái dự án
 
-### 5.4 不相信手写矩阵
+### 5.4 Không tin ma trận viết tay
 
-外部宿主能力变化很快。spec 不把“某宿主现在支持什么”写成不可验证的口头事实。
+Năng lực của host ngoài thay đổi rất nhanh. Spec không viết "host nào hiện hỗ trợ gì" thành sự thật nói miệng không kiểm chứng được.
 
-每个宿主 adapter 必须有自己的 `support.md` 或等价记录，包含：
+Mỗi adapter host phải có `support.md` riêng hoặc bản ghi tương đương, gồm:
 
-- 官方文档链接
-- 核验日期
-- 支持的 manifest 字段
-- 支持的 skill / command / agent / hook / MCP 能力
-- 不支持能力的降级规则
-- 本仓库对应的 smoke 测试命令
+- Liên kết tài liệu chính thức
+- Ngày xác minh
+- Các trường manifest được hỗ trợ
+- Các năng lực skill / command / agent / hook / MCP được hỗ trợ
+- Quy tắc hạ cấp cho năng lực không hỗ trợ
+- Lệnh smoke test tương ứng trong repo này
 
 ### 5.5 UTF-8 First
 
-所有新增脚本和 adapter 生成器必须显式 UTF-8：
+Mọi script và bộ sinh adapter mới phải tường minh UTF-8:
 
-- Python 文件头保留 UTF-8。
-- 文本读写使用 `encoding="utf-8"`。
-- Windows 子进程优先使用 `python -X utf8`。
-- 不依赖系统默认 GBK 编码。
+- Đầu tệp Python giữ UTF-8.
+- Đọc ghi văn bản dùng `encoding="utf-8"`.
+- Tiến trình con trên Windows ưu tiên `python -X utf8`.
+- Không phụ thuộc bảng mã mặc định của hệ thống.
 
-### 5.6 渐进迁移
+### 5.6 Chuyển đổi dần dần
 
-多宿主适配必须逐步引入：
+Thích ứng nhiều host phải đưa vào từng bước:
 
-1. 先锁定现状和验证。
-2. 再补 adapter 目录与生成器。
-3. 再迁移 Agent 规范名和 Skill 文案。
-4. 最后接入跨宿主 smoke/eval。
+1. Khóa hiện trạng và kiểm chứng trước.
+2. Rồi bổ sung thư mục adapter và bộ sinh.
+3. Rồi chuyển tên chuẩn Agent và văn bản Skill.
+4. Cuối cùng nối smoke/eval xuyên host.
 
-不能一次性重命名 Agent 或大改 Skill，避免破坏 Claude Code 现有用户。
+Không được đổi tên Agent hay sửa lớn Skill trong một lần, tránh phá người dùng Claude Code hiện có.
 
 ---
 
-## 6. 目标架构
+## 6. Kiến trúc mục tiêu
 
-### 6.1 目标结构
+### 6.1 Cấu trúc mục tiêu
 
-最终结构建议如下：
+Cấu trúc cuối đề nghị như sau:
 
 ```text
 webnovel-writer/
@@ -255,20 +255,20 @@ webnovel-writer/
 │   ├── webnovel-learn/
 │   ├── webnovel-dashboard/
 │   ├── webnovel-doctor/
-│   └── using-webnovel-writer/        # 可选，跨宿主使用说明与工具映射
+│   └── using-webnovel-writer/        # tùy chọn, hướng dẫn dùng xuyên host và ánh xạ công cụ
 ├── agents/
-│   ├── context-agent.md              # 旧名兼容
-│   ├── reviewer.md                   # 旧名兼容
-│   ├── data-agent.md                 # 旧名兼容
-│   ├── deconstruction-agent.md       # 旧名兼容
-│   └── aliases.json                  # 可选，声明旧名到规范名的映射
+│   ├── context-agent.md              # tên cũ để tương thích
+│   ├── reviewer.md                   # tên cũ để tương thích
+│   ├── data-agent.md                 # tên cũ để tương thích
+│   ├── deconstruction-agent.md       # tên cũ để tương thích
+│   └── aliases.json                  # tùy chọn, khai báo ánh xạ tên cũ sang tên chuẩn
 ├── hooks/
-│   ├── hooks.json                    # Claude Code 源 hook
+│   ├── hooks.json                    # hook nguồn của Claude Code
 │   ├── session_start.py
 │   └── guard_runtime_write.py
 ├── adapters/
 │   ├── README.md
-│   ├── registry.json                 # 宿主 adapter 注册表
+│   ├── registry.json                 # sổ đăng ký adapter host
 │   ├── claude/
 │   ├── codex/
 │   ├── cursor/
@@ -279,7 +279,7 @@ webnovel-writer/
 │   ├── webnovel.py
 │   ├── validate_plugin_package.py
 │   ├── run_behavior_evals.py
-│   └── generate_host_artifacts.py    # 新增，生成非 Claude adapter 产物
+│   └── generate_host_artifacts.py    # thêm mới, sinh sản phẩm adapter ngoài Claude
 ├── evals/
 │   └── fixtures/
 ├── references/
@@ -288,156 +288,156 @@ webnovel-writer/
 └── dashboard/
 ```
 
-说明：
+Giải thích:
 
-- `adapters/` 是 adapter 源码和模板，不是生成产物。
-- `dist/` 用于生成后的宿主包，默认不提交。
-- 只有小型、稳定、必须被宿主直接发现的 manifest 可以提交；提交前必须通过 drift check。
+- `adapters/` là mã nguồn và mẫu của adapter, không phải sản phẩm sinh ra.
+- `dist/` dùng cho gói host sau khi sinh, mặc định không commit.
+- Chỉ manifest nhỏ, ổn định, bắt buộc phải để host phát hiện trực tiếp mới được commit; trước khi commit phải qua drift check.
 
-### 6.2 业务源与生成产物
+### 6.2 Nguồn nghiệp vụ và sản phẩm sinh ra
 
-| 类型 | 路径 | 是否事实源 | 是否提交 |
+| Loại | Đường dẫn | Là nguồn dữ kiện | Có commit |
 |---|---|---:|---:|
-| Claude 插件 manifest | `.claude-plugin/plugin.json` | 是 | 是 |
-| Skill 源文件 | `skills/*/SKILL.md` | 是 | 是 |
-| Agent 源文件 | `agents/*.md` | 是 | 是 |
-| Claude hook 源文件 | `hooks/hooks.json`、`hooks/*.py` | 是 | 是 |
-| Runtime | `scripts/`、`data_modules/` | 是 | 是 |
-| Adapter 模板 | `adapters/<host>/` | 是 | 是 |
-| 生成器 | `scripts/generate_host_artifacts.py` | 是 | 是 |
-| 非 Claude 生成包 | `dist/<host>/webnovel-writer/` | 否 | 否 |
-| 小型宿主 manifest 快照 | `.codex-plugin/plugin.json` 等 | 视宿主而定 | 需 drift check |
+| Manifest plugin Claude | `.claude-plugin/plugin.json` | Có | Có |
+| Tệp nguồn Skill | `skills/*/SKILL.md` | Có | Có |
+| Tệp nguồn Agent | `agents/*.md` | Có | Có |
+| Tệp nguồn hook Claude | `hooks/hooks.json`, `hooks/*.py` | Có | Có |
+| Runtime | `scripts/`, `data_modules/` | Có | Có |
+| Mẫu adapter | `adapters/<host>/` | Có | Có |
+| Bộ sinh | `scripts/generate_host_artifacts.py` | Có | Có |
+| Gói sinh ngoài Claude | `dist/<host>/webnovel-writer/` | Không | Không |
+| Ảnh chụp manifest host nhỏ | `.codex-plugin/plugin.json`, v.v. | Tùy host | Cần drift check |
 
 ---
 
-## 7. 环境变量与路径策略
+## 7. Chiến lược biến môi trường và đường dẫn
 
-### 7.1 Claude Code 路径保持不变
+### 7.1 Đường dẫn Claude Code giữ nguyên
 
-在 Claude Code 插件组件里继续使用：
+Trong thành phần plugin Claude Code tiếp tục dùng:
 
 ```text
 ${CLAUDE_PLUGIN_ROOT}
 ```
 
-这是官方 `plugin-dev` 推荐方式，不能为了跨宿主把 Claude hook 或 Claude Skill 里的路径粗暴替换掉。
+Đây là cách `plugin-dev` chính thức khuyên dùng, không được vì xuyên host mà thay thô bạo đường dẫn trong Claude hook hay Claude Skill.
 
-### 7.2 Runtime 可增加兼容解析
+### 7.2 Runtime có thể thêm phân giải tương thích
 
-Python runtime 可以支持更通用的插件根解析顺序：
+Python runtime có thể hỗ trợ thứ tự phân giải gốc plugin tổng quát hơn:
 
-1. 显式 CLI 参数。
+1. Tham số CLI tường minh.
 2. `WEBNOVEL_PLUGIN_ROOT`。
 3. `CLAUDE_PLUGIN_ROOT`。
-4. 当前脚本路径向上推导。
+4. Suy ngược lên từ đường dẫn script hiện tại.
 
-但这属于 runtime 兼容层，不代表 Claude 插件文档主变量要改名。
+Nhưng đó là tầng tương thích của runtime, không có nghĩa là đổi tên biến chính trong tài liệu plugin Claude.
 
-### 7.3 Skill 文案中的路径写法
+### 7.3 Cách viết đường dẫn trong văn bản Skill
 
-Claude Code Skill 里的可执行示例继续用：
+Ví dụ chạy được trong Claude Code Skill tiếp tục dùng:
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" ...
 ```
 
-跨宿主说明放到 `using-webnovel-writer` 或 `skills/*/references/host-tools.md`，不要把所有宿主变量塞进每个 Skill 主体。
+Giải thích xuyên host để trong `using-webnovel-writer` hoặc `skills/*/references/host-tools.md`, đừng nhét biến của mọi host vào phần thân của từng Skill.
 
 ---
 
-## 8. Skill 适配规范
+## 8. Quy chuẩn thích ứng Skill
 
-### 8.1 保留当前 8 个业务 Skill
+### 8.1 Giữ 8 Skill nghiệp vụ hiện tại
 
-多宿主适配不能删减当前 8 个 Skill，也不能让 `/webnovel-doctor` 成为 Claude-only 的遗漏项。
+Thích ứng nhiều host không được cắt bớt 8 Skill hiện tại, cũng không được để `/webnovel-doctor` thành mục bị sót chỉ có ở Claude.
 
-每个 Skill 必须满足：
+Mỗi Skill phải thỏa:
 
-- `SKILL.md` 有 `name` 和具体触发型 `description`。
-- 主体只写流程、边界和必要命令。
-- 详细工具映射、宿主差异、参考规则放进 `references/`。
-- 确定性校验交给 runtime 命令，不靠自然语言提醒。
+- `SKILL.md` có `name` và `description` kiểu kích hoạt cụ thể.
+- Phần thân chỉ viết quy trình, ranh giới và lệnh cần thiết.
+- Ánh xạ công cụ chi tiết, khác biệt host, quy tắc tham khảo để trong `references/`.
+- Kiểm tra tất định giao cho lệnh runtime, không dựa vào lời nhắc bằng ngôn ngữ tự nhiên.
 
-### 8.2 新增可选总入口 Skill
+### 8.2 Thêm Skill cửa vào tổng tùy chọn
 
-可以新增：
+Có thể thêm:
 
 ```text
 skills/using-webnovel-writer/SKILL.md
 ```
 
-用途：
+Công dụng:
 
-- 给非 Claude 宿主提供统一使用说明。
-- 解释当前宿主下的工具名映射。
-- 引导先运行 `project-status`，必要时运行 `doctor`。
-- 说明不支持 subagent/hook 的降级模式。
+- Cung cấp hướng dẫn dùng thống nhất cho host ngoài Claude.
+- Giải thích ánh xạ tên công cụ ở host hiện tại.
+- Dẫn người dùng chạy `project-status` trước, khi cần thì chạy `doctor`.
+- Giải thích chế độ hạ cấp khi không hỗ trợ subagent/hook.
 
-限制：
+Giới hạn:
 
-- 不替代 8 个业务 Skill。
-- 不复制每个 Skill 的完整流程。
-- 不承载题材知识和 Story System schema。
+- Không thay 8 Skill nghiệp vụ.
+- Không sao chép quy trình đầy đủ của từng Skill.
+- Không chở tri thức thể loại và Story System schema.
 
-### 8.3 写章 Skill 的硬要求
+### 8.3 Yêu cầu cứng của Skill viết chương
 
-`webnovel-write` 是多宿主适配的核心验收对象。任何宿主的写章流程都必须保留：
+`webnovel-write` là đối tượng nghiệm thu cốt lõi khi thích ứng nhiều host. Quy trình viết chương ở host nào cũng phải giữ:
 
-1. 写前调用 `write-gate --stage prewrite`。
-2. 提交前调用 `write-gate --stage precommit`。
-3. 提交事实只能走 `chapter-commit`。
-4. 提交后调用 `write-gate --stage postcommit`。
-5. projection 失败时提示 `projections retry --chapter N`。
-6. 不能直接手写 read-model。
+1. Trước khi viết gọi `write-gate --stage prewrite`.
+2. Trước khi commit gọi `write-gate --stage precommit`.
+3. Nộp dữ kiện chỉ được đi qua `chapter-commit`.
+4. Sau commit gọi `write-gate --stage postcommit`.
+5. projection lỗi thì gợi ý `projections retry --chapter N`.
+6. Không được viết tay thẳng read-model.
 
 ---
 
-## 9. Agent 适配规范
+## 9. Quy chuẩn thích ứng Agent
 
-### 9.1 规范名与旧名兼容
+### 9.1 Tên chuẩn và tương thích tên cũ
 
-目标规范名使用 `webnovel-` 前缀：
+Tên chuẩn mục tiêu dùng tiền tố `webnovel-`:
 
-| 旧名 | 规范名 |
+| Tên cũ | Tên chuẩn |
 |---|---|
 | `context-agent` | `webnovel-context-agent` |
 | `reviewer` | `webnovel-reviewer` |
 | `data-agent` | `webnovel-data-agent` |
 | `deconstruction-agent` | `webnovel-deconstruction-agent` |
 
-迁移方式：
+Cách chuyển đổi:
 
-1. 先在文档和 adapter registry 中声明映射。
-2. 再让生成器为不同宿主输出规范名。
-3. 最后逐步修改 Skill 正文使用规范名。
-4. 旧名至少保留一个小版本周期，避免破坏现有调用。
+1. Khai báo ánh xạ trong tài liệu và adapter registry trước.
+2. Rồi để bộ sinh xuất tên chuẩn cho từng host.
+3. Cuối cùng sửa dần nội dung Skill sang tên chuẩn.
+4. Tên cũ giữ ít nhất một chu kỳ phiên bản nhỏ, tránh phá lời gọi hiện có.
 
-### 9.2 Agent 边界
+### 9.2 Ranh giới Agent
 
-所有宿主都必须遵守现有边界：
+Mọi host đều phải tuân thủ ranh giới hiện có:
 
-- `context-agent` 只负责写前上下文和任务书。
-- `reviewer` 只负责审查和 blocking 输出。
-- `data-agent` 只产出 commit artifacts，不直接写 projection。
-- `deconstruction-agent` 只负责参考拆解和经验沉淀。
+- `context-agent` chỉ lo ngữ cảnh trước khi viết và phiếu nhiệm vụ.
+- `reviewer` chỉ lo thẩm định và xuất blocking.
+- `data-agent` chỉ tạo commit artifacts, không ghi thẳng projection.
+- `deconstruction-agent` chỉ lo phân tích tham khảo và lắng đọng kinh nghiệm.
 
-### 9.3 无 subagent 宿主的降级模式
+### 9.3 Chế độ hạ cấp cho host không có subagent
 
-如果宿主不能稳定调用 subagent：
+Nếu host không gọi subagent ổn định được:
 
-- 进入 compatibility mode。
-- 主 agent 按同一份任务书和 artifact schema 执行。
-- 输出必须明确说明“未调用 subagent，使用兼容模式”。
-- 仍然必须通过 `artifact_validator`、`write-gate` 和行为 eval。
-- 不允许声称已经调用了不存在的 subagent。
+- Vào compatibility mode.
+- Agent chính làm theo cùng một phiếu nhiệm vụ và artifact schema.
+- Đầu ra phải nói rõ "không gọi subagent, dùng chế độ tương thích".
+- Vẫn phải qua `artifact_validator`, `write-gate` và behavior eval.
+- Không được tuyên bố đã gọi subagent không tồn tại.
 
 ---
 
-## 10. Hook 适配规范
+## 10. Quy chuẩn thích ứng hook
 
-### 10.1 Claude Code hook 保持现状
+### 10.1 Hook Claude Code giữ nguyên hiện trạng
 
-当前 Claude Code hook 是有效基线：
+Hook Claude Code hiện tại là mốc nền có hiệu lực:
 
 ```text
 hooks/hooks.json
@@ -445,86 +445,86 @@ hooks/session_start.py
 hooks/guard_runtime_write.py
 ```
 
-必须继续满足官方 `plugin-dev`：
+Phải tiếp tục thỏa `plugin-dev` chính thức:
 
-- `hooks/hooks.json` 使用 wrapper 格式：外层包含 `description` 与 `hooks`。
-- command hook 使用 `${CLAUDE_PLUGIN_ROOT}`。
-- hook 脚本只做轻量、确定性、可快速退出的检查。
+- `hooks/hooks.json` dùng định dạng wrapper: lớp ngoài gồm `description` và `hooks`.
+- command hook dùng `${CLAUDE_PLUGIN_ROOT}`.
+- Script hook chỉ làm kiểm tra nhẹ, tất định, thoát nhanh được.
 
-### 10.2 其他宿主 hook 可选
+### 10.2 Hook ở host khác là tùy chọn
 
-其他宿主是否支持 hook，由对应 adapter 的 `support.md` 和 smoke test 决定。
+Host khác có hỗ trợ hook hay không do `support.md` và smoke test của adapter tương ứng quyết định.
 
-若宿主不支持 hook：
+Nếu host không hỗ trợ hook:
 
-- 不影响核心写作流程。
-- 通过 `project-status` / `doctor` / `write-gate` 显式命令补足。
-- 不能让某个关键能力只存在于 hook 中。
+- Không ảnh hưởng quy trình viết cốt lõi.
+- Bù bằng lệnh tường minh `project-status` / `doctor` / `write-gate`.
+- Không được để năng lực then chốt nào chỉ tồn tại trong hook.
 
-### 10.3 hook 禁止做的事
+### 10.3 Việc cấm hook làm
 
-hook 不允许：
+hook không được phép:
 
-- 自动写 commit。
-- 自动改正文。
-- 自动改设定。
-- 自动安装依赖。
-- 自动启动长驻服务。
-- 写入章节流程状态。
+- Tự ghi commit.
+- Tự sửa chính văn.
+- Tự sửa thiết lập.
+- Tự cài phụ thuộc.
+- Tự khởi động dịch vụ thường trú.
+- Ghi trạng thái quy trình chương.
 
 ---
 
-## 11. Doctor 与状态入口
+## 11. Doctor và cửa vào trạng thái
 
-### 11.1 所有宿主共享同一状态入口
+### 11.1 Mọi host dùng chung một cửa vào trạng thái
 
-多宿主适配必须统一使用：
+Thích ứng nhiều host phải thống nhất dùng:
 
 ```bash
 python -X utf8 "<PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" project-status --format summary
 ```
 
-当短状态显示异常时，再运行：
+Khi trạng thái ngắn báo bất thường thì chạy tiếp:
 
 ```bash
 python -X utf8 "<PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" doctor --format text
 ```
 
-### 11.2 不新增第二套 status
+### 11.2 Không thêm bộ status thứ hai
 
-`status` 继续保留宏观创作健康报告语义。
+`status` tiếp tục giữ nghĩa báo cáo sức khỏe sáng tác tổng quan.
 
-短状态只用 `project-status`。
+Trạng thái ngắn chỉ dùng `project-status`.
 
-深度体检只用 `doctor`。
+Kiểm tra sâu chỉ dùng `doctor`.
 
-### 11.3 doctor 的跨宿主价值
+### 11.3 Giá trị xuyên host của doctor
 
-`doctor` 是多宿主适配的安装后第一检查入口，必须能回答：
+`doctor` là cửa vào kiểm tra đầu tiên sau khi cài khi thích ứng nhiều host, phải trả lời được:
 
-- 项目根是否解析正确。
-- 当前 phase 是什么。
-- 当前 phase 应该有哪些文件。
-- 目录、JSON、SQLite 是否完整。
-- RAG 配置是否存在。
-- Python 依赖是否安装。
-- Dashboard 产物是否存在。
-- projection 是否失败。
-- 缺失项怎么修。
+- Gốc dự án phân giải đúng chưa.
+- phase hiện tại là gì.
+- phase hiện tại nên có những tệp nào.
+- Thư mục, JSON, SQLite có đầy đủ không.
+- Có cấu hình RAG không.
+- Đã cài phụ thuộc Python chưa.
+- Có sản phẩm Dashboard không.
+- projection có lỗi không.
+- Mục thiếu sửa thế nào.
 
 ---
 
-## 12. Adapter 设计
+## 12. Thiết kế adapter
 
 ### 12.1 Adapter registry
 
-新增：
+Thêm mới:
 
 ```text
 adapters/registry.json
 ```
 
-建议结构：
+Cấu trúc đề nghị:
 
 ```json
 {
@@ -546,24 +546,24 @@ adapters/registry.json
 }
 ```
 
-`supports` 不能手写猜测，必须由该宿主 `support.md` 和 smoke test 支撑。
+`supports` không được viết tay theo phỏng đoán, phải có `support.md` và smoke test của host đó chống lưng.
 
-### 12.2 每个宿主目录
+### 12.2 Thư mục của từng host
 
-每个宿主 adapter 至少包含：
+Mỗi adapter host ít nhất gồm:
 
 ```text
 adapters/<host>/
-├── support.md              # 官方文档核验记录
-├── manifest.template.*     # 需要时才有
-├── tool-mapping.md         # 工具名与降级规则
-├── agent-mapping.json      # 规范 agent 名与宿主表达
-└── smoke.md                # 本地验证命令
+├── support.md              # bản ghi xác minh tài liệu chính thức
+├── manifest.template.*     # chỉ có khi cần
+├── tool-mapping.md         # tên công cụ và quy tắc hạ cấp
+├── agent-mapping.json      # tên agent chuẩn và cách thể hiện của host
+└── smoke.md                # lệnh kiểm chứng trên máy
 ```
 
-### 12.3 生成器
+### 12.3 Bộ sinh
 
-新增生成器：
+Thêm bộ sinh:
 
 ```bash
 python -X utf8 scripts/generate_host_artifacts.py --target all
@@ -571,238 +571,238 @@ python -X utf8 scripts/generate_host_artifacts.py --target codex
 python -X utf8 scripts/generate_host_artifacts.py --check
 ```
 
-生成器负责：
+Bộ sinh phụ trách:
 
-- 读取 adapter registry。
-- 读取 Skill / Agent / hook 源文件。
-- 生成宿主 manifest。
-- 生成宿主 agent 配置。
-- 生成宿主 command / skill 入口。
-- 生成 drift manifest。
+- Đọc adapter registry.
+- Đọc tệp nguồn Skill / Agent / hook.
+- Sinh manifest của host.
+- Sinh cấu hình agent của host.
+- Sinh cửa vào command / skill của host.
+- Sinh drift manifest.
 
-生成器不负责：
+Bộ sinh không phụ trách:
 
-- 修改业务源文件。
-- 联网下载依赖。
-- 改写 Story System schema。
-- 运行写作流程。
+- Sửa tệp nguồn nghiệp vụ.
+- Tải phụ thuộc qua mạng.
+- Viết lại Story System schema.
+- Chạy quy trình viết.
 
 ---
 
-## 13. 验证与 CI
+## 13. Kiểm chứng và CI
 
-### 13.1 Package validator 扩展
+### 13.1 Mở rộng package validator
 
-当前 `validate_plugin_package.py` 继续作为基础。后续扩展检查：
+`validate_plugin_package.py` hiện tại tiếp tục làm nền. Về sau mở rộng kiểm tra:
 
 - `adapters/registry.json` schema。
-- 每个 adapter 是否有 `support.md`。
-- 每个 adapter 是否声明 smoke 命令。
-- 生成产物是否含本机绝对路径。
-- 小型提交 manifest 是否与生成器输出一致。
-- `docs/README.md` 是否索引活跃 spec。
+- Mỗi adapter có `support.md` không.
+- Mỗi adapter có khai báo lệnh smoke không.
+- Sản phẩm sinh ra có chứa đường dẫn tuyệt đối của máy không.
+- Manifest nhỏ đã commit có khớp đầu ra bộ sinh không.
+- `docs/README.md` có lập mục lục spec đang dùng không.
 
-### 13.2 Behavior eval 扩展
+### 13.2 Mở rộng behavior eval
 
-当前 fast eval 已覆盖 8 个 Skill。后续增加：
+fast eval hiện đã bao phủ 8 Skill. Về sau thêm:
 
-- 每个宿主至少一个 install / discover smoke。
-- 每个宿主至少一个 `project-status` smoke。
-- `webnovel-doctor` 在每个宿主都有可执行说明。
-- `webnovel-write` 在至少一个非 Claude 宿主完成兼容模式验收。
-- 无 subagent 宿主不得声称调用 subagent。
+- Mỗi host ít nhất một smoke install / discover.
+- Mỗi host ít nhất một smoke `project-status`.
+- `webnovel-doctor` có hướng dẫn chạy được ở từng host.
+- `webnovel-write` nghiệm thu chế độ tương thích ở ít nhất một host ngoài Claude.
+- Host không có subagent không được tuyên bố đã gọi subagent.
 
 ### 13.3 Drift check
 
-如果提交了任何生成 manifest 或 generated adapter 文件，CI 必须运行：
+Nếu đã commit bất kỳ manifest sinh ra hoặc tệp generated adapter nào, CI phải chạy:
 
 ```bash
 python -X utf8 scripts/generate_host_artifacts.py --check
 ```
 
-失败时说明：
+Khi thất bại phải nêu:
 
-- 哪个源文件变化导致 drift。
-- 应该重新运行哪个生成命令。
-- 哪些生成文件需要提交。
+- Tệp nguồn nào đổi gây ra drift.
+- Nên chạy lại lệnh sinh nào.
+- Những tệp sinh nào cần commit.
 
-### 13.4 外部能力核验
+### 13.4 Xác minh năng lực bên ngoài
 
-每次实现某个宿主 adapter 前，必须重新核验官方文档。
+Trước mỗi lần hiện thực adapter của một host, phải xác minh lại tài liệu chính thức.
 
-核验结果写入：
+Kết quả xác minh ghi vào:
 
 ```text
 adapters/<host>/support.md
 ```
 
-`support.md` 至少包含：
+`support.md` ít nhất gồm:
 
-- 核验日期。
-- 官方链接。
-- 支持能力。
-- 不支持能力。
-- 本仓库采用的降级策略。
-
----
-
-## 14. 迁移计划
-
-### Phase 0：锁定现状
-
-目标：让 spec 和当前主干一致。
-
-改动：
-
-- 新增本 spec 到 `docs/architecture/`。
-- 更新 `docs/README.md` 索引。
-- 不新增 `docs/superpowers/` 活跃目录。
-
-验收：
-
-- 文档列出 8 个 Skill。
-- 文档列出当前 hooks。
-- 文档列出 doctor、project-status、write-gate、projections、projection_log。
-- `git diff --check` 通过。
-
-### Phase 1：Adapter 研究记录与注册表
-
-目标：先验证外部宿主能力，不写大规模生成器。
-
-改动：
-
-- 新增 `adapters/README.md`。
-- 新增 `adapters/registry.json`。
-- 为每个目标宿主新增 `support.md`。
-- 每个 `support.md` 只记录官方文档核验结果和本项目降级策略。
-
-影响：
-
-- 不影响现有 Claude Code 用户。
-- 不影响 runtime。
-
-### Phase 2：Agent 规范名与兼容映射
-
-目标：引入 `webnovel-*` 规范 Agent 名，但不破坏旧名。
-
-改动：
-
-- 新增 `agents/aliases.json` 或等价映射。
-- 更新 adapter registry 使用规范名。
-- 更新 behavior eval，确保旧名与规范名不会互相漂移。
-
-影响：
-
-- Claude Code 现有 Skill 仍可调用旧名。
-- 后续宿主生成优先使用规范名。
-
-### Phase 3：Skill 瘦身与宿主工具映射
-
-目标：减少 Skill 主体中的 Claude-only 工具表达。
-
-改动：
-
-- 新增 `skills/using-webnovel-writer/`。
-- 把跨宿主工具映射放到 references。
-- 保留 Claude Code 示例中的 `${CLAUDE_PLUGIN_ROOT}`。
-- 不把每个宿主的完整说明复制进 8 个业务 Skill。
-
-影响：
-
-- Skill 更短，更容易被不同宿主消费。
-- 当前 Claude Code 命令不变。
-
-### Phase 4：生成器与 drift check
-
-目标：让非 Claude adapter 可生成、可检查。
-
-改动：
-
-- 新增 `scripts/generate_host_artifacts.py`。
-- 生成 `dist/<host>/webnovel-writer/`。
-- 扩展 `validate_plugin_package.py` 检查 adapter。
-- CI 增加 drift check。
-
-影响：
-
-- 新增开发工具，不改变用户项目数据。
-- 生成文件默认不提交。
-
-### Phase 5：跨宿主 smoke 与行为 eval
-
-目标：证明“能发现、能体检、能执行核心流程或明确降级”。
-
-改动：
-
-- 扩展 `run_behavior_evals.py`。
-- 每个宿主至少有 discover / project-status / doctor smoke。
-- 至少一个非 Claude 宿主完成 `webnovel-write` 兼容模式验收。
-
-影响：
-
-- 发布前检查时间增加。
-- 适配声明更可信。
-
-### Phase 6：发布文档与版本治理
-
-目标：用户知道哪个宿主支持到什么程度。
-
-改动：
-
-- README 增加多宿主支持表。
-- `docs/guides/commands.md` 增加非 Claude 使用口径。
-- `docs/operations/plugin-release.md` 增加 adapter 发布检查。
-- release note 明确每个宿主支持等级。
-
-影响：
-
-- 避免用户误以为所有宿主都已完整支持。
-- 降低 issue 中的环境误解。
+- Ngày xác minh.
+- Liên kết chính thức.
+- Năng lực hỗ trợ.
+- Năng lực không hỗ trợ.
+- Chiến lược hạ cấp mà repo này dùng.
 
 ---
 
-## 15. 风险与控制
+## 14. Kế hoạch chuyển đổi
 
-| 风险 | 影响 | 控制 |
+### Phase 0: Khóa hiện trạng
+
+Mục tiêu: để spec khớp với nhánh chính hiện tại.
+
+Thay đổi:
+
+- Thêm spec này vào `docs/architecture/`.
+- Cập nhật mục lục `docs/README.md`.
+- Không thêm thư mục đang dùng `docs/superpowers/`.
+
+Nghiệm thu:
+
+- Tài liệu liệt kê 8 Skill.
+- Tài liệu liệt kê hooks hiện tại.
+- Tài liệu liệt kê doctor, project-status, write-gate, projections, projection_log.
+- `git diff --check` đạt.
+
+### Phase 1: Bản ghi nghiên cứu adapter và sổ đăng ký
+
+Mục tiêu: kiểm chứng năng lực host ngoài trước, chưa viết bộ sinh quy mô lớn.
+
+Thay đổi:
+
+- Thêm `adapters/README.md`.
+- Thêm `adapters/registry.json`.
+- Thêm `support.md` cho từng host mục tiêu.
+- Mỗi `support.md` chỉ ghi kết quả xác minh tài liệu chính thức và chiến lược hạ cấp của dự án này.
+
+Ảnh hưởng:
+
+- Không ảnh hưởng người dùng Claude Code hiện có.
+- Không ảnh hưởng runtime.
+
+### Phase 2: Tên chuẩn Agent và ánh xạ tương thích
+
+Mục tiêu: đưa vào tên Agent chuẩn `webnovel-*` mà không phá tên cũ.
+
+Thay đổi:
+
+- Thêm `agents/aliases.json` hoặc ánh xạ tương đương.
+- Cập nhật adapter registry dùng tên chuẩn.
+- Cập nhật behavior eval, bảo đảm tên cũ và tên chuẩn không trôi lệch nhau.
+
+Ảnh hưởng:
+
+- Skill Claude Code hiện có vẫn gọi được tên cũ.
+- Việc sinh cho host về sau ưu tiên tên chuẩn.
+
+### Phase 3: Làm gọn Skill và ánh xạ công cụ host
+
+Mục tiêu: giảm cách diễn đạt công cụ chỉ có ở Claude trong phần thân Skill.
+
+Thay đổi:
+
+- Thêm `skills/using-webnovel-writer/`.
+- Đưa ánh xạ công cụ xuyên host vào references.
+- Giữ `${CLAUDE_PLUGIN_ROOT}` trong ví dụ Claude Code.
+- Không chép toàn bộ hướng dẫn của từng host vào 8 Skill nghiệp vụ.
+
+Ảnh hưởng:
+
+- Skill ngắn hơn, dễ được nhiều host dùng hơn.
+- Lệnh Claude Code hiện tại không đổi.
+
+### Phase 4: Bộ sinh và drift check
+
+Mục tiêu: để adapter ngoài Claude sinh được, kiểm tra được.
+
+Thay đổi:
+
+- Thêm `scripts/generate_host_artifacts.py`.
+- Sinh `dist/<host>/webnovel-writer/`.
+- Mở rộng `validate_plugin_package.py` để kiểm tra adapter.
+- CI thêm drift check.
+
+Ảnh hưởng:
+
+- Thêm công cụ phát triển, không đổi dữ liệu dự án người dùng.
+- Tệp sinh mặc định không commit.
+
+### Phase 5: smoke xuyên host và behavior eval
+
+Mục tiêu: chứng minh "phát hiện được, kiểm tra sức khỏe được, chạy được quy trình cốt lõi hoặc hạ cấp rõ ràng".
+
+Thay đổi:
+
+- Mở rộng `run_behavior_evals.py`.
+- Mỗi host ít nhất có smoke discover / project-status / doctor.
+- Ít nhất một host ngoài Claude nghiệm thu chế độ tương thích `webnovel-write`.
+
+Ảnh hưởng:
+
+- Thời gian kiểm tra trước khi phát hành tăng lên.
+- Lời tuyên bố thích ứng đáng tin hơn.
+
+### Phase 6: Tài liệu phát hành và quản trị phiên bản
+
+Mục tiêu: người dùng biết host nào được hỗ trợ tới mức nào.
+
+Thay đổi:
+
+- README thêm bảng hỗ trợ nhiều host.
+- `docs/guides/commands.md` thêm cách dùng ngoài Claude.
+- `docs/operations/plugin-release.md` thêm kiểm tra phát hành adapter.
+- release note nêu rõ mức hỗ trợ của từng host.
+
+Ảnh hưởng:
+
+- Tránh người dùng lầm tưởng mọi host đều đã được hỗ trợ đầy đủ.
+- Giảm hiểu lầm về môi trường trong issue.
+
+---
+
+## 15. Rủi ro và kiểm soát
+
+| Rủi ro | Ảnh hưởng | Kiểm soát |
 |---|---|---|
-| 外部宿主能力描述过期 | spec 很快失真 | 每个 adapter 用 `support.md` 记录官方核验日期和链接 |
-| 为每个宿主复制业务流程 | 逻辑漂移 | adapter 只调 `webnovel.py`，不复制 runtime |
-| 重命名 Agent 破坏旧流程 | 现有用户调用失败 | 旧名兼容一个小版本周期以上 |
-| hook 被误当业务流程 | 隐藏副作用 | hook 只做状态提示和危险写入兜底 |
-| Skill 主体继续膨胀 | token 消耗高 | 详细内容下沉 references，确定性动作下沉 scripts |
-| 生成产物漂移 | 发布包和源不一致 | `generate_host_artifacts.py --check` |
-| Windows 中文路径失败 | 用户无法运行 | 所有新增 Python I/O 使用 UTF-8，命令用 `python -X utf8` |
+| Mô tả năng lực host ngoài lỗi thời | spec nhanh chóng sai lệch | Mỗi adapter dùng `support.md` ghi ngày xác minh và liên kết chính thức |
+| Sao chép quy trình nghiệp vụ cho từng host | Trôi logic | adapter chỉ gọi `webnovel.py`, không sao chép runtime |
+| Đổi tên Agent phá quy trình cũ | Người dùng hiện có gọi lỗi | Tương thích tên cũ từ một chu kỳ phiên bản nhỏ trở lên |
+| hook bị lầm là quy trình nghiệp vụ | Tác dụng phụ ẩn | hook chỉ nhắc trạng thái và chặn ghi nguy hiểm |
+| Phần thân Skill tiếp tục phình | Tốn token | Nội dung chi tiết hạ xuống references, hành động tất định hạ xuống scripts |
+| Sản phẩm sinh ra trôi lệch | Gói phát hành không khớp nguồn | `generate_host_artifacts.py --check` |
+| Đường dẫn có dấu trên Windows lỗi | Người dùng không chạy được | Mọi Python I/O mới dùng UTF-8, lệnh dùng `python -X utf8` |
 
 ---
 
-## 16. 验收清单
+## 16. Danh sách nghiệm thu
 
-最终完成时必须满足：
+Khi hoàn thành cuối cùng phải thỏa:
 
-- [ ] Claude Code 原安装流程不破坏。
-- [ ] 8 个现有 Skill 仍可发现。
-- [ ] `/webnovel-doctor` 保留并进入多宿主自检路径。
-- [ ] 当前 hooks 保持 plugin-dev wrapper 格式。
-- [ ] `project-status`、`doctor`、`write-gate`、`projections` 都是跨宿主共享 runtime 入口。
-- [ ] `status` 仍保留旧宏观健康报告语义。
-- [ ] Agent 规范名有 `webnovel-` 前缀，旧名有兼容映射。
-- [ ] 每个 adapter 都有 `support.md`，包含官方文档核验日期和链接。
-- [ ] 每个 adapter 都有 smoke 命令或明确阻断原因。
-- [ ] 生成器可生成非 Claude 宿主产物。
-- [ ] drift check 能发现生成产物不一致。
-- [ ] package validator 覆盖 adapter registry、support.md 和 manifest 漂移。
-- [ ] behavior eval 覆盖 8 个 Skill 和至少一个非 Claude 兼容写作流程。
-- [ ] README 和 release note 明确每个宿主的支持等级。
+- [ ] Không phá quy trình cài đặt Claude Code gốc.
+- [ ] 8 Skill hiện có vẫn được phát hiện.
+- [ ] `/webnovel-doctor` được giữ và vào đường tự kiểm tra nhiều host.
+- [ ] Hooks hiện tại giữ định dạng wrapper của plugin-dev.
+- [ ] `project-status`, `doctor`, `write-gate`, `projections` đều là cửa vào runtime dùng chung xuyên host.
+- [ ] `status` vẫn giữ nghĩa báo cáo sức khỏe tổng quan cũ.
+- [ ] Tên chuẩn Agent có tiền tố `webnovel-`, tên cũ có ánh xạ tương thích.
+- [ ] Mỗi adapter có `support.md`, gồm ngày xác minh và liên kết tài liệu chính thức.
+- [ ] Mỗi adapter có lệnh smoke hoặc lý do chặn rõ ràng.
+- [ ] Bộ sinh tạo được sản phẩm cho host ngoài Claude.
+- [ ] drift check phát hiện được sản phẩm sinh ra không khớp.
+- [ ] package validator bao phủ adapter registry, support.md và trôi manifest.
+- [ ] behavior eval bao phủ 8 Skill và ít nhất một quy trình viết tương thích ngoài Claude.
+- [ ] README và release note nêu rõ mức hỗ trợ của từng host.
 
 ---
 
-## 17. 简短结论
+## 17. Kết luận ngắn
 
-这次多宿主适配的核心不是“再写一套插件”，而是：
+Cốt lõi của đợt thích ứng nhiều host này không phải "viết thêm một plugin nữa", mà là:
 
-- 保住当前 `v6.1.0` 已经做好的 runtime 基线。
-- 把 Claude Code 作为第一宿主继续维护。
-- 用 adapter 和生成器把同一套能力暴露给其他宿主。
-- 用 doctor、project-status、write-gate、projection log 和 eval 证明它真的能用。
+- Giữ được mốc nền runtime `v6.1.0` đã làm tốt.
+- Tiếp tục duy trì Claude Code như host số một.
+- Dùng adapter và bộ sinh để phơi bày cùng một bộ năng lực cho host khác.
+- Dùng doctor, project-status, write-gate, projection log và eval để chứng minh nó thật sự dùng được.
 
-这样改，后续扩展宿主时不会把项目重新打散，也不会让用户在多个看起来相似、实际语义不同的入口里迷路。
+Làm như vậy, khi mở rộng host về sau sẽ không đánh rã dự án lần nữa, cũng không để người dùng lạc giữa nhiều cửa vào trông giống nhau mà nghĩa khác nhau.

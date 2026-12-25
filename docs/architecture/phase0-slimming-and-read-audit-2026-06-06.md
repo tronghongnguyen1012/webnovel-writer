@@ -1,162 +1,162 @@
-# Phase 0 审计：瘦身与读取方式清单（2026-06-06）
+# Kiểm tra Phase 0: Danh sách rút gọn và cách đọc (2026-06-06)
 
-> 只读审计 + 实测。本文件只「记录可追踪结论」，不修改任何 skill / agent / reference / 测试文件。
-> 目的：把 `context-minimal-writing-flow-plan-2026-06-05.md`（下称 Plan）第 4 节四条裁剪判据、§4.2 职责表、§6.2 读取方式，落成各瘦身 Phase 可直接照做的操作清单。
-> 不复述 Plan，只给「文件 → 读取方式 / 归属 / 处理 Task」的可执行行。
+> Kiểm tra chỉ đọc + đo thật. Tệp này chỉ "ghi kết luận theo dõi được", không sửa tệp skill / agent / reference / test nào.
+> Mục đích: đưa bốn tiêu chí cắt giảm ở mục 4, bảng trách nhiệm §4.2, cách đọc §6.2 của `context-minimal-writing-flow-plan-2026-06-05.md` (dưới đây gọi là Plan) thành danh sách thao tác để các Phase rút gọn làm theo ngay.
+> Không thuật lại Plan, chỉ đưa dòng thực thi được dạng "tệp → cách đọc / nơi thuộc về / Task xử lý".
 >
-> 工作目录（git 仓库根 = worktree）：`D:/wk/novel skill/webnovel-writer/.worktrees/context-minimal-flow`
-> 插件目录（嵌套）：仓库根下 `webnovel-writer/` 子目录。下表路径均相对插件目录。
-> 行数列为 `wc -l` 实测（2026-06-06，本机 Bash），不沿用 Plan 任何预填数字。
+> Thư mục làm việc (gốc git repo = worktree): `D:/wk/novel skill/webnovel-writer/.worktrees/context-minimal-flow`
+> Thư mục plugin (lồng bên trong): thư mục con `webnovel-writer/` dưới gốc repo. Mọi đường dẫn trong bảng dưới đều tính từ thư mục plugin.
+> Cột số dòng là số đo thật bằng `wc -l` (2026-06-06, Bash trên máy), không dùng lại con số điền sẵn nào của Plan.
 
 ---
 
-## 用法
+## Cách dùng
 
-- **Section A** 覆盖 Plan §6.2.1 reference-loading-map「直接 Read 的 md」全部条目，逐条定读取方式；Phase 4（Task #13/#14）按此改读取、清死文件。
-- **Section B** 覆盖 8 Skill + 4 Agent，按 §4.2 职责表给保留要点与可压缩项；Phase 1–5（Task #5–#16）按此瘦身。
-- 读取方式四分类（判据四 + §6.2.2）：**全文读** / **区段读** / **检索读**（CSV，单列于 A.3） / **不读**（清理候选）。
-- 区段读锚点列给的是**文件里的真实标题原文**（已 Grep `^#{1,4} ` 核实）。Plan 正文锚点用了简写（去掉「、」、缩短标题），与真实标题**不逐字相等**；区段读时必须按本表真实锚点匹配，否则 `Grep ^## 一 ` 会匹配不到 `## 一、`。差异见 A.4「锚点校验与 FLAG」。
+- **Section A** bao phủ toàn bộ mục "md được Read trực tiếp" của reference-loading-map ở Plan §6.2.1, định cách đọc cho từng mục; Phase 4 (Task #13/#14) theo đó đổi cách đọc, dọn tệp chết.
+- **Section B** bao phủ 8 Skill + 4 Agent, theo bảng trách nhiệm §4.2 nêu điểm cần giữ và mục có thể nén; Phase 1–5 (Task #5–#16) rút gọn theo đó.
+- Cách đọc chia bốn loại (tiêu chí bốn + §6.2.2): **đọc toàn văn** / **đọc theo vùng** / **đọc bằng tìm kiếm** (CSV, liệt kê riêng ở A.3) / **không đọc** (ứng viên dọn dẹp).
+- Cột neo đọc theo vùng ghi **nguyên văn tiêu đề thật trong tệp** (đã Grep `^#{1,4} ` để xác minh). Neo trong nội dung Plan viết tắt (bỏ dấu chấm sau số thứ tự, rút ngắn tiêu đề), **không trùng từng chữ** với tiêu đề thật; khi đọc theo vùng phải khớp theo neo thật ở bảng này, không thì `Grep ^## I ` sẽ không khớp `## I. `. Khác biệt xem A.5 "Kiểm tra neo và FLAG".
 
 ---
 
-## Section A — 读取方式审计（逐个「直接 Read 的 md」）
+## Section A — Rà cách đọc (từng "md được Read trực tiếp")
 
-行数 = 实测。「处理 Task」：靶心大文件区段读 = #13；死文件清理 = #14；其余「按需 / 全文」随其消费 Skill 的瘦身 Task 走（见 Section B），读取方式本身不单独占 Task，但 Phase 4 登记 loading-map 时一并写入（#13）。
+Số dòng = đo thật. "Task xử lý": tệp lớn hồng tâm đọc theo vùng = #13; dọn tệp chết = #14; còn lại "khi cần / toàn văn" đi theo Task rút gọn của Skill tiêu dùng nó (xem Section B), bản thân cách đọc không chiếm Task riêng, nhưng khi Phase 4 đăng ký loading-map thì ghi vào cùng (#13).
 
-### A.1 七个靶心大文件（区段读 → Task #13）
+### A.1 Bảy tệp lớn hồng tâm (đọc theo vùng → Task #13)
 
-`always` / 高频触发的大 md，是 init / plan / write 每跑必吞的常驻成本。锚点已逐个 Grep 核实存在。
+Các md lớn `always` / kích hoạt thường xuyên, là chi phí thường trú mà init / plan / write lần nào chạy cũng phải nuốt. Neo đã Grep xác minh từng cái là có thật.
 
-| 文件 | 实测行数 | 读取方式 | 区段：真实稳定标题锚点（原文） | 处理 Task |
+| Tệp | Số dòng đo thật | Cách đọc | Vùng: neo tiêu đề ổn định thật (nguyên văn) | Task xử lý |
 |---|---|---|---|---|
-| `references/genre-profiles.md` | 696 | 区段读 | 当前 genre 的**单个** `### 2.x`（`### 2.1`…`### 2.13`，13 题材各约 44 行）；按需加 `## 一、Profile 字段说明`。单本书只用 1 题材 → 省约 90% | #13 |
-| `skills/webnovel-init/references/creativity/selling-points.md` | 687 | 区段读 | `## 9. 核心卖点定位模板`（骨架）；按需补 `### 1.3 核心卖点黄金公式`、`## 7. 实战检查清单` | #13 |
-| `references/reading-power-taxonomy.md` | 361 | 区段读 | 按需取 `## 一、钩子类型` / `## 二、爽点模式` / `## 三、即时满足/微兑现` | #13 |
-| `skills/webnovel-plan/references/outlining/chapter-planning.md` | 322 | 区段读 | `## 10. 结构化节点规范（CBN/CPNs/CEN）`（L299，至文件末）；需模板时加 `## 7. 章节规划模板` | #13 |
-| `skills/webnovel-init/references/creativity/creativity-constraints.md` | 327 | 区段读 | 展示评分取 `### 8.1 五维评分`（L262，约 10 行）；创意采集读 `## 一、创意包 Schema (Idea Package)` / `## 六、硬约束驱动创意 (Hard Constraints)` / `## 八、评分系统 (Scoring System)` | #13 |
-| `skills/webnovel-write/references/polish-guide.md` | 351 | 区段读 | 主路径 `## 2. 执行顺序（必须按序）`；Anti-AI 词库单独区段 `## 98:Phase 1 增补：Anti-AI 规范`（另有 `## 2A. Anti-AI 检测细则`）。**不可条目化进 CSV（csv/README 硬边界）** | #13 |
-| `references/shared/cool-points-guide.md` | 313 | 区段读 | 所需爽点维度段；题材适配取 `## 九、题材适配`（L194）下对应题材 | #13 |
+| `references/genre-profiles.md` | 696 | Đọc theo vùng | **Một** đoạn `### 2.x` của genre hiện tại (`### 2.1`…`### 2.13`, 13 thể loại, mỗi thể loại khoảng 44 dòng); khi cần thêm `## I. Giải thích các trường Profile`. Một truyện chỉ dùng 1 thể loại → tiết kiệm khoảng 90% | #13 |
+| `skills/webnovel-init/references/creativity/selling-points.md` | 687 | Đọc theo vùng | `## 9. Mẫu định vị điểm bán cốt lõi` (khung); khi cần thêm `### 1.3 Công thức vàng cho điểm bán cốt lõi`, `## 7. Danh sách kiểm tra thực chiến` | #13 |
+| `references/reading-power-taxonomy.md` | 361 | Đọc theo vùng | Khi cần lấy `## I. Phân loại móc câu` / `## II. Mẫu điểm sảng` / `## III. Thỏa mãn tức thời / Vi trả thưởng` | #13 |
+| `skills/webnovel-plan/references/outlining/chapter-planning.md` | 322 | Đọc theo vùng | `## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)` (L299, tới cuối tệp); cần mẫu thì thêm `## 7. Mẫu lập kế hoạch chương` | #13 |
+| `skills/webnovel-init/references/creativity/creativity-constraints.md` | 327 | Đọc theo vùng | Hiện điểm số lấy `### 8.1 Chấm điểm 5 chiều` (L262, khoảng 10 dòng); thu thập sáng tạo đọc `## I. Schema gói ý tưởng (Idea Package)` / `## VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)` / `## VIII. Hệ thống chấm điểm (Scoring System)` | #13 |
+| `skills/webnovel-write/references/polish-guide.md` | 351 | Đọc theo vùng | Đường chính `## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)`; kho từ Anti-AI là vùng riêng `## Phase 1 bổ sung: Quy chuẩn Anti-AI` ở L98 (còn có `## 2A. Chi tiết kiểm tra Anti-AI`). **Không được tách thành mục đưa vào CSV (ranh giới cứng của csv/README)** | #13 |
+| `references/shared/cool-points-guide.md` | 313 | Đọc theo vùng | Đoạn chiều điểm sảng cần dùng; thích ứng thể loại lấy thể loại tương ứng dưới `## IX. Tương thích thể loại` (L194) | #13 |
 
-> 区段读手法：先 `Grep` content 输出匹配 `^#{1,4} ` 拿锚点行号，再 `Read` offset/limit 取段。两者均 Claude Code 内置，平台无关。
+> Thao tác đọc theo vùng: `Grep` xuất content khớp `^#{1,4} ` để lấy số dòng neo, rồi `Read` offset/limit lấy đoạn. Cả hai là công cụ có sẵn của Claude Code, không phụ thuộc nền tảng.
 
-### A.2 其余「直接 Read 的 md」（全文 / 区段 / 不读）
+### A.2 Các "md được Read trực tiếp" còn lại (toàn văn / theo vùng / không đọc)
 
-判据：≤ ~150 行且需整体理解 → 全文读；明显大且只取某节、且 Plan 标了「按需 / 需X」触发 → 区段读；当前非直接调用 → 不读。
+Tiêu chí: ≤ ~150 dòng và cần hiểu tổng thể → đọc toàn văn; rõ ràng lớn mà chỉ lấy một mục, và Plan ghi kích hoạt "khi cần / cần X" → đọc theo vùng; hiện không gọi trực tiếp → không đọc.
 
-| 文件 | 实测行数 | 读取方式 | 区段：真实锚点（若区段读） | 处理 Task |
+| Tệp | Số dòng đo thật | Cách đọc | Vùng: neo thật (nếu đọc theo vùng) | Task xử lý |
 |---|---|---|---|---|
 | **webnovel-init** | | | | |
-| `skills/webnovel-init/references/system-data-flow.md` | 43 | 全文读 | — | #10 |
-| `skills/webnovel-init/references/genre-tropes.md` | 183 | 区段读 | 当前题材段（题材套路库，按 genre 取对应小节） | #10 |
-| `skills/webnovel-init/references/worldbuilding/world-rules.md` | 86 | 全文读 | — | #10 |
-| `skills/webnovel-init/references/worldbuilding/faction-systems.md` | 179 | 区段读（按需） | always 触发但偏长；按当前世界观需要的小节取 | #10 |
-| `skills/webnovel-init/references/worldbuilding/power-systems.md` | 160 | 区段读（按需） | 仅「力量体系」相关项触发；取对应小节 | #10 |
-| `skills/webnovel-init/references/worldbuilding/character-design.md` | 111 | 全文读 | — | #10 |
-| `skills/webnovel-init/references/worldbuilding/setting-consistency.md` | 215 | 区段读 | always 触发但偏长；取一致性校验小节 | #10 |
-| `skills/webnovel-init/references/creativity/creative-combination.md` | 510 | 区段读 | **非 7 靶心但 510 行**：仅「需创意组合」触发，按当前混搭轴取小节，禁止全文 | #10 |
-| `skills/webnovel-init/references/creativity/inspiration-collection.md` | 298 | 区段读 | 仅 Step1.5 灵感来源询问触发；取所需采集小节 | #10 |
-| `skills/webnovel-init/references/creativity/anti-trope-game.md` | 170 | 区段读（按需） | 仅 game 题材 + 「需反套路」触发；取对应反套路项 | #10 |
-| `skills/webnovel-init/references/creativity/anti-trope-rules-mystery.md` | 214 | 区段读（按需） | 仅 rules-mystery 题材触发 | #10 |
-| `skills/webnovel-init/references/creativity/anti-trope-urban.md` | 169 | 区段读（按需） | 仅 urban 题材触发 | #10 |
-| `skills/webnovel-init/references/creativity/anti-trope-xianxia.md` | 159 | 区段读（按需） | 仅 xianxia 题材触发 | #10 |
+| `skills/webnovel-init/references/system-data-flow.md` | 43 | Đọc toàn văn | — | #10 |
+| `skills/webnovel-init/references/genre-tropes.md` | 183 | Đọc theo vùng | Đoạn thể loại hiện tại (kho môtíp thể loại, lấy mục theo genre) | #10 |
+| `skills/webnovel-init/references/worldbuilding/world-rules.md` | 86 | Đọc toàn văn | — | #10 |
+| `skills/webnovel-init/references/worldbuilding/faction-systems.md` | 179 | Đọc theo vùng (khi cần) | Kích hoạt always nhưng hơi dài; lấy mục mà thế giới quan hiện tại cần | #10 |
+| `skills/webnovel-init/references/worldbuilding/power-systems.md` | 160 | Đọc theo vùng (khi cần) | Chỉ kích hoạt với mục liên quan "hệ thống sức mạnh"; lấy mục tương ứng | #10 |
+| `skills/webnovel-init/references/worldbuilding/character-design.md` | 111 | Đọc toàn văn | — | #10 |
+| `skills/webnovel-init/references/worldbuilding/setting-consistency.md` | 215 | Đọc theo vùng | Kích hoạt always nhưng hơi dài; lấy mục kiểm tra nhất quán | #10 |
+| `skills/webnovel-init/references/creativity/creative-combination.md` | 510 | Đọc theo vùng | **Không thuộc 7 hồng tâm nhưng 510 dòng**: chỉ kích hoạt khi "cần kết hợp sáng tạo", lấy mục theo trục phối hiện tại, cấm toàn văn | #10 |
+| `skills/webnovel-init/references/creativity/inspiration-collection.md` | 298 | Đọc theo vùng | Chỉ kích hoạt ở Step1.5 hỏi nguồn cảm hứng; lấy mục thu thập cần dùng | #10 |
+| `skills/webnovel-init/references/creativity/anti-trope-game.md` | 170 | Đọc theo vùng (khi cần) | Chỉ thể loại game + kích hoạt "cần phản khuôn sáo"; lấy mục phản khuôn sáo tương ứng | #10 |
+| `skills/webnovel-init/references/creativity/anti-trope-rules-mystery.md` | 214 | Đọc theo vùng (khi cần) | Chỉ kích hoạt với thể loại rules-mystery | #10 |
+| `skills/webnovel-init/references/creativity/anti-trope-urban.md` | 169 | Đọc theo vùng (khi cần) | Chỉ kích hoạt với thể loại urban | #10 |
+| `skills/webnovel-init/references/creativity/anti-trope-xianxia.md` | 159 | Đọc theo vùng (khi cần) | Chỉ kích hoạt với thể loại xianxia | #10 |
 | **webnovel-plan** | | | | |
-| `templates/output/大纲-卷节拍表.md` | 38 | 全文读 | — 模板，须整体套用 | #11 |
-| `templates/output/大纲-卷时间线.md` | 51 | 全文读 | — 模板，须整体套用 | #11 |
-| `references/shared/strand-weave-pattern.md` | 111 | 全文读 | — Plan §6.2.2 明示短文件维持全文 | #11 |
-| `references/outlining/plot-signal-vs-spoiler.md` | 53 | 全文读 | — | #11 |
-| `skills/webnovel-plan/references/outlining/conflict-design.md` | 277 | 区段读 | 仅「需冲突」触发；取对应冲突类型小节 | #11 |
-| `skills/webnovel-plan/references/outlining/genre-volume-pacing.md` | 84 | 全文读 | — 短，卷级节奏整体读 | #11 |
+| `templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md` | 38 | Đọc toàn văn | — mẫu, phải áp dụng nguyên khối | #11 |
+| `templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md` | 51 | Đọc toàn văn | — mẫu, phải áp dụng nguyên khối | #11 |
+| `references/shared/strand-weave-pattern.md` | 111 | Đọc toàn văn | — Plan §6.2.2 nêu rõ tệp ngắn giữ đọc toàn văn | #11 |
+| `references/outlining/plot-signal-vs-spoiler.md` | 53 | Đọc toàn văn | — | #11 |
+| `skills/webnovel-plan/references/outlining/conflict-design.md` | 277 | Đọc theo vùng | Chỉ kích hoạt khi "cần xung đột"; lấy mục loại xung đột tương ứng | #11 |
+| `skills/webnovel-plan/references/outlining/genre-volume-pacing.md` | 84 | Đọc toàn văn | — ngắn, nhịp cấp quyển đọc tổng thể | #11 |
 | **webnovel-write** | | | | |
-| `skills/webnovel-write/references/writing/typesetting.md` | 60 | 全文读 | — Step4 always，短 | #5 |
-| `skills/webnovel-write/references/style-adapter.md` | 71 | 全文读 | — Step4 always，短 | #5 |
+| `skills/webnovel-write/references/writing/typesetting.md` | 60 | Đọc toàn văn | — Step4 always, ngắn | #5 |
+| `skills/webnovel-write/references/style-adapter.md` | 71 | Đọc toàn văn | — Step4 always, ngắn | #5 |
 | **webnovel-review** | | | | |
-| `references/shared/core-constraints.md` | 111 | 全文读 | — always 铁律，须整体 | #8/#12 |
-| `references/review-schema.md` | 59 | 全文读 | — schema，须整体 | #8/#12 |
-| `references/review/blocking-override-guidelines.md` | 47 | 全文读 | — 按需，短 | #12 |
+| `references/shared/core-constraints.md` | 111 | Đọc toàn văn | — luật thép always, phải đọc tổng thể | #8/#12 |
+| `references/review-schema.md` | 59 | Đọc toàn văn | — schema, phải đọc tổng thể | #8/#12 |
+| `references/review/blocking-override-guidelines.md` | 47 | Đọc toàn văn | — khi cần, ngắn | #12 |
 | **webnovel-query** | | | | |
-| `skills/webnovel-query/references/system-data-flow.md` | 343 | 区段读 | 偏长，按查询类型取数据源优先级小节 | #15 |
-| `skills/webnovel-query/references/advanced/foreshadowing.md` | 120 | 全文读 | — 按需，伏笔查询整体读 | #15 |
-| `skills/webnovel-query/references/tag-specification.md` | 154 | 全文读（边界） | — 154 行、tag 规范须整体；如证明只用单段可降区段读 | #15 |
+| `skills/webnovel-query/references/system-data-flow.md` | 343 | Đọc theo vùng | Hơi dài, lấy mục thứ tự ưu tiên nguồn dữ liệu theo loại truy vấn | #15 |
+| `skills/webnovel-query/references/advanced/foreshadowing.md` | 120 | Đọc toàn văn | — khi cần, truy vấn phục bút đọc tổng thể | #15 |
+| `skills/webnovel-query/references/tag-specification.md` | 154 | Đọc toàn văn (ranh giới) | — 154 dòng, quy chuẩn tag phải đọc tổng thể; nếu chứng minh chỉ dùng một đoạn thì hạ xuống đọc theo vùng | #15 |
 
-> `cool-points-guide.md`(313)、`strand-weave-pattern.md`(111) 同时被 plan/review 直接 Read：前者已入 A.1 靶心区段读；后者全文读，跨 Skill 共用同一结论。
+> `cool-points-guide.md` (313), `strand-weave-pattern.md` (111) được cả plan/review Read trực tiếp: tệp trước đã vào hồng tâm A.1 đọc theo vùng; tệp sau đọc toàn văn, dùng chung một kết luận xuyên Skill.
 
-### A.3 检索读（CSV-backed，不在「直接 Read md」清单，单列）
+### A.3 Đọc bằng tìm kiếm (dựa trên CSV, không nằm trong danh sách "Read trực tiếp md", liệt kê riêng)
 
-Plan §6.2.1 明示 CSV 那条线「已做对，本轮不重做」。这里只登记，**不改造**；Phase 4 登记 loading-map 时保持现状。
+Plan §6.2.1 nêu rõ tuyến CSV "đã làm đúng, đợt này không làm lại". Ở đây chỉ đăng ký, **không cải tạo**; khi Phase 4 đăng ký loading-map thì giữ nguyên hiện trạng.
 
-| 数据源 | 读取方式 | 调用 | 备注 |
+| Nguồn dữ liệu | Cách đọc | Lời gọi | Ghi chú |
 |---|---|---|---|
-| `references/csv/场景写法.csv` | 检索读 | `reference_search.py --table 场景写法 --query ... --genre ...` | write Step2 战斗/对峙/桥段；承接已下线的 combat-scenes 等 md |
-| `references/csv/写作技法.csv` | 检索读 | `reference_search.py --table 写作技法 --query ...` | write Step2 对话/情感；承接 dialogue-writing / emotion-psychology |
-| `references/csv/题材与调性推理.csv`、`裁决规则.csv` 等 8 表 | 检索读（间接） | `story-system` 内部 `_route()` / `_collect_tables()` / `_load_reasoning()` | init/write 经 story-system 间接消费，已按需 |
+| `references/csv/Cách-viết-cảnh.csv` | Đọc bằng tìm kiếm | `reference_search.py --table Cách-viết-cảnh --query ... --genre ...` | write Step2 chiến đấu/đối đầu/tình tiết; tiếp nhận các md đã gỡ như combat-scenes |
+| `references/csv/Kỹ-thuật-viết.csv` | Đọc bằng tìm kiếm | `reference_search.py --table Kỹ-thuật-viết --query ...` | write Step2 đối thoại/cảm xúc; tiếp nhận dialogue-writing / emotion-psychology |
+| 8 bảng như `references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`, `Quy-tắc-phán-quyết.csv` | Đọc bằng tìm kiếm (gián tiếp) | `_route()` / `_collect_tables()` / `_load_reasoning()` bên trong `story-system` | init/write tiêu dùng gián tiếp qua story-system, đã theo nhu cầu |
 
-> 现存 CSV：`裁决规则 / 场景写法 / 金手指与设定 / 命名规则 / 桥段套路 / 人设与关系 / 爽点与节奏 / 题材与调性推理 / 写作技法`（9 表）+ `genre-canonical.md` + `README.md`。
+> CSV hiện có: `Quy-tắc-phán-quyết / Cách-viết-cảnh / Bàn-tay-vàng-và-thiết-lập / Quy-tắc-đặt-tên / Môtíp-tình-tiết / Nhân-vật-và-quan-hệ / Điểm-sảng-và-nhịp-truyện / Suy-luận-thể-loại-và-tông-truyện / Kỹ-thuật-viết` (9 bảng) + `genre-canonical.md` + `README.md`.
 
-### A.4 不读（Phase 4 清理候选 → Task #14）
+### A.4 Không đọc (ứng viên dọn dẹp ở Phase 4 → Task #14)
 
-loading-map「当前非直接调用项」+ Plan §6.2.3 点名的 writing/* 迁移候选。合计约 1402 行死内容（实测）。处置：先核 CSV 覆盖，已覆盖则删或留空壳指向 CSV，未覆盖先补 CSV 再处置。
+"Mục hiện không gọi trực tiếp" của loading-map + các ứng viên chuyển đổi writing/* mà Plan §6.2.3 nêu tên. Tổng khoảng 1402 dòng nội dung chết (đo thật). Xử lý: xác minh CSV bao phủ trước, đã bao phủ thì xóa hoặc giữ vỏ rỗng trỏ tới CSV, chưa bao phủ thì bổ sung CSV trước rồi xử lý.
 
-| 文件 | 实测行数 | 现状 / CSV 承接 | 处理 Task |
+| Tệp | Số dòng đo thật | Hiện trạng / CSV tiếp nhận | Task xử lý |
 |---|---|---|---|
-| `skills/webnovel-write/references/writing/combat-scenes.md` | 229 | 战斗触发已由 `场景写法.csv` 承接，不直接 Read | #14 |
-| `skills/webnovel-write/references/writing/dialogue-writing.md` | 231 | 对话触发已由 `写作技法.csv` 承接 | #14 |
-| `skills/webnovel-write/references/writing/emotion-psychology.md` | 265 | 情感触发已由 `写作技法.csv` 承接 | #14 |
-| `skills/webnovel-write/references/writing/scene-description.md` | 263 | Plan §6.2.3 点名；不在直接 Read 清单，核 `场景写法.csv` 覆盖后处置 | #14 |
-| `skills/webnovel-write/references/writing/desire-description.md` | 311 | 同上；核 CSV 覆盖后处置 | #14 |
-| `skills/webnovel-write/references/writing/genre-hook-payoff-library.md` | 85 | Plan §6.2.3 点名；不在直接 Read 清单，核 CSV 覆盖后处置 | #14 |
-| `skills/webnovel-write/references/style-variants.md` | 38 | 非直接调用项 | #14 |
-| `skills/webnovel-review/references/common-mistakes.md` | 96 | 非直接调用项 | #14 |
-| `skills/webnovel-review/references/pacing-control.md` | 129 | 非直接调用项 | #14 |
+| `skills/webnovel-write/references/writing/combat-scenes.md` | 229 | Kích hoạt chiến đấu đã do `Cách-viết-cảnh.csv` tiếp nhận, không Read trực tiếp | #14 |
+| `skills/webnovel-write/references/writing/dialogue-writing.md` | 231 | Kích hoạt đối thoại đã do `Kỹ-thuật-viết.csv` tiếp nhận | #14 |
+| `skills/webnovel-write/references/writing/emotion-psychology.md` | 265 | Kích hoạt cảm xúc đã do `Kỹ-thuật-viết.csv` tiếp nhận | #14 |
+| `skills/webnovel-write/references/writing/scene-description.md` | 263 | Plan §6.2.3 nêu tên; không nằm trong danh sách Read trực tiếp, xác minh `Cách-viết-cảnh.csv` bao phủ rồi xử lý | #14 |
+| `skills/webnovel-write/references/writing/desire-description.md` | 311 | Như trên; xác minh CSV bao phủ rồi xử lý | #14 |
+| `skills/webnovel-write/references/writing/genre-hook-payoff-library.md` | 85 | Plan §6.2.3 nêu tên; không nằm trong danh sách Read trực tiếp, xác minh CSV bao phủ rồi xử lý | #14 |
+| `skills/webnovel-write/references/style-variants.md` | 38 | Mục không gọi trực tiếp | #14 |
+| `skills/webnovel-review/references/common-mistakes.md` | 96 | Mục không gọi trực tiếp | #14 |
+| `skills/webnovel-review/references/pacing-control.md` | 129 | Mục không gọi trực tiếp | #14 |
 
-> `scene-description.md`(263)、`desire-description.md`(311)、`genre-hook-payoff-library.md`(85) 三者**存在且当前非直接 Read**，按 Plan 要求纳入清理核验。
-> 其余存在但本轮无显式处置的 reference（不直接 Read、Plan 未点名）：`skills/webnovel-write/references/anti-ai-guide.md`(74，内容已并入 polish-guide §98/§2A，建议 #14 一并核验是否死)、`skills/webnovel-init/references/init-collection-schema.md`(74，Plan §6.2.4 指定 init 区段读真源，**保留**)、`skills/webnovel-init/references/creativity/market-positioning.md`(424，未登记直接 Read，建议 #14 核验)、`references/shared/naming-and-voice-gaps.md`(63)、`skills/webnovel-plan/references/outlining/outline-structure.md`、`plot-frameworks.md`（未登记直接 Read，建议 #13/#14 核验消费方）。
+> Ba tệp `scene-description.md` (263), `desire-description.md` (311), `genre-hook-payoff-library.md` (85) **tồn tại và hiện không Read trực tiếp**, theo yêu cầu của Plan đưa vào diện xác minh dọn dẹp.
+> Các reference khác tồn tại nhưng đợt này chưa xử lý rõ (không Read trực tiếp, Plan không nêu tên): `skills/webnovel-write/references/anti-ai-guide.md` (74, nội dung đã gộp vào polish-guide §98/§2A, đề nghị #14 xác minh luôn xem đã chết chưa), `skills/webnovel-init/references/init-collection-schema.md` (74, Plan §6.2.4 chỉ định là nguồn sự thật đọc theo vùng của init, **giữ**), `skills/webnovel-init/references/creativity/market-positioning.md` (424, chưa đăng ký Read trực tiếp, đề nghị #14 xác minh), `references/shared/naming-and-voice-gaps.md` (63), `skills/webnovel-plan/references/outlining/outline-structure.md`, `plot-frameworks.md` (chưa đăng ký Read trực tiếp, đề nghị #13/#14 xác minh bên tiêu dùng).
 
-### A.5 锚点校验与 FLAG
+### A.5 Kiểm tra neo và FLAG
 
-所有 7 靶心锚点经 Grep `^#{1,4} ` 核实**真实存在**，无缺失锚点。需注意的「Plan 简写 vs 真实标题」差异（不是缺失，是匹配口径，区段读时必须用右列）：
+Mọi neo của 7 tệp hồng tâm đã Grep `^#{1,4} ` xác minh là **có thật**, không thiếu neo nào. Cần chú ý khác biệt "Plan viết tắt so với tiêu đề thật" (không phải thiếu, mà là quy ước khớp; khi đọc theo vùng phải dùng cột bên phải):
 
-| 文件 | Plan 正文写法 | 真实标题（区段读须匹配此） |
+| Tệp | Cách viết trong Plan | Tiêu đề thật (đọc theo vùng phải khớp cái này) |
 |---|---|---|
-| genre-profiles | 「一、字段说明」 | `## 一、Profile 字段说明` |
-| reading-power-taxonomy | 「## 一 钩子类型 / ## 二 爽点模式 / ## 三 微兑现」 | `## 一、钩子类型` / `## 二、爽点模式` / `## 三、即时满足/微兑现` |
-| selling-points | 「### 1.3」「## 7」「## 9」 | `### 1.3 核心卖点黄金公式` / `## 7. 实战检查清单` / `## 9. 核心卖点定位模板` |
-| chapter-planning | 「## 10 …」「## 7」 | `## 10. 结构化节点规范（CBN/CPNs/CEN）` / `## 7. 章节规划模板` |
-| creativity-constraints | 「### 8.1」「一 Schema / 六 硬约束 / 八 评分」 | `### 8.1 五维评分` / `## 一、创意包 Schema (Idea Package)` / `## 六、硬约束驱动创意 (Hard Constraints)` / `## 八、评分系统 (Scoring System)` |
-| polish-guide | 「## 2 执行顺序」「Anti-AI 词库段」 | `## 2. 执行顺序（必须按序）` / `## 98:Phase 1 增补：Anti-AI 规范`（另 `## 2A. Anti-AI 检测细则`） |
-| cool-points-guide | 「## 九 题材适配」 | `## 九、题材适配` |
+| genre-profiles | "I. Giải thích trường" | `## I. Giải thích các trường Profile` |
+| reading-power-taxonomy | "## I Loại móc câu / ## II Mẫu điểm sảng / ## III Vi trả thưởng" | `## I. Phân loại móc câu (Hook Types)` / `## II. Mẫu điểm sảng (Cool-Point Patterns)` / `## III. Thỏa mãn tức thời / Vi trả thưởng (Micro-Payoff)` |
+| selling-points | "### 1.3" "## 7" "## 9" | `### 1.3 Công thức vàng cho điểm bán cốt lõi` / `## 7. Danh sách kiểm tra thực chiến` / `## 9. Mẫu định vị điểm bán cốt lõi` |
+| chapter-planning | "## 10 …" "## 7" | `## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)` / `## 7. Mẫu lập kế hoạch chương` |
+| creativity-constraints | "### 8.1" "I Schema / VI Ràng buộc cứng / VIII Chấm điểm" | `### 8.1 Chấm điểm 5 chiều` / `## I. Schema gói ý tưởng (Idea Package)` / `## VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)` / `## VIII. Hệ thống chấm điểm (Scoring System)` |
+| polish-guide | "## 2 Thứ tự thực hiện" "đoạn kho từ Anti-AI" | `## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)` / `## Phase 1 bổ sung: Quy chuẩn Anti-AI (7 tầng, nguyên bản)` ở L98 (còn có `## 2A. Chi tiết kiểm tra Anti-AI (tương ứng bước 3 trong thứ tự thực hiện)`) |
+| cool-points-guide | "## IX Thích ứng thể loại" | `## IX. Tương thích thể loại` |
 
-**FLAG：无缺失锚点。** 唯一注意点：Plan 锚点去掉了中文序号点「、」并缩短标题，按字面 `Grep` 会漏匹配——Phase 4 区段读与 loading-map 登记一律以本表右列真实标题为准。
+**FLAG: không thiếu neo nào.** Điểm chú ý duy nhất: neo trong Plan bỏ dấu chấm sau số thứ tự và rút ngắn tiêu đề, `Grep` theo mặt chữ sẽ bỏ sót — đọc theo vùng ở Phase 4 và đăng ký loading-map đều lấy tiêu đề thật ở cột phải bảng này làm chuẩn.
 
 ---
 
-## Section B — 逐组件归属（8 Skill + 4 Agent）
+## Section B — Nơi thuộc về của từng thành phần (8 Skill + 4 Agent)
 
-依 §4.2 职责表。「层」标主 agent 契约形状（Skill）/ subagent（Agent）/ runtime 边界。每格一句话，细节交叉引用 Plan，不复述。
+Theo bảng trách nhiệm §4.2. Cột "Tầng" ghi hình dạng hợp đồng của agent chính (Skill) / subagent (Agent) / ranh giới runtime. Mỗi ô một câu, chi tiết tham chiếu chéo tới Plan, không thuật lại.
 
-| 组件 | 层 | 保留要点（一句话） | 主要可压缩 / 下沉项（一句话） | 处理 Task |
+| Thành phần | Tầng | Điểm cần giữ (một câu) | Mục chính có thể nén / hạ xuống (một câu) | Task xử lý |
 |---|---|---|---|---|
-| `skills/webnovel-write/SKILL.md`（202） | Skill：主 agent 契约形状 | 三模式 + 准备链 + 三 Agent 调用合同 + 三道 gate/commit/postcommit/backup（§3.4、§8.2），新增提交前只读 `git diff`（§5.2 B） | context/reviewer/data 内部教程、data payload schema、长润色教程下沉 Agent/reference（§8.3） | #5 |
-| `agents/context-agent.md`（181） | subagent | 五段写作任务书 + `memory-contract load-context` + 按需 query + `.story-system` 优先 + blocker（§9.1） | 长示例、过细推断说明、术语解释删（§9.1） | #6 |
-| `agents/data-agent.md`（120） | subagent（含完整 artifact schema 真源） | 三份 artifact 顶层/子项最小字段 + 禁写 state/projection（§9.2、§4.3）；`tools` 含 `Write` | 各 event_type 长 payload 说明、长 JSON 示例、旧字段名解释压缩（§9.2） | #7 |
-| `agents/reviewer.md`（135） | subagent | 五维 `dimension_results`(pass 也写) + evidence/fix_hint + 严格 JSON、不评分（§9.3）；不授 `Write`，只返 JSON | 删「思维链/ReAct」元叙述、删过长审查教程（§9.3、§12.2 松绑段号测试） | #8 |
-| `agents/deconstruction-agent.md`（296） | subagent | quick/deep/auto 路由 + 不写文件 + 不造 canon + `init_reference_research`/quality/防污染（§9.4、§3.2） | 长质量门控表、超长 schema、深度分阶段长说明压缩（§9.4） | #9 |
-| `skills/webnovel-init/SKILL.md`（402） | Skill：主 agent 契约形状 | §3.2 全链：Step1.5 灵感询问、deconstruction 调用边界、确认前不写 canon、root 安全化、idea_bank、patch 总纲、init 后 MASTER、验证回滚（§10.1） | 采集字段→`init-collection-schema.md` 区段读、题材列表收敛、CLI 长表收缩、创意/反套路/世界观按需读（§10.1、§6.2.4） | #10 |
-| `skills/webnovel-plan/SKILL.md`（394） | Skill：主 agent 契约形状 | §3.3 全链：placeholder-scan、跨卷状态、设定基线、节拍表/时间线/卷纲/批量章纲、设定写回、总纲写回 JSON、master-outline-sync、update-state、真实 CHAPTER_GOAL 刷合同（§10.2） | CBN/CPN/CEN 细则→`chapter-planning.md`§10 区段读、长 reference 表改按阶段触发、节点示例下沉（§10.2、§6.2.4） | #11 |
-| `skills/webnovel-review/SKILL.md`（170） | Skill：主 agent 契约形状 | §3.5 全链：合同缺失补 story-system、reviewer 调用、`review-pipeline --save-metrics`、`update-state --add-review`、blocking 用户裁决（§10.3） | reviewer 审查方法 / 证据查询过程不在 Skill 展开（§10.3） | #12 |
-| `skills/webnovel-query/SKILL.md`（109） | Skill：主 agent 契约形状（只读） | 只读 + root 保护 + 数据源优先级(`.story-system`→accepted commit→memory-contract→projection) + 降级说明（§11.1、§3.6） | 默认全量 `load-context` 改按查询类型用最窄工具（entity-state/relationships/query-rules/open-loop）（§11.1） | #15 |
-| `skills/webnovel-learn/SKILL.md`（82） | Skill：主 agent 契约形状 | root 保护 + 读当前章节号 + `project-memory add-pattern` + 不手写 JSON（§11.2） | 已极简，基本无可压缩；维持（§11.2） | #16 |
-| `skills/webnovel-dashboard/SKILL.md`（101） | Skill：主 agent 契约形状（只读） | 只读边界 + `story-runtime/health` + root 解析 + dist 校验（§11.3） | 不默认装依赖（缺依赖提示命令）、启动前轻量检查（§11.3） | #16 |
-| `skills/webnovel-doctor/SKILL.md`（70） | Skill：主 agent 契约形状（只读） | `project-status` 先行 + `doctor` 阶段感知 + 不修复/不装/不启 dashboard（§11.4、§3.6） | frontmatter description 改简洁中文触发型（§11.4） | #16 |
+| `skills/webnovel-write/SKILL.md` (202) | Skill: hình dạng hợp đồng của agent chính | Ba chế độ + chuỗi chuẩn bị + hợp đồng gọi ba Agent + ba cửa gate/commit/postcommit/backup (§3.4, §8.2), thêm `git diff` chỉ đọc trước khi commit (§5.2 B) | Bài hướng dẫn nội bộ của context/reviewer/data, data payload schema, bài trau chuốt dài hạ xuống Agent/reference (§8.3) | #5 |
+| `agents/context-agent.md` (181) | subagent | Phiếu nhiệm vụ viết năm đoạn + `memory-contract load-context` + query khi cần + `.story-system` ưu tiên + blocker (§9.1) | Xóa ví dụ dài, lời giải thích suy luận quá chi tiết, giải nghĩa thuật ngữ (§9.1) | #6 |
+| `agents/data-agent.md` (120) | subagent (gồm nguồn sự thật schema artifact đầy đủ) | Trường tối thiểu tầng trên cùng/mục con của ba artifact + cấm ghi state/projection (§9.2, §4.3); `tools` có `Write` | Nén lời giải thích payload dài của từng event_type, ví dụ JSON dài, giải thích tên trường cũ (§9.2) | #7 |
+| `agents/reviewer.md` (135) | subagent | Năm chiều `dimension_results` (pass cũng ghi) + evidence/fix_hint + JSON nghiêm ngặt, không chấm điểm (§9.3); không cấp `Write`, chỉ trả JSON | Xóa lời tự sự "chuỗi tư duy/ReAct", xóa bài thẩm định quá dài (§9.3, §12.2 nới lỏng test số mục) | #8 |
+| `agents/deconstruction-agent.md` (296) | subagent | Định tuyến quick/deep/auto + không ghi tệp + không tạo canon + `init_reference_research`/quality/chống làm bẩn (§9.4, §3.2) | Nén bảng cửa chất lượng dài, schema quá dài, lời giải thích dài theo giai đoạn của phân tích sâu (§9.4) | #9 |
+| `skills/webnovel-init/SKILL.md` (402) | Skill: hình dạng hợp đồng của agent chính | Trọn chuỗi §3.2: Step1.5 hỏi cảm hứng, ranh giới gọi deconstruction, không ghi canon trước khi xác nhận, làm sạch root, idea_bank, patch tổng cương, MASTER sau init, kiểm chứng và quay lui (§10.1) | Trường thu thập → đọc theo vùng `init-collection-schema.md`, thu gọn danh sách thể loại, rút bảng CLI dài, sáng tạo/phản khuôn sáo/thế giới quan đọc khi cần (§10.1, §6.2.4) | #10 |
+| `skills/webnovel-plan/SKILL.md` (394) | Skill: hình dạng hợp đồng của agent chính | Trọn chuỗi §3.3: placeholder-scan, trạng thái xuyên quyển, mốc nền thiết lập, bảng tiết tấu/dòng thời gian/dàn ý quyển/dàn ý chương theo lô, ghi ngược thiết lập, JSON ghi ngược tổng cương, master-outline-sync, update-state, làm mới hợp đồng bằng CHAPTER_GOAL thật (§10.2) | Chi tiết CBN/CPN/CEN → đọc theo vùng `chapter-planning.md` §10, bảng reference dài đổi sang kích hoạt theo giai đoạn, ví dụ nút hạ xuống (§10.2, §6.2.4) | #11 |
+| `skills/webnovel-review/SKILL.md` (170) | Skill: hình dạng hợp đồng của agent chính | Trọn chuỗi §3.5: thiếu hợp đồng thì bổ sung story-system, gọi reviewer, `review-pipeline --save-metrics`, `update-state --add-review`, người dùng phân xử blocking (§10.3) | Phương pháp thẩm định của reviewer / quá trình tra bằng chứng không trình bày trong Skill (§10.3) | #12 |
+| `skills/webnovel-query/SKILL.md` (109) | Skill: hình dạng hợp đồng của agent chính (chỉ đọc) | Chỉ đọc + bảo vệ root + thứ tự ưu tiên nguồn dữ liệu (`.story-system`→accepted commit→memory-contract→projection) + giải thích khi hạ cấp (§11.1, §3.6) | Mặc định chạy toàn bộ `load-context` đổi thành dùng công cụ hẹp nhất theo loại truy vấn (entity-state/relationships/query-rules/open-loop) (§11.1) | #15 |
+| `skills/webnovel-learn/SKILL.md` (82) | Skill: hình dạng hợp đồng của agent chính | Bảo vệ root + đọc số chương hiện tại + `project-memory add-pattern` + không viết tay JSON (§11.2) | Đã tối giản, gần như không nén được nữa; giữ nguyên (§11.2) | #16 |
+| `skills/webnovel-dashboard/SKILL.md` (101) | Skill: hình dạng hợp đồng của agent chính (chỉ đọc) | Ranh giới chỉ đọc + `story-runtime/health` + phân giải root + kiểm tra dist (§11.3) | Không mặc định cài phụ thuộc (thiếu thì nhắc lệnh), kiểm tra nhẹ trước khi khởi động (§11.3) | #16 |
+| `skills/webnovel-doctor/SKILL.md` (70) | Skill: hình dạng hợp đồng của agent chính (chỉ đọc) | `project-status` đi trước + `doctor` theo giai đoạn + không sửa/không cài/không khởi động dashboard (§11.4, §3.6) | description trong frontmatter đổi thành câu kích hoạt ngắn gọn (§11.4) | #16 |
 
-> Runtime 层（`webnovel.py` 各命令、artifact_validator、write-gate、chapter-commit、projection）承载 schema/gate/commit/projection/backup/状态推进，不在本轮 prompt 瘦身改动范围；各 Skill/Agent 只保留「调用形状」，校验留给 runtime（§4.2、§4.5 写入所有权矩阵）。
-> Agent 单文件约束（§4.3）：4 个 Agent 均为 `agents/*.md` 单文件，不得新增 `agents/references/*`；其产物 schema 作为单文件唯一真源（data-agent 尤为关键）。
+> Tầng runtime (các lệnh `webnovel.py`, artifact_validator, write-gate, chapter-commit, projection) chở schema/gate/commit/projection/backup/đẩy trạng thái, không thuộc phạm vi rút gọn prompt đợt này; từng Skill/Agent chỉ giữ "hình dạng lời gọi", kiểm tra để cho runtime (§4.2, ma trận quyền ghi §4.5).
+> Ràng buộc Agent một tệp (§4.3): cả 4 Agent đều là một tệp `agents/*.md`, không được thêm `agents/references/*`; schema sản phẩm nằm trong một tệp làm nguồn sự thật duy nhất (data-agent đặc biệt then chốt).
 
 ---
 
-## 体量小结（实测）
+## Tóm tắt khối lượng (đo thật)
 
-- 8 Skill 合计 **1530 行**（write 202 / init 402 / plan 394 / review 170 / query 109 / learn 82 / dashboard 101 / doctor 70）；init、plan 最大，是 §10 主战场。
-- 4 Agent 合计 **732 行**（context 181 / data 120 / reviewer 135 / deconstruction 296）；deconstruction 最大。
-- 7 靶心 reference 合计 **3057 行**（区段读后单本书常驻锐减，genre-profiles 单题材约省 90%）。
-- 不读清理候选合计 **约 1402 行**（A.4 九个核心候选，待核 CSV 覆盖后处置）。
-- 读取方式分布：靶心区段读 7；A.2 区段读 11；全文读 15（含模板/schema/铁律/短文件）；检索读 CSV 3 类（不改造）；不读 9（+ 建议核验若干）。
+- 8 Skill tổng **1530 dòng** (write 202 / init 402 / plan 394 / review 170 / query 109 / learn 82 / dashboard 101 / doctor 70); init, plan lớn nhất, là chiến trường chính của §10.
+- 4 Agent tổng **732 dòng** (context 181 / data 120 / reviewer 135 / deconstruction 296); deconstruction lớn nhất.
+- 7 reference hồng tâm tổng **3057 dòng** (đọc theo vùng xong thì phần thường trú của một truyện giảm mạnh, genre-profiles một thể loại tiết kiệm khoảng 90%).
+- Ứng viên dọn dẹp không đọc tổng **khoảng 1402 dòng** (chín ứng viên cốt lõi ở A.4, chờ xác minh CSV bao phủ rồi xử lý).
+- Phân bố cách đọc: hồng tâm đọc theo vùng 7; A.2 đọc theo vùng 11; đọc toàn văn 15 (gồm mẫu/schema/luật thép/tệp ngắn); đọc bằng tìm kiếm CSV 3 loại (không cải tạo); không đọc 9 (+ vài mục đề nghị xác minh).

@@ -1,224 +1,224 @@
 # Plugin Runtime Hardening Spec
 
-> 日期：2026-06-04
-> 状态：草案 v1
-> 范围：基于优秀 Claude Code 插件调研，对 `webnovel-writer` 的插件形态、运行时可靠性、workflow 编排、doctor 自检、hook 状态感知、eval 与发布治理做系统收束
-> 调研样本：`anthropics/claude-plugins-official`、`anthropics/skills`、`obra/superpowers`、`SonarSource/sonarqube-agent-plugins`、`appwrite/claude-plugin`、`aws-samples/sample-claude-code-plugins-for-startups`、社区多插件 marketplace
+> Ngày: 2026-06-04
+> Trạng thái: bản nháp v1
+> Phạm vi: dựa trên khảo sát các plugin Claude Code xuất sắc, thu gọn một cách hệ thống hình thái plugin, độ tin cậy lúc chạy, điều phối workflow, tự kiểm tra doctor, nhận biết trạng thái qua hook, eval và quản trị phát hành của `webnovel-writer`
+> Mẫu khảo sát: `anthropics/claude-plugins-official`, `anthropics/skills`, `obra/superpowers`, `SonarSource/sonarqube-agent-plugins`, `appwrite/claude-plugin`, `aws-samples/sample-claude-code-plugins-for-startups`, marketplace nhiều plugin của cộng đồng
 
 ---
 
-## 1. 背景
+## 1. Bối cảnh
 
-`webnovel-writer` 当前已经不是普通单一 Skill，而是一个完整的长篇写作运行时插件：
+`webnovel-writer` hiện không còn là một Skill đơn lẻ thông thường, mà là một plugin runtime viết truyện dài hoàn chỉnh:
 
-- 7 个 Skill 命令负责 init / plan / write / review / query / learn / dashboard。
-- 4 个 Agent 负责写前上下文、审查、事实提取、参考拆解。
-- Python CLI 与 `data_modules` 承担 Story System、commit、projection、RAG、memory、Dashboard 数据层。
-- `.story-system/` 是合同与提交主链，`.webnovel/*` 是 projection / read-model。
+- 7 lệnh Skill phụ trách init / plan / write / review / query / learn / dashboard.
+- 4 Agent phụ trách ngữ cảnh trước khi viết, thẩm định, trích xuất dữ kiện, phân tích tham khảo.
+- Python CLI và `data_modules` gánh Story System, commit, projection, RAG, memory, tầng dữ liệu Dashboard.
+- `.story-system/` là mạch chính của hợp đồng và commit, `.webnovel/*` là projection / read-model.
 
-优秀 Claude Code 插件的共同经验是：
+Kinh nghiệm chung của các plugin Claude Code xuất sắc:
 
-1. `SKILL.md` 做路由和流程，不承载全部知识。
-2. 确定性动作下沉到脚本 / runtime / MCP，而不是靠 prompt 约束。
-3. `commands / skills / agents / hooks / MCP` 边界清楚。
-4. hooks 只做轻量状态提示、自检或接线，不做重业务。
-5. 复杂 workflow 有可验证的输入、输出、停止条件和验收标准。
-6. 有 `doctor / integrate / setup` 类环境自检入口。
-7. 有真实行为 eval，证明 agent 会按协议执行。
-8. manifest、marketplace、README、版本、LICENSE 有校验，避免漂移。
+1. `SKILL.md` làm định tuyến và quy trình, không chở toàn bộ tri thức.
+2. Hành động tất định hạ xuống script / runtime / MCP, thay vì dựa vào ràng buộc trong prompt.
+3. Ranh giới `commands / skills / agents / hooks / MCP` rõ ràng.
+4. hooks chỉ nhắc trạng thái nhẹ, tự kiểm tra hoặc nối dây, không làm nghiệp vụ nặng.
+5. workflow phức tạp có đầu vào, đầu ra, điều kiện dừng và tiêu chuẩn nghiệm thu kiểm chứng được.
+6. Có cửa vào tự kiểm tra môi trường kiểu `doctor / integrate / setup`.
+7. Có eval hành vi thật, chứng minh agent làm theo giao thức.
+8. manifest, marketplace, README, phiên bản, LICENSE có kiểm tra, tránh trôi dạt.
 
-本 spec 的目标是把这些经验转化为 `webnovel-writer` 的下一阶段架构改造路线。
-
----
-
-## 2. 一句话目标
-
-把 `webnovel-writer` 从“强 Skill 包 + Python 工具链”升级为：
-
-> 可自检、可验证、可恢复、可重放、可发版治理的长篇写作运行时插件。
+Mục tiêu của spec này là chuyển các kinh nghiệm đó thành lộ trình cải tạo kiến trúc giai đoạn tiếp theo của `webnovel-writer`.
 
 ---
 
-## 3. 设计原则
+## 2. Mục tiêu trong một câu
+
+Nâng `webnovel-writer` từ "gói Skill mạnh + bộ công cụ Python" thành:
+
+> Một plugin runtime viết truyện dài tự kiểm tra được, kiểm chứng được, khôi phục được, phát lại được và quản trị phát hành được.
+
+---
+
+## 3. Nguyên tắc thiết kế
 
 ### 3.1 Runtime First
 
-写章、提交、投影、校验等关键链路必须由 runtime 保证，不再主要依赖 Skill 文档中的自然语言步骤。
+Các khâu then chốt như viết chương, commit, projection, kiểm tra phải do runtime bảo đảm, không còn chủ yếu dựa vào các bước bằng ngôn ngữ tự nhiên trong tài liệu Skill.
 
 ### 3.2 Skill as Router
 
-`SKILL.md` 保留：
+`SKILL.md` giữ:
 
-- 何时触发
-- 决策树
-- 高层流程
-- 必读/按需引用路由
-- 失败处理边界
+- Khi nào kích hoạt
+- Cây quyết định
+- Quy trình tầng cao
+- Định tuyến tài liệu bắt buộc đọc/đọc khi cần
+- Ranh giới xử lý khi lỗi
 
-`SKILL.md` 不应承担：
+`SKILL.md` không nên gánh:
 
-- 长命令拼接细节
-- schema 校验逻辑
-- projection 修复逻辑
-- 大段题材知识
-- 可程序化验证规则
+- Chi tiết ghép lệnh dài
+- Logic kiểm tra schema
+- Logic sửa projection
+- Tri thức thể loại dài dòng
+- Quy tắc kiểm chứng được bằng chương trình
 
 ### 3.3 Commit Is Fact
 
-`CHAPTER_COMMIT` 是写后事实，不应和 projection 执行日志混在一起。事实记录与投影执行状态要逐步解耦。
+`CHAPTER_COMMIT` là dữ kiện sau khi viết, không nên trộn với nhật ký chạy projection. Bản ghi dữ kiện và trạng thái chạy projection phải tách dần.
 
 ### 3.4 Hooks Are Advisory Guards
 
-hooks 可以承担“自动触发的轻量守卫”，但不能成为隐藏业务流程。
+hooks có thể làm "lính canh nhẹ tự kích hoạt", nhưng không được trở thành quy trình nghiệp vụ ẩn.
 
-允许：
+Cho phép:
 
-- SessionStart 项目状态摘要
-- 依赖 / 配置提醒
-- doctor 入口提示
-- dashboard / RAG / Story System 健康提示
-- skill-scoped 固定预检，且通过时静默
-- PreToolUse 对危险写入 / commit 命令做硬阻断
+- Tóm tắt trạng thái dự án ở SessionStart
+- Nhắc phụ thuộc / cấu hình
+- Gợi ý cửa vào doctor
+- Nhắc sức khỏe dashboard / RAG / Story System
+- Kiểm tra trước cố định theo phạm vi skill, và im lặng khi đạt
+- PreToolUse chặn cứng việc ghi nguy hiểm / lệnh commit nguy hiểm
 
-禁止：
+Cấm:
 
-- 自动写 state / commit / memory
-- 自动安装外部依赖
-- 自动修改正文或设定
-- 注入大段创作方法论
-- 作为章节主状态机写入 step state
-- 每个步骤都用 hook 自动打点
-- 在用户不可见的情况下推进写作流程
+- Tự ghi state / commit / memory
+- Tự cài phụ thuộc bên ngoài
+- Tự sửa chính văn hoặc thiết lập
+- Chèn phương pháp luận sáng tác dài dòng
+- Làm máy trạng thái chính của chương và ghi step state
+- Bước nào cũng dùng hook tự đánh dấu
+- Đẩy quy trình viết tiến lên khi người dùng không thấy
 
 ### 3.5 Behavior Must Be Tested
 
-现有 Python 单元测试继续保留，但不足以证明插件行为。必须增加 skill / agent 工作流级 eval。
+Các test đơn vị Python hiện có tiếp tục được giữ, nhưng không đủ để chứng minh hành vi plugin. Phải thêm eval mức quy trình của skill / agent.
 
 ### 3.6 UTF-8 First
 
-本项目大量读取中文路径和中文文件名，新入口必须显式 UTF-8：
+Dự án này đọc nhiều đường dẫn và tên tệp có ký tự ngoài ASCII, nên cửa vào mới phải tường minh UTF-8:
 
-- Python CLI 入口调用 `enable_windows_utf8_stdio()` 或等价逻辑。
-- 所有文本读取 / 写入显式 `encoding="utf-8"`。
-- hook / 子进程命令优先使用 `python -X utf8`，或显式设置 `PYTHONUTF8=1`。
-- doctor / project-status / write-gate / hook 脚本不得依赖系统默认编码。
+- Cửa vào Python CLI gọi `enable_windows_utf8_stdio()` hoặc logic tương đương.
+- Mọi thao tác đọc / ghi văn bản đều khai báo `encoding="utf-8"`.
+- Lệnh hook / tiến trình con ưu tiên dùng `python -X utf8`, hoặc đặt rõ `PYTHONUTF8=1`.
+- Script doctor / project-status / write-gate / hook không được phụ thuộc bảng mã mặc định của hệ thống.
 
 ### 3.7 Follow Official `plugin-dev`
 
-后续对本插件的任何新增或修改，必须先遵循官方 `plugin-dev` 插件的指导：
+Mọi bổ sung hoặc sửa đổi plugin này về sau phải theo chỉ dẫn của plugin `plugin-dev` chính thức trước:
 
 ```text
 C:\Users\lcy\.claude\plugins\marketplaces\claude-plugins-official\plugins\plugin-dev
 ```
 
-落地约束：
+Ràng buộc áp dụng:
 
-- 插件结构遵循 `plugin-structure`：`.claude-plugin/plugin.json` 必须在插件根的 `.claude-plugin/` 下；`commands/`、`agents/`、`skills/`、`hooks/` 位于插件根层级。
-- 所有插件内路径使用 `${CLAUDE_PLUGIN_ROOT}`，不在 manifest / hook / command 中写死本机绝对路径。
-- 新增 Skill 遵循 `skill-development`：`SKILL.md` 必须有 `name`、具体触发型 `description`、可选 `version`；正文保持精简，详细规则放入 `references/`，确定性脚本放入 `scripts/`。
-- 新增 Command 遵循 `command-development`：使用 markdown + YAML frontmatter，包含清晰 `description`、必要时声明 `argument-hint` 与 `allowed-tools`。
-- 新增 Agent 遵循 `agent-development`：frontmatter 补齐 `name`、`description`、`model` / `tools` 等字段；复杂触发场景用示例描述；修改后用 validate-agent 规则检查。
-- 新增 Hook 遵循 `hook-development`：插件级 `hooks/hooks.json` 使用 wrapper 格式，即外层包含 `description` 与 `hooks`；命令 hook 使用 `${CLAUDE_PLUGIN_ROOT}`；轻量确定性检查用 command hook，上下文判断才用 prompt hook。
-- 修改插件组件后，必须按 `plugin-validator` 思路做结构校验：manifest、commands、agents、skills、hooks、MCP、README、LICENSE、敏感信息与路径可移植性。
+- Cấu trúc plugin theo `plugin-structure`: `.claude-plugin/plugin.json` phải nằm trong `.claude-plugin/` của gốc plugin; `commands/`, `agents/`, `skills/`, `hooks/` nằm ở tầng gốc plugin.
+- Mọi đường dẫn trong plugin dùng `${CLAUDE_PLUGIN_ROOT}`, không viết cứng đường dẫn tuyệt đối của máy trong manifest / hook / command.
+- Skill mới theo `skill-development`: `SKILL.md` phải có `name`, `description` kiểu kích hoạt cụ thể, `version` tùy chọn; nội dung giữ gọn, quy tắc chi tiết để trong `references/`, script tất định để trong `scripts/`.
+- Command mới theo `command-development`: dùng markdown + YAML frontmatter, có `description` rõ ràng, khi cần thì khai báo `argument-hint` và `allowed-tools`.
+- Agent mới theo `agent-development`: frontmatter đủ các trường `name`, `description`, `model` / `tools`; tình huống kích hoạt phức tạp thì mô tả bằng ví dụ; sửa xong kiểm tra bằng quy tắc validate-agent.
+- Hook mới theo `hook-development`: `hooks/hooks.json` cấp plugin dùng định dạng wrapper, tức lớp ngoài gồm `description` và `hooks`; hook lệnh dùng `${CLAUDE_PLUGIN_ROOT}`; kiểm tra tất định nhẹ dùng command hook, cần phán đoán ngữ cảnh mới dùng prompt hook.
+- Sau khi sửa thành phần plugin, phải kiểm tra cấu trúc theo cách của `plugin-validator`: manifest, commands, agents, skills, hooks, MCP, README, LICENSE, thông tin nhạy cảm và tính di động của đường dẫn.
 
-这条优先级高于本 spec 中任何自定义落点建议；如果冲突，以官方 `plugin-dev` 约束为准。
-
----
-
-## 4. 非目标
-
-本轮不做：
-
-- 不重写 Story System 主链语义。
-- 不引入大规模新 MCP 服务。
-- 不把 37 个题材模板拆成 37 个独立 Skill。
-- 不照搬 Superpowers 的高频 git commit 机制。
-- 不让 hook 承担写作业务。
-- 不在本轮重构 Dashboard 前端信息架构。
-- 不改变已有用户项目的数据格式，除非提供兼容读取。
+Điều này ưu tiên cao hơn mọi gợi ý vị trí tự đặt trong spec; nếu xung đột thì lấy ràng buộc `plugin-dev` chính thức làm chuẩn.
 
 ---
 
-## 5. 目标架构
+## 4. Không phải mục tiêu
 
-### 5.1 组件边界
+Đợt này không làm:
+
+- Không viết lại ngữ nghĩa mạch chính Story System.
+- Không đưa vào dịch vụ MCP mới quy mô lớn.
+- Không tách 37 mẫu thể loại thành 37 Skill riêng.
+- Không sao chép cơ chế git commit dày đặc của Superpowers.
+- Không để hook gánh nghiệp vụ viết.
+- Không tái cấu trúc kiến trúc thông tin frontend Dashboard trong đợt này.
+- Không đổi định dạng dữ liệu của dự án người dùng đã có, trừ khi cung cấp cách đọc tương thích.
+
+---
+
+## 5. Kiến trúc mục tiêu
+
+### 5.1 Ranh giới thành phần
 
 ```text
-commands/ 或 Slash Skill 入口
+commands/ hoặc cửa vào Slash Skill
         ↓
-Skill router（流程、引用路由、失败边界）
+Skill router (quy trình, định tuyến tài liệu, ranh giới khi lỗi)
         ↓
-Claude Code Todo（过程约束，由宿主管理）
+Claude Code Todo (ràng buộc quá trình, do host quản lý)
         ↓
-Runtime Gates（写前 / 提交前 / 提交后批量校验）
+Runtime Gates (kiểm tra theo lô trước khi viết / trước commit / sau commit)
         ↓
 Agents（context / draft / review / data extract）
         ↓
 Artifact Validator
         ↓
-CHAPTER_COMMIT（事实主链）
+CHAPTER_COMMIT (mạch chính dữ kiện)
         ↓
 Projection Engine（state/index/summary/memory/vector）
         ↓
-Dashboard / Query / Doctor（只读消费）
+Dashboard / Query / Doctor (chỉ đọc)
 ```
 
-### 5.2 写章过程管理
+### 5.2 Quản lý quá trình viết chương
 
-不新增独立 resume / step mark / workflow state。Claude Code 本身已经有 Todo 和会话恢复能力，写章过程的步骤约束交给宿主 Todo 管理。
+Không thêm resume / step mark / workflow state riêng. Bản thân Claude Code đã có Todo và khả năng khôi phục phiên, ràng buộc các bước viết chương giao cho Todo của host.
 
-推荐 Todo 形态：
+Hình thái Todo khuyến nghị:
 
 ```text
-[ ] 写前预检与合同刷新
-[ ] context-agent 生成写作任务书
-[ ] 起草正文
-[ ] reviewer 审查
-[ ] blocking issue 裁决 / 定点修复
-[ ] 润色与排版
-[ ] data-agent 提取事实 artifacts
-[ ] chapter-commit 提交事实
-[ ] 验证 projection 与备份
+[ ] Kiểm tra trước khi viết và làm mới hợp đồng
+[ ] context-agent tạo phiếu nhiệm vụ viết
+[ ] Phác thảo chính văn
+[ ] reviewer thẩm định
+[ ] Phân xử / sửa điểm blocking issue
+[ ] Trau chuốt và trình bày
+[ ] data-agent trích xuất artifacts dữ kiện
+[ ] chapter-commit nộp dữ kiện
+[ ] Kiểm chứng projection và sao lưu
 ```
 
-runtime 不维护每一步状态，只提供三个自然边界的批量 gate：
+runtime không giữ trạng thái từng bước, chỉ cung cấp cửa kiểm tra theo lô ở ba ranh giới tự nhiên:
 
-- `prewrite`：写前检查项目根、占位符、Story Runtime、章节合同。
-- `precommit`：提交前检查正文、review、fulfillment、disambiguation、extraction artifacts。
-- `postcommit`：提交后检查 commit、projection、summary、memory、backup。
+- `prewrite`: trước khi viết, kiểm tra gốc dự án, placeholder, Story Runtime, hợp đồng chương.
+- `precommit`: trước khi commit, kiểm tra chính văn, các artifacts review, fulfillment, disambiguation, extraction.
+- `postcommit`: sau khi commit, kiểm tra commit, projection, summary, memory, backup.
 
-这样一章最多增加 2-3 次确定性脚本调用，不做每一步打点。
+Như vậy mỗi chương nhiều nhất thêm 2-3 lần gọi script tất định, không đánh dấu từng bước.
 
-### 5.3 状态感知模型
+### 5.3 Mô hình nhận biết trạng thái
 
-项目状态分两层：
+Trạng thái dự án chia hai tầng:
 
-| 层级 | 负责者 | 持久性 | 用途 |
+| Tầng | Bên phụ trách | Độ bền | Công dụng |
 |---|---|---|---|
-| 会话内进度 | Claude Code Task / Todo | 会话级 | 约束本轮写作步骤、显示当前正在做什么 |
-| 项目真实状态 | Story System / commit / projection / artifacts | 项目级 | 新对话、resume、doctor 判断下一步 |
+| Tiến độ trong phiên | Claude Code Task / Todo | Mức phiên | Ràng buộc các bước viết lượt này, hiện đang làm gì |
+| Trạng thái thật của dự án | Story System / commit / projection / artifacts | Mức dự án | Phiên mới, resume, doctor phán đoán bước tiếp theo |
 
-不新增独立 workflow state。项目真实状态由 runtime 现场推导：
+Không thêm workflow state riêng. Trạng thái thật của dự án do runtime suy ra tại chỗ:
 
-- `.story-system/commits/*.commit.json` 判断最新 accepted/rejected 章节。
-- `.story-system/MASTER_SETTING.json` 和章节合同判断下一章目标。
-- `.webnovel/tmp/*` artifacts 判断是否已经 review / fulfillment / extraction。
-- `.webnovel/projection_log.jsonl` 或兼容字段判断 projection 是否失败。
-- draft 文件和 chapter artifact 判断是否存在未提交正文。
+- `.story-system/commits/*.commit.json` cho biết chương accepted/rejected mới nhất.
+- `.story-system/MASTER_SETTING.json` và hợp đồng chương cho biết mục tiêu chương kế tiếp.
+- Các artifacts `.webnovel/tmp/*` cho biết đã review / fulfillment / extraction chưa.
+- `.webnovel/projection_log.jsonl` hoặc trường tương thích cho biết projection có lỗi không.
+- Tệp draft và chapter artifact cho biết có chính văn chưa commit không.
 
-新增机器可读的项目状态入口，避免占用现有 `webnovel.py status`。当前 `status` 已转发到 `status_reporter.py`，语义是宏观创作健康报告；本 spec 需要的是短状态摘要，因此使用新命令：
+Thêm cửa vào trạng thái dự án cho máy đọc, tránh chiếm `webnovel.py status` hiện có. `status` hiện đã chuyển tiếp tới `status_reporter.py`, nghĩa là báo cáo sức khỏe sáng tác tổng quan; spec này cần tóm tắt trạng thái ngắn, nên dùng lệnh mới:
 
 ```bash
 webnovel.py project-status --format json
 webnovel.py project-status --format summary
 ```
 
-示例状态：
+Trạng thái ví dụ:
 
 ```json
 {
   "schema_version": "webnovel-project-status/v1",
-  "project": "灵石庄",
+  "project": "Linh Thạch Trang",
   "latest_accepted_chapter": 12,
   "target_chapter": 13,
   "phase": "chapter_contract_ready",
@@ -228,7 +228,7 @@ webnovel.py project-status --format summary
 }
 ```
 
-`phase` 是一个可推导状态，不是 hook 写入的状态机。phase 词表必须只有一个权威来源，建议新增 `project_phase.py`，由 doctor、project-status、write-gate 共同消费。推荐最小集合：
+`phase` là trạng thái suy ra được, không phải máy trạng thái do hook ghi. Bảng từ phase phải có đúng một nguồn chuẩn, đề nghị thêm `project_phase.py`, dùng chung cho doctor, project-status, write-gate. Tập tối thiểu khuyến nghị:
 
 - `no_project`
 - `unknown`
@@ -241,42 +241,42 @@ webnovel.py project-status --format summary
 - `chapter_committed`
 - `projection_failed`
 
-### 5.4 Hook 与状态的边界
+### 5.4 Ranh giới giữa hook và trạng thái
 
-hook 只读状态、注入短上下文或阻断危险动作：
+hook chỉ đọc trạng thái, chèn ngữ cảnh ngắn hoặc chặn hành động nguy hiểm:
 
-- `SessionStart`：调用 `project-status --format summary`，在新对话、resume、clear、compact 后告诉 Claude 当前项目写到哪里。
-- `PreToolUse`：在 `webnovel-write` skill 激活期间，阻断绕过 gate 的 commit / projection 写入。
-- `PostToolUse`：可用于把 gate 失败原因补充给 Claude，但不能防止已经发生的副作用。
+- `SessionStart`: gọi `project-status --format summary`, sau khi mở hội thoại mới, resume, clear, compact thì cho Claude biết dự án đang viết tới đâu.
+- `PreToolUse`: trong lúc skill `webnovel-write` hoạt động, chặn việc ghi commit / projection đi vòng qua gate.
+- `PostToolUse`: dùng để bổ sung nguyên nhân gate thất bại cho Claude, nhưng không ngăn được tác dụng phụ đã xảy ra.
 
-状态转换只能来自显式 runtime 命令：
+Chuyển trạng thái chỉ được đến từ lệnh runtime tường minh:
 
 - `write-gate --stage prewrite/precommit/postcommit`
 - `chapter-commit`
 - `projections retry/replay`
-- 用户显式裁决 blocking issue
+- Người dùng phân xử blocking issue một cách tường minh
 
-这保证流程推进发生在显式 skill / runtime 命令中，而不是 hook 暗中推进。
+Điều này bảo đảm quy trình tiến lên trong lệnh skill / runtime tường minh, chứ không do hook âm thầm đẩy.
 
 ---
 
-## 6. Phase 1：`webnovel-doctor` 项目体检入口
+## 6. Phase 1: Cửa vào kiểm tra sức khỏe dự án `webnovel-doctor`
 
-### 6.1 目标
+### 6.1 Mục tiêu
 
-新增只读体检命令，作为现有 `preflight` 的上位诊断入口。`preflight` 已经负责 CLI 环境、project_root 与 `story_runtime` 摘要；`doctor` 必须复用或吸收这些检查，不另造一套并行环境检查。
+Thêm lệnh kiểm tra sức khỏe chỉ đọc, làm cửa vào chẩn đoán tầng trên của `preflight` hiện có. `preflight` đã lo môi trường CLI, project_root và tóm tắt `story_runtime`; `doctor` phải dùng lại hoặc hấp thụ các kiểm tra đó, không dựng thêm một bộ kiểm tra môi trường song song.
 
-重点解决三类问题：
+Trọng tâm giải quyết ba loại vấn đề:
 
-1. **文件层面**：目录是否规范、关键文件是否缺失、JSON / SQLite / Markdown 等内容是否符合预期。
-2. **系统配置层面**：RAG API / key、Python 依赖、Dashboard 构建产物等运行条件是否完整。
-3. **错误解释与修复建议**：缺失或异常时说明影响范围，并给出可执行修复命令或人工处理建议。
+1. **Tầng tệp**: thư mục có đúng quy chuẩn không, có thiếu tệp then chốt không, nội dung JSON / SQLite / Markdown có đúng kỳ vọng không.
+2. **Tầng cấu hình hệ thống**: RAG API / key, phụ thuộc Python, bản build Dashboard và các điều kiện chạy khác có đủ không.
+3. **Giải thích lỗi và gợi ý sửa**: khi thiếu hoặc bất thường thì nêu phạm vi ảnh hưởng, kèm lệnh sửa chạy được hoặc cách xử lý tay.
 
-`doctor` 不负责判断一章具体该怎么写，也不替代 `write-gate`。它回答的是：
+`doctor` không phán đoán một chương nên viết cụ thể thế nào, cũng không thay `write-gate`. Nó trả lời:
 
-> 这个书项目和当前插件运行环境是否完整、可读、可运行；如果不完整，哪里坏了，怎么修。
+> Dự án truyện này và môi trường chạy plugin hiện tại có đầy đủ, đọc được, chạy được không; nếu không thì hỏng ở đâu, sửa thế nào.
 
-### 6.2 入口
+### 6.2 Cửa vào
 
 CLI：
 
@@ -290,74 +290,74 @@ Skill：
 /webnovel-doctor
 ```
 
-与现有入口关系：
+Quan hệ với các cửa vào hiện có:
 
-- `preflight`：保留为快速环境检查和兼容入口。
-- `doctor`：覆盖 `preflight` 的快检能力，并追加阶段感知文件清单、SQLite、RAG、Python 依赖、Dashboard、修复建议。
-- `project-status`：只输出短状态和下一步，不做深度体检。
-- `status`：保留现有 `status_reporter.py` 的宏观创作健康报告语义。
+- `preflight`: giữ làm kiểm tra môi trường nhanh và cửa vào tương thích.
+- `doctor`: bao gồm khả năng kiểm tra nhanh của `preflight`, và thêm danh sách tệp theo giai đoạn, SQLite, RAG, phụ thuộc Python, Dashboard, gợi ý sửa.
+- `project-status`: chỉ xuất trạng thái ngắn và bước tiếp theo, không kiểm tra sâu.
+- `status`: giữ nghĩa báo cáo sức khỏe sáng tác tổng quan của `status_reporter.py` hiện có.
 
-可选后续 hook：
+Hook tùy chọn về sau:
 
 ```text
-SessionStart -> 打印 project-status 摘要；异常时提示运行 /webnovel-doctor
+SessionStart -> in tóm tắt project-status; khi bất thường thì gợi ý chạy /webnovel-doctor
 ```
 
-### 6.3 模式
+### 6.3 Chế độ
 
-默认模式必须只做本地只读检查：
+Chế độ mặc định chỉ được kiểm tra đọc trên máy:
 
 ```bash
 webnovel.py doctor --format json
 webnovel.py doctor --format text
 ```
 
-可选深度模式才允许做慢检查或外部连通性检查：
+Chế độ sâu tùy chọn mới được làm kiểm tra chậm hoặc kiểm tra kết nối ra ngoài:
 
 ```bash
 webnovel.py doctor --deep --format json
 ```
 
-可选章节模式用于检查指定章节相关 artifacts：
+Chế độ chương tùy chọn dùng để kiểm tra artifacts của chương chỉ định:
 
 ```bash
 webnovel.py doctor --chapter 13 --format json
 ```
 
-默认 `doctor` 禁止：
+`doctor` mặc định bị cấm:
 
-- 写任何文件。
-- 自动修复。
-- 自动安装 Python / Node 依赖。
-- 自动启动 Dashboard。
-- 默认联网测试 RAG API。
+- Ghi bất kỳ tệp nào.
+- Tự sửa lỗi.
+- Tự cài phụ thuộc Python / Node.
+- Tự khởi động Dashboard.
+- Mặc định kết nối mạng để thử RAG API.
 
-### 6.4 阶段感知的期望文件清单
+### 6.4 Danh sách tệp kỳ vọng theo giai đoạn
 
-`doctor` 必须先判断项目当前阶段，再决定“这个阶段应该有哪些文件”。不能用最终态清单检查所有项目。
+`doctor` phải xác định giai đoạn hiện tại của dự án trước, rồi mới quyết "giai đoạn này nên có những tệp nào". Không được dùng danh sách trạng thái cuối để kiểm tra mọi dự án.
 
-#### 6.4.1 阶段推导
+#### 6.4.1 Suy ra giai đoạn
 
-阶段由共享 `project_phase.py` 现场推导，不写任何状态文件。doctor、project-status、write-gate 必须消费同一个 resolver，避免出现多套 phase 词表：
+Giai đoạn do `project_phase.py` dùng chung suy ra tại chỗ, không ghi tệp trạng thái nào. doctor, project-status, write-gate phải dùng cùng một resolver, tránh có nhiều bảng từ phase:
 
-| phase | 判定依据 | 含义 |
+| phase | Căn cứ | Ý nghĩa |
 |---|---|---|
-| `no_project` | project root 无效，或没有 `.webnovel/state.json` | 尚未初始化或未绑定书项目 |
-| `unknown` | 文件状态不足以稳定判断 | 只做低风险检查 |
-| `init_scaffolded` | 有 `.webnovel/state.json`、基础目录、设定集/总纲，但没有 `.story-system/MASTER_SETTING.json` | `webnovel.py init` 刚结束，Story System 尚未生成 |
-| `init_ready` | 有 `.webnovel/state.json`、基础设定集、`大纲/总纲.md`、`.story-system/MASTER_SETTING.json` | init 完成，可进入 plan |
-| `plan_in_progress` | 有 MASTER_SETTING，但卷/章合同不完整 | 正在规划，尚不能直接写章 |
-| `chapter_contract_ready` | 指定章节有 volume / chapter / review 合同 | 可进入写前上下文和起草 |
-| `draft_in_progress` | 指定章节有正文草稿或 `.webnovel/tmp` artifacts | 写章中或审查中 |
-| `ready_to_commit` | review / fulfillment / disambiguation / extraction artifacts 都存在 | 可进入 precommit gate |
-| `chapter_committed` | 指定章节有 commit | 章节已提交，检查 projection |
-| `projection_failed` | latest commit 有 `projection_status.failed:*` | read-model 不可信，需要修复 |
+| `no_project` | project root không hợp lệ, hoặc không có `.webnovel/state.json` | Chưa khởi tạo hoặc chưa gắn dự án truyện |
+| `unknown` | Trạng thái tệp không đủ để phán đoán chắc chắn | Chỉ làm kiểm tra rủi ro thấp |
+| `init_scaffolded` | Có `.webnovel/state.json`, thư mục cơ bản, bộ thiết lập/tổng cương, nhưng chưa có `.story-system/MASTER_SETTING.json` | `webnovel.py init` vừa xong, Story System chưa tạo |
+| `init_ready` | Có `.webnovel/state.json`, bộ thiết lập cơ bản, `Dàn-ý/Tổng-cương.md`, `.story-system/MASTER_SETTING.json` | init hoàn thành, có thể sang plan |
+| `plan_in_progress` | Có MASTER_SETTING, nhưng hợp đồng quyển/chương chưa đủ | Đang quy hoạch, chưa viết chương ngay được |
+| `chapter_contract_ready` | Chương chỉ định có hợp đồng volume / chapter / review | Có thể sang ngữ cảnh trước khi viết và phác thảo |
+| `draft_in_progress` | Chương chỉ định có bản thảo chính văn hoặc artifacts `.webnovel/tmp` | Đang viết hoặc đang thẩm định |
+| `ready_to_commit` | Đủ artifacts review / fulfillment / disambiguation / extraction | Có thể sang precommit gate |
+| `chapter_committed` | Chương chỉ định có commit | Chương đã nộp, kiểm tra projection |
+| `projection_failed` | latest commit có `projection_status.failed:*` | read-model không đáng tin, cần sửa |
 
-如果无法确定阶段，返回 `phase=unknown`，并只做低风险文件可读性检查。
+Nếu không xác định được giai đoạn, trả về `phase=unknown`, và chỉ kiểm tra tệp có đọc được không ở mức rủi ro thấp.
 
-#### 6.4.2 阶段期望清单
+#### 6.4.2 Danh sách kỳ vọng của giai đoạn
 
-`doctor` 输出必须包含当前阶段的期望清单：
+Đầu ra `doctor` phải có danh sách kỳ vọng của giai đoạn hiện tại:
 
 ```json
 {
@@ -367,17 +367,17 @@ webnovel.py doctor --chapter 13 --format json
     "required": [
       ".webnovel/state.json",
       ".webnovel/summaries/",
-      "设定集/世界观.md",
-      "设定集/力量体系.md",
-      "设定集/主角卡.md",
-      "设定集/反派设计.md",
-      "大纲/总纲.md",
+      "Thiết-lập/Thế-giới-quan.md",
+      "Thiết-lập/Hệ-thống-sức-mạnh.md",
+      "Thiết-lập/Hồ-sơ-nhân-vật-chính.md",
+      "Thiết-lập/Thiết-kế-phản-diện.md",
+      "Dàn-ý/Tổng-cương.md",
       ".env.example",
       ".story-system/MASTER_SETTING.json"
     ],
     "conditional": [
-      "设定集/主角组.md",
-      "设定集/女主卡.md"
+      "Thiết-lập/Nhóm-nhân-vật-chính.md",
+      "Thiết-lập/Hồ-sơ-nữ-chính.md"
     ],
     "not_expected_yet": [
       ".story-system/volumes/volume_001.json",
@@ -391,17 +391,17 @@ webnovel.py doctor --chapter 13 --format json
 }
 ```
 
-`conditional` 文件必须根据 `state.json` 判断。例如：
+Tệp `conditional` phải phán đoán theo `state.json`. Ví dụ:
 
-- `protagonist_structure` 是多主角 / 主角组时，才要求 `设定集/主角组.md`。
-- `heroine_config` 不是无女主时，才要求 `设定集/女主卡.md`。
-- 无金手指项目不要求单独 `金手指设计.md`。
+- `protagonist_structure` là nhiều nhân vật chính / nhóm nhân vật chính thì mới đòi `Thiết-lập/Nhóm-nhân-vật-chính.md`.
+- `heroine_config` khác "không nữ chính" thì mới đòi `Thiết-lập/Hồ-sơ-nữ-chính.md`.
+- Dự án không có bàn tay vàng thì không đòi tệp `Thiết-kế-bàn-tay-vàng.md` riêng.
 
-#### 6.4.3 init 刚结束的判定
+#### 6.4.3 Phán định khi init vừa kết thúc
 
-`webnovel.py init` 刚结束时，合理期望是项目骨架完整，但不要求写作后产物。
+Khi `webnovel.py init` vừa kết thúc, kỳ vọng hợp lý là khung dự án đầy đủ, chưa đòi sản phẩm sau khi viết.
 
-必须存在：
+Bắt buộc có:
 
 ```text
 .webnovel/
@@ -409,19 +409,19 @@ webnovel.py doctor --chapter 13 --format json
 .webnovel/archive/
 .webnovel/summaries/
 .webnovel/state.json
-设定集/
-设定集/世界观.md
-设定集/力量体系.md
-设定集/主角卡.md
-设定集/反派设计.md
-大纲/
-大纲/总纲.md
-正文/
-审查报告/
+Thiết-lập/
+Thiết-lập/Thế-giới-quan.md
+Thiết-lập/Hệ-thống-sức-mạnh.md
+Thiết-lập/Hồ-sơ-nhân-vật-chính.md
+Thiết-lập/Thiết-kế-phản-diện.md
+Dàn-ý/
+Dàn-ý/Tổng-cương.md
+Chính-văn/
+Báo-cáo-thẩm-định/
 .env.example
 ```
 
-如果 `/webnovel-init` 已完成 Story System 初始化，还必须存在：
+Nếu `/webnovel-init` đã khởi tạo xong Story System thì còn bắt buộc có:
 
 ```text
 .story-system/
@@ -429,7 +429,7 @@ webnovel.py doctor --chapter 13 --format json
 .story-system/anti_patterns.json
 ```
 
-init 阶段不应该要求：
+Giai đoạn init không được đòi:
 
 ```text
 .story-system/volumes/volume_001.json
@@ -441,11 +441,11 @@ init 阶段不应该要求：
 .webnovel/vectors.db
 ```
 
-缺这些只能返回 `skip` 或 `info`，不能作为 warning / blocker。
+Thiếu những thứ này chỉ được trả về `skip` hoặc `info`, không được là warning / blocker.
 
-#### 6.4.4 plan / write / commit 阶段清单
+#### 6.4.4 Danh sách ở giai đoạn plan / write / commit
 
-规划完成后，才开始要求：
+Quy hoạch xong mới bắt đầu đòi:
 
 ```text
 .story-system/volumes/volume_001.json
@@ -453,7 +453,7 @@ init 阶段不应该要求：
 .story-system/reviews/chapter_001.review.json
 ```
 
-写章中，才开始检查：
+Đang viết chương mới bắt đầu kiểm tra:
 
 ```text
 .webnovel/tmp/review_results.json
@@ -462,7 +462,7 @@ init 阶段不应该要求：
 .webnovel/tmp/extraction_result.json
 ```
 
-commit 后，才开始要求：
+Sau commit mới bắt đầu đòi:
 
 ```text
 .story-system/commits/chapter_001.commit.json
@@ -470,93 +470,93 @@ commit 后，才开始要求：
 .webnovel/index.db
 ```
 
-RAG 向量库永远是增强项：
+Kho vector RAG luôn là mục tăng cường:
 
 ```text
 .webnovel/vectors.db
 ```
 
-缺失或为空默认只返回 warning，并说明会降级 BM25；在用户显式要求语义检索或 `--deep --require-rag` 时才可升级为 blocker。
+Thiếu hoặc rỗng thì mặc định chỉ trả về warning, và nói rõ sẽ hạ cấp BM25; chỉ khi người dùng yêu cầu tìm kiếm ngữ nghĩa rõ ràng hoặc `--deep --require-rag` mới được nâng thành blocker.
 
-#### 6.4.5 误报控制
+#### 6.4.5 Khống chế báo nhầm
 
-`doctor` 的严重级别必须基于“当前阶段 + 用户目标”判断：
+Mức nghiêm trọng của `doctor` phải dựa trên "giai đoạn hiện tại + mục tiêu người dùng":
 
-| 情况 | 阶段 | 结果 |
+| Tình huống | Giai đoạn | Kết quả |
 |---|---|---|
-| 缺 commit | `init_ready` | `skip` / `info` |
-| 缺 commit | `ready_to_commit` | `blocker` |
-| 缺 summary | `init_ready` | `skip` / `info` |
-| 缺 summary | `chapter_committed` 且 projection summary=done | `blocker` |
-| 缺 vectors.db | 任意默认模式 | `warning` |
-| 缺 MASTER_SETTING | `init_scaffolded` | `warning`，提示运行 story-system persist |
-| 缺 MASTER_SETTING | `plan_in_progress` 或之后 | `blocker` |
+| Thiếu commit | `init_ready` | `skip` / `info` |
+| Thiếu commit | `ready_to_commit` | `blocker` |
+| Thiếu summary | `init_ready` | `skip` / `info` |
+| Thiếu summary | `chapter_committed` và projection summary=done | `blocker` |
+| Thiếu vectors.db | Bất kỳ, chế độ mặc định | `warning` |
+| Thiếu MASTER_SETTING | `init_scaffolded` | `warning`, gợi ý chạy story-system persist |
+| Thiếu MASTER_SETTING | Từ `plan_in_progress` trở đi | `blocker` |
 
-### 6.5 文件 / 数据结构检查
+### 6.5 Kiểm tra tệp / cấu trúc dữ liệu
 
-`doctor` 必须把“肉眼难看见”的项目文件和数据库结构变成可读报告。
+`doctor` phải biến cấu trúc tệp và cơ sở dữ liệu "khó thấy bằng mắt thường" thành báo cáo đọc được.
 
-#### 6.5.1 目录结构
+#### 6.5.1 Cấu trúc thư mục
 
-检查：
+Kiểm tra:
 
-- project root 是否有效，且不是插件目录本身。
-- `.webnovel/` 是否存在。
-- `.story-system/` 是否存在。
-- `正文/`、`大纲/`、`设定集/` 等书项目目录是否存在。
-- 用户项目文件是否误写入插件目录。
+- project root có hợp lệ không, và không phải chính thư mục plugin.
+- `.webnovel/` có tồn tại không.
+- `.story-system/` có tồn tại không.
+- Các thư mục dự án truyện như `Chính-văn/`, `Dàn-ý/`, `Thiết-lập/` có tồn tại không.
+- Tệp dự án của người dùng có bị ghi nhầm vào thư mục plugin không.
 
-判定：
+Phán định:
 
-- project root 无效：`blocker`。
-- 缺 `.webnovel/` 或 `.story-system/`：`blocker` 或 `warning`，取决于是否是刚 init 的项目。
-- 缺正文/大纲/设定集目录：`warning`，并提示初始化或补建。
+- project root không hợp lệ: `blocker`.
+- Thiếu `.webnovel/` hoặc `.story-system/`: `blocker` hoặc `warning`, tùy có phải dự án vừa init không.
+- Thiếu thư mục chính văn/dàn ý/bộ thiết lập: `warning`, và gợi ý khởi tạo hoặc tạo bù.
 
-#### 6.5.2 Story System 主链文件
+#### 6.5.2 Tệp mạch chính Story System
 
-检查：
+Kiểm tra:
 
-- `.story-system/MASTER_SETTING.json` 是否存在、JSON 可读、`meta.contract_type` 是否正确。
-- `volumes/volume_*.json` 是否存在、JSON 可读。
-- `chapters/chapter_*.json` 是否存在、JSON 可读。
-- `reviews/chapter_*.review.json` 是否存在、JSON 可读。
-- `commits/chapter_*.commit.json` 是否存在、JSON 可读。
-- latest commit 的 `meta.status` 是否是 `accepted` / `rejected`。
-- latest commit 的 `provenance.write_fact_role` 是否为 `chapter_commit`。
+- `.story-system/MASTER_SETTING.json` có tồn tại, JSON đọc được, `meta.contract_type` đúng không.
+- `volumes/volume_*.json` có tồn tại, JSON đọc được không.
+- `chapters/chapter_*.json` có tồn tại, JSON đọc được không.
+- `reviews/chapter_*.review.json` có tồn tại, JSON đọc được không.
+- `commits/chapter_*.commit.json` có tồn tại, JSON đọc được không.
+- `meta.status` của latest commit có phải `accepted` / `rejected` không.
+- `provenance.write_fact_role` của latest commit có phải `chapter_commit` không.
 
-判定：
+Phán định:
 
-- 主链 JSON 读不出来：`blocker`。
-- 已进入写作流程但缺 MASTER_SETTING：`blocker`。
-- latest commit schema 明显不合法：`blocker`。
-- 新项目尚无 commit：`info` 或 `warning`，不能误报为错误。
+- JSON mạch chính không đọc được: `blocker`.
+- Đã vào quy trình viết mà thiếu MASTER_SETTING: `blocker`.
+- schema của latest commit sai rõ ràng: `blocker`.
+- Dự án mới chưa có commit: `info` hoặc `warning`, không được báo nhầm thành lỗi.
 
-#### 6.5.3 Projection / Read-model 文件
+#### 6.5.3 Tệp Projection / Read-model
 
-检查：
+Kiểm tra:
 
-- `.webnovel/state.json` 是否存在、JSON 可读、基础字段可解析。
-- `.webnovel/summaries/` 是否存在，最新 accepted 章节是否有 summary。
-- `.webnovel/memory_scratchpad.json` 是否存在、JSON 可读、基础结构可解析。
-- latest commit 的 `projection_status` 是否有 `pending` / `failed:*`。
+- `.webnovel/state.json` có tồn tại, JSON đọc được, trường cơ bản phân giải được không.
+- `.webnovel/summaries/` có tồn tại, chương accepted mới nhất có summary không.
+- `.webnovel/memory_scratchpad.json` có tồn tại, JSON đọc được, cấu trúc cơ bản phân giải được không.
+- `projection_status` của latest commit có `pending` / `failed:*` không.
 
-判定：
+Phán định:
 
-- `state.json` 不可读：`blocker`。
-- projection writer failed：`blocker`，因为后续查询和 dashboard 可能不可信。
-- summary / memory 缺失：通常 `warning`，除非对应 projection 标记为 done 但实物不存在。
+- `state.json` không đọc được: `blocker`.
+- projection writer failed: `blocker`, vì truy vấn và dashboard về sau có thể không đáng tin.
+- Thiếu summary / memory: thường là `warning`, trừ khi projection tương ứng ghi done mà tệp thật không có.
 
-#### 6.5.4 SQLite 数据库
+#### 6.5.4 Cơ sở dữ liệu SQLite
 
-检查 `.webnovel/index.db`：
+Kiểm tra `.webnovel/index.db`:
 
-- 文件是否存在。
-- SQLite 是否可打开。
-- 关键表是否存在。
-- 关键表行数是否异常。
-- 基础查询是否能执行。
+- Tệp có tồn tại không.
+- SQLite có mở được không.
+- Bảng then chốt có tồn tại không.
+- Số dòng của bảng then chốt có bất thường không.
+- Truy vấn cơ bản có chạy được không.
 
-建议首批关键表：
+Các bảng then chốt đợt đầu nên có:
 
 ```text
 entities
@@ -567,15 +567,15 @@ writing_checklist_scores
 override_ledger
 ```
 
-检查 `.webnovel/vectors.db`：
+Kiểm tra `.webnovel/vectors.db`:
 
-- 文件是否存在。
-- SQLite 是否可打开。
-- `vectors` 表是否存在。
-- vector 行数。
-- `bm25_index` / `doc_stats` 是否存在。
+- Tệp có tồn tại không.
+- SQLite có mở được không.
+- Bảng `vectors` có tồn tại không.
+- Số dòng vector.
+- `bm25_index` / `doc_stats` có tồn tại không.
 
-数据库报告必须显式展示表和行数，例如：
+Báo cáo cơ sở dữ liệu phải hiện rõ bảng và số dòng, ví dụ:
 
 ```json
 {
@@ -592,38 +592,38 @@ override_ledger
 }
 ```
 
-判定：
+Phán định:
 
-- `index.db` 不存在或打不开：`blocker`。
-- `story_events` 缺失：`warning` 或 `blocker`，取决于当前是否已经有 accepted commit。
-- `vectors.db` 缺失：`warning`，RAG 可降级 BM25。
-- `vectors` 行数为 0：`warning`。
+- `index.db` không có hoặc không mở được: `blocker`.
+- Thiếu `story_events`: `warning` hoặc `blocker`, tùy hiện đã có accepted commit chưa.
+- Thiếu `vectors.db`: `warning`, RAG hạ cấp được về BM25.
+- `vectors` có 0 dòng: `warning`.
 
-#### 6.5.5 Reference / CSV 文件
+#### 6.5.5 Tệp Reference / CSV
 
-检查：
+Kiểm tra:
 
-- `references/csv/*.csv` 是否存在。
-- 必要 CSV 表头是否符合预期。
-- 题材别名、题材与调性推理、反模式等核心表是否可读。
-- 明显占位符是否残留。
+- `references/csv/*.csv` có tồn tại không.
+- Tiêu đề cột của CSV cần thiết có đúng kỳ vọng không.
+- Các bảng cốt lõi như biệt danh thể loại, suy luận thể loại và tông truyện, phản mô thức có đọc được không.
+- Có placeholder rõ ràng còn sót không.
 
-判定：
+Phán định:
 
-- 核心 CSV 不可读或表头缺失：`warning`。
-- 会导致 story-system 无法生成 MASTER_SETTING 的缺失：`blocker`。
+- CSV cốt lõi không đọc được hoặc thiếu tiêu đề cột: `warning`.
+- Thiếu tới mức story-system không tạo được MASTER_SETTING: `blocker`.
 
-### 6.6 系统 / 配置检查
+### 6.6 Kiểm tra hệ thống / cấu hình
 
-#### 6.6.1 Python 依赖
+#### 6.6.1 Phụ thuộc Python
 
-检查：
+Kiểm tra:
 
-- 当前 Python 版本。
-- `scripts/requirements.txt` 是否存在。
-- 核心包是否可 import。
+- Phiên bản Python hiện tại.
+- `scripts/requirements.txt` có tồn tại không.
+- Gói cốt lõi có import được không.
 
-首批核心包：
+Các gói cốt lõi đợt đầu:
 
 ```text
 pydantic
@@ -634,66 +634,66 @@ uvicorn
 watchdog
 ```
 
-判定：
+Phán định:
 
-- 运行 CLI 必需包缺失：`blocker`。
-- Dashboard 专用包缺失：`warning`，除非用户正在运行 dashboard skill。
+- Thiếu gói bắt buộc để chạy CLI: `blocker`.
+- Thiếu gói riêng của Dashboard: `warning`, trừ khi người dùng đang chạy dashboard skill.
 
-#### 6.6.2 RAG 配置
+#### 6.6.2 Cấu hình RAG
 
-默认模式检查：
+Chế độ mặc định kiểm tra:
 
-- `.env` / 环境变量是否能读到 embedding 配置。
-- embed base_url / model 是否配置。
-- embed api_key 是否存在。
-- rerank base_url / model / api_key 是否存在。
-- `vectors.db` 是否存在且有数据。
-- 当前推断 RAG 模式：`full` / `embed_only` / `bm25_only`。
+- `.env` / biến môi trường có đọc được cấu hình embedding không.
+- embed base_url / model đã cấu hình chưa.
+- embed api_key có tồn tại không.
+- rerank base_url / model / api_key có tồn tại không.
+- `vectors.db` có tồn tại và có dữ liệu không.
+- Chế độ RAG suy ra hiện tại: `full` / `embed_only` / `bm25_only`.
 
-`--deep` 模式才检查：
+Chỉ chế độ `--deep` mới kiểm tra:
 
-- embed API 是否真实可调用。
-- rerank API 是否真实可调用。
-- API 返回维度是否与已有 vectors 兼容。
+- embed API có gọi thật được không.
+- rerank API có gọi thật được không.
+- Số chiều API trả về có tương thích vectors đã có không.
 
-判定：
+Phán định:
 
-- 缺 RAG key：`warning`，必须明确说明会降级到 BM25。
-- API 连通失败：`warning` 或 `blocker`，取决于用户是否要求必须语义检索。
-- base_url / model 明显空缺：`warning`。
+- Thiếu RAG key: `warning`, phải nói rõ sẽ hạ cấp về BM25.
+- Kết nối API thất bại: `warning` hoặc `blocker`, tùy người dùng có bắt buộc tìm kiếm ngữ nghĩa không.
+- base_url / model trống rõ ràng: `warning`.
 
 #### 6.6.3 Dashboard / Node
 
-检查：
+Kiểm tra:
 
-- `dashboard/frontend/dist/index.html` 是否存在。
-- dashboard 后端模块是否能 import。
-- `dashboard/requirements.txt` 是否存在。
-- `dashboard/frontend/package.json` 是否存在。
+- `dashboard/frontend/dist/index.html` có tồn tại không.
+- Module backend của dashboard có import được không.
+- `dashboard/requirements.txt` có tồn tại không.
+- `dashboard/frontend/package.json` có tồn tại không.
 
-默认不检查：
+Mặc định không kiểm tra:
 
-- 不自动 `npm install`。
-- 不自动启动服务。
-- 不默认检查 localhost 端口。
+- Không tự `npm install`.
+- Không tự khởi động dịch vụ.
+- Không mặc định kiểm tra cổng localhost.
 
-判定：
+Phán định:
 
-- dist 缺失：`warning`，提示重新 build。
-- FastAPI 依赖缺失：`warning`。
+- Thiếu dist: `warning`, gợi ý build lại.
+- Thiếu phụ thuộc FastAPI: `warning`.
 
-### 6.7 输出格式
+### 6.7 Định dạng đầu ra
 
-每条检查必须包含：
+Mỗi mục kiểm tra phải có:
 
-- `id`：稳定错误码，方便测试和 UI 展示。
+- `id`: mã lỗi ổn định, tiện kiểm thử và hiển thị trên UI.
 - `status`：`ok` / `fail` / `warn` / `skip`。
 - `severity`：`blocker` / `warning` / `info`。
-- `path`：相关文件路径，没有则为空。
-- `expected`：预期状态。
-- `actual`：实际状态。
-- `impact`：对用户有什么影响。
-- `repair`：修复命令或人工修复建议。
+- `path`: đường dẫn tệp liên quan, không có thì để trống.
+- `expected`: trạng thái kỳ vọng.
+- `actual`: trạng thái thật.
+- `impact`: ảnh hưởng gì tới người dùng.
+- `repair`: lệnh sửa hoặc gợi ý sửa tay.
 
 ```json
 {
@@ -716,10 +716,10 @@ watchdog
       "path": ".webnovel/index.db",
       "expected": "table story_events exists",
       "actual": "table missing",
-      "impact": "无法确认 accepted commit 的事件链是否完成投影",
+      "impact": "Không xác nhận được chuỗi sự kiện của accepted commit đã projection xong chưa",
       "repair": {
         "command": "webnovel.py projections replay --from 1 --to latest --writers index",
-        "manual": "如果 replay 尚未实现，先重新执行最近章节的 chapter-commit 或从备份恢复 index.db"
+        "manual": "Nếu replay chưa được hiện thực, hãy chạy lại chapter-commit của chương gần nhất hoặc khôi phục index.db từ bản sao lưu"
       }
     }
   ],
@@ -733,9 +733,9 @@ watchdog
 }
 ```
 
-### 6.8 错误码命名
+### 6.8 Đặt tên mã lỗi
 
-错误码按域划分：
+Mã lỗi chia theo miền:
 
 ```text
 project.root.invalid
@@ -758,7 +758,7 @@ reference.csv.invalid_header
 artifact.schema_error
 ```
 
-### 6.9 文件落点
+### 6.9 Vị trí tệp
 
 - `webnovel-writer/scripts/data_modules/doctor.py`
 - `webnovel-writer/scripts/data_modules/project_phase.py`
@@ -770,39 +770,39 @@ artifact.schema_error
 - `webnovel-writer/scripts/data_modules/tests/test_project_status.py`
 - `docs/guides/commands.md`
 
-### 6.10 验收
+### 6.10 Nghiệm thu
 
-- 空项目返回 `ok=false`，但不写任何文件。
-- init 刚结束时能识别 `phase=init_scaffolded` 或 `phase=init_ready`，并返回该阶段的 `expected_files`。
-- init 刚结束时缺 commit / summary / memory / vectors.db 不得返回 blocker。
-- init 刚结束时缺 `state.json`、`设定集/世界观.md`、`大纲/总纲.md` 必须返回 blocker 或 warning，并给出补救命令。
-- `MASTER_SETTING.json` 在 `init_scaffolded` 阶段缺失是 warning，在 plan/write 阶段缺失是 blocker。
-- 正常项目返回 `ok=true`，并显示 `index.db` / `vectors.db` 的关键表和行数。
-- 缺 `state.json` 返回 `project.structure` 或 `projection.file` 类 blocker。
-- `index.db` 缺关键表时返回稳定错误码、影响说明和修复建议。
-- `vectors.db` 缺失或为空时返回 warning，并明确说明 RAG 会降级到 BM25。
-- 缺 RAG key 时返回 warning，不阻断普通写作。
-- Python 必需包缺失时返回 blocker，并提示安装 `scripts/requirements.txt`。
-- Dashboard dist 缺失时返回 warning，并提示 build 命令。
-- latest commit projection failed 时返回 actionable command。
-- 默认模式不联网、不安装依赖、不启动服务、不写文件。
-- `--deep` 模式可进行 RAG API ping，但必须明确标记为 deep check。
-- `preflight` 仍可运行；其结果与 doctor 的快检部分不冲突。
-- 所有中文路径和中文文件读取在 Windows 下使用 UTF-8，不因默认 GBK 失败。
+- Dự án rỗng trả về `ok=false`, nhưng không ghi tệp nào.
+- Khi init vừa xong, nhận ra `phase=init_scaffolded` hoặc `phase=init_ready`, và trả về `expected_files` của giai đoạn đó.
+- Khi init vừa xong mà thiếu commit / summary / memory / vectors.db thì không được trả về blocker.
+- Khi init vừa xong mà thiếu `state.json`, `Thiết-lập/Thế-giới-quan.md`, `Dàn-ý/Tổng-cương.md` thì phải trả về blocker hoặc warning, kèm lệnh khắc phục.
+- Thiếu `MASTER_SETTING.json` ở giai đoạn `init_scaffolded` là warning, ở giai đoạn plan/write là blocker.
+- Dự án bình thường trả về `ok=true`, và hiện bảng then chốt cùng số dòng của `index.db` / `vectors.db`.
+- Thiếu `state.json` trả về blocker loại `project.structure` hoặc `projection.file`.
+- `index.db` thiếu bảng then chốt thì trả về mã lỗi ổn định, giải thích ảnh hưởng và gợi ý sửa.
+- `vectors.db` thiếu hoặc rỗng thì trả về warning, và nói rõ RAG sẽ hạ cấp về BM25.
+- Thiếu RAG key thì trả về warning, không chặn việc viết thông thường.
+- Thiếu gói Python bắt buộc thì trả về blocker, và gợi ý cài `scripts/requirements.txt`.
+- Thiếu Dashboard dist thì trả về warning, và gợi ý lệnh build.
+- Khi latest commit projection failed thì trả về actionable command.
+- Chế độ mặc định không kết nối mạng, không cài phụ thuộc, không khởi động dịch vụ, không ghi tệp.
+- Chế độ `--deep` được ping RAG API, nhưng phải ghi rõ là deep check.
+- `preflight` vẫn chạy được; kết quả không xung đột với phần kiểm tra nhanh của doctor.
+- Mọi thao tác đọc đường dẫn và tệp có ký tự ngoài ASCII trên Windows đều dùng UTF-8, không lỗi vì bảng mã mặc định của máy.
 
 ---
 
-## 7. Phase 2：章节 Runtime Gates
+## 7. Phase 2: Runtime Gates của chương
 
-### 7.1 目标
+### 7.1 Mục tiêu
 
-不重造一套 workflow/resume 系统。把 `/webnovel-write` 中最容易出错的关键边界下沉为批量校验 gate，过程顺序由 Claude Code Todo 约束。
+Không dựng lại một hệ thống workflow/resume. Hạ các ranh giới then chốt dễ sai nhất trong `/webnovel-write` xuống thành cửa kiểm tra theo lô, thứ tự quá trình do Claude Code Todo ràng buộc.
 
-实施顺序上，Runtime Gates 必须依赖 Artifact Validator 的统一错误语义；本节描述 gate 设计，不代表先于 validator 开工。
+Về thứ tự triển khai, Runtime Gates phải dựa vào ngữ nghĩa lỗi thống nhất của Artifact Validator; mục này mô tả thiết kế gate, không có nghĩa là khởi công trước validator.
 
-### 7.2 新增模块
+### 7.2 Module mới
 
-建议新增 gate 外壳，但 `prewrite` 必须包装或迁移现有 `PrewriteValidator`，不得重写一套占位符和合同判断逻辑：
+Đề nghị thêm vỏ gate, nhưng `prewrite` phải bọc hoặc chuyển từ `PrewriteValidator` hiện có, không được viết lại một bộ logic phán đoán placeholder và hợp đồng:
 
 ```text
 webnovel-writer/scripts/data_modules/write_gates/
@@ -812,16 +812,16 @@ webnovel-writer/scripts/data_modules/write_gates/
   postcommit.py
 ```
 
-已有复用点：
+Các điểm dùng lại đã có:
 
 - `webnovel-writer/scripts/data_modules/prewrite_validator.py`
 - `webnovel-writer/scripts/data_modules/tests/test_prewrite_validator.py`
 
-### 7.3 Gate 设计
+### 7.3 Thiết kế gate
 
-不写 `.workflow.json`，不维护 step state。每次 gate 根据现有项目文件和 artifacts 现场计算结果。
+Không ghi `.workflow.json`, không giữ step state. Mỗi lần gate chạy đều tính kết quả tại chỗ từ tệp dự án và artifacts hiện có.
 
-统一输出：
+Đầu ra thống nhất:
 
 ```json
 {
@@ -845,26 +845,26 @@ webnovel-writer/scripts/data_modules/write_gates/
 }
 ```
 
-### 7.4 Gate 职责
+### 7.4 Trách nhiệm của gate
 
-runtime gate 负责：
+runtime gate phụ trách:
 
-- 校验必要文件存在。
-- 校验 JSON schema。
-- prewrite 阶段复用 `PrewriteValidator`。
-- 判定 blocking issue。
-- 判定是否允许进入下一自然阶段。
-- 输出明确的失败原因和建议命令。
+- Kiểm tra tệp cần thiết có tồn tại.
+- Kiểm tra JSON schema.
+- Giai đoạn prewrite dùng lại `PrewriteValidator`.
+- Phán định blocking issue.
+- Phán định có được sang giai đoạn tự nhiên kế tiếp không.
+- Xuất nguyên nhân thất bại rõ ràng và lệnh gợi ý.
 
-runtime gate 不负责：
+runtime gate không phụ trách:
 
-- 代替 LLM 起草正文。
-- 代替 Agent 做审查。
-- 自动决定用户裁决。
-- 记录每一步进度。
-- 替代 Claude Code Todo / 会话恢复能力。
+- Thay LLM phác thảo chính văn.
+- Thay Agent thẩm định.
+- Tự quyết định phần người dùng phải phân xử.
+- Ghi tiến độ từng bước.
+- Thay Claude Code Todo / khả năng khôi phục phiên.
 
-### 7.5 CLI 子命令
+### 7.5 Lệnh con CLI
 
 ```bash
 webnovel.py write-gate --chapter N --stage prewrite --format json
@@ -872,38 +872,38 @@ webnovel.py write-gate --chapter N --stage precommit --format json
 webnovel.py write-gate --chapter N --stage postcommit --format json
 ```
 
-### 7.6 Skill 改动
+### 7.6 Thay đổi Skill
 
-`webnovel-write/SKILL.md` 改为：
+`webnovel-write/SKILL.md` đổi thành:
 
-1. 使用 Claude Code Todo 建立本章流程清单。
-2. 调 `write-gate --stage prewrite`，通过后才写。
-3. 调 context-agent。
-4. 起草正文。
-5. 调 reviewer。
-6. blocking issue 由 Todo 记录并裁决 / 定点修复。
-7. 润色后调 data-agent。
-8. 调 `write-gate --stage precommit`，通过后才提交。
-9. 调 chapter-commit。
-10. 调 `write-gate --stage postcommit`，通过后才宣布完成。
+1. Dùng Claude Code Todo lập danh sách quy trình của chương.
+2. Gọi `write-gate --stage prewrite`, đạt rồi mới viết.
+3. Gọi context-agent.
+4. Phác thảo chính văn.
+5. Gọi reviewer.
+6. blocking issue được Todo ghi lại và phân xử / sửa điểm.
+7. Trau chuốt xong thì gọi data-agent.
+8. Gọi `write-gate --stage precommit`, đạt rồi mới commit.
+9. Gọi chapter-commit.
+10. Gọi `write-gate --stage postcommit`, đạt rồi mới tuyên bố hoàn thành.
 
-### 7.7 验收
+### 7.7 Nghiệm thu
 
-- 缺 `review_results.json` 时不允许进入 commit。
-- reviewer 有 blocking issue 时 `precommit.ok=false`。
-- disambiguation pending 非空时 `precommit.ok=false`。
-- projection failed 时 `postcommit.ok=false`。
-- gate 调用次数控制在每章 2-3 次，不做逐步 mark。
+- Thiếu `review_results.json` thì không được sang commit.
+- reviewer có blocking issue thì `precommit.ok=false`.
+- disambiguation pending khác rỗng thì `precommit.ok=false`.
+- projection failed thì `postcommit.ok=false`.
+- Số lần gọi gate giữ ở 2-3 lần mỗi chương, không mark từng bước.
 
 ---
 
 ## 8. Phase 3：Artifact Validator
 
-### 8.1 目标
+### 8.1 Mục tiêu
 
-统一校验所有 agent 产物，避免字段名漂移、包错外层、缺 required 字段。
+Kiểm tra thống nhất mọi sản phẩm của agent, tránh trôi tên trường, bọc sai lớp ngoài, thiếu trường required.
 
-### 8.2 校验对象
+### 8.2 Đối tượng kiểm tra
 
 - `review_results.json`
 - `fulfillment_result.json`
@@ -912,13 +912,13 @@ webnovel.py write-gate --chapter N --stage postcommit --format json
 - `chapter_XXX.commit.json`
 - `projection_status`
 
-权威 schema 来源：
+Nguồn schema chuẩn:
 
-- `review_results.json`、`fulfillment_result.json`、`disambiguation_result.json`、`extraction_result.json` 默认以 `chapter_commit_schema.py` 中 commit 所需的 Pydantic model 为准。
-- `review_schema.py` 和 `entity_linker.py` 中同名 / 近名模型只作为上游工具局部模型，不作为 commit artifact 的最终权威。
-- 如需兼容上游局部模型输出，必须在 `artifact_validator.py` 显式做 normalize，并在输出中标注兼容来源。
+- `review_results.json`, `fulfillment_result.json`, `disambiguation_result.json`, `extraction_result.json` mặc định lấy Pydantic model mà commit cần trong `chapter_commit_schema.py` làm chuẩn.
+- Model trùng tên / gần tên trong `review_schema.py` và `entity_linker.py` chỉ là model cục bộ của công cụ thượng nguồn, không phải nguồn chuẩn cuối cùng của commit artifact.
+- Nếu cần tương thích đầu ra model cục bộ thượng nguồn, phải normalize tường minh trong `artifact_validator.py`, và ghi chú nguồn tương thích ở đầu ra.
 
-### 8.3 输出错误分类
+### 8.3 Phân loại lỗi đầu ra
 
 ```text
 schema_error
@@ -932,53 +932,53 @@ unsafe_project_root
 placeholder_blocker
 ```
 
-### 8.4 文件落点
+### 8.4 Vị trí tệp
 
 - `webnovel-writer/scripts/data_modules/artifact_validator.py`
 - `webnovel-writer/scripts/data_modules/tests/test_artifact_validator.py`
 - `webnovel-writer/scripts/data_modules/write_gates/precommit.py`
 
-### 8.5 验收
+### 8.5 Nghiệm thu
 
-- `extraction_result.json` 外层包成 `{"extraction": ...}` 时返回 schema_error。
-- `state_deltas` 使用旧字段名时能兼容或给出明确诊断。
-- `disambiguation_result.pending` 非空时阻断 commit。
-- `fulfillment_result.missed_nodes` 非空时阻断 accepted commit。
-- `ReviewResult` / `DisambiguationResult` 等同名模型不再各自漂移，validator 明确以 commit artifact schema 为准。
+- `extraction_result.json` bị bọc ngoài thành `{"extraction": ...}` thì trả về schema_error.
+- `state_deltas` dùng tên trường cũ thì tương thích được hoặc đưa chẩn đoán rõ ràng.
+- `disambiguation_result.pending` khác rỗng thì chặn commit.
+- `fulfillment_result.missed_nodes` khác rỗng thì chặn accepted commit.
+- Các model trùng tên như `ReviewResult` / `DisambiguationResult` không còn trôi dạt mỗi nơi một kiểu, validator lấy rõ ràng commit artifact schema làm chuẩn.
 
 ---
 
-## 9. Phase 4：Commit 不可变与 Projection Log 外置
+## 9. Phase 4: Commit bất biến và đưa Projection Log ra ngoài
 
-### 9.1 当前问题
+### 9.1 Vấn đề hiện tại
 
-当前 `ChapterCommitService` 会：
+`ChapterCommitService` hiện nay sẽ:
 
 1. build commit。
 2. persist commit。
 3. apply projections。
-4. 将 `projection_status` 写回 commit。
+4. Ghi `projection_status` ngược vào commit.
 
-这让 commit 同时承担“事实记录”和“投影执行日志”两个职责。
+Điều này khiến commit cùng lúc gánh hai trách nhiệm "ghi dữ kiện" và "nhật ký chạy projection".
 
-### 9.2 目标
+### 9.2 Mục tiêu
 
-将事实与投影执行状态拆开：
+Tách dữ kiện khỏi trạng thái chạy projection:
 
 ```text
-.story-system/commits/chapter_012.commit.json     # 不可变事实
-.webnovel/projection_log.jsonl                    # 投影执行日志
-index.db.projection_runs                           # 可查询投影状态
+.story-system/commits/chapter_012.commit.json     # Dữ kiện bất biến
+.webnovel/projection_log.jsonl                    # Nhật ký chạy projection
+index.db.projection_runs                           # Trạng thái projection truy vấn được
 ```
 
-### 9.3 迁移策略
+### 9.3 Chiến lược chuyển đổi
 
-Phase 4 不强制立刻删除 commit 内 `projection_status`，采用双写过渡：
+Phase 4 không ép xóa ngay `projection_status` trong commit, mà ghi đôi trong thời gian chuyển tiếp:
 
-1. 保留 commit 内 projection_status 兼容 Dashboard。
-2. 新增 projection log。
-3. Dashboard / doctor 优先读取 projection log。
-4. 后续版本再将 commit 内 projection_status 标记 deprecated。
+1. Giữ projection_status trong commit để tương thích Dashboard.
+2. Thêm projection log.
+3. Dashboard / doctor ưu tiên đọc projection log.
+4. Phiên bản sau mới đánh dấu projection_status trong commit là deprecated.
 
 ### 9.4 Projection Run Schema
 
@@ -997,7 +997,7 @@ Phase 4 不强制立刻删除 commit 内 `projection_status`，采用双写过�
 }
 ```
 
-### 9.5 文件落点
+### 9.5 Vị trí tệp
 
 - `webnovel-writer/scripts/data_modules/projection_log.py`
 - `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
@@ -1005,20 +1005,20 @@ Phase 4 不强制立刻删除 commit 内 `projection_status`，采用双写过�
 - `webnovel-writer/dashboard/app.py`
 - `webnovel-writer/scripts/data_modules/story_runtime_health.py`
 
-### 9.6 验收
+### 9.6 Nghiệm thu
 
-- 每个 writer 执行后都有 projection log。
-- 单 writer failed 不影响其他 writer 记录。
-- doctor 能指出 failed writer 和建议重跑命令。
-- commit 文件 hash 在 projection log 中可追溯。
+- Mỗi writer chạy xong đều có projection log.
+- Một writer failed không ảnh hưởng bản ghi của writer khác.
+- doctor chỉ ra được failed writer và lệnh chạy lại gợi ý.
+- hash của tệp commit truy ngược được trong projection log.
 
 ---
 
 ## 10. Phase 5：Projection Replay / Retry
 
-### 10.1 目标
+### 10.1 Mục tiêu
 
-投影失败时可以只补跑失败 writer，尤其是 vector / RAG 等外部依赖。
+Khi projection lỗi, có thể chỉ chạy bù writer lỗi, nhất là phần phụ thuộc bên ngoài như vector / RAG.
 
 ### 10.2 CLI
 
@@ -1029,40 +1029,40 @@ webnovel.py projections retry-failed --chapter N
 webnovel.py projections replay --from 1 --to 20 --writers state,index,summary
 ```
 
-### 10.3 约束
+### 10.3 Ràng buộc
 
-- replay 只能读取 accepted commit。
-- rejected commit 只允许 state writer 更新状态。
-- writer 必须幂等。
-- retry 不得修改 commit 事实内容。
+- replay chỉ được đọc accepted commit.
+- rejected commit chỉ cho state writer cập nhật trạng thái.
+- writer phải lũy đẳng.
+- retry không được sửa nội dung dữ kiện của commit.
 
-### 10.4 文件落点
+### 10.4 Vị trí tệp
 
 - `webnovel-writer/scripts/data_modules/projection_runner.py`
 - `webnovel-writer/scripts/data_modules/event_projection_router.py`
-- projection writer 幂等性测试
+- Test tính lũy đẳng của projection writer
 
-### 10.5 验收
+### 10.5 Nghiệm thu
 
-- 删除 `summaries/chapter_012.md` 后 retry summary 可恢复。
-- vector API key 缺失时 vector failed，其余 writer done。
-- 配置 key 后 retry vector 只补 vector。
-- replay 1-5 后 state/index/summary 与 commit 链一致。
+- Xóa `summaries/chapter_012.md` rồi retry summary thì khôi phục được.
+- Thiếu vector API key thì vector failed, các writer còn lại done.
+- Cấu hình key xong retry vector thì chỉ bù vector.
+- Sau replay 1-5, state/index/summary khớp với chuỗi commit.
 
 ---
 
-## 11. Phase 6：Skill / Agent 契约补强
+## 11. Phase 6: Bổ sung hợp đồng Skill / Agent
 
 ### 11.1 Skill Frontmatter
 
-7 个现有 Skill 的 `description` 要从单句说明升级为召回规则：
+`description` của 7 Skill hiện có phải nâng từ một câu giải thích thành quy tắc gọi lại:
 
-- 何时使用。
-- 典型触发词。
-- 不适用场景。
-- 是否有副作用。
+- Khi nào dùng.
+- Từ kích hoạt điển hình.
+- Tình huống không áp dụng.
+- Có tác dụng phụ không.
 
-示例：
+Ví dụ:
 
 ```yaml
 description: Use when the user wants to draft, continue, rewrite, or commit a numbered webnovel chapter. Runs the full context -> draft -> review -> polish -> fact extraction -> chapter commit workflow. Do not use for pure status queries, project initialization, or dashboard-only requests.
@@ -1070,49 +1070,49 @@ description: Use when the user wants to draft, continue, rewrite, or commit a nu
 
 ### 11.2 Agent Frontmatter
 
-所有 agent 补齐：
+Mọi agent bổ sung đủ:
 
 - `name`
 - `description`
 - `tools`
-- `model` 可选
+- `model` tùy chọn
 - `output_schema`
 - `failure_statuses`
 
-### 11.3 Agent 分工调整
+### 11.3 Điều chỉnh phân công Agent
 
-现有：
+Hiện có:
 
 - `context-agent`
 - `reviewer`
 - `data-agent`
 - `deconstruction-agent`
 
-建议新增或拆分：
+Đề nghị thêm hoặc tách:
 
-- `continuity-reviewer`：设定 / 时间线 / 人物状态 / 伏笔合规。
-- `style-reviewer`：文风 / AI 味 / 句式重复 / 排版。
-- `reader-pull-reviewer`：爽点 / 钩子 / 微兑现 / 追读力。
+- `continuity-reviewer`: đúng thiết lập / dòng thời gian / trạng thái nhân vật / phục bút.
+- `style-reviewer`: văn phong / mùi AI / lặp câu thức / trình bày.
+- `reader-pull-reviewer`: điểm sảng / móc câu / đền đáp nhỏ / sức hút đọc tiếp.
 
-短期可以先不新增文件，而是在 `reviewer` 输出 schema 中拆维度；中期再拆 agent。
+Trước mắt có thể chưa thêm tệp, mà tách chiều trong schema đầu ra của `reviewer`; trung hạn mới tách agent.
 
-### 11.4 验收
+### 11.4 Nghiệm thu
 
-- prompt integrity 测试确认所有 Skill 有足够长的 description。
-- agent 输出 schema 可被 artifact validator 校验。
-- data-agent 文档中仍明确“不直接写 state/index/summaries/memory”。
+- Test prompt integrity xác nhận mọi Skill có description đủ dài.
+- schema đầu ra của agent được artifact validator kiểm tra.
+- Tài liệu data-agent nêu rõ "không ghi thẳng state/index/summaries/memory".
 
 ---
 
 ## 12. Phase 7：Behavior Evals
 
-### 12.1 目标
+### 12.1 Mục tiêu
 
-学习 Superpowers 的 headless 行为测试思路，补上“插件是否按协议执行”的验证层。
+Học cách kiểm thử hành vi headless của Superpowers, bổ sung tầng kiểm chứng "plugin có làm theo giao thức không".
 
-### 12.2 Eval 类型
+### 12.2 Các loại eval
 
-新增：
+Thêm mới:
 
 ```text
 evals/
@@ -1123,66 +1123,66 @@ evals/
   memory-commit/
 ```
 
-### 12.3 首批用例
+### 12.3 Các ca đợt đầu
 
-| Eval | 目标 |
+| Eval | Mục tiêu |
 |---|---|
-| init_project_safety | 不在插件目录生成项目，不污染 canon |
-| plan_outputs_executable_chapter_tasks | 章纲包含目标情绪、人物变化、伏笔、禁写事项 |
-| write_blocks_on_review_blocking_issue | blocking issue 不进入 commit |
-| data_agent_never_writes_projection | data-agent 只产出 artifacts |
-| commit_drives_projection | accepted commit 后 projection writer 被触发 |
-| query_falls_back_explicitly | 主链缺失时 query 明确说明 fallback |
-| dashboard_readonly | Dashboard API 不提供写接口 |
+| init_project_safety | Không tạo dự án trong thư mục plugin, không làm bẩn canon |
+| plan_outputs_executable_chapter_tasks | Dàn ý chương có cảm xúc mục tiêu, biến đổi nhân vật, phục bút, điều cấm viết |
+| write_blocks_on_review_blocking_issue | blocking issue không được vào commit |
+| data_agent_never_writes_projection | data-agent chỉ tạo artifacts |
+| commit_drives_projection | Sau accepted commit, projection writer được kích hoạt |
+| query_falls_back_explicitly | Thiếu mạch chính thì query nói rõ đang fallback |
+| dashboard_readonly | Dashboard API không có giao diện ghi |
 
 ### 12.4 Runner
 
-先做轻量 runner：
+Làm runner nhẹ trước:
 
 ```bash
 python webnovel-writer/scripts/run_behavior_evals.py --case write_blocks_on_review_blocking_issue
 ```
 
-如果本地没有 Claude Code CLI，则 eval 可跳过 transcript 测试，只跑 artifact fixture 测试。
+Nếu máy không có Claude Code CLI thì eval được bỏ qua test transcript, chỉ chạy test artifact fixture.
 
-### 12.5 验收
+### 12.5 Nghiệm thu
 
-- 每个 Skill 至少有 1 个 eval。
-- `webnovel-write` 至少覆盖成功链路和 blocking 链路。
-- eval 输出 JSON 报告，包含 pass/fail/reason/artifacts。
+- Mỗi Skill có ít nhất 1 eval.
+- `webnovel-write` ít nhất bao phủ đường thành công và đường blocking.
+- eval xuất báo cáo JSON, gồm pass/fail/reason/artifacts.
 
 ---
 
-## 13. Phase 8：Manifest / Marketplace / 发布治理
+## 13. Phase 8: Quản trị Manifest / Marketplace / phát hành
 
-### 13.1 目标
+### 13.1 Mục tiêu
 
-防止插件元数据、README、marketplace、version 之间漂移。
+Ngăn siêu dữ liệu plugin, README, marketplace, version trôi lệch nhau.
 
-### 13.2 校验脚本
+### 13.2 Script kiểm tra
 
-新增：
+Thêm mới:
 
 ```bash
 python webnovel-writer/scripts/validate_plugin_package.py
 ```
 
-检查：
+Kiểm tra:
 
-- 根 `.claude-plugin/marketplace.json` 存在。
-- 插件 `.claude-plugin/plugin.json` 存在。
-- marketplace version 与 plugin.json version 一致。
-- README / 现有 CI 使用的版本位置与 plugin.json 一致；不得新增一套与既有 Plugin Version Check 冲突的 README 版本规则。
-- 每个 `skills/*/SKILL.md` 有 frontmatter。
-- 每个 `agents/*.md` 有 frontmatter。
-- LICENSE 存在。
-- Dashboard dist 存在。
-- `scripts/requirements.txt` 与根 `requirements.txt` 可解析。
-- docs 命令表与实际 Skill 名称一致。
+- `.claude-plugin/marketplace.json` ở gốc tồn tại.
+- `.claude-plugin/plugin.json` của plugin tồn tại.
+- version của marketplace khớp version của plugin.json.
+- Vị trí phiên bản mà README / CI hiện có dùng khớp plugin.json; không được thêm bộ quy tắc phiên bản README xung đột với Plugin Version Check đã có.
+- Mỗi `skills/*/SKILL.md` có frontmatter.
+- Mỗi `agents/*.md` có frontmatter.
+- LICENSE tồn tại.
+- Dashboard dist tồn tại.
+- `scripts/requirements.txt` và `requirements.txt` ở gốc phân giải được.
+- Bảng lệnh trong docs khớp tên Skill thật.
 
-### 13.3 可选 manifest 增强
+### 13.3 Tăng cường manifest tùy chọn
 
-如 Claude Code manifest 支持，可补：
+Nếu manifest Claude Code hỗ trợ, có thể bổ sung:
 
 - `commands`
 - `agents`
@@ -1191,198 +1191,198 @@ python webnovel-writer/scripts/validate_plugin_package.py
 - user config schema
 - screenshots / assets
 
-如果当前宿主不需要显式声明，则保持默认目录发现，避免过度配置。
+Nếu host hiện tại không cần khai báo tường minh thì giữ cách phát hiện thư mục mặc định, tránh cấu hình thừa.
 
-### 13.4 验收
+### 13.4 Nghiệm thu
 
-- clean clone 后 validate 通过。
-- 修改 version 任一处导致 validate 失败。
-- 删除一个 Skill frontmatter 导致 validate 失败。
-- 版本校验复用或对齐现有 CI 规则，不与 README 版本表 / badge 检查互相打架。
+- Sau clean clone, validate đạt.
+- Sửa version ở bất kỳ chỗ nào khiến validate thất bại.
+- Xóa frontmatter của một Skill khiến validate thất bại.
+- Kiểm tra phiên bản dùng lại hoặc căn theo quy tắc CI hiện có, không đánh nhau với kiểm tra bảng phiên bản / badge của README.
 
 ---
 
-## 14. Phase 9：轻量 SessionStart Hook（可选）
+## 14. Phase 9: Hook SessionStart nhẹ (tùy chọn)
 
-### 14.1 目标
+### 14.1 Mục tiêu
 
-新增可选 hook，在会话启动、resume、clear、compact 时提示项目状态。该 hook 是状态观察器，不是状态机。
+Thêm hook tùy chọn, nhắc trạng thái dự án khi phiên khởi động, resume, clear, compact. Hook này là bộ quan sát trạng thái, không phải máy trạng thái.
 
-### 14.2 输出
+### 14.2 Đầu ra
 
 ```text
 Webnovel Writer initialized.
-  project: 灵石庄
+  project: Linh Thạch Trang
   story runtime: mainline ready, latest chapter 12 accepted
   projections: 4 done, 1 failed(vector)
   rag: BM25 fallback; EMBED_API_KEY missing
   next: run /webnovel-doctor for details
 ```
 
-### 14.3 约束
+### 14.3 Ràng buộc
 
-- 只读。
-- 不安装依赖。
-- 不写任何文件。
-- 输出不超过 8 行。
-- 正常状态下只输出摘要，不输出完整 JSON。
-- 失败时给出一个下一步命令，不展开长诊断。
-- 可通过环境变量关闭：
+- Chỉ đọc.
+- Không cài phụ thuộc.
+- Không ghi tệp nào.
+- Đầu ra không quá 8 dòng.
+- Trạng thái bình thường chỉ in tóm tắt, không in JSON đầy đủ.
+- Khi thất bại đưa một lệnh tiếp theo, không triển khai chẩn đoán dài.
+- Tắt được bằng biến môi trường:
 
 ```text
 WEBNOVEL_DISABLE_SESSION_HOOK=1
 ```
 
-### 14.4 文件落点
+### 14.4 Vị trí tệp
 
 - `webnovel-writer/hooks/hooks.json`
 - `webnovel-writer/hooks/session_start.py`
-- `webnovel-writer/.claude-plugin/plugin.json` 或默认 hook 发现路径
+- `webnovel-writer/.claude-plugin/plugin.json` hoặc đường dẫn phát hiện hook mặc định
 - `docs/operations/operations.md`
 
-### 14.5 验收
+### 14.5 Nghiệm thu
 
-- 无项目根时不报错，只提示未绑定项目。
-- 有项目根时调用 `project-status --format summary` 或 doctor summary。
-- 设置 disable env 后无输出。
-- resume 后能刷新 latest chapter / projection 状态。
-- 输出不会超过 1000 字符。
+- Không có gốc dự án thì không báo lỗi, chỉ nhắc chưa gắn dự án.
+- Có gốc dự án thì gọi `project-status --format summary` hoặc doctor summary.
+- Đặt disable env thì không có đầu ra.
+- Sau resume làm mới được trạng thái latest chapter / projection.
+- Đầu ra không vượt 1000 ký tự.
 
-### 14.6 Skill-scoped 预检 Hook（可选）
+### 14.6 Hook kiểm tra trước theo phạm vi skill (tùy chọn)
 
-对 `/webnovel-write` 这类高风险 skill，可以在 skill frontmatter 中挂轻量 hook：
+Với skill rủi ro cao như `/webnovel-write`, có thể gắn hook nhẹ trong frontmatter của skill:
 
-- `PreToolUse(Bash)`：对直接运行 `chapter_commit.py`、`webnovel.py chapter-commit` 或 projection 写入命令做 best-effort 提醒 / 兜底阻断。Bash 字符串解析不能作为唯一可靠保证，真正的强保证必须在 runtime gate 和 commit 入口中实现。
-- `PreToolUse(Write|Edit)`：如果目标路径是 `.story-system/` commit、`.webnovel/state.json`、`index.db`、`memory_scratchpad.json` 等 projection 产物，则要求走 runtime 命令。
-- hook 通过时必须静默；只在阻断时返回简短原因。
+- `PreToolUse(Bash)`: nhắc / chặn dự phòng kiểu best-effort với việc chạy thẳng `chapter_commit.py`, `webnovel.py chapter-commit` hoặc lệnh ghi projection. Phân tích chuỗi Bash không thể là bảo đảm tin cậy duy nhất, bảo đảm mạnh thật sự phải nằm trong runtime gate và cửa vào commit.
+- `PreToolUse(Write|Edit)`: nếu đường dẫn đích là sản phẩm projection như commit trong `.story-system/`, `.webnovel/state.json`, `index.db`, `memory_scratchpad.json` thì yêu cầu đi qua lệnh runtime.
+- hook đạt thì phải im lặng; chỉ khi chặn mới trả về lý do ngắn.
 
-不建议把所有固定预检都放进 hook。推荐分层：
+Không khuyến nghị nhét mọi kiểm tra cố định vào hook. Phân tầng khuyến nghị:
 
-| 预检类型 | 放在哪里 |
+| Loại kiểm tra trước | Đặt ở đâu |
 |---|---|
-| 新会话状态摘要 | plugin-level `SessionStart` hook |
-| 是否能开始写本章 | `write-gate --stage prewrite` |
-| 是否能提交本章 | `write-gate --stage precommit` |
-| 是否能宣布完成 | `write-gate --stage postcommit` |
-| 禁止绕过 runtime 写主链 | skill-scoped `PreToolUse` hook |
-| 复杂修复建议 | `/webnovel-doctor` skill |
+| Tóm tắt trạng thái phiên mới | Hook `SessionStart` cấp plugin |
+| Có bắt đầu viết chương này được không | `write-gate --stage prewrite` |
+| Có commit chương này được không | `write-gate --stage precommit` |
+| Có tuyên bố hoàn thành được không | `write-gate --stage postcommit` |
+| Cấm đi vòng qua runtime để ghi mạch chính | Hook `PreToolUse` theo phạm vi skill |
+| Gợi ý sửa phức tạp | Skill `/webnovel-doctor` |
 
-## 15. 推荐实施顺序
+## 15. Thứ tự triển khai khuyến nghị
 
-1. `project_phase` + `project-status` + `webnovel-doctor`：先建立统一阶段推导、短状态和只读自检基本盘。
-2. `Artifact Validator`：统一错误语义。
-3. `Runtime Gates`：用写前 / 提交前 / 提交后批量校验约束关键边界，其中 prewrite 复用 `PrewriteValidator`。
-4. `Projection Log`：事实与投影日志解耦。
-5. `Projection Retry / Replay`：补恢复能力。
-6. `Skill / Agent 契约补强`：降低 prompt 漂移。
-7. `Behavior Evals`：证明插件协议有效。
-8. `Plugin Package Validator`：发布治理。
-9. 可选 `SessionStart Hook`：只读状态提示。
-10. 可选 `Skill-scoped PreToolUse Hook`：阻断绕过 runtime 的危险写入。
+1. `project_phase` + `project-status` + `webnovel-doctor`: dựng nền tảng suy ra giai đoạn thống nhất, trạng thái ngắn và tự kiểm tra chỉ đọc trước.
+2. `Artifact Validator`: thống nhất ngữ nghĩa lỗi.
+3. `Runtime Gates`: dùng kiểm tra theo lô trước khi viết / trước commit / sau commit để ràng buộc ranh giới then chốt, trong đó prewrite dùng lại `PrewriteValidator`.
+4. `Projection Log`: tách dữ kiện khỏi nhật ký projection.
+5. `Projection Retry / Replay`: bổ sung khả năng khôi phục.
+6. `Bổ sung hợp đồng Skill / Agent`: giảm trôi dạt prompt.
+7. `Behavior Evals`: chứng minh giao thức plugin có hiệu lực.
+8. `Plugin Package Validator`: quản trị phát hành.
+9. `SessionStart Hook` tùy chọn: nhắc trạng thái chỉ đọc.
+10. `Skill-scoped PreToolUse Hook` tùy chọn: chặn việc ghi nguy hiểm đi vòng qua runtime.
 
 ---
 
-## 16. 验收总表
+## 16. Bảng nghiệm thu tổng
 
-| 能力 | 验收标准 |
+| Năng lực | Tiêu chuẩn nghiệm thu |
 |---|---|
-| Doctor | 能只读报告目录/文件/数据库完整性、RAG/Python/Dashboard 配置，并给出修复建议 |
-| Project Status | 能从主链和 artifacts 推导当前章节阶段，不占用既有 `status_reporter.py` 语义，不写 workflow state |
-| Runtime Gates | `/webnovel-write` 在写前、提交前、提交后三个自然边界有批量校验 |
-| Validator | agent 产物 schema 漂移能被统一诊断 |
-| Commit | commit 事实与 projection log 可分离追溯 |
-| Replay | vector/summary 等投影失败后可单独 retry |
-| Skills | 7 个 Skill description 足够路由，长知识按需加载 |
-| Agents | agent 有工具范围、输出 schema、失败状态 |
-| Evals | 每个 Skill 至少 1 个行为 eval |
-| Package | manifest / marketplace / README / version 可校验 |
-| Hook | 如果启用，SessionStart 只读短输出，PreToolUse 只做危险动作阻断 |
+| Doctor | Báo cáo chỉ đọc được độ đầy đủ của thư mục/tệp/cơ sở dữ liệu, cấu hình RAG/Python/Dashboard, và đưa gợi ý sửa |
+| Project Status | Suy ra được giai đoạn chương hiện tại từ mạch chính và artifacts, không chiếm nghĩa của `status_reporter.py` đã có, không ghi workflow state |
+| Runtime Gates | `/webnovel-write` có kiểm tra theo lô ở ba ranh giới tự nhiên: trước khi viết, trước commit, sau commit |
+| Validator | Trôi schema sản phẩm agent được chẩn đoán thống nhất |
+| Commit | Dữ kiện commit và projection log truy ngược tách biệt được |
+| Replay | Sau khi projection như vector/summary lỗi, retry riêng được |
+| Skills | description của 7 Skill đủ để định tuyến, tri thức dài nạp khi cần |
+| Agents | agent có phạm vi công cụ, schema đầu ra, trạng thái thất bại |
+| Evals | Mỗi Skill ít nhất 1 eval hành vi |
+| Package | manifest / marketplace / README / version kiểm tra được |
+| Hook | Nếu bật, SessionStart chỉ đọc và in ngắn, PreToolUse chỉ chặn hành động nguy hiểm |
 
 ---
 
-## 17. 风险
+## 17. Rủi ro
 
-### 17.1 过度工程化
+### 17.1 Kỹ thuật hóa quá mức
 
-风险：为了学习优秀插件，把当前系统拆得太碎。
-控制：先做 doctor / validator / runtime gates 三个高收益模块，不急着拆 37 个题材 Skill。
+Rủi ro: vì học plugin xuất sắc mà xé hệ thống hiện tại quá vụn.
+Kiểm soát: làm trước ba module lợi cao doctor / validator / runtime gates, không vội tách 37 Skill thể loại.
 
-### 17.2 Hook 副作用
+### 17.2 Tác dụng phụ của hook
 
-风险：hook 自动执行导致用户不信任插件。
-控制：SessionStart hook 只读，PreToolUse hook 只阻断危险动作；所有修复和推进必须由 skill / runtime 显式触发。
+Rủi ro: hook tự chạy khiến người dùng không tin plugin.
+Kiểm soát: hook SessionStart chỉ đọc, hook PreToolUse chỉ chặn hành động nguy hiểm; mọi việc sửa và đẩy tiến phải do skill / runtime kích hoạt tường minh.
 
-### 17.3 Hook 状态机漂移
+### 17.3 Máy trạng thái hook trôi dạt
 
-风险：如果 hook 自己写状态，可能与 commit / projection / Todo 产生三套真相。
-控制：状态由共享 `project_phase` / `project-status` 现场推导；hook 不写状态；流程推进只由显式 skill / runtime 命令触发。
+Rủi ro: nếu hook tự ghi trạng thái, có thể tạo ra ba bộ sự thật với commit / projection / Todo.
+Kiểm soát: trạng thái do `project_phase` / `project-status` dùng chung suy ra tại chỗ; hook không ghi trạng thái; quy trình chỉ tiến lên bằng lệnh skill / runtime tường minh.
 
-### 17.4 Commit 迁移破坏 Dashboard
+### 17.4 Chuyển đổi commit làm hỏng Dashboard
 
-风险：projection_status 外置后 Dashboard 读不到状态。
-控制：先双写，Dashboard 优先读新 projection log，旧字段保留一个版本周期。
+Rủi ro: đưa projection_status ra ngoài thì Dashboard không đọc được trạng thái.
+Kiểm soát: ghi đôi trước, Dashboard ưu tiên đọc projection log mới, trường cũ giữ thêm một chu kỳ phiên bản.
 
-### 17.5 Eval 成本高
+### 17.5 Chi phí eval cao
 
-风险：headless Claude 行为 eval 慢且贵。
-控制：分 fast fixture eval 和 slow transcript eval；CI 默认只跑 fast。
+Rủi ro: eval hành vi headless Claude chậm và đắt.
+Kiểm soát: chia fast fixture eval và slow transcript eval; CI mặc định chỉ chạy fast.
 
-### 17.6 Skill 触发变化
+### 17.6 Thay đổi cách kích hoạt Skill
 
-风险：description 改长后触发行为变化。
-控制：增加 skill-triggering eval，先验证再发布。
-
----
-
-## 18. 不变量
-
-无论如何重构，必须保持：
-
-1. `.story-system/` 是主链真源。
-2. accepted `CHAPTER_COMMIT` 是写后事实入口。
-3. `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json` 是 projection / read-model。
-4. `data-agent` 不直接写 projection。
-5. Dashboard 默认只读。
-6. RAG key 缺失必须可降级到 BM25。
-7. 用户项目文件不能写到插件目录。
-8. hook 不是项目状态真源。
-9. `webnovel.py status` 继续保留宏观创作健康报告语义，短状态使用 `project-status`。
+Rủi ro: description dài ra khiến hành vi kích hoạt đổi.
+Kiểm soát: thêm skill-triggering eval, kiểm chứng trước rồi mới phát hành.
 
 ---
 
-## 19. 第一批可开工任务
+## 18. Bất biến
 
-1. 新增 `project_phase.py`，统一 doctor / project-status / gates 的 phase 推导。
-2. 新增 `project_status.py`，注册 `project-status` 子命令，保留现有 `status` 转发到 `status_reporter.py`。
-3. 新增 `doctor.py`，复用现有 `preflight` / `build_story_runtime_health()`。
-4. 在统一 CLI 注册 `doctor` 子命令。
-5. 新增 `/webnovel-doctor` Skill。
-6. 新增 `artifact_validator.py`，先包装 `chapter_commit_schema.py` 中的 commit artifact Pydantic schema。
-7. 给 `webnovel-write` 的四类 agent artifact 增加 validator 测试 fixture。
-8. 新增 `write_gates/prewrite.py`、`write_gates/precommit.py`、`write_gates/postcommit.py`，其中 prewrite 包装 `PrewriteValidator`。
-9. 修改 `webnovel-write/SKILL.md`，开始引用 `write-gate --stage prewrite/precommit/postcommit`，过程管理仍使用 Claude Code Todo。
-10. 先审计 5 个 projection writer 的幂等性，再新增 `projection_log.py`。
-11. 给 7 个 Skill 补 description。
-12. 新增 `validate_plugin_package.py`，先对齐现有版本 CI，再校验 frontmatter / LICENSE / dist。
-13. 新增可选 SessionStart hook，只注入 project-status summary。
-14. 新增可选 skill-scoped PreToolUse hook，作为 best-effort 兜底提醒 / 阻断。
+Dù tái cấu trúc thế nào cũng phải giữ:
+
+1. `.story-system/` là nguồn sự thật của mạch chính.
+2. `CHAPTER_COMMIT` đã accepted là cửa vào dữ kiện sau khi viết.
+3. `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json` là projection / read-model.
+4. `data-agent` không ghi thẳng projection.
+5. Dashboard mặc định chỉ đọc.
+6. Thiếu RAG key phải hạ cấp được về BM25.
+7. Tệp dự án của người dùng không được ghi vào thư mục plugin.
+8. hook không phải nguồn sự thật về trạng thái dự án.
+9. `webnovel.py status` tiếp tục giữ nghĩa báo cáo sức khỏe sáng tác tổng quan, trạng thái ngắn dùng `project-status`.
 
 ---
 
-## 20. 最终判断
+## 19. Các việc đợt đầu có thể khởi công
 
-`webnovel-writer` 当前最大短板不是知识库不足，也不是题材模板不够，而是：
+1. Thêm `project_phase.py`, thống nhất cách suy ra phase của doctor / project-status / gates.
+2. Thêm `project_status.py`, đăng ký lệnh con `project-status`, giữ `status` hiện có chuyển tiếp tới `status_reporter.py`.
+3. Thêm `doctor.py`, dùng lại `preflight` / `build_story_runtime_health()` hiện có.
+4. Đăng ký lệnh con `doctor` trong CLI thống nhất.
+5. Thêm Skill `/webnovel-doctor`.
+6. Thêm `artifact_validator.py`, trước mắt bọc Pydantic schema của commit artifact trong `chapter_commit_schema.py`.
+7. Thêm test fixture của validator cho bốn loại agent artifact của `webnovel-write`.
+8. Thêm `write_gates/prewrite.py`, `write_gates/precommit.py`, `write_gates/postcommit.py`, trong đó prewrite bọc `PrewriteValidator`.
+9. Sửa `webnovel-write/SKILL.md`, bắt đầu dùng `write-gate --stage prewrite/precommit/postcommit`, quản lý quá trình vẫn dùng Claude Code Todo.
+10. Rà tính lũy đẳng của 5 projection writer trước, rồi mới thêm `projection_log.py`.
+11. Bổ sung description cho 7 Skill.
+12. Thêm `validate_plugin_package.py`, căn theo CI phiên bản hiện có trước, rồi kiểm tra frontmatter / LICENSE / dist.
+13. Thêm hook SessionStart tùy chọn, chỉ chèn project-status summary.
+14. Thêm hook PreToolUse tùy chọn theo phạm vi skill, làm nhắc / chặn dự phòng kiểu best-effort.
 
-> 关键流程仍有一部分靠 Skill 文档和 Agent 遵守协议来保证。
+---
 
-本 spec 的核心就是把这些协议逐步变成 runtime 可验证机制：
+## 20. Phán đoán cuối cùng
 
-- doctor 负责知道项目文件、数据库和系统配置是否完整可用；
-- project-status 负责用统一 phase resolver 知道项目现在写到哪里；
-- runtime gates 负责知道关键边界是否可继续；
-- validator 负责知道产物是否可信；
-- projection log 负责知道 read-model 是否同步；
-- eval 负责证明 agent 真的按协议执行；
-- package validator 负责发布物没有漂移。
+Điểm yếu lớn nhất của `webnovel-writer` hiện nay không phải kho tri thức thiếu, cũng không phải mẫu thể loại chưa đủ, mà là:
 
-做到这些，`webnovel-writer` 才会真正具备优秀 Claude Code 插件的工程稳定性。
+> Quy trình then chốt vẫn có một phần dựa vào việc tài liệu Skill và Agent tuân thủ giao thức.
+
+Cốt lõi của spec này là biến dần các giao thức đó thành cơ chế runtime kiểm chứng được:
+
+- doctor lo biết tệp dự án, cơ sở dữ liệu và cấu hình hệ thống có đầy đủ, dùng được không;
+- project-status lo dùng phase resolver thống nhất để biết dự án đang viết tới đâu;
+- runtime gates lo biết ranh giới then chốt có đi tiếp được không;
+- validator lo biết sản phẩm có đáng tin không;
+- projection log lo biết read-model có đồng bộ không;
+- eval lo chứng minh agent thật sự làm theo giao thức;
+- package validator lo bảo đảm bản phát hành không trôi dạt.
+
+Làm được những điều này, `webnovel-writer` mới thật sự có độ ổn định kỹ thuật của một plugin Claude Code xuất sắc.
