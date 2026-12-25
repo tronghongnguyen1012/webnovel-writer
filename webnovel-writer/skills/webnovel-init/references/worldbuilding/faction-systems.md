@@ -1,179 +1,179 @@
-# 势力体系设计指南 (Faction Systems)
+# Hướng dẫn thiết kế hệ thống thế lực (Faction Systems)
 
-> **核心原则**: 势力不是背景板，而是剧情的推动器。好的势力设计能让主角的每一次选择都充满戏剧张力。
+> **Nguyên tắc cốt lõi**: Thế lực không phải phông nền trang trí mà là bộ máy đẩy tiến cốt truyện. Thiết kế thế lực tốt sẽ khiến từng lựa chọn của nhân vật chính đều căng tràn kịch tính.
 
 ---
 
-## 1. 势力分层架构 (Hierarchy)
+## 1. Kiến trúc phân tầng thế lực (Hierarchy)
 
-### 金字塔模型
+### Mô hình kim tự tháp
+```text
+Thế lực tầng đỉnh (1–3 thế lực)
+  ↓ Kiểm soát / chi phối
+Thế lực tầng trung (5–10 thế lực)
+  ↓ Nương tựa / đối đầu
+Thế lực tầng đáy (vài chục thế lực)
+  ↓ Tranh đoạt tài nguyên
+Tán tu / dân thường (vô số)
 ```
-顶层势力 (1-3个)
-  ↓ 控制/影响
-中层势力 (5-10个)
-  ↓ 依附/对抗
-底层势力 (数十个)
-  ↓ 争夺资源
-散修/平民 (无数)
-```
 
-### 顶层势力 (Top-Tier)
-- **定义**: 掌握世界规则的制定权（如：修仙界的六大圣地）
-- **特征**:
-  - 拥有最强战力（至少有一位顶尖强者坐镇）
-  - 控制核心资源（如：唯一的传送阵、最大的灵脉）
-  - 历史悠久（传承千年以上）
-- **与主角关系**: 初期仰望 → 中期接触 → 后期制衡/取代
+### Thế lực tầng đỉnh (Top-Tier)
+- **Định nghĩa**: Nắm quyền đặt ra luật chơi của cả thế giới (ví dụ: Lục Đại Thánh Địa của giới tu tiên).
+- **Đặc trưng**:
+  - Sở hữu chiến lực mạnh nhất (có ít nhất một cường giả đỉnh phong trấn giữ).
+  - Khống chế tài nguyên cốt lõi (như truyền tống trận duy nhất, linh mạch lớn nhất).
+  - Lịch sử lâu đời (truyền thừa trên nghìn năm).
+- **Quan hệ với nhân vật chính**: Giai đoạn đầu ngước nhìn → giai đoạn giữa tiếp xúc → giai đoạn sau đối trọng / thay thế.
 
-### 中层势力 (Mid-Tier)
-- **定义**: 区域霸主（如：一城一国的统治者）
-- **特征**:
-  - 在顶层势力的夹缝中求生存
-  - 内部派系林立，政治斗争激烈
-  - 对底层势力有绝对话语权
-- **与主角关系**: 初期庇护所 → 中期跳板 → 后期被超越
+### Thế lực tầng trung (Mid-Tier)
+- **Định nghĩa**: Bá chủ một vùng (như kẻ cai trị một tòa thành hay một quốc gia).
+- **Đặc trưng**:
+  - Sinh tồn trong khe hẹp giữa các thế lực tầng đỉnh.
+  - Nội bộ chia nhiều phe phái, đấu đá chính trị gay gắt.
+  - Có tiếng nói áp đảo đối với các thế lực tầng đáy.
+- **Quan hệ với nhân vật chính**: Giai đoạn đầu làm nơi trú ẩn → giai đoạn giữa làm bàn đạp → giai đoạn sau bị vượt mặt.
 
-### 底层势力 (Low-Tier)
-- **定义**: 家族、帮派、小宗门
-- **特征**:
-  - 资源匮乏，随时可能灭亡
-  - 依附于中层势力以获得保护
-  - 主角的新手村
-- **与主角关系**: 起点 → 快速超越 → 回归时碾压
+### Thế lực tầng đáy (Low-Tier)
+- **Định nghĩa**: Gia tộc, bang phái, tiểu tông môn.
+- **Đặc trưng**:
+  - Tài nguyên khan hiếm, lúc nào cũng đứng trước nguy cơ bị tiêu diệt.
+  - Phải nương tựa thế lực tầng trung để được bảo hộ.
+  - Chính là Tân Thủ Thôn của nhân vật chính.
+- **Quan hệ với nhân vật chính**: Điểm xuất phát → nhanh chóng vượt qua → khi quay về đủ sức nghiền ép toàn bộ.
 
 ---
 
-## 2. 势力关系网 (Relationship Network)
+## 2. Mạng lưới quan hệ thế lực (Relationship Network)
 
-### 四大关系类型
+### Bốn kiểu quan hệ chính
 
-#### A. 世仇 (Blood Feud)
-- **成因**: 历史积怨（如：争夺圣地、灭族之恨）
-- **特点**: 见面必打，不死不休
-- **剧情作用**: 主角加入一方，自动树敌另一方
+#### A. Thù truyền kiếp (Blood Feud)
+- **Nguyên nhân**: Ân oán tích tụ qua nhiều đời (tranh Thánh Địa, mối thù diệt tộc).
+- **Đặc điểm**: Gặp nhau là đánh, không đội trời chung.
+- **Vai trò cốt truyện**: Nhân vật chính gia nhập bên này thì mặc định kết thù ngay với bên kia.
 
-#### B. 利益同盟 (Alliance)
-- **成因**: 共同利益（如：对抗兽潮、开发秘境）
-- **特点**: 表面和气，暗地较劲
-- **剧情作用**: 合作任务中暴露各方真面目，产生新矛盾
+#### B. Đồng minh lợi ích (Alliance)
+- **Nguyên nhân**: Có chung lợi ích (chống thú triều, cùng khai phá bí cảnh).
+- **Đặc điểm**: Ngoài mặt hòa nhã, sau lưng ngấm ngầm gài kèo.
+- **Vai trò cốt truyện**: Phơi bày bộ mặt thật của các bên trong lúc hợp tác, đẻ ra mâu thuẫn mới.
 
-#### C. 附庸关系 (Vassal)
-- **成因**: 实力差距悬殊，弱者依附强者
-- **特点**: 强者提供保护，弱者上贡资源
-- **剧情作用**: 主角所在势力被欺压，激发反抗剧情
+#### C. Quan hệ phụ thuộc / chư hầu (Vassal)
+- **Nguyên nhân**: Thực lực chênh lệch quá lớn, kẻ yếu phải bám víu kẻ mạnh.
+- **Đặc điểm**: Kẻ mạnh bảo hộ, kẻ yếu cống nạp tài nguyên.
+- **Vai trò cốt truyện**: Thế lực của nhân vật chính bị chèn ép bóc lột, châm ngòi tuyến phản kháng.
 
-#### D. 中立竞争 (Neutral Competition)
-- **成因**: 没有深仇大恨,但在争夺同一资源
-- **特点**: 井水不犯河水，除非利益冲突
-- **剧情作用**: 比武招亲、拍卖会竞价、秘境夺宝
+#### D. Cạnh tranh trung lập (Neutral Competition)
+- **Nguyên nhân**: Không có thâm thù đại hận, nhưng cùng tranh giành một nguồn tài nguyên.
+- **Đặc điểm**: Nước sông không phạm nước giếng, trừ phi đụng chạm lợi ích.
+- **Vai trò cốt truyện**: Tỷ võ chiêu thân, đấu giá tranh hàng, đoạt bảo bí cảnh.
 
 ---
 
-## 3. 势力设计模板 (Templates)
+## 3. Mẫu thiết kế thế lực (Templates)
 
-### 模板 1: 宗门/学院
+### Mẫu 1: Tông môn / Học viện
 ```markdown
-**名称**: 天剑宗
-**类型**: 剑修宗门（顶层势力）
-**核心资源**:
-  - 祖师遗留的剑冢（内有百把神剑）
-  - 掌握一条极品剑灵脉
-**标志性功法**: 《万剑归宗诀》
-**势力等级**: S级（六大圣地之一）
-**内部结构**:
-  - 宗主一脉（务实派）
-  - 大长老一脉（守旧派）
-  - 剑阁长老（中立派）
-**外交策略**:
-  - 与天云宗世代联姻
-  - 与魔道势力不死不休
-  - 对中立商会保持友好
-**主角定位**: 外门弟子 → 亲传弟子 → 接任宗主
+**Tên gọi**: Thiên Kiếm Tông
+**Loại hình**: Tông môn kiếm tu (Thế lực tầng đỉnh)
+**Tài nguyên cốt lõi**:
+  - Kiếm Trủng do tổ sư để lại (bên trong có trăm thanh thần kiếm)
+  - Nắm giữ một đầu kiếm linh mạch cực phẩm
+**Công pháp biểu trưng**: *Vạn Kiếm Quy Tông Quyết*
+**Cấp bậc thế lực**: Cấp S (một trong Lục Đại Thánh Địa)
+**Cấu trúc nội bộ**:
+  - Nhánh Tông chủ (phe thực dụng)
+  - Nhánh Đại trưởng lão (phe bảo thủ)
+  - Trưởng lão Kiếm Các (phe trung lập)
+**Chiến lược ngoại giao**:
+  - Đời đời thông gia với Thiên Vân Tông
+  - Không đội trời chung với thế lực ma đạo
+  - Giữ quan hệ hữu hảo với các thương hội trung lập
+**Định vị nhân vật chính**: Đệ tử ngoại môn → đệ tử thân truyền → kế nhiệm tông chủ
 ```
 
-### 模板 2: 家族/血脉
+### Mẫu 2: Gia tộc / Huyết mạch
 ```markdown
-**名称**: 叶家
-**类型**: 修仙世家（中层势力）
-**核心资源**:
-  - 祖传血脉（火属性天赋）
-  - 三座城池的税收
-**标志性功法**: 《焚天诀》
-**势力等级**: A级（地方豪门）
-**内部结构**:
-  - 嫡系（纯血）vs 旁系（杂血）
-  - 长房、二房、三房的权力斗争
-**外交策略**:
-  - 依附于天剑宗
-  - 联合其他家族对抗朝廷
-**主角定位**: 被逐出家族 → 荣归故里打脸
+**Tên gọi**: Diệp gia
+**Loại hình**: Thế gia tu tiên (Thế lực tầng trung)
+**Tài nguyên cốt lõi**:
+  - Huyết mạch tổ truyền (thiên phú hệ Hỏa)
+  - Tiền thuế của ba tòa thành trì
+**Công pháp biểu trưng**: *Phần Thiên Quyết*
+**Cấp bậc thế lực**: Cấp A (hào môn địa phương)
+**Cấu trúc nội bộ**:
+  - Đích hệ (thuần huyết) vs Bàng hệ (tạp huyết)
+  - Cuộc đấu quyền lực giữa trưởng phòng, nhị phòng, tam phòng
+**Chiến lược ngoại giao**:
+  - Nương tựa dưới trướng Thiên Kiếm Tông
+  - Liên kết các gia tộc khác đối đầu triều đình
+**Định vị nhân vật chính**: Bị trục xuất khỏi gia tộc → vinh quy bái tổ tát mặt cả họ
 ```
 
-### 模板 3: 反派组织
+### Mẫu 3: Tổ chức phản diện
 ```markdown
-**名称**: 血神教
-**类型**: 魔道邪教（顶层反派）
-**核心资源**:
-  - 禁忌的血祭之法
-  - 掌控一片死灵之地
-**标志性功法**: 《血神经》
-**势力等级**: S级（魔道三大势力之首）
-**内部结构**:
-  - 教主（半疯状态，实力恐怖）
-  - 四大护法（各有异心）
-  - 无数狂信徒
-**外交策略**:
-  - 与正道势力不死不休
-  - 暗中扶植傀儡王朝
-**主角定位**: 宿敌（杀主角全家的凶手）
+**Tên gọi**: Huyết Thần Giáo
+**Loại hình**: Tà giáo ma đạo (Phản diện tầng đỉnh)
+**Tài nguyên cốt lõi**:
+  - Pháp môn huyết tế cấm kỵ
+  - Kiểm soát một vùng tử linh chi địa
+**Công pháp biểu trưng**: *Huyết Thần Kinh*
+**Cấp bậc thế lực**: Cấp S (đứng đầu Tam Đại Thế Lực Ma Đạo)
+**Cấu trúc nội bộ**:
+  - Giáo chủ (trạng thái nửa điên loạn, thực lực khủng bố)
+  - Tứ Đại Hộ Pháp (mỗi người một bụng toan tính riêng)
+  - Vô số tín đồ cuồng tín
+**Chiến lược ngoại giao**:
+  - Không đội trời chung với thế lực chính đạo
+  - Ngầm dựng lên các vương triều bù nhìn
+**Định vị nhân vật chính**: Túc địch (kẻ sát hại cả nhà nhân vật chính)
 ```
 
 ---
 
-## 4. 势力剧情引擎 (Plot Drivers)
+## 4. Động cơ cốt truyện từ thế lực (Plot Drivers)
 
-### 内部矛盾（推动主角崛起）
-1. **权力斗争**: 主角被卷入派系之争，被迫站队。
-2. **资源分配**: 核心资源（如灵脉、传承）的争夺。
-3. **叛徒/内鬼**: 势力内部有人勾结外敌。
+### Mâu thuẫn nội bộ (thúc đẩy nhân vật chính quật khởi)
+1. **Đấu đá quyền lực**: Nhân vật chính bị cuốn vào tranh chấp phe phái, buộc phải chọn phe.
+2. **Phân chia tài nguyên**: Cuộc tranh đoạt tài nguyên cốt lõi (linh mạch, truyền thừa).
+3. **Kẻ phản bội / nội gián**: Trong nội bộ thế lực có kẻ cấu kết với ngoại địch.
 
-### 外部冲突（创造危机）
-1. **灭门危机**: 敌对势力突然来袭，主角被迫背水一战。
-2. **资源争夺**: 秘境开启，各大势力混战。
-3. **联盟破裂**: 原本的盟友因利益分配不均反目。
-
----
-
-## 5. 势力崛起剧情线 (Rise to Power)
-
-主角从零开始建立自己的势力（适用于爽文）。
-
-### 阶段 1: 草创期
-- **起因**: 主角被原势力背叛/逐出，或发现某个被遗弃的宗门遗址。
-- **初始成员**: 3-5人的小队（死党、救命恩人、被救的弱者）。
-- **第一桶金**: 夺取小型资源点（如：矿脉、药园）。
-
-### 阶段 2: 扩张期
-- **招兵买马**: 收服散修、吸纳小家族。
-- **建立名声**: 通过击败强敌、救助弱者、公开挑战旧势力。
-- **占领地盘**: 从一座城扩张到一个区域。
-
-### 阶段 3: 争霸期
-- **制度建设**: 建立功法库、炼丹房、藏书阁。
-- **外交手段**: 与其他中层势力结盟，孤立敌对势力。
-- **培养死忠**: 提拔心腹，形成核心圈子。
-
-### 阶段 4: 霸主期
-- **挑战顶层**: 击败或收服原六大圣地。
-- **制定新规则**: 改变世界的运行方式（如：废除奴隶制、开放传承）。
+### Xung đột bên ngoài (tạo ra nguy cơ)
+1. **Nguy cơ diệt môn**: Thế lực thù địch bất ngờ tập kích, nhân vật chính buộc phải đánh trận sinh tử không đường lui.
+2. **Tranh đoạt tài nguyên**: Bí cảnh mở ra, các đại thế lực lao vào hỗn chiến.
+3. **Liên minh tan vỡ**: Đồng minh cũ trở mặt vì chia chác lợi ích không đều.
 
 ---
 
-## 🛠️ 设计检查清单
+## 5. Tuyến truyện thế lực quật khởi (Rise to Power)
 
-在 `/webnovel-plan` 阶段，检查势力设计是否合格：
-- [ ] **层级清晰**: 顶层、中层、底层势力是否有明显的实力差距？
-- [ ] **关系复杂**: 至少有3对以上的敌对/同盟关系？
-- [ ] **内部矛盾**: 每个重要势力是否有内部派系斗争？
-- [ ] **剧情推动**: 势力冲突是否能自然产生新的剧情线？
-- [ ] **主角定位**: 主角在每个阶段与各大势力的关系是否明确？
+Nhân vật chính tự tay gây dựng thế lực từ con số không (rất hợp với truyện sảng).
+
+### Giai đoạn 1: Khởi tạo sơ khai
+- **Nguyên nhân**: Nhân vật chính bị thế lực cũ phản bội / đuổi đi, hoặc tình cờ phát hiện di tích tông môn bị bỏ hoang.
+- **Thành viên ban đầu**: Đội hình nhỏ 3–5 người (bạn thân, ân nhân cứu mạng, kẻ yếu từng được cứu giúp).
+- **Khoản vốn đầu tiên**: Chiếm giữ điểm tài nguyên cỡ nhỏ (mỏ khoáng mạch, vườn dược liệu).
+
+### Giai đoạn 2: Bành trướng
+- **Chiêu binh mãi mã**: Thu phục tán tu, thu nạp các gia tộc nhỏ.
+- **Gây dựng thanh thế**: Đánh bại cường địch, cứu giúp kẻ yếu, công khai khiêu chiến thế lực cũ.
+- **Chiếm đóng địa bàn**: Mở rộng từ một tòa thành ra cả một khu vực.
+
+### Giai đoạn 3: Tranh bá
+- **Xây dựng quy củ**: Lập kho công pháp, phòng luyện đan, Tàng Thư Các.
+- **Thủ đoạn ngoại giao**: Kết minh với các thế lực tầng trung khác để cô lập kẻ thù.
+- **Bồi dưỡng tâm phúc**: Đề bạt người thân tín, hình thành vòng lõi trung kiên.
+
+### Giai đoạn 4: Bá chủ
+- **Khiêu chiến tầng đỉnh**: Đánh bại hoặc thu phục một trong Lục Đại Thánh Địa cũ.
+- **Đặt ra luật chơi mới**: Thay đổi cách thế giới vận hành (ví dụ: xóa bỏ chế độ nô lệ, công khai truyền thừa).
+
+---
+
+## 🛠️ Danh sách kiểm tra thiết kế
+
+Ở giai đoạn `/webnovel-plan`, rà soát xem thiết kế thế lực đã đạt chuẩn chưa:
+- [ ] **Phân tầng rõ ràng**: Giữa thế lực tầng đỉnh, tầng trung và tầng đáy có khoảng cách thực lực rõ rệt chưa?
+- [ ] **Quan hệ đan xen phức tạp**: Đã có ít nhất 3 cặp quan hệ thù địch / đồng minh trở lên chưa?
+- [ ] **Mâu thuẫn nội bộ**: Mỗi thế lực quan trọng có đấu đá phe phái bên trong không?
+- [ ] **Đẩy tiến cốt truyện**: Xung đột giữa các thế lực có tự nhiên đẻ ra tuyến truyện mới không?
+- [ ] **Định vị nhân vật chính**: Quan hệ của nhân vật chính với từng đại thế lực ở mỗi giai đoạn đã rõ ràng chưa?

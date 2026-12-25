@@ -19,9 +19,9 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
     idx.upsert_entity(
         EntityMeta(
             id="xiaoyan",
-            type="角色",
-            canonical_name="萧炎",
-            current={"realm": "斗者"},
+            type="nhân vật",
+            canonical_name="Tiêu Viêm",
+            current={"realm":"Đấu Giả"},
             first_appearance=1,
             last_appearance=2,
         )
@@ -30,9 +30,9 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
         StateChangeMeta(
             entity_id="xiaoyan",
             field="realm",
-            old_value="斗者",
-            new_value="斗师",
-            reason="突破",
+            old_value="Đấu Giả",
+            new_value="Đấu Sư",
+            reason="đột phá",
             chapter=3,
         )
     )
@@ -40,9 +40,9 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
         StateChangeMeta(
             entity_id="xiaoyan",
             field="realm",
-            old_value="斗师",
-            new_value="大斗师",
-            reason="再突破",
+            old_value="Đấu Sư",
+            new_value="Đại Đấu Sư",
+            reason="lại đột phá",
             chapter=8,
         )
     )
@@ -50,8 +50,8 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
         RelationshipMeta(
             from_entity="xiaoyan",
             to_entity="yaolao",
-            type="师徒",
-            description="授艺",
+            type="thầy trò",
+            description="truyền nghề",
             chapter=2,
         )
     )
@@ -59,7 +59,7 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
     summaries_dir = cfg.webnovel_dir / "summaries"
     summaries_dir.mkdir(parents=True, exist_ok=True)
     (summaries_dir / "ch0008.md").write_text(
-        "## 剧情摘要\n内容\n\n## 伏笔\n- 三年之约\n- 神秘玉佩的来历\n",
+        "## Tóm tắt cốt truyện\nnội dung\n\n## phục bút\n- hẹn ước ba năm\n- lai lịch ngọc bội bí ẩn\n",
         encoding="utf-8",
     )
 
@@ -70,9 +70,9 @@ def test_bootstrap_from_index_includes_state_changes_and_open_loops(tmp_path):
 
     store = ScratchpadManager(cfg)
     active_realm = store.query(category="character_state", subject="xiaoyan", status="active")
-    assert any(item.field == "realm" and item.value == "大斗师" for item in active_realm)
+    assert any(item.field == "realm" and item.value == "Đại Đấu Sư" for item in active_realm)
     outdated_realm = store.query(category="character_state", subject="xiaoyan", status="outdated")
-    assert any(item.field == "realm" and item.value == "斗师" for item in outdated_realm)
+    assert any(item.field == "realm" and item.value == "Đấu Sư" for item in outdated_realm)
     loops = store.query(category="open_loop", status="active")
-    assert any("三年之约" in item.value for item in loops)
+    assert any("hẹn ước ba năm" in item.value for item in loops)
 

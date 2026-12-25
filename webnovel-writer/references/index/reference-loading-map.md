@@ -1,108 +1,108 @@
-# Reference Loading Map
+# Bản đồ nạp Reference (Reference Loading Map)
 
-> 本文件记录当前 `skills/*/SKILL.md` 的实际 reference 消费关系。
-> 口径：只登记 skill 明确要求直接读取的 md/template，以及明确调用 `reference_search.py` 或 `story-system` 间接消费的 CSV。
-> 不登记普通项目数据读取，例如 `.webnovel/state.json`、`设定集/*.md`、`大纲/*.md`、`index.db`。
+> Tài liệu này ghi nhận quan hệ tiêu thụ reference thực tế của `skills/*/SKILL.md` hiện tại.
+> Phạm vi ghi nhận: chỉ đăng ký các tệp `md`/`template` mà skill yêu cầu đọc trực tiếp, cùng các tệp CSV được gọi gián tiếp qua `reference_search.py` hoặc `story-system`.
+> Không đăng ký việc đọc dữ liệu dự án thông thường như `.webnovel/state.json`, `Thiết-lập/*.md`, `Dàn-ý/*.md`, `index.db`.
 
 ---
 
-## 直接 Read 的 md/template
+## Các tệp `md`/`template` được `Read` trực tiếp
 
-> 「读取方式」：**区段** = 先 `Grep` 匹配 `^#{1,4} ` 定位真实标题锚点行号，再 `Read` offset/limit 取段（七个靶心大文件，锚点见末列）；**全文** = 短文件整体读。锚点用文件里的真实标题原文（含中文顿号「、」），不是计划简写。靶心文件与锚点出处见 `docs/architecture/phase0-slimming-and-read-audit-2026-06-06.md` §A.1。
+> **Cách đọc**: **Theo đoạn** = dùng `Grep` khớp `^#{1,4} ` để định vị dòng neo tiêu đề thực tế trước, rồi dùng `Read` với `offset/limit` để lấy đúng đoạn cần dùng (áp dụng cho 7 tệp lớn trọng điểm, neo cụ thể xem cột cuối); **Toàn văn** = đọc trọn vẹn tệp ngắn. Neo tiêu đề phải dùng đúng nguyên văn tiêu đề thực trong tệp, không tự viết tắt. Nguồn kiểm toán tệp trọng điểm và neo xem `docs/architecture/phase0-slimming-and-read-audit-2026-06-06.md` §A.1.
 
-| Skill | 阶段 | 触发 | Reference | 读取方式 | 区段锚点（区段读时匹配此真实标题） |
-|-------|------|------|-----------|---------|-----------|
-| webnovel-init | Step 1 | always | `skills/webnovel-init/references/system-data-flow.md` | 全文 | — |
-| webnovel-init | Step 1 | always | `skills/webnovel-init/references/genre-tropes.md` | 区段 | 当前题材段 |
-| webnovel-init | 卖点/题材采集 | always | `references/genre-profiles.md` | 区段 | 当前 genre 的单个 `### 2.x`；按需加 `## 一、Profile 字段说明` |
-| webnovel-init | Step 2 | 用户人物扁平 | `skills/webnovel-init/references/worldbuilding/character-design.md` | 全文 | — |
-| webnovel-init | Step 4 | always | `skills/webnovel-init/references/worldbuilding/faction-systems.md` | 区段 | 当前世界观所需小节 |
-| webnovel-init | Step 4 | 涉及修仙/玄幻/高武/异能 | `skills/webnovel-init/references/worldbuilding/power-systems.md` | 区段 | 力量体系对应小节 |
-| webnovel-init | Step 4 | always | `skills/webnovel-init/references/worldbuilding/world-rules.md` | 全文 | — |
-| webnovel-init | Step 5 | always | `skills/webnovel-init/references/creativity/creativity-constraints.md` | 区段 | 采集读 `## 一、创意包 Schema (Idea Package)` / `## 六、硬约束驱动创意 (Hard Constraints)` / `## 八、评分系统 (Scoring System)`；评分展示读 `### 8.1 五维评分` |
-| webnovel-init | Step 5 | always | `skills/webnovel-init/references/creativity/selling-points.md` | 区段 | `## 9. 核心卖点定位模板` 骨架；按需补 `### 1.3 核心卖点黄金公式` / `## 7. 实战检查清单` |
-| webnovel-init | Step 5 | 复合题材 | `skills/webnovel-init/references/creativity/creative-combination.md` | 区段 | 当前混搭轴对应小节 |
-| webnovel-init | Step 5 | 卡顿 | `skills/webnovel-init/references/creativity/inspiration-collection.md` | 区段 | 所需采集小节 |
-| webnovel-init | Step 5 | 题材映射命中 | `skills/webnovel-init/references/creativity/anti-trope-*.md` | 区段 | 对应反套路项 |
-| webnovel-init | Step 6 | always | `skills/webnovel-init/references/worldbuilding/setting-consistency.md` | 区段 | 一致性校验小节 |
-| webnovel-plan | Step 4 | always | `templates/output/大纲-卷节拍表.md` | 全文 | — |
-| webnovel-plan | Step 5 | always | `templates/output/大纲-卷时间线.md` | 全文 | — |
-| webnovel-plan | Step 6 | always | `references/genre-profiles.md` | 区段 | 当前 genre 的单个 `### 2.x`；按需加 `## 一、Profile 字段说明` |
-| webnovel-plan | Step 6 | always | `references/shared/strand-weave-pattern.md` | 全文 | — |
-| webnovel-plan | 章纲拆分 | always | `references/outlining/plot-signal-vs-spoiler.md` | 全文 | — |
-| webnovel-plan | Step 6 | 需要爽点设计 | `references/shared/cool-points-guide.md` | 区段 | 所需爽点维度段；题材适配取 `## 九、题材适配` |
-| webnovel-plan | Step 6/7 | 需要冲突设计 | `skills/webnovel-plan/references/outlining/conflict-design.md` | 区段 | 对应冲突类型小节 |
-| webnovel-plan | Step 7 | 需要追读力分析 | `references/reading-power-taxonomy.md` | 区段 | 按需取 `## 一、钩子类型` / `## 二、爽点模式` / `## 三、即时满足/微兑现` |
-| webnovel-plan | Step 7 | 需要章纲细化 | `skills/webnovel-plan/references/outlining/chapter-planning.md` | 区段 | `## 10. 结构化节点规范（CBN/CPNs/CEN）`；需模板时加 `## 7. 章节规划模板` |
-| webnovel-plan | Step 6/7 | 特定题材节奏 | `skills/webnovel-plan/references/outlining/genre-volume-pacing.md` | 全文 | — |
-| webnovel-write | Step 4 | always | `skills/webnovel-write/references/polish-guide.md` | 区段 | 主路径 `## 2. 执行顺序（必须按序）`；Anti-AI 终检 `## 2A. Anti-AI 检测细则` / `## Phase 1 增补：Anti-AI 规范（7层，原版）` |
-| webnovel-write | Step 4 | always | `skills/webnovel-write/references/writing/typesetting.md` | 全文 | — |
-| webnovel-write | Step 4 | always | `skills/webnovel-write/references/style-adapter.md` | 全文 | — |
-| webnovel-review | Step 2 | always | `references/shared/core-constraints.md` | 全文 | — |
-| webnovel-review | Step 2 | always | `references/review-schema.md` | 全文 | — |
-| webnovel-review | Step 2 | 审查涉及爽点或钩子分析 | `references/shared/cool-points-guide.md` | 区段 | 所需爽点维度段；题材适配取 `## 九、题材适配` |
-| webnovel-review | Step 2 | 审查涉及多线交织 | `references/shared/strand-weave-pattern.md` | 全文 | — |
-| webnovel-review | Step 6 | blocking issue 需用户决策 | `references/review/blocking-override-guidelines.md` | 全文 | — |
-| webnovel-query | 查询识别后 | 所有查询 | `skills/webnovel-query/references/system-data-flow.md` | 区段 | 按查询类型取数据源优先级小节 |
-| webnovel-query | 查询识别后 | 伏笔分析 | `skills/webnovel-query/references/advanced/foreshadowing.md` | 全文 | — |
-| webnovel-query | 查询识别后 | 节奏分析 | `references/shared/strand-weave-pattern.md` | 全文 | — |
-| webnovel-query | 查询识别后 | 格式查询 | `skills/webnovel-query/references/tag-specification.md` | 全文 | — |
+| Skill | Giai đoạn | Điều kiện kích hoạt | Reference | Cách đọc | Neo đoạn (khớp đúng tiêu đề thực khi đọc theo đoạn) |
+|---|---|---|---|---|---|
+| `webnovel-init` | Step 1 | always | `skills/webnovel-init/references/system-data-flow.md` | Toàn văn | — |
+| `webnovel-init` | Step 1 | always | `skills/webnovel-init/references/genre-tropes.md` | Theo đoạn | Đoạn thể loại hiện tại |
+| `webnovel-init` | Thu thập điểm bán / thể loại | always | `references/genre-profiles.md` | Theo đoạn | Mục `### 2.x` của `genre` hiện tại; bổ sung `## I. Giải thích các trường Profile` khi cần |
+| `webnovel-init` | Step 2 | Nhân vật bị phẳng | `skills/webnovel-init/references/worldbuilding/character-design.md` | Toàn văn | — |
+| `webnovel-init` | Step 4 | always | `skills/webnovel-init/references/worldbuilding/faction-systems.md` | Theo đoạn | Tiểu mục phù hợp với thế giới quan hiện tại |
+| `webnovel-init` | Step 4 | Liên quan tu tiên / huyền huyễn / cao võ / dị năng | `skills/webnovel-init/references/worldbuilding/power-systems.md` | Theo đoạn | Tiểu mục tương ứng với hệ thống sức mạnh |
+| `webnovel-init` | Step 4 | always | `skills/webnovel-init/references/worldbuilding/world-rules.md` | Toàn văn | — |
+| `webnovel-init` | Step 5 | always | `skills/webnovel-init/references/creativity/creativity-constraints.md` | Theo đoạn | Thu thập đọc `## I. Schema gói ý tưởng (Idea Package)` / `## VI. Sáng tạo dẫn dắt bởi ràng buộc cứng (Hard Constraints)` / `## VIII. Hệ thống chấm điểm (Scoring System)`; hiển thị chấm điểm đọc `### 8.1 Chấm điểm 5 chiều` |
+| `webnovel-init` | Step 5 | always | `skills/webnovel-init/references/creativity/selling-points.md` | Theo đoạn | Khung `## 9. Mẫu định vị điểm bán cốt lõi`; bổ sung `### 1.3 Công thức vàng cho điểm bán cốt lõi` / `## 7. Danh sách kiểm tra thực chiến` khi cần |
+| `webnovel-init` | Step 5 | Thể loại kết hợp | `skills/webnovel-init/references/creativity/creative-combination.md` | Theo đoạn | Tiểu mục tương ứng trục kết hợp hiện tại |
+| `webnovel-init` | Step 5 | Bị bí ý tưởng | `skills/webnovel-init/references/creativity/inspiration-collection.md` | Theo đoạn | Tiểu mục thu thập cần dùng |
+| `webnovel-init` | Step 5 | Khớp ánh xạ thể loại | `skills/webnovel-init/references/creativity/anti-trope-*.md` | Theo đoạn | Mục phá sáo lộ tương ứng |
+| `webnovel-init` | Step 6 | always | `skills/webnovel-init/references/worldbuilding/setting-consistency.md` | Theo đoạn | Tiểu mục kiểm tra tính nhất quán |
+| `webnovel-plan` | Step 4 | always | `templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md` | Toàn văn | — |
+| `webnovel-plan` | Step 5 | always | `templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md` | Toàn văn | — |
+| `webnovel-plan` | Step 6 | always | `references/genre-profiles.md` | Theo đoạn | Mục `### 2.x` của `genre` hiện tại; bổ sung `## I. Giải thích các trường Profile` khi cần |
+| `webnovel-plan` | Step 6 | always | `references/shared/strand-weave-pattern.md` | Toàn văn | — |
+| `webnovel-plan` | Tách dàn ý chương | always | `references/outlining/plot-signal-vs-spoiler.md` | Toàn văn | — |
+| `webnovel-plan` | Step 6 | Cần thiết kế điểm sảng | `references/shared/cool-points-guide.md` | Theo đoạn | Đoạn chiều kích điểm sảng cần thiết; phần tương thích thể loại lấy `## IX. Tương thích thể loại` |
+| `webnovel-plan` | Step 6/7 | Cần thiết kế xung đột | `skills/webnovel-plan/references/outlining/conflict-design.md` | Theo đoạn | Tiểu mục loại xung đột tương ứng |
+| `webnovel-plan` | Step 7 | Cần phân tích sức hút đọc tiếp | `references/reading-power-taxonomy.md` | Theo đoạn | Đọc theo nhu cầu `## I. Phân loại móc câu (Hook Types)` / `## II. Mẫu điểm sảng (Cool-Point Patterns)` / `## III. Thỏa mãn tức thời / Vi trả thưởng (Micro-Payoff)` |
+| `webnovel-plan` | Step 7 | Cần chi tiết hóa dàn ý chương | `skills/webnovel-plan/references/outlining/chapter-planning.md` | Theo đoạn | `## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)`; khi cần mẫu bổ sung mục `## 7.` trong tệp |
+| `webnovel-plan` | Step 6/7 | Nhịp điệu thể loại đặc thù | `skills/webnovel-plan/references/outlining/genre-volume-pacing.md` | Toàn văn | — |
+| `webnovel-write` | Step 4 | always | `skills/webnovel-write/references/polish-guide.md` | Theo đoạn | Luồng chính `## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)`; kiểm tra cuối Anti-AI `## 2A. Chi tiết kiểm tra Anti-AI (tương ứng bước 3 trong thứ tự thực hiện)` / `## Phase 1 bổ sung: Quy chuẩn Anti-AI (7 tầng, nguyên bản)` |
+| `webnovel-write` | Step 4 | always | `skills/webnovel-write/references/writing/typesetting.md` | Toàn văn | — |
+| `webnovel-write` | Step 4 | always | `skills/webnovel-write/references/style-adapter.md` | Toàn văn | — |
+| `webnovel-review` | Step 2 | always | `references/shared/core-constraints.md` | Toàn văn | — |
+| `webnovel-review` | Step 2 | always | `references/review-schema.md` | Toàn văn | — |
+| `webnovel-review` | Step 2 | Thẩm định có liên quan điểm sảng hoặc móc câu | `references/shared/cool-points-guide.md` | Theo đoạn | Đoạn chiều kích điểm sảng cần thiết; phần tương thích thể loại lấy `## IX. Tương thích thể loại` |
+| `webnovel-review` | Step 2 | Thẩm định có liên quan đan xen đa tuyến | `references/shared/strand-weave-pattern.md` | Toàn văn | — |
+| `webnovel-review` | Step 6 | `blocking issue` cần người dùng quyết định | `references/review/blocking-override-guidelines.md` | Toàn văn | — |
+| `webnovel-query` | Sau khi nhận diện truy vấn | Mọi truy vấn | `skills/webnovel-query/references/system-data-flow.md` | Theo đoạn | Lấy tiểu mục thứ tự ưu tiên nguồn dữ liệu theo loại truy vấn |
+| `webnovel-query` | Sau khi nhận diện truy vấn | Phân tích phục bút | `skills/webnovel-query/references/advanced/foreshadowing.md` | Toàn văn | — |
+| `webnovel-query` | Sau khi nhận diện truy vấn | Phân tích nhịp truyện | `references/shared/strand-weave-pattern.md` | Toàn văn | — |
+| `webnovel-query` | Sau khi nhận diện truy vấn | Truy vấn định dạng | `skills/webnovel-query/references/tag-specification.md` | Toàn văn | — |
 
-> 七个靶心大文件（`references/genre-profiles.md`、`skills/webnovel-init/references/creativity/selling-points.md`、`references/reading-power-taxonomy.md`、`skills/webnovel-plan/references/outlining/chapter-planning.md`、`skills/webnovel-init/references/creativity/creativity-constraints.md`、`skills/webnovel-write/references/polish-guide.md`、`references/shared/cool-points-guide.md`）一律区段读，避免 init/plan/write 每跑全量吞入；短文件维持全文读。
+> Bảy tệp lớn trọng điểm (`references/genre-profiles.md`, `skills/webnovel-init/references/creativity/selling-points.md`, `references/reading-power-taxonomy.md`, `skills/webnovel-plan/references/outlining/chapter-planning.md`, `skills/webnovel-init/references/creativity/creativity-constraints.md`, `skills/webnovel-write/references/polish-guide.md`, `references/shared/cool-points-guide.md`) luôn đọc theo đoạn để tránh mỗi lượt `init`/`plan`/`write` nuốt trọn toàn tệp; các tệp ngắn giữ nguyên cách đọc toàn văn.
 
-## CSV 检索：直接调用 `reference_search.py`
+## Truy vấn CSV: gọi trực tiếp `reference_search.py`
 
-| Skill | 阶段 | 触发 | 实际调用 |
-|-------|------|------|----------|
-| webnovel-init | 角色/书名/势力设定 | 用户开始设定命名 | `--skill init --table 命名规则 --query "{命名对象} {题材}" --genre {题材}` |
-| webnovel-plan | 卷级规划 | always | `--skill plan --table 场景写法 --query "卷级结构 叙事功能"` |
-| webnovel-plan | 卷级规划 | 需要爽点/冲突设计 | `--skill plan --table 爽点与节奏 --query "{卷级核心冲突}" --genre "${GENRE}"` |
-| webnovel-plan | 卷级规划 | 需要桥段模板 | `--skill plan --table 桥段套路 --query "{卷级核心冲突}" --genre "${GENRE}"` |
-| webnovel-plan | 章纲拆分 | 新增角色出现 | `--skill plan --table 命名规则 --query "角色命名" --genre {题材}` |
-| webnovel-write | Step 2 | 新角色首次出场 | `--skill write --table 命名规则 --query "角色命名" --genre {题材}` |
-| webnovel-write | Step 2 | 战斗/对峙场景 | `--skill write --table 场景写法 --query "战斗描写" --genre {题材}` |
-| webnovel-write | Step 2 | 多角色对话 | `--skill write --table 写作技法 --query "对话声线 口吻区分" --genre {题材}` |
-| webnovel-write | Step 2 | 情感/心理描写 | `--skill write --table 写作技法 --query "情感描写 心理" --genre {题材}` |
-| webnovel-write | Step 2 | 高频桥段 | `--skill write --table 场景写法 --query "{桥段类型}" --genre {题材}` |
+| Skill | Giai đoạn | Điều kiện kích hoạt | Lệnh gọi thực tế |
+|---|---|---|---|
+| `webnovel-init` | Thiết lập nhân vật / tên truyện / thế lực | Tác giả bắt đầu đặt tên | `--skill init --table Quy-tắc-đặt-tên --query "{đối tượng đặt tên} {thể loại}" --genre "{thể loại}"` |
+| `webnovel-plan` | Lập kế hoạch cấp quyển | always | `--skill plan --table Cách-viết-cảnh --query "cấu trúc cấp quyển, chức năng tự sự"` |
+| `webnovel-plan` | Lập kế hoạch cấp quyển | Cần thiết kế điểm sảng / xung đột | `--skill plan --table Điểm-sảng-và-nhịp-truyện --query "{xung đột cốt lõi cấp quyển}" --genre "${GENRE}"` |
+| `webnovel-plan` | Lập kế hoạch cấp quyển | Cần mẫu tình tiết | `--skill plan --table Môtíp-tình-tiết --query "{xung đột cốt lõi cấp quyển}" --genre "${GENRE}"` |
+| `webnovel-plan` | Tách dàn ý chương | Xuất hiện nhân vật mới | `--skill plan --table Quy-tắc-đặt-tên --query "đặt tên nhân vật" --genre "{thể loại}"` |
+| `webnovel-write` | Step 2 | Nhân vật mới xuất hiện lần đầu | `--skill write --table Quy-tắc-đặt-tên --query "đặt tên nhân vật" --genre "{thể loại}"` |
+| `webnovel-write` | Step 2 | Cảnh chiến đấu / đối đầu | `--skill write --table Cách-viết-cảnh --query "tả cảnh chiến đấu" --genre "{thể loại}"` |
+| `webnovel-write` | Step 2 | Đối thoại nhiều nhân vật | `--skill write --table Kỹ-thuật-viết --query "giọng thoại riêng, phân biệt khẩu khí" --genre "{thể loại}"` |
+| `webnovel-write` | Step 2 | Miêu tả cảm xúc / tâm lý | `--skill write --table Kỹ-thuật-viết --query "miêu tả cảm xúc, tâm lý" --genre "{thể loại}"` |
+| `webnovel-write` | Step 2 | Tình tiết tần suất cao | `--skill write --table Cách-viết-cảnh --query "{loại tình tiết}" --genre "{thể loại}"` |
 
-## CSV 检索：`story-system` 间接消费
+## Truy vấn CSV: tiêu thụ gián tiếp qua `story-system`
 
-| 入口 Skill | 阶段 | 触发 | 间接消费 |
-|------------|------|------|----------|
-| webnovel-init | Story System 初始化 | init 完成后 `story-system "${GENRE}" --genre "${GENRE}" --persist --format json` | `题材与调性推理.csv` 路由；按路由的 `推荐基础检索表`/`推荐动态检索表` 检索基础表和动态表；`裁决规则.csv` 注入风格/节奏/毒点裁决 |
-| webnovel-plan | runtime 合同刷新 | 规划直接落到具体章节时 `--persist --emit-runtime-contracts --chapter {chapter_num}` | 同上，并由 `RuntimeContractBuilder` 生成 volume/chapter/review 合同 |
-| webnovel-write | 准备阶段 | 起草前 `--persist --emit-runtime-contracts --chapter {chapter_num}` | 同上；`chapter_{NNN}.json` 的 `chapter_focus` 仅作 CSV 参考，章节目标仍以章纲为准 |
-| webnovel-review | Step 1 | 目标章缺 runtime 合同时补齐 | 同上；review 优先依据 `.story-system/reviews/chapter_{NNN}.review.json` 与 latest accepted commit |
+| Skill đầu vào | Giai đoạn | Điều kiện kích hoạt | Cách tiêu thụ gián tiếp |
+|---|---|---|---|
+| `webnovel-init` | Khởi tạo Story System | Sau khi `init` xong, chạy `story-system "${GENRE}" --genre "${GENRE}" --persist --format json` | Định tuyến qua `Suy-luận-thể-loại-và-tông-truyện.csv`; truy vấn bảng nền và bảng động theo `Bảng tra cơ bản` / `Bảng tra động` của dòng khớp; nạp phán quyết phong cách / nhịp truyện / độc điểm từ `Quy-tắc-phán-quyết.csv` |
+| `webnovel-plan` | Làm mới `runtime contract` | Khi quy hoạch đi xuống từng chương cụ thể: `--persist --emit-runtime-contracts --chapter {chapter_num}` | Giống trên, đồng thời `RuntimeContractBuilder` sinh các contract cấp `volume` / `chapter` / `review` |
+| `webnovel-write` | Giai đoạn chuẩn bị | Trước khi viết: `--persist --emit-runtime-contracts --chapter {chapter_num}` | Giống trên; `chapter_focus` trong `chapter_{NNN}.json` chỉ làm tham chiếu truy vấn CSV, mục tiêu chương vẫn lấy theo dàn ý chương |
+| `webnovel-review` | Step 1 | Bổ sung khi chương mục tiêu thiếu `runtime contract` | Giống trên; `review` ưu tiên đối chiếu `.story-system/reviews/chapter_{NNN}.review.json` và bản `accepted commit` mới nhất |
 
-`StorySystemEngine` 的真实数据流：
+Luồng dữ liệu thực tế của `StorySystemEngine`:
 
-| 步骤 | 数据源 | 说明 |
-|------|--------|------|
-| `_route()` | `题材与调性推理.csv` | 根据 query、显式 genre、题材别名和 canonical genre 选路由 |
-| `_collect_tables()` | 路由行推荐的基础/动态表 | 内部以 `skill="write"` 调 `reference_search.search()`，因此推荐表中的知识行需要匹配 write 可见性 |
-| `_load_reasoning()` | `裁决规则.csv` | 按 canonical genre 读取风格优先级、节奏默认策略、毒点权重、冲突裁决 |
-| `_apply_reasoning()` | 基础/动态检索结果 + 裁决规则 | 给结果加优先级，决定注入合同的排序 |
-| `_rank_anti_patterns()` | 路由毒点 + 推荐表毒点 + 裁决反模式 | 合并并排序 `anti_patterns.json` |
+| Bước | Nguồn dữ liệu | Mô tả |
+|---|---|---|
+| `_route()` | `Suy-luận-thể-loại-và-tông-truyện.csv` | Chọn tuyến dựa trên `query`, `genre` tường minh, biệt danh thể loại và `canonical_genre` |
+| `_collect_tables()` | Bảng nền / bảng động do dòng định tuyến gợi ý | Bên trong gọi `reference_search.search()` với `skill="write"`, nên các dòng tri thức trong bảng gợi ý phải mở quyền hiển thị cho `write` |
+| `_load_reasoning()` | `Quy-tắc-phán-quyết.csv` | Đọc ưu tiên văn phong, chiến lược nhịp mặc định, trọng số độc điểm và thứ tự phán quyết xung đột theo `canonical_genre` |
+| `_apply_reasoning()` | Kết quả bảng nền / bảng động + quy tắc phán quyết | Gắn độ ưu tiên cho kết quả, quyết định thứ tự nạp vào contract |
+| `_rank_anti_patterns()` | Độc điểm định tuyến + độc điểm bảng gợi ý + phản mẫu phán quyết | Gộp và xếp hạng vào `anti_patterns.json` |
 
-## 无独立 reference 的 Skill
+## Các Skill không có reference độc lập
 
-| Skill | 说明 |
-|-------|------|
-| webnovel-dashboard | 只读面板启动流程，不加载独立 reference；核心校验接口是 `/api/story-runtime/health` 与 `/api/preflight` |
-| webnovel-learn | 只读 state 后追加 `.webnovel/project_memory.json`，不加载独立 reference 或 CSV |
+| Skill | Mô tả |
+|---|---|
+| `webnovel-dashboard` | Quy trình khởi chạy bảng điều khiển chỉ đọc, không nạp reference độc lập; các endpoint kiểm tra cốt lõi là `/api/story-runtime/health` và `/api/preflight` |
+| `webnovel-learn` | Chỉ đọc `state` rồi ghi nối tiếp vào `.webnovel/project_memory.json`, không nạp reference độc lập hay CSV |
 
-## 当前非直接调用项
+## Các mục hiện không được gọi trực tiếp
 
-以下文件当前存在，但没有被当前 `SKILL.md` 明确要求直接加载；除非后续 skill 增加触发条件，否则不计入 direct loading map：
+Các tệp dưới đây hiện có trong kho nhưng chưa được `SKILL.md` yêu cầu nạp trực tiếp; trừ khi quy trình skill bổ sung điều kiện kích hoạt về sau, chưa đưa vào bản đồ nạp trực tiếp:
 
-| 文件 | 现状 |
-|------|------|
-| `skills/webnovel-write/references/style-variants.md` | 未在当前 write 流程中直接加载 |
-| `skills/webnovel-write/references/writing/combat-scenes.md` | 已 stub 化，正文迁至 CSV `场景写法` |
-| `skills/webnovel-write/references/writing/dialogue-writing.md` | 已 stub 化，正文迁至 CSV `写作技法` |
-| `skills/webnovel-write/references/writing/emotion-psychology.md` | 已 stub 化，正文迁至 CSV `写作技法` |
-| `skills/webnovel-write/references/writing/scene-description.md` | 已 stub 化，正文迁至 CSV `写作技法` |
-| `skills/webnovel-write/references/writing/desire-description.md` | 保守保留原文；CSV 尚未覆盖欲念描写细节，当前未被 SKILL.md 直接加载 |
-| `skills/webnovel-write/references/writing/genre-hook-payoff-library.md` | 保守保留原文；CSV 仅覆盖部分钩子/兑现条目，当前未被 SKILL.md 直接加载 |
-| `skills/webnovel-review/references/common-mistakes.md` | 未在当前 review 流程中直接加载 |
-| `skills/webnovel-review/references/pacing-control.md` | 未在当前 review 流程中直接加载 |
+| Tệp | Hiện trạng |
+|---|---|
+| `skills/webnovel-write/references/style-variants.md` | Chưa nạp trực tiếp trong luồng `write` hiện tại |
+| `skills/webnovel-write/references/writing/combat-scenes.md` | Đã thu gọn thành stub, nội dung chính chuyển sang CSV `Cách-viết-cảnh` |
+| `skills/webnovel-write/references/writing/dialogue-writing.md` | Đã thu gọn thành stub, nội dung chính chuyển sang CSV `Kỹ-thuật-viết` |
+| `skills/webnovel-write/references/writing/emotion-psychology.md` | Đã thu gọn thành stub, nội dung chính chuyển sang CSV `Kỹ-thuật-viết` |
+| `skills/webnovel-write/references/writing/scene-description.md` | Đã thu gọn thành stub, nội dung chính chuyển sang CSV `Kỹ-thuật-viết` |
+| `skills/webnovel-write/references/writing/desire-description.md` | Bảo lưu nguyên văn; CSV chưa phủ hết chi tiết miêu tả dục vọng, hiện chưa được `SKILL.md` nạp trực tiếp |
+| `skills/webnovel-write/references/writing/genre-hook-payoff-library.md` | Bảo lưu nguyên văn; CSV mới phủ một phần mục móc câu/trả thưởng, hiện chưa được `SKILL.md` nạp trực tiếp |
+| `skills/webnovel-review/references/common-mistakes.md` | Chưa nạp trực tiếp trong luồng `review` hiện tại |
+| `skills/webnovel-review/references/pacing-control.md` | Chưa nạp trực tiếp trong luồng `review` hiện tại |

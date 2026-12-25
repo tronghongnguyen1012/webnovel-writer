@@ -1,45 +1,45 @@
-# References 完善 Spec
+# Spec hoàn thiện References
 
-> 文档状态：`implemented`（2026-04-16）
-> 依赖：`2026-04-09-skills-restructure-and-reference-gaps.md`、`2026-04-12-story-system-evolution-spec.md`、`2026-04-14-ui-ux-pro-max-skill-architecture-research.md`
-> 配套：`references/csv/genre-canonical.md`（题材权威枚举表）
+> Trạng thái tài liệu: `implemented` (2026-04-16)
+> Phụ thuộc: `2026-04-09-skills-restructure-and-reference-gaps.md`, `2026-04-12-story-system-evolution-spec.md`, `2026-04-14-ui-ux-pro-max-skill-architecture-research.md`
+> Đi kèm: `references/csv/genre-canonical.md` (bảng enum thể loại chuẩn)
 
-## 完成记录
+## Bản ghi hoàn thành
 
-- Phase 1 结构层已完成：`CSV_CONFIG` 已补 `prefix` / `required_cols` / `contract_inject`，`validate_csv.py`、`references/README.md`、loading-map、gap-register 已落位。
-- Phase 2 裁决层已完成：`题材与调性推理.csv` 已扩展到 26 行，`裁决规则.csv` 已扩展到 17 行，覆盖 15 个 canonical genre。
-- 验证状态：`validate_csv.py --format json` 当前输出 0 errors / 0 warnings；相关 reference/story-system 测试通过。
-- Phase 3 知识层补录未在本 spec 内继续扩大范围，后续缺口已登记到 `references/index/reference-gap-register.md`。
+- Phase 1 tầng cấu trúc đã xong: `CSV_CONFIG` đã bổ sung `prefix` / `required_cols` / `contract_inject`; `validate_csv.py`, `references/README.md`, loading-map, gap-register đã vào vị trí.
+- Phase 2 tầng phán quyết đã xong: `Suy-luận-thể-loại-và-tông-truyện.csv` đã mở rộng lên 26 dòng, `Quy-tắc-phán-quyết.csv` lên 17 dòng, phủ 15 canonical genre.
+- Trạng thái kiểm chứng: `validate_csv.py --format json` hiện xuất 0 errors / 0 warnings; các test liên quan reference/story-system đạt.
+- Phase 3 nhập bù tầng tri thức không mở rộng tiếp trong spec này, các khoảng thiếu về sau đã đăng ký vào `references/index/reference-gap-register.md`.
 
-## 目标
+## Mục tiêu
 
-把 `webnovel-writer/references/` 从"骨架已就位但裁决层极薄、缺少校验闭环"的状态，推进到"init → plan → write → review 全链路可依赖"的状态。
+Đưa `webnovel-writer/references/` từ trạng thái "khung đã có nhưng tầng phán quyết cực mỏng, thiếu vòng kiểm tra khép kín" tới trạng thái "toàn chuỗi init → plan → write → review dựa vào được".
 
-本 spec 不做知识条目补录——条目缺口另见 [附录 A](#附录-a知识条目缺口登记表)。本 spec 只解决结构、配置、校验、索引四类问题。
+Spec này không làm việc nhập bù mục tri thức - khoảng thiếu mục xem [Phụ lục A](#phụ-lục-a-bảng-đăng-ký-khoảng-thiếu-mục-tri-thức). Spec này chỉ giải quyết bốn loại vấn đề: cấu trúc, cấu hình, kiểm tra, chỉ mục.
 
-## 现状诊断
+## Chẩn đoán hiện trạng
 
-### 当前资产清单
+### Danh sách tài sản hiện tại
 
 ```
 references/
-├── csv/                         # 9 张 CSV
-│   ├── README.md                # schema 文档（人类可读）
-│   ├── 命名规则.csv      (45 行)  # NR- | base
-│   ├── 场景写法.csv      (52 行)  # SP- | base
-│   ├── 写作技法.csv      (64 行)  # WT- | base
-│   ├── 桥段套路.csv      (62 行)  # TR- | dynamic
-│   ├── 人设与关系.csv    (58 行)  # CH- | base
-│   ├── 爽点与节奏.csv    (60 行)  # PA- | dynamic
-│   ├── 金手指与设定.csv  (59 行)  # SY- | base
-│   ├── 题材与调性推理.csv  (8 行)  # GR- | route    ← 极薄
-│   └── 裁决规则.csv        (7 行)  # RS- | reasoning ← 极薄
-├── genre-profiles.md            # 题材 profile (已标记 fallback only)
-├── reading-power-taxonomy.md    # 追读力分类
-├── review-schema.md             # 审查输出 schema
+├── csv/                         # 9 bảng CSV
+│   ├── README.md                # tài liệu schema (cho người đọc)
+│   ├── Quy-tắc-đặt-tên.csv                  (45 dòng) # NR- | base
+│   ├── Cách-viết-cảnh.csv                   (52 dòng) # SP- | base
+│   ├── Kỹ-thuật-viết.csv                    (64 dòng) # WT- | base
+│   ├── Môtíp-tình-tiết.csv                  (62 dòng) # TR- | dynamic
+│   ├── Nhân-vật-và-quan-hệ.csv              (58 dòng) # CH- | base
+│   ├── Điểm-sảng-và-nhịp-truyện.csv         (60 dòng) # PA- | dynamic
+│   ├── Bàn-tay-vàng-và-thiết-lập.csv        (59 dòng) # SY- | base
+│   ├── Suy-luận-thể-loại-và-tông-truyện.csv  (8 dòng) # GR- | route    ← cực mỏng
+│   └── Quy-tắc-phán-quyết.csv                (7 dòng) # RS- | reasoning ← cực mỏng
+├── genre-profiles.md            # hồ sơ thể loại (đã gắn nhãn fallback only)
+├── reading-power-taxonomy.md    # phân loại sức hút đọc tiếp
+├── review-schema.md             # schema đầu ra thẩm định
 ├── index/
-│   ├── reference-loading-map.md # skill→step→trigger→ref 映射
-│   └── reference-gap-register.md# 基线缺口登记
+│   ├── reference-loading-map.md # ánh xạ skill→step→trigger→ref
+│   └── reference-gap-register.md# đăng ký khoảng thiếu cơ sở
 ├── outlining/
 │   └── plot-signal-vs-spoiler.md
 ├── review/
@@ -51,425 +51,425 @@ references/
     └── strand-weave-pattern.md
 ```
 
-### 代码侧已就位的配套设施
+### Hạ tầng đi kèm đã có ở phía mã
 
-| 组件 | 位置 | 状态 |
+| Thành phần | Vị trí | Trạng thái |
 |------|------|------|
-| `CSV_CONFIG` 注册字典 | `reference_search.py:89-154` | ✅ 已存在，per-table `search_cols`/`output_cols`/`poison_col`/`role` |
-| BM25 搜索 primitive | `reference_search.py:160-244` | ✅ |
-| `StorySystemEngine._route()` | `story_system_engine.py:115-159` | ✅ 消费 `题材与调性推理.csv` |
-| `StorySystemEngine._collect_tables()` | `story_system_engine.py:161-185` | ✅ 按 route 推荐表查询 |
-| `StorySystemEngine._apply_reasoning()` | `story_system_engine.py:278-338` | ✅ 消费 `裁决规则.csv` |
-| `RuntimeContractBuilder` | `runtime_contract_builder.py` | ✅ 读 MASTER + plot → volume_brief + review_contract |
-| `ContextManager` | `context_manager.py` | ✅ 读 contracts + genre-profiles + state + summaries |
+| Từ điển đăng ký `CSV_CONFIG` | `reference_search.py:89-154` | ✅ Đã có, per-table `search_cols`/`output_cols`/`poison_col`/`role` |
+| Primitive tìm kiếm BM25 | `reference_search.py:160-244` | ✅ |
+| `StorySystemEngine._route()` | `story_system_engine.py:115-159` | ✅ Tiêu dùng `Suy-luận-thể-loại-và-tông-truyện.csv` |
+| `StorySystemEngine._collect_tables()` | `story_system_engine.py:161-185` | ✅ Truy vấn theo bảng do route gợi ý |
+| `StorySystemEngine._apply_reasoning()` | `story_system_engine.py:278-338` | ✅ Tiêu dùng `Quy-tắc-phán-quyết.csv` |
+| `RuntimeContractBuilder` | `runtime_contract_builder.py` | ✅ Đọc MASTER + plot → volume_brief + review_contract |
+| `ContextManager` | `context_manager.py` | ✅ Đọc contracts + genre-profiles + state + summaries |
 
-### 核心问题
+### Vấn đề cốt lõi
 
-| # | 问题 | 影响范围 | 严重度 |
+| # | Vấn đề | Phạm vi ảnh hưởng | Mức nghiêm trọng |
 |---|------|---------|--------|
-| P1 | **裁决规则.csv 只有 7 条**（西方奇幻/东方仙侠/科幻末世/都市日常/悬疑惊悚/历史武侠/玄幻）。大量子流派无裁决规则，`_apply_reasoning()` 退化为无优先级排序 | write 全链路 | 高 |
-| P2 | **题材与调性推理.csv 只有 8 条**（退婚流/规则怪谈/压抑后爆/赘婿流/系统流/无限流/重生流/宫斗流）。未覆盖的题材走 `default_seed_fallback`，路由退化 | init → write 全链路 | 高 |
-| P3 | **无校验脚本**。编号唯一性、前缀一致性、必填列、分隔符规范、列头与 README 对齐——全靠人工自觉 | 数据质量 | 中 |
-| P4 | **CSV_CONFIG 与 README.md 存在双源漂移风险**。README 定义的 schema 和代码里的 `CSV_CONFIG` 没有自动化校验保证对齐 | 维护成本 | 中 |
-| P5 | **`reference-loading-map.md` 与实际 skill 实现有偏移**。部分 skill 已新增/修改 reference 触发条件，map 未同步 | 可审查性 | 低 |
-| P6 | **`references/` 目录缺顶层 README**。新读者无法快速理解 csv vs md vs index vs shared 的边界 | 可读性 | 低 |
-| P7 | **CSV_CONFIG 缺少 `contract_inject` 字段**。裁决规则有 `contract注入层` 列，但 CSV_CONFIG 没有声明这个映射关系，注入点散落在 engine 代码中 | 可审查性 | 低 |
+| P1 | **Quy-tắc-phán-quyết.csv chỉ có 7 dòng** (Kỳ huyễn phương Tây/Tiên hiệp phương Đông/Khoa huyễn mạt thế/Đô thị đời thường/Huyền nghi kinh dị/Lịch sử võ hiệp/Huyền huyễn). Rất nhiều dòng con không có quy tắc phán quyết, `_apply_reasoning()` thoái hóa thành xếp không ưu tiên | Toàn chuỗi write | Cao |
+| P2 | **Suy-luận-thể-loại-và-tông-truyện.csv chỉ có 8 dòng** (dòng từ hôn/quy tắc quái đàm/nén rồi nổ/dòng ở rể/dòng hệ thống/dòng vô hạn/dòng trọng sinh/dòng cung đấu). Thể loại chưa phủ đi `default_seed_fallback`, định tuyến thoái hóa | Toàn chuỗi init → write | Cao |
+| P3 | **Không có script kiểm tra**. Tính duy nhất của mã số, nhất quán tiền tố, cột bắt buộc, quy chuẩn dấu ngăn cách, tiêu đề cột khớp README - đều dựa vào tự giác của người | Chất lượng dữ liệu | Trung bình |
+| P4 | **CSV_CONFIG và README.md có rủi ro trôi dạt hai nguồn**. Schema định nghĩa trong README và `CSV_CONFIG` trong mã không có kiểm tra tự động bảo đảm khớp | Chi phí bảo trì | Trung bình |
+| P5 | **`reference-loading-map.md` lệch với hiện thực skill thật**. Một số skill đã thêm/sửa điều kiện kích hoạt reference, map chưa đồng bộ | Khả năng thẩm tra | Thấp |
+| P6 | **Thư mục `references/` thiếu README cấp cao nhất**. Người đọc mới không hiểu nhanh được ranh giới csv vs md vs index vs shared | Dễ đọc | Thấp |
+| P7 | **CSV_CONFIG thiếu trường `contract_inject`**. Quy tắc phán quyết có cột `Tầng chèn contract`, nhưng CSV_CONFIG không khai báo quan hệ ánh xạ này, điểm chèn nằm rải trong mã engine | Khả năng thẩm tra | Thấp |
 
 ---
 
-## 全链路 Reference 消费分析
+## Phân tích tiêu dùng Reference trên toàn chuỗi
 
-### init 阶段
+### Giai đoạn init
 
 ```
-用户输入题材/卖点
+Người dùng nhập thể loại/điểm bán
   → Read genre-tropes.md, genre-profiles.md
   → Read worldbuilding/*.md (faction, world-rules, power-systems, character-design)
   → Read creativity/*.md (constraints, selling-points, combination, inspiration)
-  → CSV: 命名规则 (--skill init --query "{object} {genre}")
+  → CSV: Quy-tắc-đặt-tên (--skill init --query "{object} {genre}")
   → story-system CLI (--persist, MASTER_SETTING only)
-      → StorySystemEngine._route()    消费 题材与调性推理.csv
-      → StorySystemEngine._collect()  消费 推荐的 base/dynamic 表
-      → StorySystemEngine._reason()   消费 裁决规则.csv
-  → 输出: .story-system/MASTER_SETTING.json + anti_patterns.json
+      → StorySystemEngine._route()    tiêu dùng Suy-luận-thể-loại-và-tông-truyện.csv
+      → StorySystemEngine._collect()  tiêu dùng các bảng base/dynamic được gợi ý
+      → StorySystemEngine._reason()   tiêu dùng Quy-tắc-phán-quyết.csv
+  → Đầu ra: .story-system/MASTER_SETTING.json + anti_patterns.json
 ```
 
-**init 对 references 的需求**：
-- 题材路由必须命中——用户在 init 时给出的题材/流派/标签是整个系统的起点
-- 如果 `题材与调性推理.csv` 没有匹配行，MASTER_SETTING 的 `core_tone`、`pacing_strategy`、推荐表列表全部为空或退化
-- 如果 `裁决规则.csv` 没有匹配行，anti_patterns 缺少 `反模式` 和 `毒点权重`
+**Nhu cầu của init với references**:
+- Định tuyến thể loại bắt buộc phải trúng - thể loại/dòng truyện/nhãn người dùng đưa lúc init là điểm khởi đầu của cả hệ thống
+- Nếu `Suy-luận-thể-loại-và-tông-truyện.csv` không có dòng khớp, `core_tone`, `pacing_strategy`, danh sách bảng gợi ý của MASTER_SETTING đều rỗng hoặc thoái hóa
+- Nếu `Quy-tắc-phán-quyết.csv` không có dòng khớp, anti_patterns thiếu `Anti-pattern` và `Trọng số độc điểm`
 
-### plan 阶段
+### Giai đoạn plan
 
 ```
-用户输入卷/章规划
+Người dùng nhập quy hoạch quyển/chương
   → Read genre-profiles.md, strand-weave-pattern.md
   → Read plot-signal-vs-spoiler.md
-  → Read cool-points-guide.md (按需)
-  → Read reading-power-taxonomy.md (按需)
+  → Read cool-points-guide.md (khi cần)
+  → Read reading-power-taxonomy.md (khi cần)
   → Read outlining/*.md (conflict-design, chapter-planning, genre-volume-pacing)
-  → CSV: 场景写法 (--skill plan --query "卷级结构 叙事功能")
-  → CSV: 命名规则 (新角色命名时)
-  → CSV: 爽点与节奏 (冲突设计时)
-  → CSV: 桥段套路 (冲突设计时)
+  → CSV: Cách-viết-cảnh (--skill plan --query "cấu trúc cấp quyển chức năng tự sự")
+  → CSV: Quy-tắc-đặt-tên (khi đặt tên nhân vật mới)
+  → CSV: Điểm-sảng-và-nhịp-truyện (khi thiết kế xung đột)
+  → CSV: Môtíp-tình-tiết (khi thiết kế xung đột)
   → story-system CLI (--emit-runtime-contracts)
       → RuntimeContractBuilder.build_for_chapter()
-  → 输出: volume_brief + review_contract
+  → Đầu ra: volume_brief + review_contract
 ```
 
-**plan 对 references 的需求**：
-- 卷级规划需要从 `场景写法` 和 `爽点与节奏` 获取结构性指导
-- `桥段套路` 在冲突设计时提供可选套路模板
-- 命名规则在新角色出场时触发
-- plan 阶段的 outlining 子目录目前只有 `plot-signal-vs-spoiler.md`，但 skill 引用了 `conflict-design.md`、`chapter-planning.md`、`genre-volume-pacing.md`（均为 skill-local references）
+**Nhu cầu của plan với references**:
+- Quy hoạch cấp quyển cần lấy chỉ dẫn cấu trúc từ `Cách-viết-cảnh` và `Điểm-sảng-và-nhịp-truyện`
+- `Môtíp-tình-tiết` cung cấp mẫu môtíp tùy chọn khi thiết kế xung đột
+- Quy tắc đặt tên kích hoạt khi nhân vật mới ra sân
+- Thư mục con outlining của giai đoạn plan hiện chỉ có `plot-signal-vs-spoiler.md`, nhưng skill tham chiếu `conflict-design.md`, `chapter-planning.md`, `genre-volume-pacing.md` (đều là skill-local references)
 
-### write 阶段
+### Giai đoạn write
 
 ```
-context-agent 组装写作任务书
+context-agent lắp ráp phiếu nhiệm vụ viết
   → ContextManager.build_context()
-      → 读 .story-system/ 下所有 contracts
-      → 读 genre-profiles.md (fallback)
-      → 读 reading-power-taxonomy.md
-      → 读 设定集/*.md
-      → 读 state.json, summaries, outlines, index.db
-  → 输出: JSON context pack
+      → Đọc mọi contracts dưới .story-system/
+      → Đọc genre-profiles.md (fallback)
+      → Đọc reading-power-taxonomy.md
+      → Đọc Thiết-lập/*.md
+      → Đọc state.json, summaries, outlines, index.db
+  → Đầu ra: JSON context pack
 
-Step 2 (起草)
+Step 2 (phác thảo)
   → Read core-constraints.md
-  → CSV: 命名规则 (新角色)
-  → CSV: 场景写法 (战斗/对峙)
-  → CSV: 写作技法 (对话/情感)
-  → CSV: 场景写法 (高频桥段)
+  → CSV: Quy-tắc-đặt-tên (nhân vật mới)
+  → CSV: Cách-viết-cảnh (chiến đấu/đối đầu)
+  → CSV: Kỹ-thuật-viết (đối thoại/tình cảm)
+  → CSV: Cách-viết-cảnh (môtíp tần suất cao)
 
-Step 3 (审查)
+Step 3 (thẩm định)
   → Read review-schema.md, core-constraints.md
-  → Read cool-points-guide.md (按需)
-  → Read strand-weave-pattern.md (按需)
-  → Read blocking-override-guidelines.md (按需)
+  → Read cool-points-guide.md (khi cần)
+  → Read strand-weave-pattern.md (khi cần)
+  → Read blocking-override-guidelines.md (khi cần)
 
-Step 4 (润色)
+Step 4 (trau chuốt)
   → Read polish-guide.md, typesetting.md, style-adapter.md
-  → Read anti-ai-guide.md (ai_flavor issue 存在)
+  → Read anti-ai-guide.md (khi có ai_flavor issue)
 ```
 
-**write 对 references 的需求**：
-- contracts（来自 init + plan 的持久化产物）是第一真源
-- CSV 在 Step 2 按条件触发，是对 contract 的补充
-- md references 在 Step 3-4 是流程闸门和润色指南
-- 如果 init 阶段的 MASTER_SETTING 因路由/裁决空缺而质量差，这里的 contracts 就质量差
+**Nhu cầu của write với references**:
+- contracts (sản phẩm lưu bền từ init + plan) là nguồn sự thật thứ nhất
+- CSV kích hoạt theo điều kiện ở Step 2, là phần bổ sung cho contract
+- md references ở Step 3-4 là cổng quy trình và hướng dẫn trau chuốt
+- Nếu MASTER_SETTING ở giai đoạn init kém chất lượng vì định tuyến/phán quyết bị trống thì contracts ở đây cũng kém
 
-### review 阶段
+### Giai đoạn review
 
 ```
   → Read core-constraints.md, review-schema.md
   → Read blocking-override-guidelines.md (blocking issue)
-  → Read cool-points-guide.md (爽点分析)
-  → Read strand-weave-pattern.md (多线审查)
+  → Read cool-points-guide.md (phân tích điểm sảng)
+  → Read strand-weave-pattern.md (thẩm định nhiều tuyến)
   → Read anti-ai-guide.md (ai_flavor >= 3)
 ```
 
-**review 对 references 的需求**：
-- 纯 md 消费，不直接查 CSV
-- 依赖 review_contract（来自 plan 阶段的 RuntimeContractBuilder）
-- 如果 review_contract 的 `genre_specific_risks` 空缺，genre-specific 审查项缺失
+**Nhu cầu của review với references**:
+- Thuần tiêu dùng md, không tra CSV trực tiếp
+- Phụ thuộc review_contract (từ RuntimeContractBuilder ở giai đoạn plan)
+- Nếu `genre_specific_risks` của review_contract trống thì thiếu hạng mục thẩm định genre-specific
 
 ---
 
-## 设计决策
+## Quyết định thiết kế
 
-### D1: 裁决规则.csv 的补全策略
+### D1: chiến lược bổ sung Quy-tắc-phán-quyết.csv
 
-**目标**：覆盖 `genre-profiles.md` 中定义的全部高频题材 + `题材与调性推理.csv` 中出现的全部流派。
+**Mục tiêu**: phủ mọi thể loại tần suất cao định nghĩa trong `genre-profiles.md` + mọi dòng truyện xuất hiện trong `Suy-luận-thể-loại-và-tông-truyện.csv`.
 
-**当前覆盖**（7 条）：西方奇幻、东方仙侠、科幻末世、都市日常、悬疑惊悚、历史武侠、玄幻
+**Độ phủ hiện tại** (7 dòng): Kỳ huyễn phương Tây, Tiên hiệp phương Đông, Khoa huyễn mạt thế, Đô thị đời thường, Huyền nghi kinh dị, Lịch sử võ hiệp, Huyền huyễn
 
-**需要新增**（至少）：
+**Cần thêm** (ít nhất):
 
-| 题材 | 理由 |
+| Thể loại | Lý do |
 |------|------|
-| 系统流 | `题材与调性推理.csv` 已有路由 GR-005，但裁决规则无对应 |
-| 无限流 | 同上 GR-006 |
-| 重生流 | 同上 GR-007 |
-| 宫斗/权谋 | 同上 GR-008 |
-| 现代言情 | 女频高频题材，当前完全空缺 |
-| 古代言情 | 同上 |
-| 轻小说 | 番茄分类中的独立题材 |
-| 游戏/电竞 | 番茄分类中的独立题材 |
+| Dòng hệ thống | `Suy-luận-thể-loại-và-tông-truyện.csv` đã có định tuyến GR-005, nhưng quy tắc phán quyết không có dòng tương ứng |
+| Dòng vô hạn | Như trên GR-006 |
+| Dòng trọng sinh | Như trên GR-007 |
+| Cung đấu/quyền mưu | Như trên GR-008 |
+| Ngôn tình hiện đại | Thể loại tần suất cao của nữ tần, hiện trống hoàn toàn |
+| Ngôn tình cổ đại | Như trên |
+| Light novel | Thể loại độc lập trong phân loại Cà Chua |
+| Trò chơi/eSports | Thể loại độc lập trong phân loại Cà Chua |
 
-**方法**：人工逐条编写。每条裁决行需要填写：`风格优先级`、`爽点优先级`、`节奏默认策略`、`毒点权重`、`冲突裁决`、`contract注入层`、`反模式`。
+**Phương pháp**: người viết từng dòng. Mỗi dòng phán quyết cần điền: `Ưu tiên văn phong`, `Ưu tiên điểm sảng`, `Chiến lược nhịp mặc định`, `Trọng số độc điểm`, `Phân xử xung đột`, `Tầng chèn contract`, `Anti-pattern`.
 
-**硬约束**：裁决规则内容必须人工提炼，禁止程序生成。
+**Ràng buộc cứng**: nội dung quy tắc phán quyết bắt buộc do người chắt lọc, cấm sinh bằng chương trình.
 
-### D2: 题材与调性推理.csv 的补全策略
+### D2: chiến lược bổ sung Suy-luận-thể-loại-và-tông-truyện.csv
 
-**目标**：覆盖用户在 init 阶段可能输入的全部常见题材/流派/标签组合。
+**Mục tiêu**: phủ mọi tổ hợp thể loại/dòng truyện/nhãn thường gặp mà người dùng có thể nhập ở giai đoạn init.
 
-**当前覆盖**（8 条）：退婚流、规则怪谈、压抑后爆、赘婿流、系统流、无限流、重生流、宫斗流
+**Độ phủ hiện tại** (8 dòng): dòng từ hôn, quy tắc quái đàm, nén rồi nổ, dòng ở rể, dòng hệ thống, dòng vô hạn, dòng trọng sinh, dòng cung đấu
 
-**需要新增**：参见 [附录 A](#附录-a知识条目缺口登记表) 中的 `题材与调性推理` 缺口表。
+**Cần thêm**: xem bảng khoảng thiếu `Suy-luận-thể-loại-và-tông-truyện` trong [Phụ lục A](#phụ-lục-a-bảng-đăng-ký-khoảng-thiếu-mục-tri-thức).
 
-**关键原则**：`题材别名` 列要充分——这是路由命中率的关键。一个流派的常见叫法、黑话、俗语都应该作为别名录入。
+**Nguyên tắc then chốt**: cột `Tên gọi khác` phải đầy đủ - đây là chìa khóa của tỷ lệ trúng định tuyến. Mọi cách gọi thường gặp, tiếng lóng, khẩu ngữ của một dòng truyện đều nên nhập làm biệt danh.
 
-### D3: CSV_CONFIG 增强
+### D3: tăng cường CSV_CONFIG
 
-在 `reference_search.py` 的 `CSV_CONFIG` 中为每张表补充：
+Trong `CSV_CONFIG` của `reference_search.py`, bổ sung cho mỗi bảng:
 
 ```python
-"裁决规则": {
-    "file": "裁决规则.csv",
-    "search_cols": {"题材": 4},
+"Quy-tắc-phán-quyết": {
+    "file": "Quy-tắc-phán-quyết.csv",
+    "search_cols": {"Thể loại": 4},
     "output_cols": [...],
     "poison_col": "",
     "role": "reasoning",
-    # ---- 新增 ----
-    "contract_inject": "CHAPTER_BRIEF.writing_guidance",  # 注入目标
-    "prefix": "RS",                                        # 编号前缀
-    "required_cols": ["题材", "风格优先级", "爽点优先级",     # 必填列
-                      "节奏默认策略", "毒点权重", "冲突裁决"],
+    # ---- thêm mới ----
+    "contract_inject": "CHAPTER_BRIEF.writing_guidance",  # đích chèn
+    "prefix": "RS",                                        # tiền tố mã số
+    "required_cols": ["Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng",     # cột bắt buộc
+                      "Chiến lược nhịp mặc định", "Trọng số độc điểm", "Phân xử xung đột"],
 },
 ```
 
-新增字段说明：
+Giải thích trường mới:
 
-| 字段 | 用途 |
+| Trường | Công dụng |
 |------|------|
-| `contract_inject` | 声明该表的检索结果最终注入 contract 的哪个位置，使注入点从散落在 engine 代码中收束到注册层 |
-| `prefix` | 编号前缀，供校验脚本验证一致性 |
-| `required_cols` | 必填列清单，供校验脚本检查非空 |
+| `contract_inject` | Khai báo kết quả tìm kiếm của bảng cuối cùng chèn vào vị trí nào của contract, gom điểm chèn từ chỗ rải trong mã engine về tầng đăng ký |
+| `prefix` | Tiền tố mã số, để script kiểm tra xác minh nhất quán |
+| `required_cols` | Danh sách cột bắt buộc, để script kiểm tra khác rỗng |
 
-### D4: 校验脚本设计
+### D4: thiết kế script kiểm tra
 
-新增 `scripts/validate_csv.py`，检查项：
+Thêm `scripts/validate_csv.py`, các hạng mục kiểm tra:
 
-| 检查项 | 规则 | 退出码 |
+| Hạng mục | Quy tắc | Mã thoát |
 |--------|------|--------|
-| 编号唯一性 | 所有 CSV 中 `编号` 列全局唯一 | 1 |
-| 前缀一致性 | 每张表的编号前缀必须与 `CSV_CONFIG[table].prefix` 匹配 | 1 |
-| 必填列非空 | `CSV_CONFIG[table].required_cols` + 通用必填列（编号/适用技能/分类/层级/关键词/适用题材/核心摘要）不为空 | 1 |
-| 分隔符规范 | `适用技能`/`关键词`/`意图与同义词`/`适用题材` 中不含中文逗号 `，` | 1 |
-| 列头对齐 | CSV 文件的实际列头是 `CSV_CONFIG[table].search_cols` + `output_cols` + `required_cols` 的超集 | 1 |
-| 适用题材范围 | `适用题材` 值（拆分后）在番茄分类范围内，或为 `全部` | 警告 |
-| 路由覆盖 | 每条 `裁决规则.csv` 的 `题材` 在 `题材与调性推理.csv` 中至少有一条对应行 | 警告 |
-| 裁决覆盖 | 每条 `题材与调性推理.csv` 的 `题材/流派` 在 `裁决规则.csv` 中至少有一条对应行 | 警告 |
+| Mã số duy nhất | Cột `Mã số` duy nhất toàn cục trong mọi CSV | 1 |
+| Nhất quán tiền tố | Tiền tố mã số mỗi bảng phải khớp `CSV_CONFIG[table].prefix` | 1 |
+| Cột bắt buộc khác rỗng | `CSV_CONFIG[table].required_cols` + các cột bắt buộc chung (Mã số/Skill áp dụng/Phân loại/Tầng/Từ khóa/Thể loại áp dụng/Tóm tắt cốt lõi) không rỗng | 1 |
+| Quy chuẩn dấu ngăn cách | `Skill áp dụng`/`Từ khóa`/`Ý định và từ đồng nghĩa`/`Thể loại áp dụng` không chứa dấu phẩy toàn góc (U+FF0C) | 1 |
+| Tiêu đề cột khớp | Tiêu đề cột thực tế của tệp CSV là tập chứa của `CSV_CONFIG[table].search_cols` + `output_cols` + `required_cols` | 1 |
+| Phạm vi thể loại áp dụng | Giá trị `Thể loại áp dụng` (sau khi tách) nằm trong phân loại Cà Chua, hoặc là `Tất cả` | Cảnh báo |
+| Độ phủ định tuyến | Mỗi `Thể loại` của `Quy-tắc-phán-quyết.csv` có ít nhất một dòng tương ứng trong `Suy-luận-thể-loại-và-tông-truyện.csv` | Cảnh báo |
+| Độ phủ phán quyết | Mỗi `Thể loại/Dòng truyện` của `Suy-luận-thể-loại-và-tông-truyện.csv` có ít nhất một dòng tương ứng trong `Quy-tắc-phán-quyết.csv` | Cảnh báo |
 
-脚本从 `CSV_CONFIG` 读取元数据，不硬编码表名或列名。
+Script đọc siêu dữ liệu từ `CSV_CONFIG`, không viết cứng tên bảng hay tên cột.
 
-### D5: 顶层 README
+### D5: README cấp cao nhất
 
-在 `references/README.md` 新增目录级索引：
+Thêm chỉ mục cấp thư mục vào `references/README.md`:
 
 ```markdown
 # References
 
-## 目录结构
+## Cấu trúc thư mục
 
-| 子目录/文件 | 职责 | 消费方式 |
+| Thư mục con/Tệp | Trách nhiệm | Cách tiêu dùng |
 |-------------|------|----------|
-| `csv/` | 结构化知识条目 | `reference_search.py` BM25 检索 |
-| `csv/README.md` | CSV schema 规范 | 人工参考 |
-| `genre-profiles.md` | 题材 profile (fallback) | ContextManager 直接 Read |
-| `reading-power-taxonomy.md` | 追读力分类学 | Skills 直接 Read |
-| `review-schema.md` | 审查输出格式 | webnovel-review Read |
-| `index/` | 元数据索引 | 人工参考 |
-| `outlining/` | 大纲相关参考 | webnovel-plan Read |
-| `review/` | 审查相关参考 | webnovel-review Read |
-| `shared/` | 跨 skill 共享参考 | 多 skill Read |
+| `csv/` | Mục tri thức có cấu trúc | `reference_search.py` tìm kiếm BM25 |
+| `csv/README.md` | Quy chuẩn schema CSV | Người đọc tham khảo |
+| `genre-profiles.md` | Hồ sơ thể loại (fallback) | ContextManager Read trực tiếp |
+| `reading-power-taxonomy.md` | Phân loại học về sức hút đọc tiếp | Skills Read trực tiếp |
+| `review-schema.md` | Định dạng đầu ra thẩm định | webnovel-review Read |
+| `index/` | Chỉ mục siêu dữ liệu | Người đọc tham khảo |
+| `outlining/` | Tham chiếu liên quan dàn ý | webnovel-plan Read |
+| `review/` | Tham chiếu liên quan thẩm định | webnovel-review Read |
+| `shared/` | Tham chiếu dùng chung giữa các skill | nhiều skill Read |
 
-## md vs CSV 边界
+## Ranh giới md vs CSV
 
-- **md**：流程规范、方法论、审查 schema、硬约束、润色指导
-- **CSV**：可条目化的写作知识、命名规则、场景技法、桥段模板
+- **md**: quy chuẩn quy trình, phương pháp luận, schema thẩm định, ràng buộc cứng, hướng dẫn trau chuốt
+- **CSV**: tri thức viết tách được thành mục, quy tắc đặt tên, kỹ pháp viết cảnh, mẫu tình tiết
 
-## 消费链路
+## Chuỗi tiêu dùng
 
-init → plan → write → review 的完整 reference 消费路径见
+Đường tiêu dùng reference đầy đủ init → plan → write → review xem
 `index/reference-loading-map.md`。
 ```
 
-### D6: reference-loading-map 同步
+### D6: đồng bộ reference-loading-map
 
-对照实际 skill 文件更新 `index/reference-loading-map.md`，补充：
+Đối chiếu tệp skill thật để cập nhật `index/reference-loading-map.md`, bổ sung:
 
-- webnovel-plan 引用的 skill-local references（`conflict-design.md`、`chapter-planning.md`、`genre-volume-pacing.md`）
-- webnovel-init 引用的 worldbuilding 和 creativity 子目录中的全部条件加载项
-- webnovel-write 通过 `StorySystemEngine` 间接消费的 CSV 表
+- Các skill-local references mà webnovel-plan tham chiếu (`conflict-design.md`, `chapter-planning.md`, `genre-volume-pacing.md`)
+- Mọi mục nạp có điều kiện trong thư mục con worldbuilding và creativity mà webnovel-init tham chiếu
+- Các bảng CSV mà webnovel-write tiêu dùng gián tiếp qua `StorySystemEngine`
 
-### D7: reference-gap-register 更新
+### D7: cập nhật reference-gap-register
 
-当前 gap register 中部分项已完成但未标记，需要刷新：
+Trong gap register hiện tại có một số mục đã xong nhưng chưa đánh dấu, cần làm mới:
 
-- `blocking-override-guidelines.md` → 已创建 ✅
-- `plot-signal-vs-spoiler.md` → 已创建 ✅
-- `naming-and-voice-gaps.md` → 已创建 ✅
-- 三张初始 CSV（命名规则/场景写法/写作技法）→ 已创建 ✅
-- 追加当前 spec 新发现的缺口
+- `blocking-override-guidelines.md` → đã tạo ✅
+- `plot-signal-vs-spoiler.md` → đã tạo ✅
+- `naming-and-voice-gaps.md` → đã tạo ✅
+- Ba CSV ban đầu (Quy-tắc-đặt-tên/Cách-viết-cảnh/Kỹ-thuật-viết) → đã tạo ✅
+- Thêm các khoảng thiếu spec này mới phát hiện
 
-### D8: shared md 条目迁移审查
+### D8: thẩm tra việc chuyển mục từ shared md
 
-对 `shared/` 下的 md 进行内容审查，判断是否有可迁移到 CSV 的条目：
+Thẩm tra nội dung các md dưới `shared/`, phán đoán có mục nào chuyển được sang CSV:
 
-| 文件 | 处置建议 |
+| Tệp | Đề nghị xử lý |
 |------|---------|
-| `core-constraints.md` | **保留原样**——流程硬约束，不适合条目化 |
-| `strand-weave-pattern.md` | **保留原样**——方法论型（三线比例/警告规则），不是条目库 |
-| `cool-points-guide.md` | **审查**——其中"六种爽点执行模式"和"打脸四步法"可能提炼为 `爽点与节奏.csv` 条目，但"信息不对称设计"和"密度指南"保留 md |
-| `naming-and-voice-gaps.md` | **审查**——其中"题材命名风格表"和"口吻区分表"可能提炼为 `命名规则.csv`/`写作技法.csv` 条目，但"缺陷补偿策略"段保留 md |
+| `core-constraints.md` | **Giữ nguyên** - ràng buộc cứng của quy trình, không hợp tách mục |
+| `strand-weave-pattern.md` | **Giữ nguyên** - loại phương pháp luận (tỷ lệ ba tuyến/quy tắc cảnh báo), không phải kho mục |
+| `cool-points-guide.md` | **Thẩm tra** - "sáu mẫu thực thi điểm sảng" và "bốn bước tát mặt" có thể chắt thành mục của `Điểm-sảng-và-nhịp-truyện.csv`, nhưng "thiết kế bất đối xứng thông tin" và "hướng dẫn mật độ" giữ ở md |
+| `naming-and-voice-gaps.md` | **Thẩm tra** - "bảng phong cách đặt tên theo thể loại" và "bảng phân biệt giọng" có thể chắt thành mục của `Quy-tắc-đặt-tên.csv`/`Kỹ-thuật-viết.csv`, nhưng đoạn "chiến lược bù khuyết điểm" giữ ở md |
 
-审查结果记入 [附录 A](#附录-a知识条目缺口登记表)，实际迁移留待后续执行。
-
----
-
-## 实施计划
-
-### Phase 1: 结构层（不涉及内容填充）
-
-| 任务 | 产出 | 依赖 |
-|------|------|------|
-| 1.1 CSV_CONFIG 增强 | `reference_search.py` 中每张表补 `contract_inject`/`prefix`/`required_cols` | 无 |
-| 1.2 校验脚本 | `scripts/validate_csv.py` | 1.1 |
-| 1.3 顶层 README | `references/README.md` | 无 |
-| 1.4 loading-map 同步 | `index/reference-loading-map.md` 更新 | 无 |
-| 1.5 gap-register 刷新 | `index/reference-gap-register.md` 更新 | 无 |
-
-### Phase 2: 裁决层补厚（人工内容填充）
-
-| 任务 | 产出 | 依赖 |
-|------|------|------|
-| 2.1 裁决规则.csv 补全 | 从 7 条扩至 15+ 条 | 附录 A 缺口表 |
-| 2.2 题材与调性推理.csv 补全 | 从 8 条扩至 20+ 条 | 附录 A 缺口表 |
-| 2.3 校验脚本通过 | `validate_csv.py` 全量通过 | 1.2, 2.1, 2.2 |
-
-### Phase 3: 知识层补充（人工内容填充）
-
-| 任务 | 产出 | 依赖 |
-|------|------|------|
-| 3.1 shared md 审查 | 标记可迁移条目 | D8 |
-| 3.2 可迁移条目手工录入 CSV | 相关 CSV 新增条目 | 3.1 |
-| 3.3 7 张知识表查漏 | 基于全链路分析补充遗漏主题 | 附录 A |
-
-### Phase 4: 验证
-
-| 任务 | 产出 | 依赖 |
-|------|------|------|
-| 4.1 端到端冒烟测试 | 对 3 个不同题材执行 `story_system.py`，验证 route → collect → reason 全链路不退化 | 2.3 |
-| 4.2 loading-map 回归 | 对照更新后的 map，逐条验证 skill 实际加载行为 | 1.4 |
+Kết quả thẩm tra ghi vào [Phụ lục A](#phụ-lục-a-bảng-đăng-ký-khoảng-thiếu-mục-tri-thức), việc chuyển thật để lại làm sau.
 
 ---
 
-## 附录 A：知识条目缺口登记表
+## Kế hoạch thực hiện
 
-> 本附录只登记缺口，不做内容填充。所有内容必须人工逐条编写。
+### Phase 1: tầng cấu trúc (không đụng việc điền nội dung)
 
-### A1: 题材与调性推理.csv 缺口
+| Nhiệm vụ | Sản phẩm | Phụ thuộc |
+|------|------|------|
+| 1.1 Tăng cường CSV_CONFIG | Mỗi bảng trong `reference_search.py` bổ sung `contract_inject`/`prefix`/`required_cols` | Không |
+| 1.2 Script kiểm tra | `scripts/validate_csv.py` | 1.1 |
+| 1.3 README cấp cao nhất | `references/README.md` | Không |
+| 1.4 Đồng bộ loading-map | Cập nhật `index/reference-loading-map.md` | Không |
+| 1.5 Làm mới gap-register | Cập nhật `index/reference-gap-register.md` | Không |
 
-当前 8 条覆盖：退婚流、规则怪谈、压抑后爆、赘婿流、系统流、无限流、重生流、宫斗流。
+### Phase 2: bồi dày tầng phán quyết (người điền nội dung)
 
-| 缺失题材/流派 | 优先级 | 理由 |
+| Nhiệm vụ | Sản phẩm | Phụ thuộc |
+|------|------|------|
+| 2.1 Bổ sung Quy-tắc-phán-quyết.csv | Từ 7 dòng lên 15+ dòng | Bảng khoảng thiếu Phụ lục A |
+| 2.2 Bổ sung Suy-luận-thể-loại-và-tông-truyện.csv | Từ 8 dòng lên 20+ dòng | Bảng khoảng thiếu Phụ lục A |
+| 2.3 Script kiểm tra đạt | `validate_csv.py` đạt toàn bộ | 1.2, 2.1, 2.2 |
+
+### Phase 3: bổ sung tầng tri thức (người điền nội dung)
+
+| Nhiệm vụ | Sản phẩm | Phụ thuộc |
+|------|------|------|
+| 3.1 Thẩm tra shared md | Đánh dấu mục chuyển được | D8 |
+| 3.2 Nhập tay mục chuyển được vào CSV | Thêm mục vào CSV liên quan | 3.1 |
+| 3.3 Rà sót 7 bảng tri thức | Bổ sung chủ đề bị sót dựa trên phân tích toàn chuỗi | Phụ lục A |
+
+### Phase 4: kiểm chứng
+
+| Nhiệm vụ | Sản phẩm | Phụ thuộc |
+|------|------|------|
+| 4.1 Smoke test đầu cuối | Chạy `story_system.py` với 3 thể loại khác nhau, kiểm chứng toàn chuỗi route → collect → reason không thoái hóa | 2.3 |
+| 4.2 Hồi quy loading-map | Đối chiếu map đã cập nhật, kiểm chứng từng hành vi nạp thật của skill | 1.4 |
+
+---
+
+## Phụ lục A: Bảng đăng ký khoảng thiếu mục tri thức
+
+> Phụ lục này chỉ đăng ký khoảng thiếu, không điền nội dung. Mọi nội dung bắt buộc do người viết từng mục.
+
+### A1: khoảng thiếu của Suy-luận-thể-loại-và-tông-truyện.csv
+
+8 dòng hiện tại phủ: dòng từ hôn, quy tắc quái đàm, nén rồi nổ, dòng ở rể, dòng hệ thống, dòng vô hạn, dòng trọng sinh, dòng cung đấu.
+
+| Thể loại/Dòng truyện thiếu | Ưu tiên | Lý do |
 |---------------|--------|------|
-| 穿越流（男频/女频） | P0 | 高频流派，影响古言/历史/玄幻多种题材路由 |
-| 都市异能 | P0 | 与"都市日常"的裁决规则完全不同（有战斗、有体系） |
-| 修真/仙侠（区分东方仙侠大类的传统修真子类） | P1 | 修炼-斗法-宗门-天劫 有独立节奏 |
-| 末世求生 | P1 | 区分于"科幻末世"——不一定有科幻要素 |
-| 甜宠/轻甜 | P1 | 女频主流，当前完全无路由 |
-| 悬疑推理 | P1 | 区分于"悬疑惊悚"——强调逻辑链和信息控制 |
-| 种田/经营 | P2 | 近年热门流派（男频种田、女频种田） |
-| 娱乐圈 | P2 | 女频热门 |
-| 体育竞技 | P2 | 番茄分类独立题材 |
-| 克苏鲁/诡秘 | P2 | 近年热门，有独特节奏和裁决需求 |
-| 学院流 | P3 | 横跨多题材的通用叙事结构 |
-| 副本流 | P3 | 与无限流相近但有差异 |
+| Dòng xuyên không (nam tần/nữ tần) | P0 | Dòng tần suất cao, ảnh hưởng định tuyến nhiều thể loại như ngôn tình cổ đại/lịch sử/huyền huyễn |
+| Đô thị dị năng | P0 | Quy tắc phán quyết khác hẳn "đô thị đời thường" (có chiến đấu, có hệ thống) |
+| Tu chân/tiên hiệp (phân biệt nhánh tu chân truyền thống trong nhóm lớn tiên hiệp phương Đông) | P1 | Tu luyện - đấu pháp - tông môn - thiên kiếp có nhịp riêng |
+| Cầu sinh mạt thế | P1 | Khác "khoa huyễn mạt thế" - chưa chắc có yếu tố khoa huyễn |
+| Ngọt sủng/ngọt nhẹ | P1 | Chủ lưu của nữ tần, hiện hoàn toàn không có định tuyến |
+| Huyền nghi suy luận | P1 | Khác "huyền nghi kinh dị" - nhấn mạnh chuỗi logic và kiểm soát thông tin |
+| Điền văn/kinh doanh | P2 | Dòng nổi vài năm gần đây (điền văn nam tần, điền văn nữ tần) |
+| Giới giải trí | P2 | Nổi ở nữ tần |
+| Thi đấu thể thao | P2 | Thể loại độc lập trong phân loại Cà Chua |
+| Cthulhu/quỷ bí | P2 | Nổi vài năm gần đây, có nhịp và nhu cầu phán quyết riêng |
+| Dòng học viện | P3 | Cấu trúc tự sự chung đi ngang nhiều thể loại |
+| Dòng phó bản | P3 | Gần dòng vô hạn nhưng có khác biệt |
 
-### A2: 裁决规则.csv 缺口
+### A2: khoảng thiếu của Quy-tắc-phán-quyết.csv
 
-当前 7 条覆盖：西方奇幻、东方仙侠、科幻末世、都市日常、悬疑惊悚、历史武侠、玄幻。
+7 dòng hiện tại phủ: Kỳ huyễn phương Tây, Tiên hiệp phương Đông, Khoa huyễn mạt thế, Đô thị đời thường, Huyền nghi kinh dị, Lịch sử võ hiệp, Huyền huyễn.
 
-原则：`裁决规则.csv` 的粒度是**大题材类型**，不是子流派——子流派差异由 `题材与调性推理.csv` 的路由参数处理。
+Nguyên tắc: độ mịn của `Quy-tắc-phán-quyết.csv` là **loại thể loại lớn**, không phải dòng con - khác biệt dòng con do tham số định tuyến của `Suy-luận-thể-loại-và-tông-truyện.csv` xử lý.
 
-| 缺失题材 | 优先级 | 理由 |
+| Thể loại thiếu | Ưu tiên | Lý do |
 |----------|--------|------|
-| 现代言情 | P0 | 女频最大流量入口，裁决逻辑（情感驱动 > 冲突驱动）与当前全部男频裁决不同 |
-| 古代言情 | P0 | 古言特有的身份/礼教/宫廷约束需要独立裁决 |
-| 系统流/游戏化 | P0 | `题材与调性推理` 已路由到此，但裁决层无对应——数值、面板、升级构成独立裁决维度 |
-| 轻小说 | P1 | 番茄分类独立题材，二次元审美/节奏/爽点逻辑独特 |
-| 游戏/电竞 | P1 | 赛事结构+团队配合+技术描写有独立裁决需求 |
-| 种田/日常经营 | P2 | 低冲突高积累型叙事，与当前所有裁决模式不同 |
-| 克苏鲁/诡秘 | P2 | 未知恐惧+信息限制+理智值裁决 |
+| Ngôn tình hiện đại | P0 | Cửa vào lưu lượng lớn nhất của nữ tần, logic phán quyết (cảm xúc dẫn dắt > xung đột dẫn dắt) khác mọi phán quyết nam tần hiện có |
+| Ngôn tình cổ đại | P0 | Ràng buộc thân phận/lễ giáo/cung đình riêng của ngôn tình cổ đại cần phán quyết độc lập |
+| Dòng hệ thống/trò chơi hóa | P0 | `Suy-luận-thể-loại-và-tông-truyện` đã định tuyến tới đây, nhưng tầng phán quyết không có dòng tương ứng - số liệu, bảng trạng thái, thăng cấp tạo thành chiều phán quyết riêng |
+| Light novel | P1 | Thể loại độc lập trong phân loại Cà Chua, thẩm mỹ 2D/nhịp/logic điểm sảng riêng |
+| Trò chơi/eSports | P1 | Cấu trúc giải đấu + phối hợp đội + miêu tả kỹ thuật có nhu cầu phán quyết riêng |
+| Điền văn/kinh doanh đời thường | P2 | Tự sự xung đột thấp tích lũy cao, khác mọi mẫu phán quyết hiện có |
+| Cthulhu/quỷ bí | P2 | Phán quyết theo nỗi sợ điều chưa biết + hạn chế thông tin + giá trị lý trí |
 
-### A3: 7 张知识表缺口审查
+### A3: thẩm tra khoảng thiếu của 7 bảng tri thức
 
-> 此部分需要对每张表的现有条目做覆盖度分析后填写。当前为初始框架。
+> Phần này cần phân tích độ phủ các mục hiện có của từng bảng rồi mới điền. Hiện là khung ban đầu.
 
-#### 命名规则.csv (45 行)
+#### Quy-tắc-đặt-tên.csv (45 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 女频命名规范（古言/现言/甜宠） | P1 | 当前条目偏男频 |
-| 势力/组织命名（宗门/帮派/公司/家族） | P1 | 只有角色和地点，缺组织实体 |
-| 书名/标题命名规则 | P2 | gap-register 曾提及但延迟 |
+| Quy chuẩn đặt tên nữ tần (ngôn tình cổ đại/hiện đại/ngọt sủng) | P1 | Mục hiện có nghiêng về nam tần |
+| Đặt tên thế lực/tổ chức (tông môn/bang phái/công ty/gia tộc) | P1 | Chỉ có nhân vật và địa điểm, thiếu thực thể tổ chức |
+| Quy tắc đặt tên truyện/tiêu đề | P2 | gap-register từng nhắc nhưng hoãn |
 
-#### 场景写法.csv (52 行)
+#### Cách-viết-cảnh.csv (52 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 日常/种田/经营场景 | P1 | 当前偏战斗/对峙 |
-| 言情核心场景（暧昧/误会/重逢/分手） | P1 | 女频主线场景空缺 |
-| 悬疑推理场景（线索发现/推理对质/真相揭露） | P2 | |
+| Cảnh đời thường/điền văn/kinh doanh | P1 | Hiện nghiêng về chiến đấu/đối đầu |
+| Cảnh cốt lõi của ngôn tình (mập mờ/hiểu lầm/trùng phùng/chia tay) | P1 | Trống cảnh tuyến chính của nữ tần |
+| Cảnh huyền nghi suy luận (phát hiện manh mối/đối chất suy luận/vạch trần sự thật) | P2 | |
 
-#### 写作技法.csv (64 行)
+#### Kỹ-thuật-viết.csv (64 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 信息控制技法（悬念设置/信息差/视角限制） | P1 | 悬疑/推理/诡秘类需要 |
-| 甜宠/糖分技法（心动描写/CP 互动设计） | P1 | 女频需求 |
-| 幽默/吐槽技法（轻小说/都市轻喜剧） | P2 | |
+| Kỹ thuật kiểm soát thông tin (đặt hồi hộp/chênh lệch thông tin/hạn chế góc nhìn) | P1 | Nhóm huyền nghi/suy luận/quỷ bí cần |
+| Kỹ thuật ngọt sủng/lượng đường (miêu tả rung động/thiết kế tương tác CP) | P1 | Nhu cầu nữ tần |
+| Kỹ thuật hài hước/cà khịa (light novel/hài nhẹ đô thị) | P2 | |
 
-#### 桥段套路.csv (62 行)
+#### Môtíp-tình-tiết.csv (62 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 女频经典桥段（替嫁/冲喜/和离/重生复仇） | P1 | 完全空缺 |
-| 系统流桥段（首次激活/隐藏任务/系统升级） | P1 | |
-| 悬疑桥段（密室/不在场证明/真凶反转） | P2 | |
+| Môtíp kinh điển nữ tần (gả thay/xung hỉ/hòa ly/trọng sinh báo thù) | P1 | Trống hoàn toàn |
+| Môtíp dòng hệ thống (kích hoạt lần đầu/nhiệm vụ ẩn/nâng cấp hệ thống) | P1 | |
+| Môtíp huyền nghi (phòng kín/chứng cứ ngoại phạm/đảo chiều hung thủ thật) | P2 | |
 
-#### 人设与关系.csv (58 行)
+#### Nhân-vật-và-quan-hệ.csv (58 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 女频核心人设（白月光/绿茶/霸总/病娇/竹马） | P1 | |
-| 团队/CP 关系模板（搭档/对手/师徒） | P2 | |
+| Thiết lập nhân vật cốt lõi nữ tần (bạch nguyệt quang/trà xanh/bá tổng/bệnh kiều/thanh mai trúc mã) | P1 | |
+| Mẫu quan hệ đội nhóm/CP (cộng sự/đối thủ/sư đồ) | P2 | |
 
-#### 爽点与节奏.csv (60 行)
+#### Điểm-sảng-và-nhịp-truyện.csv (60 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 女频爽点类型（打脸白莲花/甜蜜暴击/身份揭露） | P1 | |
-| 种田/经营类积累爽点 | P2 | |
-| cool-points-guide.md 中可迁移的执行模式条目 | P2 | D8 审查结果 |
+| Loại điểm sảng nữ tần (tát mặt bạch liên hoa/bạo kích ngọt ngào/vạch trần thân phận) | P1 | |
+| Điểm sảng tích lũy của nhóm điền văn/kinh doanh | P2 | |
+| Mục mẫu thực thi chuyển được trong cool-points-guide.md | P2 | Kết quả thẩm tra D8 |
 
-#### 金手指与设定.csv (59 行)
+#### Bàn-tay-vàng-và-thiết-lập.csv (59 dòng)
 
-| 缺失主题 | 优先级 | 来源线索 |
+| Chủ đề thiếu | Ưu tiên | Manh mối nguồn |
 |----------|--------|---------|
-| 女频金手指（空间/药园/前世记忆/读心术） | P1 | |
-| 非战斗型金手指（鉴定/制造/交易/信息） | P2 | |
+| Bàn tay vàng nữ tần (không gian/vườn thuốc/ký ức kiếp trước/đọc tâm thuật) | P1 | |
+| Bàn tay vàng phi chiến đấu (giám định/chế tạo/giao dịch/thông tin) | P2 | |
 
-### A4: shared md 可迁移条目审查
+### A4: thẩm tra mục chuyển được từ shared md
 
-> 待 Phase 3 审查后填写。
+> Chờ thẩm tra ở Phase 3 rồi điền.
 
-| 源文件 | 可迁移段落 | 目标 CSV | 预估条目数 | 状态 |
+| Tệp nguồn | Đoạn chuyển được | CSV đích | Số mục ước tính | Trạng thái |
 |--------|-----------|---------|-----------|------|
-| `cool-points-guide.md` | 待审查 | `爽点与节奏.csv` | - | 未开始 |
-| `naming-and-voice-gaps.md` | 待审查 | `命名规则.csv` / `写作技法.csv` | - | 未开始 |
+| `cool-points-guide.md` | Chờ thẩm tra | `Điểm-sảng-và-nhịp-truyện.csv` | - | Chưa bắt đầu |
+| `naming-and-voice-gaps.md` | Chờ thẩm tra | `Quy-tắc-đặt-tên.csv` / `Kỹ-thuật-viết.csv` | - | Chưa bắt đầu |
 
 ---
 
-## 验收标准
+## Tiêu chuẩn nghiệm thu
 
-| 阶段 | 验收条件 |
+| Giai đoạn | Điều kiện nghiệm thu |
 |------|---------|
-| Phase 1 完成 | `validate_csv.py` 可运行，当前数据全部通过（warnings 允许，errors 不允许）；`references/README.md` 存在；loading-map 与实际 skill 一致 |
-| Phase 2 完成 | `裁决规则.csv` ≥ 14 条；`题材与调性推理.csv` ≥ 16 条；`validate_csv.py` 零 warning；3 个不同题材的 `story_system.py` 端到端不退化 |
-| Phase 3 完成 | shared md 审查完毕，可迁移条目已录入 CSV；7 张知识表 P1 缺口已补 |
-| Phase 4 完成 | 全链路冒烟测试通过；loading-map 回归通过 |
+| Phase 1 hoàn thành | `validate_csv.py` chạy được, dữ liệu hiện tại đạt hết (cho phép warnings, không cho phép errors); `references/README.md` tồn tại; loading-map khớp skill thật |
+| Phase 2 hoàn thành | `Quy-tắc-phán-quyết.csv` ≥ 14 dòng; `Suy-luận-thể-loại-và-tông-truyện.csv` ≥ 16 dòng; `validate_csv.py` không warning; `story_system.py` với 3 thể loại khác nhau không thoái hóa từ đầu tới cuối |
+| Phase 3 hoàn thành | Thẩm tra shared md xong, mục chuyển được đã nhập vào CSV; đã bù khoảng thiếu P1 của 7 bảng tri thức |
+| Phase 4 hoàn thành | Smoke test toàn chuỗi đạt; hồi quy loading-map đạt |

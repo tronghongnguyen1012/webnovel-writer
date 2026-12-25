@@ -1,79 +1,79 @@
-# Dashboard 前端重做计划
+# Kế hoạch làm lại frontend Dashboard
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 重做 dashboard 前端：砍掉废数据、加数据可视化、拆分文件、新增伏笔追踪和系统状态页。
+**Goal:** làm lại frontend của dashboard: cắt dữ liệu thừa, thêm trực quan hóa dữ liệu, tách tệp, thêm trang theo dõi phục bút và trang trạng thái hệ thống.
 
-**Architecture:** React 19 + Vite，新增图表库和路由。后端补聚合 API。
+**Architecture:** React 19 + Vite, thêm thư viện biểu đồ và định tuyến. Backend bổ sung API tổng hợp.
 
 **Tech Stack:** React 19, Vite, react-router-dom v7, Apache ECharts (echarts + echarts-for-react), Pixelarticons (pixelarticons)
 
-**Design:** 视觉风格和具体图表形式待确认，见 `dashboard/frontend/design.md`（待更新）
+**Design:** phong cách thị giác và dạng biểu đồ cụ thể chờ xác nhận, xem `dashboard/frontend/design.md` (chờ cập nhật)
 
 ---
 
-## 文件结构
+## Cấu trúc tệp
 
-### 前端（dashboard/frontend/src/）
+### Frontend (dashboard/frontend/src/)
 
 ```
 src/
-├── main.jsx                    # 入口，挂载 Router
-├── App.jsx                     # Layout shell（侧边栏 + Router Outlet + SSE）
-├── api.js                      # API 请求（保留，补新端点）
-├── index.css                   # 全局样式
+├── main.jsx                    # Cửa vào, gắn Router
+├── App.jsx                     # Layout shell (thanh bên + Router Outlet + SSE)
+├── api.js                      # Gọi API (giữ, bổ sung endpoint mới)
+├── index.css                   # Style toàn cục
 ├── components/
-│   ├── ChartWrapper.jsx        # 图表组件封装（统一风格）
-│   ├── Badge.jsx               # Badge 组件
-│   ├── Pager.jsx               # 翻页控制组件（大数据量分窗口浏览）
-│   └── DataTable.jsx           # 带分页的表格组件（从 MiniTable 提取）
+│   ├── ChartWrapper.jsx        # Lớp bọc component biểu đồ (thống nhất phong cách)
+│   ├── Badge.jsx               # Component Badge
+│   ├── Pager.jsx               # Component lật trang (duyệt dữ liệu lớn theo cửa sổ)
+│   └── DataTable.jsx           # Component bảng có phân trang (rút từ MiniTable)
 └── pages/
-    ├── OverviewPage.jsx        # 总览
-    ├── CharactersPage.jsx      # 角色图鉴（实体 + 关系图合并）
-    ├── PacingPage.jsx          # 节奏雷达
-    ├── ForeshadowingPage.jsx   # 伏笔追踪
-    ├── FilesPage.jsx           # 文档浏览（迁移）
-    └── SystemPage.jsx          # 系统状态
+    ├── OverviewPage.jsx        # Tổng quan
+    ├── CharactersPage.jsx      # Sổ tay nhân vật (gộp thực thể + đồ thị quan hệ)
+    ├── PacingPage.jsx          # Ra-đa nhịp truyện
+    ├── ForeshadowingPage.jsx   # Theo dõi phục bút
+    ├── FilesPage.jsx           # Duyệt tài liệu (chuyển sang)
+    └── SystemPage.jsx          # Trạng thái hệ thống
 ```
 
-### 后端（dashboard/app.py 补充 API）
+### Backend (dashboard/app.py bổ sung API)
 
 ```
-/api/stats/chapter-trend       # 聚合：每章字数 + 审查得分 + 钩子强度
-/api/commits                   # 最近 N 个 commit 的 meta + projection_status
-/api/contracts/summary         # MASTER_SETTING 摘要 + 当前卷/章合同存在性
-/api/env-status                # RAG/Rerank 环境配置状态（PR #50）
-/api/env-status/probe          # RAG/Rerank 主动探测（PR #50）
+/api/stats/chapter-trend       # Tổng hợp: số chữ mỗi chương + điểm thẩm định + cường độ móc câu
+/api/commits                   # meta + projection_status của N commit gần nhất
+/api/contracts/summary         # Tóm tắt MASTER_SETTING + hợp đồng quyển/chương hiện tại có tồn tại không
+/api/env-status                # Trạng thái cấu hình môi trường RAG/Rerank (PR #50)
+/api/env-status/probe          # Dò chủ động RAG/Rerank (PR #50)
 ```
 
 ---
 
-## Task 1: 后端补聚合 API
+## Task 1: Backend bổ sung API tổng hợp
 
 **Files:**
 - Modify: `webnovel-writer/dashboard/app.py`
 
-- [ ] **Step 1: 加 `/api/stats/chapter-trend`**
+- [ ] **Step 1: Thêm `/api/stats/chapter-trend`**
 
-从 index.db 聚合查询，一次返回每章的字数、审查得分、钩子类型和强度。支持 `limit` 和 `offset` 参数，默认返回最近 50 章。
+Truy vấn tổng hợp từ index.db, trả về một lần số chữ, điểm thẩm định, loại và cường độ móc câu của mỗi chương. Hỗ trợ tham số `limit` và `offset`, mặc định trả về 50 chương gần nhất.
 
-- [ ] **Step 2: 加 `/api/commits`**
+- [ ] **Step 2: Thêm `/api/commits`**
 
-读取 `.story-system/commits/` 目录下的 commit JSON 文件，返回 chapter、status、projection_status。支持 `limit` 参数。
+Đọc các tệp JSON commit trong `.story-system/commits/`, trả về chapter, status, projection_status. Hỗ trợ tham số `limit`.
 
-- [ ] **Step 3: 加 `/api/contracts/summary`**
+- [ ] **Step 3: Thêm `/api/contracts/summary`**
 
-读取合同树文件存在性和关键字段（MASTER_SETTING 的 primary_genre/core_tone、volume/chapter/review 合同数量）。
+Đọc sự tồn tại của tệp trong cây hợp đồng và các trường then chốt (primary_genre/core_tone của MASTER_SETTING, số hợp đồng volume/chapter/review).
 
-- [ ] **Step 4: 合并 PR #50 的 env-status API**
+- [ ] **Step 4: Gộp API env-status của PR #50**
 
-从 PR #50 提取 `/api/env-status` 和 `/api/env-status/probe` 代码。
+Trích mã `/api/env-status` và `/api/env-status/probe` từ PR #50.
 
-- [ ] **Step 5: 测试 + Commit**
+- [ ] **Step 5: Test + Commit**
 
 ---
 
-## Task 2: 前端基础设施（路由 + 文件拆分 + 公共组件）
+## Task 2: Hạ tầng frontend (định tuyến + tách tệp + component chung)
 
 **Files:**
 - Modify: `dashboard/frontend/package.json`
@@ -82,166 +82,166 @@ src/
 - Modify: `dashboard/frontend/src/api.js`
 - Create: `dashboard/frontend/src/components/*.jsx`
 
-- [ ] **Step 1: 安装依赖**
+- [ ] **Step 1: Cài phụ thuộc**
 
 ```bash
 npm install echarts echarts-for-react react-router-dom pixelarticons
 ```
 
-- [ ] **Step 2: 提取公共组件**
+- [ ] **Step 2: Rút component chung**
 
-从现有 App.jsx 提取 Badge、DataTable（原 MiniTable）、Pager（翻页控制）。
+Từ App.jsx hiện có rút Badge, DataTable (trước là MiniTable), Pager (điều khiển lật trang).
 
-Pager 组件要点：
-- 支持窗口大小（每页 N 条）+ 翻页 + "跳到最新"
-- 适配 500+ 章数据量
+Điểm chính của component Pager:
+- Hỗ trợ cỡ cửa sổ (N mục mỗi trang) + lật trang + "tới mới nhất"
+- Hợp với lượng dữ liệu 500+ chương
 
-- [ ] **Step 3: 改造 main.jsx 加路由**
+- [ ] **Step 3: Cải tạo main.jsx thêm định tuyến**
 
-每个 page 组件 lazy import + React Router。
+Mỗi component page lazy import + React Router.
 
-- [ ] **Step 4: 瘦身 App.jsx 为纯 Layout Shell**
+- [ ] **Step 4: Thu gọn App.jsx thành Layout Shell thuần**
 
-只保留：侧边栏导航 + SSE 连接 + Router Outlet。所有页面逻辑移到 pages/。
+Chỉ giữ: điều hướng thanh bên + kết nối SSE + Router Outlet. Mọi logic trang chuyển vào pages/.
 
-- [ ] **Step 5: 更新 api.js**
+- [ ] **Step 5: Cập nhật api.js**
 
-补新端点的 fetch 函数（chapter-trend, commits, contracts-summary, env-status, env-probe）。
+Bổ sung hàm fetch cho endpoint mới (chapter-trend, commits, contracts-summary, env-status, env-probe).
 
-- [ ] **Step 6: 构建验证 + Commit**
+- [ ] **Step 6: Kiểm chứng build + Commit**
 
 ---
 
-## Task 3: 总览页
+## Task 3: Trang tổng quan
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/OverviewPage.jsx`
 
-**功能：**
-- 统计卡：总字数/进度、当前章节/卷、Story Runtime 状态、审查均分、紧急伏笔数
-- 审查得分可视化：ECharts 折线图，支持翻页浏览（默认最近 N 章）
-- 字数分布可视化：ECharts 柱状图，按卷分组
-- Strand Weave 整体分布
-- 紧急伏笔 Top 5 表格
-- 最近 3 章概要卡片
+**Tính năng:**
+- Thẻ thống kê: tổng số chữ/tiến độ, chương/quyển hiện tại, trạng thái Story Runtime, điểm thẩm định trung bình, số phục bút khẩn cấp
+- Trực quan hóa điểm thẩm định: biểu đồ đường ECharts, hỗ trợ lật trang (mặc định N chương gần nhất)
+- Trực quan hóa phân bố số chữ: biểu đồ cột ECharts, nhóm theo quyển
+- Phân bố tổng thể Strand Weave
+- Bảng Top 5 phục bút khẩn cấp
+- Thẻ tóm lược 3 chương gần nhất
 
-**删除：**
-- MergedDataView（全量数据视图）
-- FULL_DATA_GROUPS / FULL_DATA_DOMAINS 常量
+**Xóa:**
+- MergedDataView (góc nhìn toàn bộ dữ liệu)
+- Hằng số FULL_DATA_GROUPS / FULL_DATA_DOMAINS
 
-**大数据量适配：**
-- 可视化组件默认显示最近窗口，支持翻页
-- 字数按卷分组，不一次性铺开所有章节
+**Thích ứng dữ liệu lớn:**
+- Component trực quan mặc định hiện cửa sổ gần nhất, hỗ trợ lật trang
+- Số chữ nhóm theo quyển, không trải hết mọi chương một lần
 
-- [ ] **Step 1: 实现 + 构建验证 + Commit**
+- [ ] **Step 1: Hiện thực + kiểm chứng build + Commit**
 
 ---
 
-## Task 4: 角色图鉴页
+## Task 4: Trang sổ tay nhân vật
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/CharactersPage.jsx`
 
-**功能：**
-- Tab 1 列表视图：实体列表 + 筛选 + 详情面板 + 状态变化历史（保留现有逻辑）
-- Tab 2 关系图谱：ECharts graph series（力导向布局）+ 章节时间轴滑块
+**Tính năng:**
+- Tab 1 góc nhìn danh sách: danh sách thực thể + lọc + bảng chi tiết + lịch sử thay đổi trạng thái (giữ logic hiện có)
+- Tab 2 đồ thị quan hệ: ECharts graph series (dàn theo lực) + thanh trượt trục thời gian theo chương
 
-关系图谱时间轴要点：
-- 滑块控制当前章节，节点/边按 `first_appearance` / `chapter` 过滤
-- 关系标签支持随章节变化（如"初识"→"宿敌"）
-- 播放/暂停按钮，自动推进章节
-- 显示当前章节号 + 当前可见节点数
+Điểm chính của trục thời gian đồ thị quan hệ:
+- Thanh trượt điều khiển chương hiện tại, nút/cạnh lọc theo `first_appearance` / `chapter`
+- Nhãn quan hệ hỗ trợ đổi theo chương (như "mới quen"→"túc địch")
+- Nút phát/tạm dừng, tự tiến chương
+- Hiện số chương hiện tại + số nút đang nhìn thấy
 
-- [ ] **Step 1: 实现 + Commit**
+- [ ] **Step 1: Hiện thực + Commit**
 
 ---
 
-## Task 5: 节奏雷达页
+## Task 5: Trang ra-đa nhịp truyện
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/PacingPage.jsx`
 
-**功能：**
-- 钩子强度走势：ECharts 面积折线图，支持翻页，每页 N 章
-- Strand 分布：ECharts 堆叠柱状图，逐章 Strand 分布
-- 字数分布：ECharts 柱状图，按卷分组
+**Tính năng:**
+- Diễn biến cường độ móc câu: biểu đồ vùng ECharts, hỗ trợ lật trang, mỗi trang N chương
+- Phân bố Strand: biểu đồ cột chồng ECharts, phân bố Strand từng chương
+- Phân bố số chữ: biểu đồ cột ECharts, nhóm theo quyển
 
-**大数据量适配：**
-- 所有组件支持翻页 + "跳到最新"
+**Thích ứng dữ liệu lớn:**
+- Mọi component hỗ trợ lật trang + "tới mới nhất"
 
-- [ ] **Step 1: 实现 + Commit**
+- [ ] **Step 1: Hiện thực + Commit**
 
 ---
 
-## Task 6: 伏笔追踪页
+## Task 6: Trang theo dõi phục bút
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/ForeshadowingPage.jsx`
 
-**功能：**
-- 统计卡：总伏笔、活跃、已回收、紧急/超期
-- 状态筛选按钮：全部 / 紧急 / 活跃 / 已回收
-- 伏笔时间线：ECharts 自定义 bar series（横向甘特），埋设章→目标章，颜色按状态，蓝线标当前章
-- 完整伏笔表格：内容、状态、埋设章、目标章、紧急度
+**Tính năng:**
+- Thẻ thống kê: tổng phục bút, đang mở, đã thu hồi, khẩn cấp/quá hạn
+- Nút lọc trạng thái: tất cả / khẩn cấp / đang mở / đã thu hồi
+- Dòng thời gian phục bút: ECharts bar series tùy biến (Gantt ngang), chương chôn→chương mục tiêu, màu theo trạng thái, vạch xanh đánh dấu chương hiện tại
+- Bảng phục bút đầy đủ: nội dung, trạng thái, chương chôn, chương mục tiêu, độ khẩn
 
-**大数据量适配：**
-- 甘特图默认只显示活跃+紧急，已回收折叠
-- 横轴范围自动适配（不铺满 1-500）
+**Thích ứng dữ liệu lớn:**
+- Biểu đồ Gantt mặc định chỉ hiện đang mở + khẩn cấp, đã thu hồi thì gập lại
+- Phạm vi trục ngang tự thích ứng (không trải kín 1-500)
 
-- [ ] **Step 1: 实现 + Commit**
+- [ ] **Step 1: Hiện thực + Commit**
 
 ---
 
-## Task 7: 系统状态页
+## Task 7: Trang trạng thái hệ thống
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/SystemPage.jsx`
 
-**功能：**
-- Story Runtime 健康状态（mainline/fallback、latest commit）
-- 合同树概览（MASTER_SETTING 题材/调性、volume/chapter/review 数量）
-- 最近 Commit 历史表格（章节、accepted/rejected、5 路 projection_status）
-- RAG 环境状态（embed/rerank key、vector_db 大小、rag_mode）+ 诊断按钮
+**Tính năng:**
+- Trạng thái sức khỏe Story Runtime (mainline/fallback, latest commit)
+- Tổng quan cây hợp đồng (thể loại/tông truyện của MASTER_SETTING, số lượng volume/chapter/review)
+- Bảng lịch sử Commit gần đây (chương, accepted/rejected, projection_status 5 đường)
+- Trạng thái môi trường RAG (embed/rerank key, dung lượng vector_db, rag_mode) + nút chẩn đoán
 
-- [ ] **Step 1: 实现 + Commit**
+- [ ] **Step 1: Hiện thực + Commit**
 
 ---
 
-## Task 8: 文档浏览迁移 + 最终清理
+## Task 8: Chuyển trang duyệt tài liệu + dọn dẹp cuối
 
 **Files:**
 - Create: `dashboard/frontend/src/pages/FilesPage.jsx`
 - Modify: `dashboard/frontend/src/App.jsx`
 
-- [ ] **Step 1: 迁移 FilesPage（逻辑不变）**
-- [ ] **Step 2: 最终清理 App.jsx（删除所有已迁移的组件和常量）**
-- [ ] **Step 3: 前端构建 + 启动验证所有 6 页 + Commit**
+- [ ] **Step 1: Chuyển FilesPage (logic không đổi)**
+- [ ] **Step 2: Dọn dẹp cuối App.jsx (xóa mọi component và hằng số đã chuyển)**
+- [ ] **Step 3: Build frontend + khởi động kiểm chứng cả 6 trang + Commit**
 
 ---
 
-## 导航变更
+## Thay đổi điều hướng
 
-| 旧导航 | 新导航 | 图标 (Pixelarticons) | 变化 |
+| Điều hướng cũ | Điều hướng mới | Biểu tượng (Pixelarticons) | Thay đổi |
 |--------|--------|---------------------|------|
-| 📊 数据总览 | 总览 | `chart-bar` | 删全量视图，加可视化 |
-| 👤 设定词典 | 角色图鉴 | `users` | 合并关系图谱，2D 替 3D，加时间轴 |
-| 🕸️ 关系图谱 | _(合并到角色)_ | — | 删除独立页面 |
-| 📝 章节一览 | 节奏雷达 | `trending-up` | 新页面 |
-| 📁 文档浏览 | 文档浏览 | `folder` | 不变 |
-| 🔥 追读力 | 伏笔追踪 | `bookmark` | 新页面 |
-| _(无)_ | 系统状态 | `sliders` | 新页面 |
+| 📊 Tổng quan dữ liệu | Tổng quan | `chart-bar` | Xóa góc nhìn toàn bộ, thêm trực quan hóa |
+| 👤 Từ điển thiết lập | Sổ tay nhân vật | `users` | Gộp đồ thị quan hệ, 2D thay 3D, thêm trục thời gian |
+| 🕸️ Đồ thị quan hệ | _(gộp vào nhân vật)_ | — | Xóa trang riêng |
+| 📝 Danh sách chương | Ra-đa nhịp truyện | `trending-up` | Trang mới |
+| 📁 Duyệt tài liệu | Duyệt tài liệu | `folder` | Không đổi |
+| 🔥 Sức hút đọc tiếp | Theo dõi phục bút | `bookmark` | Trang mới |
+| _(không có)_ | Trạng thái hệ thống | `sliders` | Trang mới |
 
-## 删除的数据
+## Dữ liệu bị xóa
 
-- RAG 查询日志、工具调用统计、Override 合约明细、债务事件明细
-- 无效事实列表、写作清单评分原始数据、全量数据视图（MergedDataView）
+- Nhật ký truy vấn RAG, thống kê gọi công cụ, chi tiết Override contract, chi tiết sự kiện nợ
+- Danh sách dữ kiện vô hiệu, dữ liệu gốc chấm điểm checklist viết, góc nhìn toàn bộ dữ liệu (MergedDataView)
 
-## 待确认项（设计讨论后更新）
+## Mục chờ xác nhận (cập nhật sau khi bàn thiết kế)
 
-- [x] ~~视觉风格确认~~ → 保留像素风
-- [x] ~~图表库选型~~ → Apache ECharts（echarts + echarts-for-react）
-- [x] ~~关系图库选型~~ → ECharts graph series（力导向布局）
-- [x] ~~审查得分可视化形式~~ → 折线图
-- [x] ~~字数分布可视化形式~~ → 柱状图（按卷分组）
-- [x] ~~钩子强度可视化形式~~ → 面积折线图
-- [x] ~~Strand 分布可视化形式~~ → 堆叠柱状图
+- [x] ~~Xác nhận phong cách thị giác~~ → giữ phong cách pixel
+- [x] ~~Chọn thư viện biểu đồ~~ → Apache ECharts (echarts + echarts-for-react)
+- [x] ~~Chọn thư viện đồ thị quan hệ~~ → ECharts graph series (dàn theo lực)
+- [x] ~~Dạng trực quan của điểm thẩm định~~ → biểu đồ đường
+- [x] ~~Dạng trực quan của phân bố số chữ~~ → biểu đồ cột (nhóm theo quyển)
+- [x] ~~Dạng trực quan của cường độ móc câu~~ → biểu đồ vùng
+- [x] ~~Dạng trực quan của phân bố Strand~~ → biểu đồ cột chồng

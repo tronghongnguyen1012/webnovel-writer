@@ -1,25 +1,25 @@
-# 长期记忆现有架构设计
+# Thiết kế kiến trúc trí nhớ dài hạn hiện có
 
-## 文档定位
+## Định vị tài liệu
 
-本文只描述当前仓库里已经落地、并被主写作链路实际消费的长期记忆架构。
+Bài này chỉ mô tả kiến trúc trí nhớ dài hạn đã triển khai trong repo hiện tại và được mạch viết chính thật sự tiêu dùng.
 
-这里不再保留历史改造计划，也不把理想态蓝图混进来。判断标准只有一个：当前代码里是否真实存在、是否已经接入主链路。
+Ở đây không giữ kế hoạch cải tạo lịch sử, cũng không trộn bản thiết kế trạng thái lý tưởng. Tiêu chuẩn phán đoán chỉ có một: trong mã hiện tại có tồn tại thật không, đã nối vào mạch chính chưa.
 
-## 一句话结论
+## Kết luận trong một câu
 
-当前长期记忆的真实实现是：
+Hiện thực thật của trí nhớ dài hạn hiện nay là:
 
-- 以 `.webnovel/memory_scratchpad.json` 作为长期语义记忆缓存
-- 以 `index.db`、`summaries/`、`state.json` 作为近期状态和历史证据层
-- 由 `MemoryOrchestrator` 组装 `working / episodic / semantic` 三层结果
-- 再由 `ContextManager`、`extract_chapter_context.py` 和 `MemoryContractAdapter` 对外消费
+- Lấy `.webnovel/memory_scratchpad.json` làm bộ đệm trí nhớ ngữ nghĩa dài hạn
+- Lấy `index.db`, `summaries/`, `state.json` làm tầng trạng thái gần và bằng chứng lịch sử
+- `MemoryOrchestrator` lắp kết quả ba tầng `working / episodic / semantic`
+- Rồi `ContextManager`, `extract_chapter_context.py` và `MemoryContractAdapter` tiêu dùng ra ngoài
 
-它已经是一条可运行的数据链，但还不是完全独立的记忆子系统。
+Nó đã là một chuỗi dữ liệu chạy được, nhưng chưa phải hệ con trí nhớ hoàn toàn độc lập.
 
-## 核心边界
+## Ranh giới cốt lõi
 
-### 已经属于长期记忆主链路
+### Đã thuộc mạch chính trí nhớ dài hạn
 
 - `scripts/data_modules/memory/schema.py`
 - `scripts/data_modules/memory/store.py`
@@ -29,27 +29,27 @@
 - `scripts/data_modules/memory/compactor.py`
 - `scripts/data_modules/memory_contract_adapter.py`
 - `scripts/memory_cli.py`
-- `scripts/data_modules/context_manager.py` 中的 `long_term_memory` 注入
+- Việc chèn `long_term_memory` trong `scripts/data_modules/context_manager.py`
 
-### 仍然是旁路或相邻能力
+### Vẫn là đường nhánh hoặc năng lực lân cận
 
 - `.webnovel/project_memory.json`
-- `/webnovel-learn` 产出的项目经验记忆
-- `ContextManager` 里的 `memory` section
+- Trí nhớ kinh nghiệm dự án do `/webnovel-learn` tạo ra
+- Section `memory` trong `ContextManager`
 
-这部分会被上下文一起读取，但不等同于 `memory_scratchpad.json` 这条长期记忆主链路。
+Phần này được đọc cùng ngữ cảnh, nhưng không đồng nhất với mạch chính trí nhớ dài hạn `memory_scratchpad.json`.
 
-## 现有架构图
+## Sơ đồ kiến trúc hiện có
 
 ```text
-章节结果 / 审查产物
+Kết quả chương / sản phẩm thẩm định
         │
         ▼
 MemoryWriter
         │
-        ├── 写入 memory_scratchpad.json
-        ├── 维护 active/outdated/contradicted/tentative
-        └── 触发压缩与冲突检查
+        ├── ghi memory_scratchpad.json
+        ├── duy trì active/outdated/contradicted/tentative
+        └── kích hoạt nén và kiểm tra xung đột
 
 state.json / index.db / summaries/ / memory_scratchpad.json
         │
@@ -69,38 +69,38 @@ ContextManager
         └── MemoryContractAdapter / memory CLI
 
         ▼
-webnovel-write / review / query / 其他消费端
+webnovel-write / review / query / các bên tiêu dùng khác
 ```
 
-## 数据分层
+## Phân tầng dữ liệu
 
 ### 1. Working Memory
 
-当前不是单独存储，而是运行时临时拼装，主要来源于：
+Hiện không lưu riêng, mà ghép tạm lúc chạy, nguồn chính gồm:
 
-- 本章章纲
-- 最近几章摘要
-- `state.json` 中的主角状态、情节线程、待消歧项
+- Dàn ý của chương này
+- Tóm tắt vài chương gần nhất
+- Trạng thái nhân vật chính, tuyến tình tiết, mục chờ khử nhập nhằng trong `state.json`
 
-这层由 `MemoryOrchestrator._build_working_memory()` 生成。
+Tầng này do `MemoryOrchestrator._build_working_memory()` tạo.
 
 ### 2. Episodic Memory
 
-当前主要来自 `index.db` 的近期结构化证据，而不是独立的通用历史检索系统。
+Hiện chủ yếu lấy từ bằng chứng có cấu trúc gần đây của `index.db`, không phải hệ tìm kiếm lịch sử đa dụng độc lập.
 
-主要来源：
+Nguồn chính:
 
-- 最近状态变化
-- 最近关系变化
-- 最近出场记录
+- Thay đổi trạng thái gần đây
+- Thay đổi quan hệ gần đây
+- Bản ghi xuất hiện gần đây
 
-这层由 `MemoryOrchestrator._build_episodic_memory()` 生成，特点是偏“最近证据”，不是全量全库语义召回。
+Tầng này do `MemoryOrchestrator._build_episodic_memory()` tạo, đặc điểm là thiên về "bằng chứng gần đây", không phải gọi lại ngữ nghĩa toàn kho.
 
 ### 3. Semantic Memory
 
-当前长期记忆的核心存储是 `.webnovel/memory_scratchpad.json`。
+Kho lưu trữ cốt lõi của trí nhớ dài hạn hiện nay là `.webnovel/memory_scratchpad.json`.
 
-它由 `ScratchpadManager` 读写，按分类分桶保存：
+Nó do `ScratchpadManager` đọc ghi, lưu theo ngăn phân loại:
 
 - `character_state`
 - `story_facts`
@@ -110,7 +110,7 @@ webnovel-write / review / query / 其他消费端
 - `reader_promises`
 - `relationships`
 
-每条记忆项统一使用 `MemoryItem` 结构，核心字段包括：
+Mỗi mục trí nhớ thống nhất dùng cấu trúc `MemoryItem`, các trường cốt lõi gồm:
 
 - `id`
 - `layer`
@@ -124,20 +124,20 @@ webnovel-write / review / query / 其他消费端
 - `evidence`
 - `updated_at`
 
-支持的状态为：
+Các trạng thái được hỗ trợ:
 
 - `active`
 - `outdated`
 - `contradicted`
 - `tentative`
 
-## 写入链路
+## Chuỗi ghi
 
-### 1. 章节结果进入 `MemoryWriter`
+### 1. Kết quả chương vào `MemoryWriter`
 
-写作主链在章节提交后，会把结构化结果交给 `MemoryWriter.update_from_chapter_result()`。
+Sau khi mạch viết chính nộp chương, kết quả có cấu trúc được giao cho `MemoryWriter.update_from_chapter_result()`.
 
-当前已实现的写入来源包括：
+Các nguồn ghi đã hiện thực gồm:
 
 - `state_changes`
 - `entities_new`
@@ -145,65 +145,65 @@ webnovel-write / review / query / 其他消费端
 - `chapter_meta.hook`
 - `memory_facts`
 
-其中 `memory_facts` 用于更深一层的结构化映射，当前支持：
+Trong đó `memory_facts` dùng cho ánh xạ có cấu trúc sâu hơn, hiện hỗ trợ:
 
 - `timeline_events`
 - `world_rules`
 - `open_loops`
 - `reader_promises`
 
-### 2. `ScratchpadManager` 做去重与状态收敛
+### 2. `ScratchpadManager` bỏ trùng và hội tụ trạng thái
 
-`ScratchpadManager.upsert_item()` 的核心规则是：
+Quy tắc cốt lõi của `ScratchpadManager.upsert_item()`:
 
-- 按分类主键规则计算去重 key
-- 同 key 的旧值降级为 `outdated`
-- 新值写成当前有效项
-- 保留旧值用于审计和回溯
+- Tính key bỏ trùng theo quy tắc khóa chính của từng loại
+- Giá trị cũ cùng key hạ thành `outdated`
+- Giá trị mới ghi thành mục đang hiệu lực
+- Giữ giá trị cũ để kiểm toán và truy hồi
 
-当前各分类的主键规则由 `schema.py` 统一定义，例如：
+Quy tắc khóa chính của từng loại do `schema.py` định nghĩa thống nhất, ví dụ:
 
 - `character_state`：`subject + field`
 - `relationship`：`subject + field`
 - `world_rule`：`subject + field`
 - `open_loop`：`subject`
 
-### 3. 超阈值时压缩
+### 3. Vượt ngưỡng thì nén
 
-`ScratchpadManager.save()` 会在达到阈值后调用 `compactor.py`。
+`ScratchpadManager.save()` gọi `compactor.py` khi đạt ngưỡng.
 
-当前压缩策略包括：
+Chiến lược nén hiện tại gồm:
 
-- 同 key 的 `outdated` 只保留最新一条
-- 清理已回收的伏笔
-- 过旧时间线合并为摘要型 `story_fact`
-- 总量仍超限时按状态和新鲜度做全局截断
+- `outdated` cùng key chỉ giữ mục mới nhất
+- Dọn phục bút đã thu hồi
+- Dòng thời gian quá cũ gộp thành `story_fact` dạng tóm tắt
+- Tổng lượng vẫn vượt thì cắt toàn cục theo trạng thái và độ mới
 
-### 4. 历史项目可回填
+### 4. Dự án cũ nạp bù được
 
-`memory bootstrap` 会从现有 `index.db` 与 `summaries/` 回填出一版初始长期记忆。
+`memory bootstrap` nạp bù từ `index.db` và `summaries/` hiện có thành một bản trí nhớ dài hạn ban đầu.
 
-当前可回填的内容包括：
+Nội dung nạp bù được hiện gồm:
 
-- 角色当前状态
-- 历史状态变化
-- 最近关系
-- 摘要中的“伏笔”区块
+- Trạng thái hiện tại của nhân vật
+- Thay đổi trạng thái trong lịch sử
+- Quan hệ gần đây
+- Khối "Phục bút" trong tóm tắt
 
-## 读取与编排链路
+## Chuỗi đọc và điều phối
 
-### 1. `MemoryOrchestrator` 负责统一出包
+### 1. `MemoryOrchestrator` phụ trách đóng gói thống nhất
 
-`MemoryOrchestrator.build_memory_pack()` 是当前长期记忆的统一读取入口。
+`MemoryOrchestrator.build_memory_pack()` là cửa đọc thống nhất của trí nhớ dài hạn hiện nay.
 
-它会做四件事：
+Nó làm bốn việc:
 
-1. 构建 `working_memory`
-2. 构建 `episodic_memory`
-3. 读取 `memory_scratchpad.json` 中的 `active` 项
-4. 过滤、限额、补充告警与统计信息
+1. Dựng `working_memory`
+2. Dựng `episodic_memory`
+3. Đọc các mục `active` trong `memory_scratchpad.json`
+4. Lọc, giới hạn, bổ sung cảnh báo và thông tin thống kê
 
-输出的核心字段包括：
+Các trường cốt lõi của đầu ra gồm:
 
 - `working_memory`
 - `episodic_memory`
@@ -214,40 +214,40 @@ webnovel-write / review / query / 其他消费端
 - `warnings`
 - `stats`
 
-其中：
+Trong đó:
 
-- `semantic_memory` 与 `long_term_facts` 当前是同一批可直接注入的长期语义事实
-- `active_constraints` 主要抽取 `world_rule` 和 `open_loop`
-- `warnings` 当前主要用于暴露记忆冲突
+- `semantic_memory` và `long_term_facts` hiện là cùng một nhóm dữ kiện ngữ nghĩa dài hạn chèn trực tiếp được
+- `active_constraints` chủ yếu trích `world_rule` và `open_loop`
+- `warnings` hiện chủ yếu dùng để phơi bày xung đột trí nhớ
 
-### 2. 当前过滤规则
+### 2. Quy tắc lọc hiện tại
 
-`semantic_memory` 不是全量注入，而是先做一轮轻量过滤。
+`semantic_memory` không chèn toàn bộ, mà lọc nhẹ một lượt trước.
 
-现有过滤依据：
+Căn cứ lọc hiện có:
 
-- 记忆项的 `subject / field / value` 是否出现在本章章纲中
-- 来源章节是否落在配置允许的窗口内
+- `subject / field / value` của mục trí nhớ có xuất hiện trong dàn ý chương này không
+- Chương nguồn có nằm trong cửa sổ mà cấu hình cho phép không
 
-然后再按预算截断。当前预算由 `budget.py` 和配置项共同控制。
+Rồi cắt theo ngân sách. Ngân sách hiện do `budget.py` và mục cấu hình cùng khống chế.
 
-## 消费层
+## Tầng tiêu dùng
 
 ### 1. `ContextManager`
 
-`ContextManager` 仍然是写作上下文的总装配器。
+`ContextManager` vẫn là bộ tổng lắp ráp ngữ cảnh viết.
 
-当 `context_use_memory_orchestrator=true` 时，它会：
+Khi `context_use_memory_orchestrator=true`, nó sẽ:
 
-- 调用 `MemoryOrchestrator.build_memory_pack()`
-- 把结果注入到 `long_term_memory` section
-- 再和 `reader_signal / genre_profile / writing_guidance / plot_structure` 一起组装最终 context
+- Gọi `MemoryOrchestrator.build_memory_pack()`
+- Chèn kết quả vào section `long_term_memory`
+- Rồi cùng `reader_signal / genre_profile / writing_guidance / plot_structure` lắp thành context cuối
 
-所以当前真实关系不是“记忆系统完全替代 ContextManager”，而是“记忆系统已经接入 ContextManager”。
+Nên quan hệ thật hiện nay không phải "hệ trí nhớ thay hẳn ContextManager", mà là "hệ trí nhớ đã nối vào ContextManager".
 
 ### 2. `extract_chapter_context.py`
 
-写作前置上下文脚本会从 `ContextManager` 里抽取几个关键 section，其中已经包含：
+Script ngữ cảnh trước khi viết trích vài section then chốt từ `ContextManager`, trong đó đã có:
 
 - `reader_signal`
 - `genre_profile`
@@ -255,13 +255,13 @@ webnovel-write / review / query / 其他消费端
 - `plot_structure`
 - `long_term_memory`
 
-这意味着长期记忆已经进入主写作上下文，而不是停留在独立实验脚本里。
+Nghĩa là trí nhớ dài hạn đã vào ngữ cảnh viết chính, không còn nằm trong script thí nghiệm riêng.
 
 ### 3. `MemoryContractAdapter`
 
-`MemoryContractAdapter` 是对外的薄适配层。
+`MemoryContractAdapter` là tầng thích ứng mỏng hướng ra ngoài.
 
-它会把现有模块包装成统一接口，提供：
+Nó bọc các module hiện có thành giao diện thống nhất, cung cấp:
 
 - `commit_chapter()`
 - `load_context()`
@@ -271,16 +271,16 @@ webnovel-write / review / query / 其他消费端
 - `get_open_loops()`
 - `get_timeline()`
 
-这层的意义是：当前记忆链路已经有稳定接口，但底层存储仍然复用现有 `state / index / scratchpad / summaries`。
+Ý nghĩa của tầng này: chuỗi trí nhớ hiện đã có giao diện ổn định, nhưng lưu trữ tầng dưới vẫn dùng lại `state / index / scratchpad / summaries` hiện có.
 
 ### 4. CLI
 
-当前长期记忆相关的 CLI 分成两类：
+CLI liên quan tới trí nhớ dài hạn hiện chia hai loại:
 
 - `webnovel.py memory ...`
 - `memory_cli.py`
 
-常用命令包括：
+Các lệnh thường dùng gồm:
 
 - `memory stats`
 - `memory query`
@@ -289,97 +289,97 @@ webnovel-write / review / query / 其他消费端
 - `memory bootstrap`
 - `memory update`
 
-## 存储职责划分
+## Phân chia trách nhiệm lưu trữ
 
 ### `state.json`
 
-负责运行时状态，不负责长期知识沉淀。
+Phụ trách trạng thái lúc chạy, không phụ trách lắng đọng tri thức dài hạn.
 
-当前主要承载：
+Hiện chủ yếu chở:
 
-- 主角快照
-- 进度
-- 情节线程
-- 待消歧项
+- Ảnh chụp nhân vật chính
+- Tiến độ
+- Tuyến tình tiết
+- Mục chờ khử nhập nhằng
 
 ### `index.db`
 
-负责结构化历史证据。
+Phụ trách bằng chứng lịch sử có cấu trúc.
 
-当前长期记忆在读取 `episodic_memory` 时，主要从这里拿：
+Khi đọc `episodic_memory`, trí nhớ dài hạn hiện chủ yếu lấy từ đây:
 
-- 状态变化
-- 关系
-- 出场记录
-- 部分追读力与审查数据
+- Thay đổi trạng thái
+- Quan hệ
+- Bản ghi xuất hiện
+- Một phần dữ liệu sức hút đọc tiếp và thẩm định
 
 ### `summaries/`
 
-负责章节摘要与最近写作上下文。
+Phụ trách tóm tắt chương và ngữ cảnh viết gần đây.
 
-在长期记忆链路里，它有两个作用：
+Trong chuỗi trí nhớ dài hạn, nó có hai tác dụng:
 
-- 作为 `working_memory` 的最近摘要来源
-- 在 `bootstrap` 时用于回填“伏笔”类开放问题
+- Làm nguồn tóm tắt gần nhất của `working_memory`
+- Khi `bootstrap` thì dùng để nạp bù các câu hỏi mở loại "phục bút"
 
 ### `memory_scratchpad.json`
 
-负责长期语义记忆缓存，是当前长期记忆的主真源。
+Phụ trách bộ đệm trí nhớ ngữ nghĩa dài hạn, là nguồn sự thật chính của trí nhớ dài hạn hiện nay.
 
 ### `project_memory.json`
 
-负责项目经验/学习沉淀，当前仍是独立旁路，不与 `memory_scratchpad.json` 合并。
+Phụ trách lắng đọng kinh nghiệm/bài học của dự án, hiện vẫn là đường nhánh độc lập, không gộp với `memory_scratchpad.json`.
 
-## 当前已实现的关键能力
+## Các năng lực then chốt đã hiện thực
 
-- 长期记忆已可持久化读写
-- 已有统一 schema、状态枚举和分桶结构
-- 已有冲突检测与简单状态降级
-- 已有压缩器防止 scratchpad 持续膨胀
-- 已能把长期记忆注入主写作上下文
-- 已有 CLI 查询、回填和手工更新入口
-- 已有 `MemoryContractAdapter` 作为稳定外部接口
+- Trí nhớ dài hạn đã đọc ghi bền được
+- Đã có schema thống nhất, enum trạng thái và cấu trúc chia ngăn
+- Đã có phát hiện xung đột và hạ cấp trạng thái đơn giản
+- Đã có bộ nén chống scratchpad phình mãi
+- Đã chèn được trí nhớ dài hạn vào ngữ cảnh viết chính
+- Đã có cửa CLI truy vấn, nạp bù và cập nhật tay
+- Đã có `MemoryContractAdapter` làm giao diện ngoài ổn định
 
-## 当前边界与限制
+## Ranh giới và hạn chế hiện tại
 
-### 1. 不是完全独立的 memory runtime
+### 1. Không phải memory runtime hoàn toàn độc lập
 
-当前仍依赖：
+Hiện vẫn phụ thuộc:
 
-- `ContextManager` 做最终装配
-- `index.db` 提供近期历史证据
-- `state.json` 提供运行时快照
+- `ContextManager` làm lắp ráp cuối
+- `index.db` cung cấp bằng chứng lịch sử gần
+- `state.json` cung cấp ảnh chụp lúc chạy
 
-### 2. `episodic_memory` 偏近期，不是全量历史召回
+### 2. `episodic_memory` thiên về gần đây, không gọi lại toàn bộ lịch sử
 
-目前更像“最近结构化证据层”，不是统一的跨全书语义回忆系统。
+Hiện giống "tầng bằng chứng có cấu trúc gần nhất" hơn, chưa phải hệ hồi tưởng ngữ nghĩa thống nhất xuyên toàn truyện.
 
-### 3. `semantic_memory` 仍是 JSON scratchpad
+### 3. `semantic_memory` vẫn là JSON scratchpad
 
-当前没有单独的长期语义向量层，也没有图数据库层。
+Hiện chưa có tầng vector ngữ nghĩa dài hạn riêng, cũng chưa có tầng cơ sở dữ liệu đồ thị.
 
-### 4. `project_memory.json` 与长期记忆主链还未统一
+### 4. `project_memory.json` chưa thống nhất với mạch chính trí nhớ dài hạn
 
-项目经验记忆和剧情长期记忆现在是两套并行数据源。
+Trí nhớ kinh nghiệm dự án và trí nhớ dài hạn của cốt truyện hiện là hai nguồn dữ liệu song song.
 
-### 5. 冲突裁决还是轻量规则
+### 5. Phân xử xung đột vẫn là quy tắc nhẹ
 
-当前主要是：
+Hiện chủ yếu là:
 
-- 主键去重
-- 旧值降级
-- 冲突统计
+- Bỏ trùng theo khóa chính
+- Hạ cấp giá trị cũ
+- Thống kê xung đột
 
-还没有更重的跨章节语义裁决流程。
+Chưa có quy trình phân xử ngữ nghĩa xuyên chương nặng hơn.
 
-## 结论
+## Kết luận
 
-当前仓库里的长期记忆已经从“方案讨论”进入“可运行架构”阶段，但它的真实定位应当是：
+Trí nhớ dài hạn trong repo hiện tại đã đi từ "bàn phương án" sang giai đoạn "kiến trúc chạy được", nhưng định vị thật của nó phải là:
 
-- 已接入主写作链路
-- 已有持久化、编排、消费和运维入口
-- 仍然建立在现有 `ContextManager + state/index/summaries` 生态之上
+- Đã nối vào mạch viết chính
+- Đã có cửa lưu bền, điều phối, tiêu dùng và vận hành
+- Vẫn xây trên hệ sinh thái `ContextManager + state/index/summaries` hiện có
 
-因此，这份文档只保留“现状架构说明”。
+Vì vậy, tài liệu này chỉ giữ phần "giải thích kiến trúc hiện trạng".
 
-历史计划文档已经移除；如果后续继续演进，应重新按当时的真实代码状态单独写新 spec。
+Tài liệu kế hoạch lịch sử đã gỡ bỏ; nếu về sau tiếp tục phát triển thì phải viết spec mới riêng theo trạng thái mã thật lúc đó.

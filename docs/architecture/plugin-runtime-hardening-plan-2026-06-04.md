@@ -1,92 +1,92 @@
 # Plugin Runtime Hardening Implementation Plan
 
-> 日期：2026-06-04
-> 状态：草案 v1
-> 对应 spec：`docs/architecture/plugin-runtime-hardening-spec-2026-06-04.md`
-> 范围：把 spec 拆成可实施、可验收、可回退的工程计划，重点说明修改范围与影响面
+> Ngày: 2026-06-04
+> Trạng thái: bản nháp v1
+> spec tương ứng: `docs/architecture/plugin-runtime-hardening-spec-2026-06-04.md`
+> Phạm vi: tách spec thành kế hoạch kỹ thuật triển khai được, nghiệm thu được, lùi lại được, chú trọng nêu phạm vi sửa đổi và mặt ảnh hưởng
 
 ---
 
-## 1. 目标
+## 1. Mục tiêu
 
-本计划把 `webnovel-writer` 从“主要靠 Skill 文档约束流程”推进到“关键边界由 runtime 可验证”的插件形态。
+Kế hoạch này đưa `webnovel-writer` từ "chủ yếu dựa vào tài liệu Skill để ràng buộc quy trình" sang hình thái plugin "ranh giới then chốt được runtime kiểm chứng".
 
-核心交付：
+Sản phẩm cốt lõi:
 
-1. `project_phase` / `project-status`：统一项目阶段推导和短状态摘要，保留现有 `status_reporter.py` 的宏观创作健康报告语义。
-2. `/webnovel-doctor`：阶段感知的项目体检，检查目录、文件、数据库、RAG、Python 依赖、Dashboard 配置，并给修复建议。
-3. `artifact_validator`：统一校验 agent 产物，避免字段漂移和 schema 错误。
-4. `write-gate`：在写前、提交前、提交后三个自然边界做批量校验。
-5. `projection_log`：把 commit 事实和 projection 执行日志拆开。
-6. `projections retry/replay`：投影失败后可补跑。
-7. Skill / Agent 契约补强：按官方 `plugin-dev` 规范收束 frontmatter、description、tools、输出约束。
-8. Behavior evals 与 package validator：验证插件行为和发布物一致性。
-9. 可选轻量 hook：SessionStart 状态提示与 PreToolUse 危险动作兜底提醒 / 阻断。
+1. `project_phase` / `project-status`: thống nhất cách suy ra giai đoạn dự án và tóm tắt trạng thái ngắn, giữ nghĩa báo cáo sức khỏe sáng tác tổng quan của `status_reporter.py` hiện có.
+2. `/webnovel-doctor`: kiểm tra sức khỏe dự án theo giai đoạn, xem thư mục, tệp, cơ sở dữ liệu, RAG, phụ thuộc Python, cấu hình Dashboard, và đưa gợi ý sửa.
+3. `artifact_validator`: kiểm tra thống nhất sản phẩm agent, tránh trôi trường và lỗi schema.
+4. `write-gate`: kiểm tra theo lô ở ba ranh giới tự nhiên: trước khi viết, trước commit, sau commit.
+5. `projection_log`: tách dữ kiện commit khỏi nhật ký chạy projection.
+6. `projections retry/replay`: projection lỗi thì chạy bù được.
+7. Bổ sung hợp đồng Skill / Agent: thu gọn frontmatter, description, tools, ràng buộc đầu ra theo quy chuẩn `plugin-dev` chính thức.
+8. Behavior evals và package validator: kiểm chứng hành vi plugin và tính nhất quán của bản phát hành.
+9. Hook nhẹ tùy chọn: nhắc trạng thái ở SessionStart và nhắc / chặn dự phòng hành động nguy hiểm ở PreToolUse.
 
 ---
 
-## 2. 实施原则
+## 2. Nguyên tắc triển khai
 
-### 2.1 先观察，后阻断，再迁移
+### 2.1 Quan sát trước, chặn sau, rồi mới chuyển đổi
 
-顺序必须是：
+Thứ tự bắt buộc:
 
-1. 先提供只读诊断能力。
-2. 再加入 schema / gate 阻断。
-3. 最后处理 projection log 与 replay。
+1. Cung cấp khả năng chẩn đoán chỉ đọc trước.
+2. Rồi thêm phần chặn bằng schema / gate.
+3. Cuối cùng mới xử lý projection log và replay.
 
-这样可以减少一次性大改对现有写作流程的冲击。
+Như vậy giảm được cú sốc của một lần sửa lớn lên quy trình viết hiện có.
 
-### 2.2 不破坏现有用户项目
+### 2.2 Không làm hỏng dự án người dùng hiện có
 
-所有新增能力默认兼容旧数据：
+Mọi năng lực mới mặc định tương thích dữ liệu cũ:
 
-- 保留现有 `.story-system/commits/*.commit.json` 结构。
-- 保留 commit 内 `projection_status` 至少一个版本周期。
-- `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json` 继续作为 projection / read-model。
-- Dashboard 先兼容旧字段，再逐步读取新 projection log。
+- Giữ cấu trúc `.story-system/commits/*.commit.json` hiện có.
+- Giữ `projection_status` trong commit ít nhất một chu kỳ phiên bản.
+- `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json` tiếp tục là projection / read-model.
+- Dashboard tương thích trường cũ trước, rồi dần đọc projection log mới.
 
-### 2.3 遵循官方 `plugin-dev`
+### 2.3 Theo `plugin-dev` chính thức
 
-所有插件组件改动必须遵循：
+Mọi thay đổi thành phần plugin phải theo:
 
 ```text
 C:\Users\lcy\.claude\plugins\marketplaces\claude-plugins-official\plugins\plugin-dev
 ```
 
-落地要求：
+Yêu cầu áp dụng:
 
-- 插件结构按 `plugin-structure`。
-- Skill 按 `skill-development`，保持 `SKILL.md` 精简，详细规则放 `references/`。
-- Command 按 `command-development`。
-- Agent 按 `agent-development`。
-- Hook 按 `hook-development`，插件级 `hooks/hooks.json` 使用 wrapper 格式。
-- 每轮插件组件改动后按 `plugin-validator` 思路校验 manifest、skills、agents、hooks、README、LICENSE、路径可移植性。
+- Cấu trúc plugin theo `plugin-structure`.
+- Skill theo `skill-development`, giữ `SKILL.md` gọn, quy tắc chi tiết để trong `references/`.
+- Command theo `command-development`.
+- Agent theo `agent-development`.
+- Hook theo `hook-development`, `hooks/hooks.json` cấp plugin dùng định dạng wrapper.
+- Sau mỗi lượt sửa thành phần plugin, kiểm tra manifest, skills, agents, hooks, README, LICENSE, tính di động của đường dẫn theo cách của `plugin-validator`.
 
-### 2.4 每阶段独立可回退
+### 2.4 Mỗi giai đoạn lùi lại độc lập được
 
-每阶段应尽量做到：
+Mỗi giai đoạn nên cố gắng:
 
-- 新增文件多于修改旧文件。
-- 旧入口可继续工作。
-- 新 CLI 子命令失败不影响旧命令。
-- 可通过删除新增入口或关闭 hook 回退。
+- Thêm tệp mới nhiều hơn sửa tệp cũ.
+- Cửa vào cũ tiếp tục chạy.
+- Lệnh con CLI mới lỗi không ảnh hưởng lệnh cũ.
+- Lùi lại được bằng cách xóa cửa vào mới hoặc tắt hook.
 
-### 2.5 新入口统一 UTF-8
+### 2.5 Cửa vào mới thống nhất UTF-8
 
-所有新增 CLI / hook / 子进程入口必须兼容 Windows 中文路径：
+Mọi cửa vào CLI / hook / tiến trình con mới phải tương thích đường dẫn có ký tự ngoài ASCII trên Windows:
 
-- CLI 入口调用 `enable_windows_utf8_stdio()` 或等价逻辑。
-- 文件读写显式 `encoding="utf-8"`。
-- hook / 子进程使用 `python -X utf8` 或设置 `PYTHONUTF8=1`。
-- 不依赖系统默认编码。
+- Cửa vào CLI gọi `enable_windows_utf8_stdio()` hoặc logic tương đương.
+- Đọc ghi tệp khai báo `encoding="utf-8"`.
+- hook / tiến trình con dùng `python -X utf8` hoặc đặt `PYTHONUTF8=1`.
+- Không phụ thuộc bảng mã mặc định của hệ thống.
 
 ---
 
-## 3. 总体依赖顺序
+## 3. Thứ tự phụ thuộc tổng thể
 
 ```text
-Phase 0 基线审计
+Phase 0 kiểm tra mốc nền
   ↓
 Phase 1 project_phase + project-status + doctor
   ↓
@@ -98,7 +98,7 @@ Phase 4 projection_log
   ↓
 Phase 5 projection retry/replay
   ↓
-Phase 6 skill / agent 契约补强
+Phase 6 bổ sung hợp đồng skill / agent
   ↓
 Phase 7 behavior evals
   ↓
@@ -107,71 +107,71 @@ Phase 8 package validator
 Phase 9 hooks
 ```
 
-说明：
+Giải thích:
 
-- `project_phase` / `project-status` / `doctor` 可以先做，因为它们只读、风险最低，并且后续 gates 和 hooks 都依赖统一 phase。
-- `artifact_validator` 应早于 `write-gate`，否则 gate 会重复写 schema 判断。
-- `projection_log` 应早于 retry/replay，否则失败记录不稳定。
-- hooks 放后面，因为它们会改变 Claude Code 会话体验。
+- `project_phase` / `project-status` / `doctor` làm trước được, vì chúng chỉ đọc, rủi ro thấp nhất, và gates cùng hooks về sau đều dựa vào phase thống nhất.
+- `artifact_validator` nên có trước `write-gate`, không thì gate sẽ viết trùng phần phán đoán schema.
+- `projection_log` nên có trước retry/replay, không thì bản ghi lỗi không ổn định.
+- hooks để sau, vì chúng thay đổi trải nghiệm phiên Claude Code.
 
 ---
 
-## 4. Phase 0：基线审计与测试冻结
+## 4. Phase 0: Kiểm tra mốc nền và đóng băng kiểm thử
 
-### 4.1 目标
+### 4.1 Mục tiêu
 
-在动代码前确认当前功能基线，避免重构时不知道哪里被破坏。
+Trước khi đụng mã, xác nhận mốc chức năng hiện tại, tránh tái cấu trúc xong không biết hỏng ở đâu.
 
-### 4.2 修改范围
+### 4.2 Phạm vi sửa đổi
 
-优先不改 runtime 代码，只新增或更新文档 / 测试清单：
+Ưu tiên không sửa mã runtime, chỉ thêm hoặc cập nhật tài liệu / danh sách kiểm thử:
 
 - `docs/architecture/plugin-runtime-hardening-plan-2026-06-04.md`
-- 可选更新 `docs/README.md`
+- Tùy chọn cập nhật `docs/README.md`
 
-### 4.3 工作项
+### 4.3 Đầu việc
 
-1. 记录当前 CLI 命令表。
-2. 记录现有 Skills、Agents、Dashboard API。
-3. 跑一组最小测试：
+1. Ghi lại bảng lệnh CLI hiện tại.
+2. Ghi lại Skills, Agents, Dashboard API hiện có.
+3. Chạy một nhóm test tối thiểu:
    - `test_webnovel_unified_cli.py`
    - `test_story_runtime_health.py`
    - `test_chapter_commit_service.py`
    - `test_event_projection_router.py`
    - `test_rag_adapter.py`
    - `test_dashboard_app.py`
-4. 确认当前 repo 是否已有未提交改动，避免误覆盖用户修改。
+4. Xác nhận repo hiện có thay đổi chưa commit không, tránh ghi đè nhầm phần người dùng sửa.
 
-### 4.4 影响
+### 4.4 Ảnh hưởng
 
-无用户可见行为变化。
+Không có thay đổi hành vi người dùng nhìn thấy.
 
-### 4.5 验收
+### 4.5 Nghiệm thu
 
-- 记录基线测试结果。
-- 明确当前失败项是否为既有问题。
+- Ghi lại kết quả kiểm thử mốc nền.
+- Rõ các mục đang lỗi có phải vấn đề có sẵn không.
 
 ---
 
 ## 5. Phase 1：`project_phase` / `project-status` / `webnovel-doctor`
 
-### 5.1 目标
+### 5.1 Mục tiêu
 
-新增统一 phase resolver、短状态入口和只读项目体检入口，回答：
+Thêm phase resolver thống nhất, cửa vào trạng thái ngắn và cửa vào kiểm tra sức khỏe dự án chỉ đọc, trả lời:
 
-- 当前项目处于什么阶段。
-- 这个阶段应该有哪些文件。
-- 目录、JSON、SQLite、RAG、Python 依赖、Dashboard 配置是否完整。
-- 缺失或异常时如何修复。
+- Dự án hiện ở giai đoạn nào.
+- Giai đoạn này nên có những tệp nào.
+- Thư mục, JSON, SQLite, RAG, phụ thuộc Python, cấu hình Dashboard có đầy đủ không.
+- Thiếu hoặc bất thường thì sửa thế nào.
 
-当前代码已有两个相关入口，必须先明确关系：
+Mã hiện tại đã có hai cửa vào liên quan, phải làm rõ quan hệ trước:
 
-- `webnovel.py preflight`：已有快速环境检查，保留并复用。
-- `webnovel.py status`：已转发到 `scripts/status_reporter.py`，语义是宏观创作健康报告，保留不占用。
+- `webnovel.py preflight`: đã có kiểm tra môi trường nhanh, giữ và dùng lại.
+- `webnovel.py status`: đã chuyển tiếp tới `scripts/status_reporter.py`, nghĩa là báo cáo sức khỏe sáng tác tổng quan, giữ nguyên không chiếm.
 
-### 5.2 修改范围
+### 5.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/data_modules/project_phase.py`
 - `webnovel-writer/scripts/data_modules/project_status.py`
@@ -181,36 +181,36 @@ Phase 9 hooks
 - `webnovel-writer/skills/webnovel-doctor/SKILL.md`
 - `webnovel-writer/scripts/data_modules/tests/test_doctor.py`
 
-修改：
+Sửa đổi:
 
 - `webnovel-writer/scripts/data_modules/webnovel.py`
 - `docs/guides/commands.md`
 - `docs/README.md`
 
-可复用：
+Có thể dùng lại:
 
-- `webnovel.py` 中现有 `_build_preflight_report()`
+- `_build_preflight_report()` hiện có trong `webnovel.py`
 - `story_runtime_health.py`
 - `story_runtime_sources.py`
 - `config.py`
-- Dashboard 里的 `_inspect_vector_db()` / `_build_env_status()` 思路
+- Ý tưởng `_inspect_vector_db()` / `_build_env_status()` trong Dashboard
 
-### 5.3 具体工作
+### 5.3 Công việc cụ thể
 
-1. 实现共享 `project_phase.py`：
-   - 单一 phase 词表。
-   - 不写状态文件。
-   - doctor / project-status / write-gate 共用。
-2. 实现 `project-status`：
+1. Hiện thực `project_phase.py` dùng chung:
+   - Một bảng từ phase duy nhất.
+   - Không ghi tệp trạng thái.
+   - doctor / project-status / write-gate dùng chung.
+2. Hiện thực `project-status`:
    - `webnovel.py project-status --format json|summary`
-   - 保留 `webnovel.py status` 现有转发，不改 `status_reporter.py` 语义。
-   - 输出 latest accepted chapter、target chapter、phase、warnings、next action。
-3. 实现 `doctor` 数据模型：
+   - Giữ `webnovel.py status` chuyển tiếp như cũ, không đổi nghĩa `status_reporter.py`.
+   - Xuất latest accepted chapter, target chapter, phase, warnings, next action.
+3. Hiện thực mô hình dữ liệu của `doctor`:
    - `DoctorReport`
    - `DoctorCheck`
    - `RepairSuggestion`
    - `ExpectedFiles`
-4. 由 `project_phase.py` 实现 phase 推导：
+4. Suy ra phase bằng `project_phase.py`:
    - `no_project`
    - `unknown`
    - `init_scaffolded`
@@ -221,181 +221,181 @@ Phase 9 hooks
    - `ready_to_commit`
    - `chapter_committed`
    - `projection_failed`
-5. 实现阶段感知 expected files：
-   - init 后只要求骨架、`state.json`、设定集、总纲、`.env.example`。
-   - init 阶段不要求 commit、summary、memory、vectors。
-   - plan / write / commit 阶段再逐步提高要求。
-6. 实现文件检查：
-   - 目录存在性。
-   - JSON 可读性。
-   - 关键字段检查。
-7. 实现 SQLite 检查：
-   - `index.db` 是否可打开。
-   - 关键表是否存在。
-   - 行数统计。
-   - `vectors.db` 是否可打开、是否有 `vectors` 表。
-8. 实现系统配置检查：
-   - Python 版本。
-   - 核心包 import。
-   - RAG env / `.env` 配置。
+5. Hiện thực expected files theo giai đoạn:
+   - Sau init chỉ đòi khung dự án, `state.json`, bộ thiết lập, tổng cương, `.env.example`.
+   - Giai đoạn init không đòi commit, summary, memory, vectors.
+   - Giai đoạn plan / write / commit mới nâng dần yêu cầu.
+6. Hiện thực kiểm tra tệp:
+   - Thư mục có tồn tại không.
+   - JSON có đọc được không.
+   - Kiểm tra trường then chốt.
+7. Hiện thực kiểm tra SQLite:
+   - `index.db` có mở được không.
+   - Bảng then chốt có tồn tại không.
+   - Thống kê số dòng.
+   - `vectors.db` có mở được không, có bảng `vectors` không.
+8. Hiện thực kiểm tra cấu hình hệ thống:
+   - Phiên bản Python.
+   - import gói cốt lõi.
+   - Cấu hình RAG env / `.env`.
    - Dashboard dist / requirements / package.json。
-9. 在统一 CLI 注册：
+9. Đăng ký trong CLI thống nhất:
    - `webnovel.py project-status --format json|summary`
    - `webnovel.py doctor --format json|text`
    - `webnovel.py doctor --chapter N --format json|text`
    - `webnovel.py doctor --deep --format json|text`
-10. 新增 `/webnovel-doctor` Skill：
-   - 只读。
-   - 不修复。
-   - 输出结论、影响、建议命令。
+10. Thêm Skill `/webnovel-doctor`:
+   - Chỉ đọc.
+   - Không sửa lỗi.
+   - Xuất kết luận, ảnh hưởng, lệnh gợi ý.
 
-### 5.4 影响
+### 5.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 新增一个体检命令，不改变旧流程。
-- 新增 `project-status` 短状态命令，不改变既有 `status` 健康报告。
-- 出问题时用户能看到缺什么、影响什么、怎么修。
+- Thêm một lệnh kiểm tra sức khỏe, không đổi quy trình cũ.
+- Thêm lệnh trạng thái ngắn `project-status`, không đổi báo cáo sức khỏe `status` đã có.
+- Khi có sự cố, người dùng thấy được thiếu gì, ảnh hưởng gì, sửa thế nào.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- `webnovel.py` 增加 `project-status` 和 `doctor` 子命令。
-- 新增 `doctor.py` 只读模块。
-- 新增共享 phase resolver。
-- 不修改 commit、state、index、summary、memory。
+- `webnovel.py` thêm lệnh con `project-status` và `doctor`.
+- Thêm module chỉ đọc `doctor.py`.
+- Thêm phase resolver dùng chung.
+- Không sửa commit, state, index, summary, memory.
 
-风险：
+Rủi ro:
 
-- phase 推导不准会导致误报。
-- 数据库表清单如果过严，会把旧项目误判为坏。
-- `project-status` 与现有 `status_reporter.py` 混淆。
+- Suy ra phase không chuẩn sẽ báo nhầm.
+- Danh sách bảng cơ sở dữ liệu quá chặt sẽ đánh nhầm dự án cũ là hỏng.
+- Lẫn lộn `project-status` với `status_reporter.py` hiện có.
 
-控制：
+Kiểm soát:
 
-- phase 不确定时只做低风险检查。
-- init 阶段缺后续产物只返回 `skip/info`。
-- 数据库检查分 `required` 和 `observed`，避免旧表缺失直接阻断。
-- 命令名使用 `project-status`，保留 `status` 原语义。
-- doctor 快检部分复用 `_build_preflight_report()`，避免 preflight / doctor 两套环境检查漂移。
+- Khi phase không chắc chắn thì chỉ làm kiểm tra rủi ro thấp.
+- Giai đoạn init thiếu sản phẩm về sau thì chỉ trả `skip/info`.
+- Kiểm tra cơ sở dữ liệu chia `required` và `observed`, tránh chặn thẳng khi thiếu bảng cũ.
+- Tên lệnh dùng `project-status`, giữ nghĩa gốc của `status`.
+- Phần kiểm tra nhanh của doctor dùng lại `_build_preflight_report()`, tránh hai bộ kiểm tra môi trường preflight / doctor trôi lệch.
 
-### 5.5 验收
+### 5.5 Nghiệm thu
 
-- 空目录返回 `no_project`，无 traceback。
-- `webnovel.py status` 仍运行现有 `status_reporter.py`。
-- `webnovel.py project-status --format json` 返回统一 phase。
-- `preflight` 仍可运行，并与 doctor 快检结果不冲突。
-- init 刚结束返回 `init_scaffolded` 或 `init_ready`。
-- init 刚结束缺 commit / summary / vectors 不报 blocker。
-- `index.db` 缺关键表时能显示表名、影响、修复建议。
-- 缺 RAG key 返回 warning，并说明降级 BM25。
-- 默认模式不联网、不写文件、不安装依赖、不启动服务。
-- Windows 中文路径下不因默认编码失败。
+- Thư mục rỗng trả về `no_project`, không có traceback.
+- `webnovel.py status` vẫn chạy `status_reporter.py` hiện có.
+- `webnovel.py project-status --format json` trả về phase thống nhất.
+- `preflight` vẫn chạy được, và không xung đột kết quả kiểm tra nhanh của doctor.
+- Vừa init xong trả về `init_scaffolded` hoặc `init_ready`.
+- Vừa init xong mà thiếu commit / summary / vectors thì không báo blocker.
+- `index.db` thiếu bảng then chốt thì hiện được tên bảng, ảnh hưởng, gợi ý sửa.
+- Thiếu RAG key trả về warning, và nói rõ hạ cấp BM25.
+- Chế độ mặc định không kết nối mạng, không ghi tệp, không cài phụ thuộc, không khởi động dịch vụ.
+- Đường dẫn có ký tự ngoài ASCII trên Windows không lỗi vì bảng mã mặc định.
 
-### 5.6 回退
+### 5.6 Lùi lại
 
-- 移除 CLI `doctor` / `project-status` 注册。
-- 保留 `doctor.py` 不被调用也不影响现有流程。
-- 保留 `project_phase.py` 不被调用也不影响现有流程。
-- 删除 `/webnovel-doctor` Skill 后插件仍可按原方式运行。
+- Gỡ đăng ký CLI `doctor` / `project-status`.
+- Giữ `doctor.py` mà không gọi cũng không ảnh hưởng quy trình hiện có.
+- Giữ `project_phase.py` mà không gọi cũng không ảnh hưởng quy trình hiện có.
+- Xóa Skill `/webnovel-doctor` thì plugin vẫn chạy như cũ.
 
 ---
 
 ## 6. Phase 2：Artifact Validator
 
-### 6.1 目标
+### 6.1 Mục tiêu
 
-统一校验 agent 产物，避免 `review_result`、`fulfillment_result`、`disambiguation_result`、`extraction_result` 字段漂移。
+Kiểm tra thống nhất sản phẩm agent, tránh trôi trường của `review_result`, `fulfillment_result`, `disambiguation_result`, `extraction_result`.
 
-### 6.2 修改范围
+### 6.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/data_modules/artifact_validator.py`
 - `webnovel-writer/scripts/data_modules/tests/test_artifact_validator.py`
 
-可能修改：
+Có thể sửa:
 
 - `chapter_commit_service.py`
 - `chapter_commit.py`
 - `chapter_commit_schema.py`
 
-### 6.3 具体工作
+### 6.3 Công việc cụ thể
 
-1. 定义统一错误类型：
+1. Định nghĩa loại lỗi thống nhất:
    - `schema_error`
    - `missing_artifact`
    - `blocking_review`
    - `missed_outline_node`
    - `pending_disambiguation`
    - `projection_failure`
-2. 包装现有 Pydantic schema。权威源统一为 `chapter_commit_schema.py` 中 commit 所需模型：
+2. Bọc Pydantic schema hiện có. Nguồn chuẩn thống nhất là các model commit cần trong `chapter_commit_schema.py`:
    - `ReviewResult`
    - `FulfillmentResult`
    - `DisambiguationResult`
    - `ExtractionResult`
-3. 明确同名 / 近名模型边界：
-   - `review_schema.py` 是 reviewer / review pipeline 局部模型。
-   - `entity_linker.py` 中的消歧模型是实体链接局部模型。
-   - artifact_validator 只以 commit artifact schema 作为最终提交权威。
-4. 提供统一入口：
+3. Làm rõ ranh giới model trùng tên / gần tên:
+   - `review_schema.py` là model cục bộ của reviewer / review pipeline.
+   - Model khử nhập nhằng trong `entity_linker.py` là model cục bộ của liên kết thực thể.
+   - artifact_validator chỉ lấy commit artifact schema làm chuẩn nộp cuối cùng.
+4. Cung cấp cửa vào thống nhất:
    - `validate_review_result(path)`
    - `validate_fulfillment_result(path)`
    - `validate_disambiguation_result(path)`
    - `validate_extraction_result(path)`
    - `validate_chapter_commit(path)`
-5. 允许兼容已知旧字段，无法兼容时给明确诊断。
+5. Cho phép tương thích trường cũ đã biết, không tương thích được thì đưa chẩn đoán rõ ràng.
 
-### 6.4 影响
+### 6.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 提交前更早发现 agent 输出错误。
-- 报错从 Python traceback 变成结构化说明。
+- Phát hiện lỗi đầu ra agent sớm hơn, trước khi commit.
+- Báo lỗi chuyển từ Python traceback thành lời giải thích có cấu trúc.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- `chapter_commit_service` 可以逐步改为依赖 validator。
-- 后续 `write-gate` 复用 validator，减少重复校验。
+- `chapter_commit_service` có thể dần chuyển sang dựa vào validator.
+- `write-gate` về sau dùng lại validator, bớt kiểm tra trùng.
 
-风险：
+Rủi ro:
 
-- 过严 schema 可能阻断旧产物。
-- 同名模型选错会制造新的 schema 漂移。
+- schema quá chặt có thể chặn sản phẩm cũ.
+- Chọn sai model trùng tên sẽ tạo ra trôi schema mới.
 
-控制：
+Kiểm soát:
 
-- 首版对旧字段做兼容或 warning。
-- 只有明确影响 commit 正确性的错误才 blocker。
-- 在代码注释和测试中固定权威源为 `chapter_commit_schema.py`。
+- Bản đầu tương thích trường cũ hoặc chỉ warning.
+- Chỉ lỗi ảnh hưởng rõ ràng tới tính đúng đắn của commit mới là blocker.
+- Cố định nguồn chuẩn là `chapter_commit_schema.py` trong chú thích mã và test.
 
-### 6.5 验收
+### 6.5 Nghiệm thu
 
-- 缺 artifact 返回 `missing_artifact`。
-- JSON 外层包错返回 `schema_error`。
-- `disambiguation.pending` 非空返回 blocker。
-- reviewer blocking issue 返回 blocker。
-- `ReviewResult` / `DisambiguationResult` 同名模型不混用。
+- Thiếu artifact trả về `missing_artifact`.
+- JSON bọc sai lớp ngoài trả về `schema_error`.
+- `disambiguation.pending` khác rỗng trả về blocker.
+- reviewer blocking issue trả về blocker.
+- Không dùng lẫn các model trùng tên `ReviewResult` / `DisambiguationResult`.
 
-### 6.6 回退
+### 6.6 Lùi lại
 
-- `chapter_commit_service` 保留旧校验路径。
-- 如果 validator 有误，可先只用于 doctor / gate 报告，不阻断 commit。
+- `chapter_commit_service` giữ đường kiểm tra cũ.
+- Nếu validator sai, có thể chỉ dùng cho báo cáo doctor / gate trước, không chặn commit.
 
 ---
 
 ## 7. Phase 3：Runtime Gates
 
-### 7.1 目标
+### 7.1 Mục tiêu
 
-新增写章关键边界校验：
+Thêm kiểm tra ranh giới then chốt khi viết chương:
 
 - `prewrite`
 - `precommit`
 - `postcommit`
 
-### 7.2 修改范围
+### 7.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/data_modules/write_gates/__init__.py`
 - `webnovel-writer/scripts/data_modules/write_gates/prewrite.py`
@@ -403,105 +403,105 @@ Phase 9 hooks
 - `webnovel-writer/scripts/data_modules/write_gates/postcommit.py`
 - `webnovel-writer/scripts/data_modules/tests/test_write_gates.py`
 
-修改：
+Sửa đổi:
 
 - `webnovel-writer/scripts/data_modules/webnovel.py`
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
 - `docs/guides/commands.md`
 
-复用：
+Dùng lại:
 
 - `webnovel-writer/scripts/data_modules/prewrite_validator.py`
 - `webnovel-writer/scripts/data_modules/tests/test_prewrite_validator.py`
 
-### 7.3 具体工作
+### 7.3 Công việc cụ thể
 
-1. 注册 CLI：
+1. Đăng ký CLI:
    - `webnovel.py write-gate --chapter N --stage prewrite --format json`
    - `webnovel.py write-gate --chapter N --stage precommit --format json`
    - `webnovel.py write-gate --chapter N --stage postcommit --format json`
-2. `prewrite` 检查必须包装 `PrewriteValidator`：
+2. Kiểm tra `prewrite` phải bọc `PrewriteValidator`:
    - project root。
-   - phase 是否允许写。
-   - Story System 合同是否齐。
-   - 占位符 blocker。
-3. `precommit` 检查：
-   - 正文文件。
+   - phase có cho phép viết không.
+   - Hợp đồng Story System có đủ không.
+   - blocker do placeholder.
+3. Kiểm tra `precommit`:
+   - Tệp chính văn.
    - review / fulfillment / disambiguation / extraction artifacts。
    - artifact validator。
    - blocking issue。
-4. `postcommit` 检查：
-   - commit 文件。
+4. Kiểm tra `postcommit`:
+   - Tệp commit.
    - `projection_status`。
-   - summary / index / memory / backup 基本存在性。
-5. 更新 `/webnovel-write`：
-   - 用 Claude Code Todo 管过程。
-   - 只在自然边界调用 gate。
+   - Sự tồn tại cơ bản của summary / index / memory / backup.
+5. Cập nhật `/webnovel-write`:
+   - Dùng Claude Code Todo quản lý quá trình.
+   - Chỉ gọi gate ở ranh giới tự nhiên.
 
-### 7.4 影响
+### 7.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 写章流程增加 2-3 次确定性检查。
-- 提交前错误更清晰。
+- Quy trình viết chương thêm 2-3 lần kiểm tra tất định.
+- Lỗi trước khi commit rõ ràng hơn.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- `/webnovel-write` 的执行说明会改变。
-- `webnovel.py` 增加子命令。
-- 现有 `PrewriteValidator` 成为 prewrite gate 的底层实现，避免两套逻辑漂移。
+- Lời giải thích thực thi của `/webnovel-write` sẽ đổi.
+- `webnovel.py` thêm lệnh con.
+- `PrewriteValidator` hiện có trở thành hiện thực tầng dưới của prewrite gate, tránh hai bộ logic trôi lệch.
 
-风险：
+Rủi ro:
 
-- gate 太严格会打断写作体验。
-- gate 太宽松则无法提升可靠性。
-- 如果重写 prewrite 逻辑，会和现有 `PrewriteValidator` 漂移。
+- gate quá chặt sẽ làm gián đoạn trải nghiệm viết.
+- gate quá lỏng thì không nâng được độ tin cậy.
+- Nếu viết lại logic prewrite thì sẽ trôi lệch với `PrewriteValidator` hiện có.
 
-控制：
+Kiểm soát:
 
-- 首版只阻断明确不可信状态。
-- warning 不阻断。
-- 所有 gate 输出 repair 建议。
-- prewrite 不重写，先适配现有 validator 输出。
+- Bản đầu chỉ chặn trạng thái rõ ràng không đáng tin.
+- warning không chặn.
+- Mọi gate đều xuất gợi ý repair.
+- prewrite không viết lại, thích ứng đầu ra validator hiện có trước.
 
-### 7.5 验收
+### 7.5 Nghiệm thu
 
-- 缺 review artifact 时 `precommit.ok=false`。
-- blocking review 时 `precommit.ok=false`。
-- disambiguation pending 时 `precommit.ok=false`。
-- projection failed 时 `postcommit.ok=false`。
-- init 阶段调用 `prewrite` 能给出明确下一步建议。
-- 现有 `test_prewrite_validator.py` 继续通过。
+- Thiếu review artifact thì `precommit.ok=false`.
+- blocking review thì `precommit.ok=false`.
+- disambiguation pending thì `precommit.ok=false`.
+- projection failed thì `postcommit.ok=false`.
+- Gọi `prewrite` ở giai đoạn init thì có gợi ý bước tiếp theo rõ ràng.
+- `test_prewrite_validator.py` hiện có tiếp tục đạt.
 
-### 7.6 回退
+### 7.6 Lùi lại
 
-- `/webnovel-write` 可临时回到旧流程。
-- CLI 子命令保留但不被 Skill 调用。
+- `/webnovel-write` có thể tạm quay về quy trình cũ.
+- Lệnh con CLI giữ lại nhưng Skill không gọi.
 
 ---
 
 ## 8. Phase 4：Projection Log
 
-### 8.1 目标
+### 8.1 Mục tiêu
 
-将 commit 事实和 projection 执行状态拆开，降低 commit 文件同时承载事实与执行日志的混乱。
+Tách dữ kiện commit khỏi trạng thái chạy projection, giảm cảnh tệp commit vừa chở dữ kiện vừa chở nhật ký chạy.
 
-开工前必须先确认现状痛点：
+Trước khi khởi công phải xác nhận nỗi đau thật:
 
-- 是否出现过 projection failed 后无法定位 writer。
-- 是否出现过 commit 内 `projection_status` 与实际 read-model 不一致。
-- Dashboard / doctor 是否确实需要跨 writer 的执行历史。
+- Đã từng có projection failed mà không định vị được writer chưa.
+- Đã từng có `projection_status` trong commit không khớp read-model thật chưa.
+- Dashboard / doctor có thật sự cần lịch sử chạy xuyên writer không.
 
-如果没有真实痛点，本阶段可以延后，只保留 doctor 对现有 `projection_status` 的诊断。
+Nếu không có nỗi đau thật thì giai đoạn này có thể hoãn, chỉ giữ phần doctor chẩn đoán `projection_status` hiện có.
 
-### 8.2 修改范围
+### 8.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/data_modules/projection_log.py`
 - `webnovel-writer/scripts/data_modules/tests/test_projection_log.py`
 
-修改：
+Sửa đổi:
 
 - `chapter_commit_service.py`
 - `event_projection_router.py`
@@ -509,11 +509,11 @@ Phase 9 hooks
 - `doctor.py`
 - `dashboard/app.py`
 
-### 8.3 具体工作
+### 8.3 Công việc cụ thể
 
-1. 新增 JSONL projection log：
+1. Thêm projection log dạng JSONL:
    - `.webnovel/projection_log.jsonl`
-2. 定义 run schema：
+2. Định nghĩa run schema:
    - `run_id`
    - `chapter`
    - `commit_path`
@@ -523,446 +523,446 @@ Phase 9 hooks
    - `started_at`
    - `finished_at`
    - `error`
-3. `chapter_commit_service.apply_projections()` 每个 writer 写一条 log。
-4. 保留 commit 内 `projection_status` 双写。
-5. doctor 优先读取 projection log，缺失时 fallback 到 commit 内字段。
-6. Dashboard 先兼容读取，不做大改版。
+3. Trong `chapter_commit_service.apply_projections()`, mỗi writer ghi một dòng log.
+4. Giữ ghi đôi `projection_status` trong commit.
+5. doctor ưu tiên đọc projection log, thiếu thì fallback về trường trong commit.
+6. Dashboard đọc tương thích trước, không đại tu.
 
-### 8.4 影响
+### 8.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 投影失败时能看到具体哪个 writer 失败。
-- 不改变章节提交命令。
+- Khi projection lỗi, thấy được cụ thể writer nào lỗi.
+- Không đổi lệnh commit chương.
 
-数据影响：
+Ảnh hưởng tới dữ liệu:
 
-- 新增 `.webnovel/projection_log.jsonl`。
-- commit 文件结构暂时不删字段。
+- Thêm `.webnovel/projection_log.jsonl`.
+- Cấu trúc tệp commit tạm chưa xóa trường.
 
-风险：
+Rủi ro:
 
-- 双写不一致。
-- Dashboard 读取逻辑复杂一点。
-- 新增 projection log 会形成第二份执行状态来源。
+- Ghi đôi không khớp nhau.
+- Logic đọc của Dashboard phức tạp hơn một chút.
+- Thêm projection log sẽ hình thành nguồn trạng thái chạy thứ hai.
 
-控制：
+Kiểm soát:
 
-- projection log 写失败不应影响 commit 主流程，但必须 warning。
-- doctor 报告双写不一致。
-- 保留一个明确决策点：确认收益大于双写复杂度后再施工。
+- Ghi projection log lỗi không được ảnh hưởng quy trình chính của commit, nhưng phải warning.
+- doctor báo khi hai bên ghi đôi không khớp.
+- Giữ một điểm quyết định rõ ràng: xác nhận lợi ích lớn hơn độ phức tạp của ghi đôi rồi mới thi công.
 
-### 8.5 验收
+### 8.5 Nghiệm thu
 
-- 每个 writer 有 projection log。
-- 单 writer failed 不影响其他 writer 记录。
-- doctor 能指出 failed writer。
-- commit 内 `projection_status` 仍存在。
+- Mỗi writer có projection log.
+- Một writer failed không ảnh hưởng bản ghi của writer khác.
+- doctor chỉ ra được failed writer.
+- `projection_status` trong commit vẫn tồn tại.
 
-### 8.6 回退
+### 8.6 Lùi lại
 
-- Dashboard 和 doctor fallback 到 commit 内 `projection_status`。
-- 删除 projection log 不影响 commit 读取。
+- Dashboard và doctor fallback về `projection_status` trong commit.
+- Xóa projection log không ảnh hưởng việc đọc commit.
 
 ---
 
 ## 9. Phase 5：Projection Retry / Replay
 
-### 9.1 目标
+### 9.1 Mục tiêu
 
-投影失败后能按 writer 补跑，尤其是 vector / summary / memory。
+Sau khi projection lỗi thì chạy bù theo writer được, nhất là vector / summary / memory.
 
-本阶段风险最高，必须先完成 writer 幂等性审计和测试。
+Giai đoạn này rủi ro cao nhất, phải xong việc rà tính lũy đẳng của writer và kiểm thử trước.
 
-### 9.2 修改范围
+### 9.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/data_modules/projection_runner.py`
 - `webnovel-writer/scripts/data_modules/tests/test_projection_runner.py`
 
-修改：
+Sửa đổi:
 
 - `event_projection_router.py`
 - `webnovel.py`
-- projection writer 测试
+- Test projection writer
 
-### 9.3 具体工作
+### 9.3 Công việc cụ thể
 
-1. 新增 CLI：
+1. Thêm CLI:
    - `webnovel.py projections status --chapter N`
    - `webnovel.py projections retry --chapter N --writer vector`
    - `webnovel.py projections retry-failed --chapter N`
    - `webnovel.py projections replay --from 1 --to 20 --writers state,index,summary`
-2. 先审计 5 个 writer 幂等性：
+2. Rà tính lũy đẳng của 5 writer trước:
    - `state`
    - `index`
    - `summary`
    - `memory`
    - `vector`
-3. 补齐 writer 幂等测试，尤其关注：
-   - 字数重复累计。
-   - 关系 / 事件重复插入。
-   - memory 重复沉淀。
-   - vector chunk 重复。
-4. runner 只读取 accepted commit。
-5. retry 不修改 commit 事实内容。
-6. retry 结果写 projection log，并兼容更新旧 `projection_status`。
+3. Bổ sung test lũy đẳng cho writer, chú ý nhất:
+   - Cộng dồn số chữ lặp.
+   - Chèn trùng quan hệ / sự kiện.
+   - memory lắng đọng trùng.
+   - Trùng vector chunk.
+4. runner chỉ đọc accepted commit.
+5. retry không sửa nội dung dữ kiện của commit.
+6. Kết quả retry ghi vào projection log, và cập nhật tương thích `projection_status` cũ.
 
-### 9.4 影响
+### 9.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 外部依赖失败后不用重写整章。
-- 可单独补 vector / summary。
+- Phụ thuộc bên ngoài lỗi thì không phải viết lại cả chương.
+- Bù riêng vector / summary được.
 
-数据影响：
+Ảnh hưởng tới dữ liệu:
 
-- projection read-model 可能被重建。
-- 需要保证幂等，避免重复累计字数或重复关系。
+- projection read-model có thể bị dựng lại.
+- Cần bảo đảm lũy đẳng, tránh cộng dồn số chữ hay trùng quan hệ.
 
-风险：
+Rủi ro:
 
-- 幂等不足导致重复数据。
-- replay 命令一旦写错，影响范围比单章 commit 大。
+- Lũy đẳng chưa đủ dẫn tới dữ liệu trùng.
+- Lệnh replay mà viết sai thì phạm vi ảnh hưởng lớn hơn commit một chương.
 
-控制：
+Kiểm soát:
 
-- 先对 state/index/summary/memory/vector writer 分别补幂等测试。
-- replay 默认要求明确 chapter 范围。
-- 默认不提供全书无边界 replay。
+- Bổ sung test lũy đẳng riêng cho writer state/index/summary/memory/vector trước.
+- replay mặc định đòi khoảng chương rõ ràng.
+- Mặc định không cung cấp replay toàn truyện không giới hạn.
 
-### 9.5 验收
+### 9.5 Nghiệm thu
 
-- 删除 summary 后 retry summary 可恢复。
-- 重复 replay 同一章节不会重复累计 state / index / memory / vector 数据。
-- vector key 缺失时 vector failed，其余 writer done。
-- 配置 key 后 retry vector 只补 vector。
-- replay 后 state/index/summary 与 commit 链一致。
+- Xóa summary rồi retry summary thì khôi phục được.
+- replay lại cùng một chương không cộng dồn trùng dữ liệu state / index / memory / vector.
+- Thiếu vector key thì vector failed, các writer còn lại done.
+- Cấu hình key xong retry vector thì chỉ bù vector.
+- Sau replay, state/index/summary khớp với chuỗi commit.
 
-### 9.6 回退
+### 9.6 Lùi lại
 
-- 隐藏或下线 projections CLI。
-- 继续使用旧 chapter commit 流程。
+- Ẩn hoặc gỡ projections CLI.
+- Tiếp tục dùng quy trình chapter commit cũ.
 
 ---
 
-## 10. Phase 6：Skill / Agent 契约补强
+## 10. Phase 6: Bổ sung hợp đồng Skill / Agent
 
-### 10.1 目标
+### 10.1 Mục tiêu
 
-按官方 `plugin-dev` 规范增强 Skill / Agent 的触发、工具范围、输出契约。
+Tăng cường việc kích hoạt, phạm vi công cụ, hợp đồng đầu ra của Skill / Agent theo quy chuẩn `plugin-dev` chính thức.
 
-### 10.2 修改范围
+### 10.2 Phạm vi sửa đổi
 
-修改：
+Sửa đổi:
 
 - `webnovel-writer/skills/*/SKILL.md`
 - `webnovel-writer/agents/*.md`
 - `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 
-可选新增：
+Tùy chọn thêm mới:
 
 - `webnovel-writer/agents/continuity-reviewer.md`
 - `webnovel-writer/agents/style-reviewer.md`
 - `webnovel-writer/agents/reader-pull-reviewer.md`
 
-### 10.3 具体工作
+### 10.3 Công việc cụ thể
 
 1. Skill frontmatter：
-   - 补强 `description`，写清触发场景和不适用场景。
-   - 保持 `SKILL.md` 精简。
-   - 大段规则移动到 `references/`。
+   - Bổ sung `description`, viết rõ tình huống kích hoạt và tình huống không áp dụng.
+   - Giữ `SKILL.md` gọn.
+   - Chuyển quy tắc dài sang `references/`.
 2. Agent frontmatter：
-   - 补 `name`。
-   - 补具体 `description`。
-   - 明确 `tools`。
-   - 需要时补 `model`。
-3. Agent 输出契约：
-   - reviewer 输出维度固定。
-   - data-agent 明确只产出 artifacts，不写 projection。
-   - context-agent 明确上下文优先级。
-4. 用 plugin-dev 的 validate-agent 规则做人工或脚本校验。
+   - Bổ sung `name`.
+   - Bổ sung `description` cụ thể.
+   - Nêu rõ `tools`.
+   - Khi cần thì bổ sung `model`.
+3. Hợp đồng đầu ra của Agent:
+   - Chiều đầu ra của reviewer cố định.
+   - data-agent nêu rõ chỉ tạo artifacts, không ghi projection.
+   - context-agent nêu rõ thứ tự ưu tiên ngữ cảnh.
+4. Dùng quy tắc validate-agent của plugin-dev để kiểm tra tay hoặc bằng script.
 
-### 10.4 影响
+### 10.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- Claude Code 触发技能和代理更稳定。
-- 误触发和漏触发减少。
+- Claude Code kích hoạt kỹ năng và agent ổn định hơn.
+- Bớt kích hoạt nhầm và bỏ sót.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- 主要是 prompt / markdown 文件。
-- 可能影响 Claude Code 的选择行为。
+- Chủ yếu là tệp prompt / markdown.
+- Có thể ảnh hưởng hành vi chọn của Claude Code.
 
-风险：
+Rủi ro:
 
-- description 改动导致触发习惯变化。
+- Sửa description khiến thói quen kích hoạt đổi.
 
-控制：
+Kiểm soát:
 
-- 改一组测一组。
-- 增加 prompt integrity 测试。
-- 保留命令名称不变。
+- Sửa nhóm nào thử nhóm đó.
+- Thêm test prompt integrity.
+- Giữ nguyên tên lệnh.
 
-### 10.5 验收
+### 10.5 Nghiệm thu
 
-- 7 个 Skill 都有明确触发型 description。
-- 4 个现有 Agent frontmatter 符合 plugin-dev 要求。
-- prompt integrity 测试通过。
-- data-agent 文档仍明确不写 state/index/summary/memory。
+- Cả 7 Skill đều có description kiểu kích hoạt rõ ràng.
+- frontmatter của 4 Agent hiện có đúng yêu cầu plugin-dev.
+- Test prompt integrity đạt.
+- Tài liệu data-agent vẫn nêu rõ không ghi state/index/summary/memory.
 
-### 10.6 回退
+### 10.6 Lùi lại
 
-- 单个 Skill / Agent 可独立回滚 frontmatter。
-- 不影响 Python runtime。
+- frontmatter của từng Skill / Agent hoàn tác độc lập được.
+- Không ảnh hưởng Python runtime.
 
 ---
 
 ## 11. Phase 7：Behavior Evals
 
-### 11.1 目标
+### 11.1 Mục tiêu
 
-验证插件在真实行为层面是否按协议执行，而不是只验证 Python 函数。
+Kiểm chứng plugin có làm theo giao thức ở mức hành vi thật không, chứ không chỉ kiểm chứng hàm Python.
 
-### 11.2 修改范围
+### 11.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/evals/`
 - `webnovel-writer/scripts/run_behavior_evals.py`
 - `webnovel-writer/evals/fixtures/`
 
-修改：
+Sửa đổi:
 
-- CI / 本地测试文档。
+- Tài liệu CI / kiểm thử trên máy.
 - `docs/operations/operations.md`
 
-### 11.3 具体工作
+### 11.3 Công việc cụ thể
 
-1. 建立 eval 分类：
+1. Lập phân loại eval:
    - skill triggering
    - workflow behavior
    - agent output schema
    - continuity conflict
    - memory commit
-2. 首批用例：
-   - init 不污染插件目录。
-   - write 遇 blocking issue 不进入 commit。
-   - data-agent 不写 projection。
-   - commit 驱动 projection。
-   - dashboard 只读。
-3. Runner 输出 JSON 报告。
-4. 区分 fast fixture eval 和 slow transcript eval。
+2. Các ca đợt đầu:
+   - init không làm bẩn thư mục plugin.
+   - write gặp blocking issue thì không vào commit.
+   - data-agent không ghi projection.
+   - commit dẫn động projection.
+   - dashboard chỉ đọc.
+3. Runner xuất báo cáo JSON.
+4. Phân biệt fast fixture eval và slow transcript eval.
 
-### 11.4 影响
+### 11.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 无直接使用变化。
-- 发布前可靠性更高。
+- Không có thay đổi sử dụng trực tiếp.
+- Độ tin cậy trước khi phát hành cao hơn.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- 增加测试资产。
-- CI 时间可能增加。
+- Thêm tài sản kiểm thử.
+- Thời gian CI có thể tăng.
 
-风险：
+Rủi ro:
 
-- transcript eval 成本高、慢。
+- transcript eval đắt và chậm.
 
-控制：
+Kiểm soát:
 
-- 默认只跑 fast。
-- slow 只在发布前或手动运行。
+- Mặc định chỉ chạy fast.
+- slow chỉ chạy trước khi phát hành hoặc chạy tay.
 
-### 11.5 验收
+### 11.5 Nghiệm thu
 
-- 每个 Skill 至少一个 eval。
-- `/webnovel-write` 覆盖成功链路和 blocking 链路。
-- eval report 有 pass/fail/reason/artifacts。
+- Mỗi Skill ít nhất một eval.
+- `/webnovel-write` bao phủ đường thành công và đường blocking.
+- eval report có pass/fail/reason/artifacts.
 
-### 11.6 回退
+### 11.6 Lùi lại
 
-- eval 不参与默认流程时可暂时跳过。
-- 不影响 runtime。
+- eval không nằm trong quy trình mặc định thì có thể tạm bỏ qua.
+- Không ảnh hưởng runtime.
 
 ---
 
 ## 12. Phase 8：Package Validator
 
-### 12.1 目标
+### 12.1 Mục tiêu
 
-防止 manifest、marketplace、README、version、frontmatter 漂移。
+Ngăn manifest, marketplace, README, version, frontmatter trôi lệch.
 
-### 12.2 修改范围
+### 12.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/validate_plugin_package.py`
 - `webnovel-writer/scripts/tests/test_validate_plugin_package.py`
 
-修改：
+Sửa đổi:
 
 - `docs/operations/plugin-release.md`
 - `docs/guides/commands.md`
 
-### 12.3 具体工作
+### 12.3 Công việc cụ thể
 
-1. 检查 `.claude-plugin/plugin.json`：
+1. Kiểm tra `.claude-plugin/plugin.json`:
    - name kebab-case。
    - version semver。
-   - description 非空。
-2. 检查 marketplace 文件。
-3. 复用或对齐现有 Plugin Version Check：
+   - description không rỗng.
+2. Kiểm tra tệp marketplace.
+3. Dùng lại hoặc căn theo Plugin Version Check hiện có:
    - marketplace version。
    - plugin.json version。
-   - README 中既有版本位置 / 版本表。
-   - 不新增一套与现有 CI 冲突的 README badge 规则。
-4. 检查 skills frontmatter。
-5. 检查 agents frontmatter。
-6. 检查 hooks schema。
-7. 检查 LICENSE。
-8. 检查 Dashboard dist。
-9. 检查无硬编码本机绝对路径。
+   - Vị trí phiên bản / bảng phiên bản đã có trong README.
+   - Không thêm bộ quy tắc README badge xung đột với CI hiện có.
+4. Kiểm tra frontmatter của skills.
+5. Kiểm tra frontmatter của agents.
+6. Kiểm tra hooks schema.
+7. Kiểm tra LICENSE.
+8. Kiểm tra Dashboard dist.
+9. Kiểm tra không viết cứng đường dẫn tuyệt đối của máy.
 
-### 12.4 影响
+### 12.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 发布包更稳定。
+- Gói phát hành ổn định hơn.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- 新增发布前校验脚本。
+- Thêm script kiểm tra trước khi phát hành.
 
-风险：
+Rủi ro:
 
-- 校验规则过严影响开发阶段。
-- 版本校验与现有 CI 不一致，导致本地通过但 CI 失败，或相反。
+- Quy tắc kiểm tra quá chặt ảnh hưởng giai đoạn phát triển.
+- Kiểm tra phiên bản không khớp CI hiện có, khiến máy mình đạt mà CI lỗi, hoặc ngược lại.
 
-控制：
+Kiểm soát:
 
-- 区分 `--strict` 和默认模式。
-- 默认只阻断明显错误。
-- 先读现有 CI / release 文档，再实现版本检查。
+- Phân biệt `--strict` và chế độ mặc định.
+- Mặc định chỉ chặn lỗi rõ ràng.
+- Đọc tài liệu CI / release hiện có trước, rồi mới hiện thực kiểm tra phiên bản.
 
-### 12.5 验收
+### 12.5 Nghiệm thu
 
-- clean clone 校验通过。
-- version 任一处漂移时失败。
-- 版本漂移规则与现有 CI 一致。
-- 删除 Skill frontmatter 时失败。
-- hooks 路径不用 `${CLAUDE_PLUGIN_ROOT}` 时 warning 或失败。
+- Kiểm tra trên clean clone đạt.
+- version trôi ở bất kỳ chỗ nào thì thất bại.
+- Quy tắc trôi phiên bản khớp CI hiện có.
+- Xóa Skill frontmatter thì thất bại.
+- Đường dẫn hooks không dùng `${CLAUDE_PLUGIN_ROOT}` thì warning hoặc thất bại.
 
-### 12.6 回退
+### 12.6 Lùi lại
 
-- release 流程暂不调用 validator。
-- 不影响插件运行。
+- Quy trình release tạm chưa gọi validator.
+- Không ảnh hưởng việc chạy plugin.
 
 ---
 
 ## 13. Phase 9：Hooks
 
-### 13.1 目标
+### 13.1 Mục tiêu
 
-基于 Phase 1 的 `project-status` 提供轻量状态摘要，并对最危险的绕过 runtime 写入做兜底提醒 / 阻断。
+Dựa trên `project-status` của Phase 1 để đưa tóm tắt trạng thái nhẹ, và nhắc / chặn dự phòng các thao tác ghi đi vòng qua runtime nguy hiểm nhất.
 
-### 13.2 修改范围
+### 13.2 Phạm vi sửa đổi
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/hooks/hooks.json`
 - `webnovel-writer/hooks/session_start.py`
 - `webnovel-writer/hooks/scripts/guard-runtime-write.py`
 
-修改：
+Sửa đổi:
 
 - `webnovel-writer/scripts/data_modules/webnovel.py`
-- `webnovel-writer/.claude-plugin/plugin.json`，仅在需要显式声明 hook 路径时修改。
+- `webnovel-writer/.claude-plugin/plugin.json`, chỉ sửa khi cần khai báo rõ đường dẫn hook.
 - `docs/operations/operations.md`
 
-### 13.3 具体工作
+### 13.3 Công việc cụ thể
 
 1. `SessionStart` hook：
-   - 只输出短摘要。
-   - 不写文件。
-   - 不运行完整 doctor。
-   - 调用 `webnovel.py project-status --format summary`。
-   - 可通过 env 关闭。
+   - Chỉ in tóm tắt ngắn.
+   - Không ghi tệp.
+   - Không chạy doctor đầy đủ.
+   - Gọi `webnovel.py project-status --format summary`.
+   - Tắt được bằng env.
 2. `PreToolUse` hook：
-   - 阻断直接写 `.story-system/commits`。
-   - 阻断直接写 `.webnovel/state.json`、`index.db`、`memory_scratchpad.json`。
-   - 对 Bash 中绕过 gate 的危险 commit / projection 命令做 best-effort 检测。
-   - 不把 Bash 字符串解析当作唯一硬保证。
-3. 按 plugin-dev hook-development 校验：
-   - `hooks/hooks.json` 使用 wrapper 格式。
-   - hook 命令使用 `${CLAUDE_PLUGIN_ROOT}`。
-   - hook 脚本校验 stdin JSON。
+   - Chặn ghi thẳng `.story-system/commits`.
+   - Chặn ghi thẳng `.webnovel/state.json`, `index.db`, `memory_scratchpad.json`.
+   - Phát hiện kiểu best-effort các lệnh commit / projection nguy hiểm trong Bash đi vòng qua gate.
+   - Không coi việc phân tích chuỗi Bash là bảo đảm cứng duy nhất.
+3. Kiểm tra theo hook-development của plugin-dev:
+   - `hooks/hooks.json` dùng định dạng wrapper.
+   - Lệnh hook dùng `${CLAUDE_PLUGIN_ROOT}`.
+   - Script hook kiểm tra stdin JSON.
 
-### 13.4 影响
+### 13.4 Ảnh hưởng
 
-用户影响：
+Ảnh hưởng tới người dùng:
 
-- 新对话能看到短状态。
-- 直接改主链 / projection 文件会被阻断或要求显式走 runtime。
+- Hội thoại mới thấy được trạng thái ngắn.
+- Sửa thẳng tệp mạch chính / projection sẽ bị chặn hoặc bị yêu cầu đi qua runtime.
 
-代码影响：
+Ảnh hưởng tới mã:
 
-- 新增 hooks 目录。
-- Claude Code 会话启动多一次轻量命令。
+- Thêm thư mục hooks.
+- Mỗi lần khởi động phiên Claude Code thêm một lệnh nhẹ.
 
-风险：
+Rủi ro:
 
-- hook 输出太长影响上下文。
-- hook 误阻断开发者调试。
-- Bash 命令变体太多，hook 无法可靠识别全部绕过方式。
+- Đầu ra hook quá dài ảnh hưởng ngữ cảnh.
+- hook chặn nhầm người phát triển đang gỡ lỗi.
+- Quá nhiều biến thể lệnh Bash, hook không nhận ra chắc chắn mọi cách đi vòng.
 
-控制：
+Kiểm soát:
 
-- 输出限制 8 行 / 1000 字符。
-- 提供关闭 env。
-- 先只阻断最危险路径。
-- 真正可靠性仍由 runtime gate 和 commit 入口保证。
+- Giới hạn đầu ra 8 dòng / 1000 ký tự.
+- Cung cấp env để tắt.
+- Trước mắt chỉ chặn đường dẫn nguy hiểm nhất.
+- Độ tin cậy thật vẫn do runtime gate và cửa vào commit bảo đảm.
 
-### 13.5 验收
+### 13.5 Nghiệm thu
 
-- 无项目根时不报错。
-- 有项目根时输出 latest chapter / phase / next action。
-- 设置 disable env 后无输出。
-- 直接写 commit 文件被阻断。
-- 合法 runtime 命令不被阻断。
-- `webnovel.py status` 仍保留宏观创作健康报告语义。
+- Không có gốc dự án thì không báo lỗi.
+- Có gốc dự án thì in latest chapter / phase / next action.
+- Đặt disable env thì không có đầu ra.
+- Ghi thẳng tệp commit thì bị chặn.
+- Lệnh runtime hợp lệ không bị chặn.
+- `webnovel.py status` vẫn giữ nghĩa báo cáo sức khỏe sáng tác tổng quan.
 
-### 13.6 回退
+### 13.6 Lùi lại
 
-- 删除或禁用 `hooks/hooks.json`。
-- 保留 `project-status` CLI 不影响旧流程。
+- Xóa hoặc vô hiệu `hooks/hooks.json`.
+- Giữ CLI `project-status` không ảnh hưởng quy trình cũ.
 
 ---
 
-## 14. 横向影响分析
+## 14. Phân tích ảnh hưởng ngang
 
-### 14.1 项目健康入口归属
+### 14.1 Phân chia các cửa vào sức khỏe dự án
 
-| 入口 | 当前/目标职责 | 输出 | 是否深检 | 是否写文件 |
+| Cửa vào | Trách nhiệm hiện tại/mục tiêu | Đầu ra | Kiểm tra sâu | Ghi tệp |
 |---|---|---|---|---|
-| `preflight` | 快速环境检查，保留兼容 | text/json | 否 | 否 |
-| `project-status` | 机器可读短状态、phase、下一步 | summary/json | 否 | 否 |
-| `doctor` | 文件/数据库/配置体检和修复建议 | text/json | 默认否，`--deep` 可选 | 否 |
-| `status` / `status_reporter.py` | 宏观创作健康报告，如角色、伏笔、爽点、关系图谱 | markdown/text | 是，偏创作分析 | 现状可能输出报告文件，语义保持 |
-| `build_story_runtime_health()` | 内部主链就绪度 helper | dict | 否 | 否 |
+| `preflight` | Kiểm tra môi trường nhanh, giữ tương thích | text/json | Không | Không |
+| `project-status` | Trạng thái ngắn cho máy đọc, phase, bước tiếp theo | summary/json | Không | Không |
+| `doctor` | Kiểm tra sức khỏe tệp/cơ sở dữ liệu/cấu hình và gợi ý sửa | text/json | Mặc định không, `--deep` tùy chọn | Không |
+| `status` / `status_reporter.py` | Báo cáo sức khỏe sáng tác tổng quan, như nhân vật, phục bút, điểm sảng, đồ thị quan hệ | markdown/text | Có, thiên về phân tích sáng tác | Hiện trạng có thể xuất tệp báo cáo, giữ nguyên nghĩa |
+| `build_story_runtime_health()` | helper nội bộ về độ sẵn sàng của mạch chính | dict | Không | Không |
 
-原则：
+Nguyên tắc:
 
-- 不把所有问题塞进一个命令。
-- 不改变现有 `status` 语义。
-- doctor 复用 preflight 和 story runtime health，不复制逻辑。
+- Không nhét mọi vấn đề vào một lệnh.
+- Không đổi nghĩa `status` hiện có.
+- doctor dùng lại preflight và story runtime health, không sao chép logic.
 
-### 14.2 对用户命令的影响
+### 14.2 Ảnh hưởng tới lệnh của người dùng
 
-新增命令：
+Lệnh mới:
 
 - `/webnovel-doctor`
 - `webnovel.py doctor`
@@ -970,7 +970,7 @@ Phase 9 hooks
 - `webnovel.py projections`
 - `webnovel.py project-status`
 
-现有命令保持：
+Lệnh hiện có giữ nguyên:
 
 - `/webnovel-init`
 - `/webnovel-plan`
@@ -980,64 +980,64 @@ Phase 9 hooks
 - `/webnovel-dashboard`
 - `/webnovel-learn`
 
-现有 `webnovel.py status` 保持转发到 `status_reporter.py`。
+`webnovel.py status` hiện có vẫn chuyển tiếp tới `status_reporter.py`.
 
-### 14.3 对项目数据的影响
+### 14.3 Ảnh hưởng tới dữ liệu dự án
 
-新增文件：
+Tệp mới:
 
 - `.webnovel/projection_log.jsonl`
-- 可能新增 `.webnovel/tmp/*` 的校验约定。
+- Có thể thêm quy ước kiểm tra cho `.webnovel/tmp/*`.
 
-不改变：
+Không thay đổi:
 
-- `.story-system/` 主链真源地位。
-- accepted commit 是写后事实入口。
-- `.webnovel/*` 是 projection / read-model。
+- Vị thế nguồn sự thật mạch chính của `.story-system/`.
+- accepted commit là cửa vào dữ kiện sau khi viết.
+- `.webnovel/*` là projection / read-model.
 
-### 14.4 对 Dashboard 的影响
+### 14.4 Ảnh hưởng tới Dashboard
 
-短期：
+Ngắn hạn:
 
-- Dashboard 保持只读。
-- 继续兼容 commit 内 `projection_status`。
+- Dashboard giữ chỉ đọc.
+- Tiếp tục tương thích `projection_status` trong commit.
 
-中期：
+Trung hạn:
 
-- Dashboard 可展示 projection log。
-- System 页可展示 doctor / project-status 摘要。
+- Dashboard hiện được projection log.
+- Trang System hiện được tóm tắt doctor / project-status.
 
-风险：
+Rủi ro:
 
-- Dashboard 前端 bundle 可能需要 rebuild。
+- Có thể phải rebuild bundle frontend của Dashboard.
 
-### 14.5 对 RAG 的影响
+### 14.5 Ảnh hưởng tới RAG
 
-默认：
+Mặc định:
 
-- 缺 key 降级 BM25。
-- `vectors.db` 缺失只 warning。
+- Thiếu key thì hạ cấp BM25.
+- Thiếu `vectors.db` chỉ warning.
 
-深度检查：
+Kiểm tra sâu:
 
-- 才测试 API 连通。
+- Mới thử kết nối API.
 
-### 14.6 对测试的影响
+### 14.6 Ảnh hưởng tới kiểm thử
 
-新增测试量较大，需要分层：
+Lượng test mới khá lớn, cần phân tầng:
 
-- 单元测试：doctor / validator / gates / projection log。
-- 集成测试：chapter commit + projection。
-- 行为测试：skill / agent 协议。
-- 发布测试：package validator。
+- Test đơn vị: doctor / validator / gates / projection log.
+- Test tích hợp: chapter commit + projection.
+- Test hành vi: giao thức skill / agent.
+- Test phát hành: package validator.
 
 ---
 
-## 15. 建议 PR 切分
+## 15. Đề nghị chia PR
 
 ### PR 1：Phase Resolver + Project Status + Doctor
 
-包含：
+Gồm:
 
 - shared `project_phase`。
 - `project-status` CLI。
@@ -1045,9 +1045,9 @@ Phase 9 hooks
 - doctor CLI。
 - `/webnovel-doctor` Skill。
 - doctor tests。
-- preflight 快检复用关系。
+- Quan hệ dùng lại kiểm tra nhanh của preflight.
 
-不包含：
+Không gồm:
 
 - write-gate。
 - projection log。
@@ -1055,40 +1055,40 @@ Phase 9 hooks
 
 ### PR 2：Validator + Gates
 
-包含：
+Gồm:
 
 - artifact validator。
 - write-gates。
-- prewrite gate 包装现有 `PrewriteValidator`。
-- `/webnovel-write` 更新。
+- prewrite gate bọc `PrewriteValidator` hiện có.
+- Cập nhật `/webnovel-write`.
 - gate tests。
 
-### PR 3：Projection Writer 幂等审计
+### PR 3: Rà tính lũy đẳng của Projection Writer
 
-包含：
+Gồm:
 
-- state / index / summary / memory / vector writer 幂等测试。
-- replay 风险评估。
+- Test lũy đẳng cho writer state / index / summary / memory / vector.
+- Đánh giá rủi ro replay.
 
 ### PR 4：Projection Log
 
-包含：
+Gồm:
 
 - projection log。
-- chapter commit 双写。
-- doctor / dashboard 兼容读取。
+- chapter commit ghi đôi.
+- doctor / dashboard đọc tương thích.
 
 ### PR 5：Projection Retry / Replay
 
-包含：
+Gồm:
 
 - projection runner。
 - projections CLI。
-- writer 幂等测试。
+- Test lũy đẳng của writer.
 
-### PR 6：Skill / Agent 契约
+### PR 6: Hợp đồng Skill / Agent
 
-包含：
+Gồm:
 
 - skill frontmatter。
 - agent frontmatter。
@@ -1096,7 +1096,7 @@ Phase 9 hooks
 
 ### PR 7：Evals + Package Validator
 
-包含：
+Gồm:
 
 - behavior eval runner。
 - validate plugin package。
@@ -1104,7 +1104,7 @@ Phase 9 hooks
 
 ### PR 8：Hooks
 
-包含：
+Gồm:
 
 - SessionStart hook。
 - PreToolUse guard。
@@ -1112,36 +1112,36 @@ Phase 9 hooks
 
 ---
 
-## 16. 总体验收
+## 16. Nghiệm thu tổng thể
 
-完成后应满足：
+Khi hoàn thành phải thỏa:
 
-1. 用户能运行 `/webnovel-doctor` 看懂项目文件、数据库、配置是否正常。
-2. `project-status` 能给短状态，且不占用现有 `status_reporter.py`。
-3. init 刚结束不会因为缺 commit / summary / vectors 被误报。
-4. 写章只在三个自然边界增加 gate 检查。
-5. agent 产物 schema 错误能被统一报告。
-6. projection 失败能定位 writer，并能补跑。
-7. commit 事实和 projection 执行日志可区分。
-8. Skill / Agent / Hook 结构符合官方 `plugin-dev` 规范。
-9. 发布前能校验插件包一致性。
+1. Người dùng chạy `/webnovel-doctor` là hiểu tệp dự án, cơ sở dữ liệu, cấu hình có bình thường không.
+2. `project-status` đưa được trạng thái ngắn, và không chiếm `status_reporter.py` hiện có.
+3. Vừa init xong không bị báo nhầm vì thiếu commit / summary / vectors.
+4. Viết chương chỉ thêm kiểm tra gate ở ba ranh giới tự nhiên.
+5. Lỗi schema của sản phẩm agent được báo thống nhất.
+6. projection lỗi thì định vị được writer, và chạy bù được.
+7. Phân biệt được dữ kiện commit và nhật ký chạy projection.
+8. Cấu trúc Skill / Agent / Hook đúng quy chuẩn `plugin-dev` chính thức.
+9. Trước khi phát hành kiểm tra được tính nhất quán của gói plugin.
 
 ---
 
-## 17. 最小先行版本
+## 17. Phiên bản đi trước nhỏ nhất
 
-如果要尽快落地一版高收益版本，建议只做前三项：
+Nếu muốn sớm có phiên bản lợi cao, nên chỉ làm ba mục đầu:
 
 1. `doctor`
 2. `project-status` / `project_phase`
 3. `artifact_validator`
 4. `write-gate`
 
-这三项能先解决最核心的问题：
+Ba mục này giải quyết trước các vấn đề cốt lõi nhất:
 
-- 用户知道项目哪里坏。
-- runtime 和短状态共用同一套 phase。
-- runtime 知道 agent 产物是否可信。
-- 写章关键边界不再只靠文档约束。
+- Người dùng biết dự án hỏng ở đâu.
+- runtime và trạng thái ngắn dùng chung một bộ phase.
+- runtime biết sản phẩm agent có đáng tin không.
+- Ranh giới then chốt khi viết chương không còn chỉ dựa vào tài liệu.
 
-Projection log、retry/replay、hooks 和 evals 可以在基础稳定后继续推进。
+Projection log, retry/replay, hooks và evals có thể tiếp tục khi nền tảng đã ổn định.

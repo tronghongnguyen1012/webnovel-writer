@@ -4,7 +4,7 @@ import Badge from '../components/Badge.jsx'
 import ChartWrapper from '../components/ChartWrapper.jsx'
 import DataTable from '../components/DataTable.jsx'
 import { FORESHADOWING_COLORS } from '../lib/charts.js'
-import { buildForeshadowingRecords, summarizeForeshadowing } from '../lib/foreshadowing.js'
+import { buildForeshadowingRecords, getUrgencyBadgeLabel, summarizeForeshadowing } from '../lib/foreshadowing.js'
 import { formatChapterLabel, formatShortNumber } from '../lib/format.js'
 
 const LEVEL_ORDER = {
@@ -52,7 +52,7 @@ function buildGanttOption(rows, currentChapter) {
             formatter: params => {
                 const rowIndex = Array.isArray(params.value) ? params.value[0] : params.dataIndex
                 const row = rows[rowIndex]
-                if (!row) return '伏笔'
+                if (!row) return 'Phục bút'
                 return `${row.content}<br/>${row.statusText} · ${formatChapterLabel(row.plantedChapter)} → ${formatChapterLabel(row.targetChapter || row.resolvedChapter)}`
             },
         },
@@ -62,7 +62,7 @@ function buildGanttOption(rows, currentChapter) {
             min: minChapter,
             max: maxChapter,
             axisLabel: {
-                formatter: value => `第${value}章`,
+                formatter: value => `Ch.${value}`,
             },
         },
         yAxis: {
@@ -117,7 +117,7 @@ function buildGanttOption(rows, currentChapter) {
                         width: 3,
                     },
                     label: {
-                        formatter: `当前 ${currentChapter} 章`,
+                        formatter: `Hiện tại: Ch.${currentChapter}`,
                         position: 'end',
                         color: '#26a8ff',
                         fontSize: 11,
@@ -179,31 +179,31 @@ export default function ForeshadowingPage() {
     return (
         <section className="dashboard-page">
             <header className="page-header">
-                <h2>伏笔追踪</h2>
+                <h2>Theo dõi phục bút</h2>
                 <Badge tone="cyan">{formatChapterLabel(currentChapter)}</Badge>
             </header>
 
             <div className="stat-grid">
-                <StatCard label="总伏笔" value={String(summary.total)} />
-                <StatCard label="活跃" value={String(summary.active)} tone="accent" />
-                <StatCard label="已回收" value={String(summary.resolved)} tone="accent" />
-                <StatCard label="紧急 / 超期" value={String(summary.attention)} tone="accent" />
+                <StatCard label="Tổng phục bút" value={String(summary.total)} />
+                <StatCard label="Đang hoạt động" value={String(summary.active)} tone="accent" />
+                <StatCard label="Đã thu hồi" value={String(summary.resolved)} tone="accent" />
+                <StatCard label="Khẩn cấp / Quá hạn" value={String(summary.attention)} tone="accent" />
             </div>
 
             <div className="filter-group">
-                <button type="button" className={`filter-btn ${filter === 'all' ? 'active' : ''}`.trim()} onClick={() => setFilter('all')}>全部</button>
-                <button type="button" className={`filter-btn ${filter === 'attention' ? 'active' : ''}`.trim()} onClick={() => setFilter('attention')}>紧急</button>
-                <button type="button" className={`filter-btn ${filter === 'active' ? 'active' : ''}`.trim()} onClick={() => setFilter('active')}>活跃</button>
-                <button type="button" className={`filter-btn ${filter === 'resolved' ? 'active' : ''}`.trim()} onClick={() => setFilter('resolved')}>已回收</button>
+                <button type="button" className={`filter-btn ${filter === 'all' ? 'active' : ''}`.trim()} onClick={() => setFilter('all')}>Tất cả</button>
+                <button type="button" className={`filter-btn ${filter === 'attention' ? 'active' : ''}`.trim()} onClick={() => setFilter('attention')}>Khẩn cấp</button>
+                <button type="button" className={`filter-btn ${filter === 'active' ? 'active' : ''}`.trim()} onClick={() => setFilter('active')}>Đang hoạt động</button>
+                <button type="button" className={`filter-btn ${filter === 'resolved' ? 'active' : ''}`.trim()} onClick={() => setFilter('resolved')}>Đã thu hồi</button>
             </div>
 
             <article className="card">
                 <div className="card-header">
                     <div>
                         <div className="section-label">FORESHADOW GANTT</div>
-                        <div className="card-title">伏笔时间线</div>
+                        <div className="card-title">Dòng thời gian phục bút</div>
                     </div>
-                    {filter === 'all' ? <Badge tone="purple">默认折叠已回收</Badge> : <Badge tone="blue">按筛选展示</Badge>}
+                    {filter === 'all' ? <Badge tone="purple">Mặc định thu gọn mục đã thu hồi</Badge> : <Badge tone="blue">Hiển thị theo bộ lọc</Badge>}
                 </div>
                 {chartRows.length ? (
                     <ChartWrapper
@@ -213,7 +213,7 @@ export default function ForeshadowingPage() {
                     />
                 ) : (
                     <div className="empty-state">
-                        <p>当前筛选条件下没有伏笔记录</p>
+                        <p>Không có phục bút nào khớp bộ lọc hiện tại</p>
                     </div>
                 )}
             </article>
@@ -222,47 +222,47 @@ export default function ForeshadowingPage() {
                 <div className="card-header">
                     <div>
                         <div className="section-label">FORESHADOW LIST</div>
-                        <div className="card-title">完整伏笔列表</div>
+                        <div className="card-title">Danh sách phục bút đầy đủ</div>
                     </div>
-                    <Badge tone="amber">{tableRows.length} 条</Badge>
+                    <Badge tone="amber">{tableRows.length} mục</Badge>
                 </div>
                 <DataTable
                     columns={[
-                        { key: 'content', label: '内容' },
+                        { key: 'content', label: 'Nội dung' },
                         {
                             key: 'statusText',
-                            label: '状态',
+                            label: 'Trạng thái',
                             render: row => <Badge tone={statusTone(row.level)}>{row.statusText}</Badge>,
                         },
                         {
                             key: 'plantedChapter',
-                            label: '埋设章',
+                            label: 'Chương cắm',
                             render: row => formatChapterLabel(row.plantedChapter),
                         },
                         {
                             key: 'targetChapter',
-                            label: '目标章',
+                            label: 'Chương mục tiêu',
                             render: row => formatChapterLabel(row.targetChapter || row.resolvedChapter),
                         },
                         {
                             key: 'urgencyText',
-                            label: '紧急度',
+                            label: 'Độ khẩn cấp',
                             render: row => (
                                 row.urgencyText === 'resolved'
                                     ? '—'
-                                    : <Badge tone={urgencyTone(row.urgencyText)}>{row.urgencyText}</Badge>
+                                    : <Badge tone={urgencyTone(row.urgencyText)}>{getUrgencyBadgeLabel(row.urgencyText)}</Badge>
                             ),
                         },
                         {
                             key: 'urgencyScore',
-                            label: '分值',
+                            label: 'Điểm số',
                             render: row => row.urgencyScore ? formatShortNumber(row.urgencyScore) : '—',
                         },
                     ]}
                     rows={tableRows}
                     rowKey="id"
                     pageSize={10}
-                    emptyText="暂无伏笔数据"
+                    emptyText="Chưa có dữ liệu phục bút"
                     minWidth={760}
                 />
             </article>

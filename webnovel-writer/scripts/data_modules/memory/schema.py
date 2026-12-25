@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-长期记忆 schema 定义。
+Định nghĩa schema trí nhớ dài hạn.
 """
 from __future__ import annotations
 
@@ -36,7 +36,7 @@ CATEGORY_KEY_RULES: Dict[str, tuple[str, ...]] = {
 
 
 def memory_item_key(item: "MemoryItem") -> tuple:
-    """根据 category 规则计算 MemoryItem 的去重 key。供 store/compactor 共用。"""
+    """Tính key khử trùng của MemoryItem theo quy tắc của category. Dùng chung cho store/compactor."""
     fields = CATEGORY_KEY_RULES.get(item.category)
     if not fields:
         return (item.id,)

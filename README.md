@@ -1,8 +1,10 @@
 # Webnovel Writer
 
-**使用 DeepSeek Harness 写作工作台（v8）？[🌐 产品主页](https://lingfengqaq.github.io/webnovel-writer/) · [📖 新手教程](https://lingfengqaq.github.io/webnovel-writer/docs/beginner.html) · [安装指南](https://lingfengqaq.github.io/webnovel-writer/docs/install.html)**
+> **Bản Việt hóa (Vietnamese Edition):** Đây là bản Việt hóa của [lingfengQAQ/webnovel-writer](https://github.com/lingfengQAQ/webnovel-writer), phát triển tại fork [tronghongnguyen1012/webnovel-writer](https://github.com/tronghongnguyen1012/webnovel-writer) và giữ nguyên giấy phép mã nguồn mở **[GPL-3.0](LICENSE)**.
 
-本分支保留 Claude Code 版（v6），安装方式与 v8 不同。
+**Bạn đang tìm bàn làm việc viết truyện DeepSeek Harness (v8)? [🌐 Trang chủ sản phẩm](https://lingfengqaq.github.io/webnovel-writer/) · [📖 Hướng dẫn cho người mới](https://lingfengqaq.github.io/webnovel-writer/docs/beginner.html) · [Hướng dẫn cài đặt](https://lingfengqaq.github.io/webnovel-writer/docs/install.html)**
+
+Nhánh này duy trì phiên bản plugin cho Claude Code (v6), có cách cài đặt khác với v8.
 
 [![License](https://img.shields.io/badge/License-GPL%20v3-blue.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-6.2.1-brightgreen.svg)](.claude-plugin/marketplace.json)
@@ -12,30 +14,30 @@
 
 <a href="https://trendshift.io/repositories/22487" target="_blank"><img src="https://trendshift.io/api/badge/repositories/22487" alt="lingfengQAQ%2Fwebnovel-writer | Trendshift" style="width: 250px; height: 55px;" width="250" height="55"/></a>
 
-一个跑在 Claude Code 上的长篇网文创作插件。从初始化设定、规划卷纲，到写章、审查、沉淀记忆、查询状态，再到一个只读的可视化面板——整条创作流程都给你串好了。
+Một plugin sáng tác tiểu thuyết mạng dài kỳ chạy trên Claude Code. Từ bước khởi tạo bộ thiết lập, lập dàn ý quyển, cho đến viết chương, thẩm định, tích lũy trí nhớ, truy vấn trạng thái và bảng điều khiển trực quan chỉ đọc, toàn bộ quy trình sáng tác đều được nối liền thành một mạch hoàn chỉnh.
 
-它想解决的其实就一件事：**让 AI 写到几百章，依然记得住设定、接得住伏笔、守得住大纲。**
+Mục tiêu cốt lõi của hệ thống chỉ có một: **giúp AI viết đến hàng trăm chương vẫn nhớ rõ thiết lập, bắt kịp phục bút và bám sát dàn ý.**
 
-一句话定位：这是一套面向长篇连载的一致性系统，不是写完就忘的一次性生成器。
+Định vị trong một câu: đây là hệ thống duy trì tính nhất quán cho truyện dài kỳ xuất bản liên tục, không phải công cụ sinh chữ một lần rồi quên.
 
-> **版本导览（2026-10-06 更新）**
+> **Tổng quan phiên bản (cập nhật 06/10/2026)**
 >
-> | 分支 | 版本 | 状态 |
+> | Nhánh | Phiên bản | Trạng thái |
 > |---|---|---|
-> | `master`（本分支） | v6 · Claude Code 插件 | 维护中（只修致命 bug），Claude Code 用户请用此版本 |
-> | `v7` | v7 · CLI 多宿主重写 | 已冻结，未发布，仅作开发档案 |
-> | [v8](https://github.com/lingfengQAQ/webnovel-writer/tree/v8) | v8 · 基于 [DeepSeek Harness](https://www.deepseek.com/harness/) 的写作工作台 | 正式版；[产品主页与教程](https://lingfengqaq.github.io/webnovel-writer/) |
+> | `master` | v6 · Plugin Claude Code, đã Việt hóa toàn bộ | Đang bảo trì (chỉ sửa lỗi nghiêm trọng); người dùng Claude Code nên dùng phiên bản này |
+> | `v7` | v7 · Viết lại CLI đa nền tảng | Đã đóng băng, không phát hành, chỉ lưu trữ làm tư liệu phát triển |
+> | [v8](https://github.com/lingfengQAQ/webnovel-writer/tree/v8) | v8 · Bàn làm việc viết truyện trên [DeepSeek Harness](https://www.deepseek.com/harness/) | Bản chính thức; xem [Trang chủ & hướng dẫn](https://lingfengqaq.github.io/webnovel-writer/) |
 >
-> 原 v7 设计公示（[Discussions #118](https://github.com/lingfengQAQ/webnovel-writer/discussions/118)）所征集的反馈仍是 v8 设计的重要输入；v7 的 CLI 形态经评估后不再发布，下一代改以 dsh 插件形态开发，v8 公开产品源码、运行技能和使用教程；内部开发讨论与私人创作资料不属于公开内容。v6/v8 安装方式不同，尚无经过验证的旧书仓直接迁移方案。
+> Phản hồi thu thập từ bản công bố thiết kế v7 ([Discussions #118](https://github.com/lingfengQAQ/webnovel-writer/discussions/118)) vẫn là đầu vào quan trọng cho thiết kế v8. Sau khi đánh giá, bản CLI v7 không phát hành mà chuyển hướng phát triển thế hệ mới dưới dạng plugin dsh; v8 công khai mã nguồn sản phẩm, các skill vận hành và tài liệu hướng dẫn; thảo luận phát triển nội bộ và tư liệu sáng tác cá nhân không thuộc phạm vi công khai. Cách cài đặt v6 và v8 khác nhau và hiện chưa có phương án chuyển đổi trực tiếp đã kiểm chứng cho kho truyện cũ.
 
-## 赞助与支持
+## Tài trợ và hỗ trợ
 
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
 <td width="1200" style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://88api.net/sign-up?aff=xrgA" target="_blank"><img src="docs/assets/sponsors/88api-banner.png" alt="88API Token聚合平台" width="728"/></a><br>
-感谢 <strong><a href="https://88api.net/sign-up?aff=xrgA">88API Token聚合平台</a></strong> 赞助本项目！88API 是由香港企业运营的一站式多模型 API 平台。开发者、创作者和 AI 应用用户可通过统一接口调用文本、图像、语音和视频模型，用于 AI 编程、智能翻译、内容创作、配音、图像和视频生成。平台提供高质量 DeepSeek 算力和企业级稳定服务，支持国际主流支付方式，可开具发票。<br>
-<a href="https://88api.net/sign-up?aff=xrgA"><strong>注册领取专属赠送额度</strong></a> · <a href="https://88api.net">88api.net 官网</a> · API 请求地址 <code>https://api.88api.net</code>
+<a href="https://88api.net/sign-up?aff=xrgA" target="_blank"><img src="docs/assets/sponsors/88api-banner.png" alt="88API - Nền tảng tổng hợp Token" width="728"/></a><br>
+Cảm ơn <strong><a href="https://88api.net/sign-up?aff=xrgA">88API - Nền tảng tổng hợp Token</a></strong> đã tài trợ cho dự án gốc! 88API là nền tảng API đa mô hình trọn gói do một doanh nghiệp Hồng Kông vận hành. Lập trình viên, người sáng tác và người dùng ứng dụng AI có thể gọi các mô hình văn bản, hình ảnh, giọng nói và video qua một giao diện thống nhất, dùng cho lập trình với AI, dịch thuật, sáng tác nội dung, lồng tiếng, tạo ảnh và tạo video. Nền tảng cung cấp năng lực tính toán DeepSeek chất lượng cao cùng dịch vụ ổn định cấp doanh nghiệp, hỗ trợ các phương thức thanh toán quốc tế phổ biến và có xuất hóa đơn.<br>
+<a href="https://88api.net/sign-up?aff=xrgA"><strong>Đăng ký nhận hạn mức tặng riêng</strong></a> · <a href="https://88api.net">Trang chủ 88api.net</a> · Địa chỉ gọi API <code>https://api.88api.net</code>
 </td>
 </tr>
 </table>
@@ -43,16 +45,16 @@
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
 <td style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS" target="_blank"><img src="docs/assets/sponsors/crazytoken-banner.png" alt="CrazyToken · 全模型服务，直省 99%" width="728"/></a><br>
-<strong>Webnovel Writer × CrazyToken | 接入全球顶级大模型，为你的长篇连载创意保驾护航</strong><br>
-❤️ 感谢 <strong><a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS">CrazyToken</a></strong> 对 Webnovel Writer 的赞助支持！<br>
-全模型 0.5 折起 | 满血稳定 | 极速出稿
+<a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS" target="_blank"><img src="docs/assets/sponsors/crazytoken-banner.png" alt="CrazyToken · Dịch vụ đa model, tiết kiệm 99%" width="728"/></a><br>
+<strong>Webnovel Writer × CrazyToken | Kết nối các mô hình lớn hàng đầu thế giới, đồng hành cùng hành trình sáng tác dài kỳ của bạn</strong><br>
+❤️ Cảm ơn <strong><a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS">CrazyToken</a></strong> đã tài trợ cho Webnovel Writer!<br>
+Đa model chỉ từ 5% giá gốc | Đủ tải ổn định | Ra chữ cực nhanh
 <ul style="margin: 6px 0 0 0; padding-left: 20px; line-height: 1.45;">
-<li>💰 <strong>【击穿底价】最低 0.05x 倍率，直省 99% 创作成本</strong><br>全模型低至 0.05x 倍率，仅为官方定价的 5%；token 级账单透明可查，无隐形消费，百万字长篇成本可忽略，日更万字无压力。</li>
-<li>🧠 <strong>【全模型支持】支持全球主流模型</strong><br>支持 Claude、GPT、Gemini、Kimi、GLM、DeepSeek、Qwen、Grok 等全系主流模型，大纲构思、正文续写、爽点打磨、润色改稿，针对不同环节选择最合适的模型。</li>
-<li>✨ <strong>【满血输出】官方原生通道，拒绝掺水降智</strong><br>官方原生接入，不掺水、不混模、不压缩长上下文。</li>
-<li>⚡ <strong>【极速出稿】秒级首字响应，高并发不限流</strong><br>企业级高并发专线，极速体验，支持多书同时创作、章节批量生成，高峰期不排队、不限流，写作节奏不中断。</li>
-<li>🎁 <strong>【作者专属福利】注册即送 $20 额度，零门槛接入， 1对1远程配置服务</strong><br>通过 <a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS"><strong>专属链接</strong> </a>注册即送 $20 体验额度，充值额外加赠，长期连载更划算；提供独家1对1远程配置服务，全程真人协助，开箱即用。</li>
+<li>💰 <strong>【Giá chạm đáy】Hệ số thấp nhất 0.05x, tiết kiệm ngay 99% chi phí sáng tác</strong><br>Mọi model chỉ từ 0.05x (tức 5% giá niêm yết); hóa đơn chi tiết tới từng token, minh bạch, không phí ẩn, chi phí viết truyện triệu chữ gần như không đáng kể, viết vạn chữ mỗi ngày nhẹ nhàng.</li>
+<li>🧠 <strong>【Hỗ trợ đầy đủ model】Hỗ trợ các model phổ biến toàn cầu</strong><br>Hỗ trợ Claude, GPT, Gemini, Kimi, GLM, DeepSeek, Qwen, Grok..., dễ dàng chọn model phù hợp nhất cho từng công đoạn: dựng dàn ý, viết tiếp chính văn, mài giũa điểm sảng hay trau chuốt bản thảo.</li>
+<li>✨ <strong>【Đầu ra nguyên bản】Kênh chính thức ổn định, không cắt giảm chất lượng</strong><br>Kết nối kênh gốc chính thức, không trộn model, không nén bối cảnh dài.</li>
+<li>⚡ <strong>【Tốc độ cao】Phản hồi chữ đầu tiên tính bằng giây, chịu tải đồng thời cao</strong><br>Đường truyền chuyên dụng cho doanh nghiệp, hỗ trợ sáng tác nhiều bộ truyện cùng lúc hoặc tạo chương hàng loạt mà không phải xếp hàng hay bị bóp băng thông giờ cao điểm.</li>
+<li>🎁 <strong>【Ưu đãi dành riêng cho tác giả】Tặng ngay $20 hạn mức khi đăng ký, hỗ trợ cài đặt từ xa 1 kèm 1</strong><br>Đăng ký qua <a href="https://www.aiyoyoo.com/register?aff=3BGQET3SVUJS"><strong>liên kết ưu đãi riêng</strong></a> để nhận $20 dùng thử và thưởng thêm khi nạp; đi kèm dịch vụ cấu hình từ xa 1 kèm 1 với người thật hỗ trợ trọn gói.</li>
 </ul>
 </td>
 </tr>
@@ -61,8 +63,8 @@
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
 <td style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://www.packyapi.ai/register?aff=pJpV" target="_blank"><img src="docs/assets/sponsors/packycode-banner.png" alt="PackyCode · 稳定高效的 API 中转服务，一句话接入主流大模型" width="728"/></a><br>
-感谢 <a href="https://www.packyapi.ai/register?aff=pJpV">PackyCode</a> 赞助支持 Webnovel Writer！PackyCode 是一家稳定、高效的 API 中转服务商，一句话接入主流大模型。统一域名、统一密钥、智能容灾切换，97% 可用性。人民币 1:1 充值，无汇率无手续费坑，新用户首充立享折扣 + $1 免费体验额度，多分组折扣低至 2 折起，提供专属 Codex/Claude Code 高速通道。<a href="https://www.packyapi.ai/register?aff=pJpV">点此链接注册</a>，立即开始使用！
+<a href="https://www.packyapi.ai/register?aff=pJpV" target="_blank"><img src="docs/assets/sponsors/packycode-banner.png" alt="PackyCode · Dịch vụ trung chuyển API ổn định, hiệu quả" width="728"/></a><br>
+Cảm ơn <a href="https://www.packyapi.ai/register?aff=pJpV">PackyCode</a> đã tài trợ cho Webnovel Writer! PackyCode là dịch vụ trung chuyển API ổn định và hiệu quả cao, kết nối các mô hình lớn phổ biến chỉ với một dòng cấu hình. Tên miền thống nhất, khóa thống nhất, chuyển mạch dự phòng thông minh với độ khả dụng 97%. Nạp NDT tỷ lệ 1:1 không phí ẩn, ưu đãi cho lần nạp đầu của người dùng mới cùng $1 dùng thử miễn phí, chiết khấu nhiều nhóm chỉ từ 20%, có đường truyền tốc độ cao riêng cho Codex/Claude Code. <a href="https://www.packyapi.ai/register?aff=pJpV">Đăng ký tại đây</a> để bắt đầu ngay!
 </td>
 </tr>
 </table>
@@ -70,122 +72,132 @@
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
 <td style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link" target="_blank"><img src="docs/assets/sponsors/infistar-banner.png" alt="Infistar.cc 无限星河 · 一站式全球大模型 API 服务平台" width="728"/></a><br>
-<strong>Webnovel Writer × Infistar.cc 无限星河｜全模型 API · 助力长篇网文持续创作</strong><br>
-感谢 <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">Infistar.cc 无限星河</a> 赞助并为 Webnovel Writer 提供模型服务支持！
+<a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link" target="_blank"><img src="docs/assets/sponsors/infistar-banner.png" alt="Infistar.cc (Vô Hạn Tinh Hà) · Nền tảng dịch vụ API đa model toàn cầu" width="728"/></a><br>
+<strong>Webnovel Writer × Infistar.cc (Vô Hạn Tinh Hà) | API đa model · Tiếp sức sáng tác tiểu thuyết dài kỳ</strong><br>
+Cảm ơn <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">Infistar.cc (Vô Hạn Tinh Hà)</a> đã tài trợ và cung cấp dịch vụ model cho Webnovel Writer!
 <ul style="margin: 6px 0 0 0; padding-left: 20px; line-height: 1.45;">
-<li>⚡ <strong>稳定支持长篇连续写作</strong>：提供高可用模型通道与稳定响应，满足大纲规划、章节创作、内容审查、润色改写及长上下文写作等场景。</li>
-<li>🧠 <strong>兼容 Claude Code 与主流模型</strong>：支持 Claude、ChatGPT、Gemini、Kimi、GLM、DeepSeek 等模型，可灵活配置长篇写作、审查和辅助模型。</li>
-<li>📚 <strong>助力记忆与知识库检索</strong>：支持 Embedding、Rerank 等兼容 OpenAI 格式的接口，帮助角色设定、时间线、伏笔和章节内容持续沉淀，减少长篇创作中的遗忘与前后矛盾。</li>
-<li>🎁 <strong>Webnovel Writer 用户专属福利</strong>：通过 <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">专属推广链接</a> 注册并完成首次调用，即可领取 [5美元等值测试额度 / 首充专属优惠]，快速体验更稳定、更连贯的 AI 长篇创作流程！</li>
+<li>⚡ <strong>Hỗ trợ ổn định cho sáng tác dài kỳ</strong>: Cung cấp kênh model độ khả dụng cao và phản hồi ổn định cho lập dàn ý, viết chương, thẩm định nội dung, trau chuốt câu chữ và viết với ngữ cảnh dài.</li>
+<li>🧠 <strong>Tương thích Claude Code và các model phổ biến</strong>: Hỗ trợ Claude, ChatGPT, Gemini, Kimi, GLM, DeepSeek..., linh hoạt cấu hình model viết chính, thẩm định và hỗ trợ.</li>
+<li>📚 <strong>Hỗ trợ trí nhớ và truy xuất kho tri thức</strong>: Hỗ trợ các API tương thích chuẩn OpenAI như Embedding, Rerank, giúp lưu giữ thiết lập nhân vật, dòng thời gian, phục bút và nội dung chương xuyên suốt, hạn chế quên chi tiết hoặc mâu thuẫn trước sau.</li>
+<li>🎁 <strong>Ưu đãi cho người dùng Webnovel Writer</strong>: Đăng ký qua <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">liên kết giới thiệu riêng</a> và hoàn tất lượt gọi đầu tiên để nhận ưu đãi [hạn mức dùng thử tương đương $5 / ưu đãi nạp đầu], trải nghiệm quy trình sáng tác AI dài kỳ ổn định và mạch lạc hơn!</li>
 </ul>
 </td>
 </tr>
 </table>
 
-Webnovel Writer 用业余时间维护。如果它帮你省下了梳理设定、对齐伏笔的功夫，欢迎来信交流想法、反馈使用体验，或表达对项目的支持：
+Webnovel Writer được tác giả gốc duy trì trong thời gian rảnh. Nếu công cụ giúp bạn tiết kiệm công sức rà soát thiết lập và đối chiếu phục bút, bạn có thể gửi thư trao đổi ý tưởng, phản hồi trải nghiệm hoặc bày tỏ sự ủng hộ tới tác giả gốc:
 
 📮 **ksdflisjdf@gmail.com**
 
-## 为什么需要它
+## Vì sao cần hệ thống này
 
-长篇创作最难的不是写出第一章，而是写到第 80 章、第 200 章以后仍然保持：
+Thử thách lớn nhất của tiểu thuyết dài kỳ không nằm ở chương 1, mà là khi đã viết đến chương 80, chương 200 trở đi vẫn giữ được:
 
-- 角色动机不漂移
-- 战力、时间线、地点和世界规则不互相打架
-- 伏笔有登记、有推进、有回收
-- 爽点、感情线、世界观扩展保持节奏
-- 每章写完后事实会沉淀到可检索的状态系统
+- Động cơ nhân vật không bị trượt khỏi quỹ đạo
+- Hệ thống sức mạnh, dòng thời gian, địa điểm và quy tắc thế giới không tự mâu thuẫn
+- Phục bút được ghi nhận, đẩy tiến độ và thu hồi đúng lúc
+- Điểm sảng, tuyến tình cảm và nhịp mở rộng thế giới giữ đúng tiết tấu
+- Sau mỗi chương hoàn thành, mọi sự kiện thực tế được kết tinh vào hệ thống trạng thái có thể truy xuất
 
-这套系统做的事，就是把上面这些“必须记住、不能写崩”的约束，变成 Claude Code 会自动执行的步骤：动笔前先查资料，写完后把新发生的事实记下来、做一致性审查，再把最新状态同步进检索索引、章节摘要、长期记忆和 Dashboard。它不只是“会写”，而是边写边攒。
+Hệ thống này biến những ràng buộc kiểu "nhất định phải nhớ, không được viết hỏng" ở trên thành các bước mà Claude Code tự động thực thi: tra cứu tư liệu trước khi hạ bút; viết xong thì ghi lại sự kiện mới phát sinh và thẩm định tính nhất quán; sau đó đồng bộ trạng thái mới nhất vào chỉ mục tìm kiếm, tóm tắt chương, trí nhớ dài hạn và Dashboard. Hệ thống không chỉ "biết viết", mà vừa viết vừa tích lũy dữ liệu.
 
-## 核心能力
+## Năng lực cốt lõi
 
-| 能力 | 命令 | 说明 |
+| Năng lực | Lệnh | Mô tả |
 |------|------|------|
-| 深度初始化 | `/webnovel-init` | 分阶段问答，帮你把书的骨架、设定集、总纲和初始状态搭起来 |
-| 卷纲规划 | `/webnovel-plan` | 基于总纲拆卷、拆章、补时间线，并写回新增设定 |
-| 章节创作 | `/webnovel-write` | 一条龙写完一章：备上下文、起草、审查、润色、记录事实、自动备份 |
-| 质量审查 | `/webnovel-review` | 从爽点、一致性、节奏、OOC、连贯性、追读力等维度审查章节 |
-| 状态查询 | `/webnovel-query` | 查询角色、伏笔、节奏、实体关系和运行时信息 |
-| 项目学习 | `/webnovel-learn` | 把这本书里好用的写法记下来，存进项目长期记忆 |
-| 可视化面板 | `/webnovel-dashboard` | 只读浏览项目状态、实体图谱、章节内容和追读力数据 |
-| 项目体检 | `/webnovel-doctor` | 阶段感知检查目录、文件、数据库、RAG、依赖和 Dashboard 产物 |
+| Khởi tạo chuyên sâu | `/webnovel-init` | Hỏi đáp theo từng giai đoạn để dựng bộ khung, bộ thiết lập, tổng cương và trạng thái ban đầu cho bộ truyện |
+| Lập dàn ý quyển | `/webnovel-plan` | Dựa trên tổng cương để tách quyển, tách chương, bổ sung dòng thời gian và ghi ngược thiết lập mới phát sinh |
+| Sáng tác chương | `/webnovel-write` | Viết trọn gói một chương: chuẩn bị ngữ cảnh, phác thảo, thẩm định, trau chuốt, ghi nhận sự kiện và sao lưu tự động |
+| Thẩm định chất lượng | `/webnovel-review` | Thẩm định chương trên nhiều khía cạnh: điểm sảng, tính nhất quán, nhịp truyện, OOC, mạch lạc, sức hút đọc tiếp... |
+| Tra cứu trạng thái | `/webnovel-query` | Tra cứu nhân vật, phục bút, nhịp truyện, quan hệ thực thể và thông tin runtime |
+| Học kinh nghiệm dự án | `/webnovel-learn` | Ghi lại lối viết hiệu quả của bộ truyện hiện tại vào trí nhớ dài hạn của dự án |
+| Bảng điều khiển trực quan | `/webnovel-dashboard` | Giao diện chỉ đọc để xem trạng thái dự án, đồ thị thực thể, nội dung chương và dữ liệu sức hút đọc tiếp |
+| Kiểm tra sức khỏe dự án | `/webnovel-doctor` | Kiểm tra theo từng giai đoạn đối với thư mục, tệp, cơ sở dữ liệu, RAG, gói phụ thuộc và bản build Dashboard |
 
-## 系统长什么样
+## Kiến trúc hệ thống
 
 ```mermaid
 flowchart LR
-    User[作者 / Claude Code] --> Skills[8 个 Skill 命令]
+    User[Tác giả / Claude Code] --> Skills[8 lệnh Skill]
     Skills --> Agents[Context / Reviewer / Data / Deconstruction Agent]
-    Agents --> Story[.story-system 合同与提交链]
-    Story --> Commit[accepted CHAPTER_COMMIT]
+    Agents --> Story[Hợp đồng & chuỗi commit .story-system]
+    Story --> Commit[CHAPTER_COMMIT đã accepted]
     Commit --> State[.webnovel/state.json]
     Commit --> Index[index.db / vectors.db]
     Commit --> Summary[summaries / memory_scratchpad]
-    State --> Dashboard[只读 Dashboard]
+    State --> Dashboard[Dashboard chỉ đọc]
     Index --> Dashboard
     Summary --> Dashboard
 ```
 
-v6.0.0 的默认主链叫 **Story System**，几个关键角色：
+Chuỗi chính mặc định từ v6.0.0 gọi là **Story System**, gồm các thành phần then chốt sau:
 
-- `.story-system/`：唯一的事实源头，动笔前的“合同”和写完后的“提交”都存在这里
-- accepted 的 `CHAPTER_COMMIT`：一章写完，新事实从这里入账
-- `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json`：都是从主链派生出来的只读视图，供查询和展示用
-- `.webnovel/projection_log.jsonl`：投影执行日志，用来定位 state/index/summary/memory/vector 哪一路没同步
-- `project-status`、`doctor`、`preflight` 和 Dashboard 会把主链与运行状态直接摆出来，哪里不对一眼就能看到
+- `.story-system/`: Nguồn sự thật duy nhất (single source of truth), lưu cả "hợp đồng (contract)" trước khi viết lẫn "bản chốt (commit)" sau khi viết xong
+- `CHAPTER_COMMIT` đã `accepted`: Khi một chương hoàn tất, các sự kiện mới được ghi sổ từ đây
+- `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json`: Các tầng chiếu (projection) chỉ đọc dẫn xuất từ chuỗi chính, phục vụ tra cứu và hiển thị
+- `.webnovel/projection_log.jsonl`: Nhật ký thực thi projection, giúp xác định nhánh nào trong `state / index / summary / memory / vector` chưa đồng bộ
+- `project-status`, `doctor`, `preflight` và Dashboard sẽ bày trực tiếp trạng thái chuỗi chính và runtime ra trước mắt để phát hiện lệch pha ngay lập tức
 
-## 快速开始
+## Bắt đầu nhanh
 
-### 1. 安装插件
+### 1. Cài đặt plugin
 
-通过 Claude Code Marketplace 安装：
+Cài đặt bản Việt hóa từ fork `tronghongnguyen1012/webnovel-writer` qua Claude Code Marketplace:
 
 ```bash
-claude plugin marketplace add lingfengQAQ/webnovel-writer --scope user
+claude plugin marketplace add tronghongnguyen1012/webnovel-writer --scope user
 claude plugin install webnovel-writer@webnovel-writer-marketplace --scope user
 ```
 
-只想在当前项目生效时，把 `--scope user` 改成 `--scope project`。
+Nếu chỉ muốn kích hoạt cho dự án hiện tại, hãy đổi `--scope user` thành `--scope project`.
 
-> 插件的安装、启用与日常管理等更多用法，见 Claude Code 官方文档：[插件](https://docs.claude.com/en/docs/claude-code/plugins) · [插件市场](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces)。
+> Đang cài bản gốc tiếng Trung thì chạy `claude plugin marketplace remove webnovel-writer-marketplace` trước, vì hai bản dùng chung tên marketplace. Xem [Ghi chú về bản Việt hóa](viet-hoa/README.md).
 
-### 2. 安装 Python 依赖
+> Nếu muốn cài bản gốc tiếng Trung, thay nguồn marketplace thành `lingfengQAQ/webnovel-writer`. Để xem thêm cách cài đặt, bật tắt và quản lý plugin hằng ngày, tham khảo tài liệu chính thức của Claude Code: [Plugins](https://docs.claude.com/en/docs/claude-code/plugins) · [Plugin Marketplaces](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces).
+
+### 2. Cài đặt gói phụ thuộc Python
 
 ```bash
-python -m pip install -r https://raw.githubusercontent.com/lingfengQAQ/webnovel-writer/HEAD/requirements.txt
+python -m pip install -r https://raw.githubusercontent.com/tronghongnguyen1012/webnovel-writer/master/requirements.txt
 ```
 
-### 3. 初始化一本书
+> Lưu ý trên Windows: nếu lệnh `python` mặc định trỏ tới Microsoft Store stub, hãy dùng `py -X utf8 -m pip install -r ...`.
 
-在 Claude Code 中输入：
+### 3. Khởi tạo một bộ truyện mới
+
+Nhập vào Claude Code:
 
 ```bash
 /webnovel-init
 ```
 
-初始化完成后会创建书项目目录，包含：
+Sau khi khởi tạo xong, hệ thống sẽ tạo cấu trúc thư mục dự án truyện như sau (đừng đổi tên bốn thư mục `Chính-văn/`, `Dàn-ý/`, `Thiết-lập/`, `Báo-cáo-thẩm-định/`, vì script và Dashboard nhận diện theo tên này):
 
 ```text
 project-root/
-├── .story-system/        # 合同、章节提交和事件审计
-├── .webnovel/            # 状态、索引、摘要、备份和长期记忆
-├── 正文/                  # 章节正文
-├── 大纲/                  # 总纲、卷纲、时间线和章纲
-├── 设定集/                # 世界观、角色、力量体系等设定
-└── 审查报告/              # 章节审查报告
+├── .story-system/        # Hợp đồng, bản chốt chương và kiểm toán sự kiện
+├── .webnovel/            # Trạng thái, chỉ mục, tóm tắt, sao lưu và trí nhớ dài hạn
+├── Chính-văn/            # Chính văn các chương truyện
+├── Dàn-ý/                # Tổng cương, dàn ý quyển, dòng thời gian và dàn ý chương
+├── Thiết-lập/            # Bộ thiết lập thế giới quan, nhân vật, hệ thống sức mạnh
+└── Báo-cáo-thẩm-định/    # Báo cáo thẩm định chương
 ```
 
-### 4. 配置 RAG
+> **Đã có truyện tạo bằng bản tiếng Trung (tên thư mục trong truyện còn là chữ Hán)?** Bản này không đọc được cấu trúc cũ. Hãy chuyển một lần bằng lệnh sau; lệnh chỉ in kế hoạch, thêm `--apply` thì mới sửa và luôn tự sao lưu vào `.webnovel/backups/` trước:
+>
+> ```bash
+> python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" localize-project
+> ```
 
-进入书项目根目录，把 `.env.example` 复制为 `.env` 并填写 API Key：
+### 4. Cấu hình RAG
+
+Đi vào thư mục gốc của dự án truyện, sao chép `.env.example` thành `.env` rồi điền API Key:
 
 ```bash
 cp .env.example .env
 ```
 
-最小配置：
+Cấu hình tối thiểu:
 
 ```bash
 EMBED_BASE_URL=https://api-inference.modelscope.cn/v1
@@ -197,167 +209,168 @@ RERANK_MODEL=jina-reranker-v3
 RERANK_API_KEY=your_rerank_api_key
 ```
 
-没填 Embedding Key 也能用——系统会自动退回 BM25 关键词检索，只是语义召回会弱一些。Embedding 和 Rerank 都可以换成任何兼容 OpenAI 格式的接口。
+Nên điền Embedding Key trước khi viết. Khi thiếu Key, tìm kiếm tự lùi về từ khóa BM25, nhưng bước tạo embedding sau mỗi chương bị ghi là lỗi và chặn chương kế tiếp; chi tiết và lưu ý về quyền riêng tư xem tại [RAG và cấu hình](docs/guides/rag-and-config.md). Cả Embedding lẫn Rerank đều có thể thay bằng bất kỳ endpoint nào tương thích chuẩn OpenAI.
 
-### 5. 开始规划和写作
+### 5. Bắt đầu lập dàn ý và viết truyện
 
 ```bash
-/webnovel-plan 1      # 规划第 1 卷
-/webnovel-write 1     # 写第 1 章
-/webnovel-review 1-5  # 审查第 1-5 章
-/webnovel-query 伏笔  # 查询项目状态
+/webnovel-plan 1      # Lập dàn ý quyển 1
+/webnovel-write 1     # Viết chương 1
+/webnovel-review 1-5  # Thẩm định chương 1–5
+/webnovel-query "phục bút"  # Tra cứu phục bút / trạng thái dự án
 ```
 
-### 6. 打开可视化面板
+### 6. Mở bảng điều khiển trực quan
 
 ```bash
 /webnovel-dashboard
 ```
 
-Dashboard 是个只读面板，能看项目状态、实体关系图、章节内容、伏笔和追读力数据。前端是预先打包好的，跟着插件一起发，本地不用跑 `npm build`。
+Dashboard là giao diện chỉ đọc giúp xem trạng thái dự án, đồ thị quan hệ thực thể, nội dung chương, phục bút và dữ liệu sức hút đọc tiếp. Frontend đã được đóng gói sẵn đi kèm plugin nên không cần chạy `npm build` trên máy.
 
-## 写章工作流
+## Quy trình viết chương
 
-`/webnovel-write` 不是把活儿丢给模型生成一次就完事，而是一条带关卡的完整流水线：
+`/webnovel-write` không phải kiểu giao hết cho model sinh một lượt rồi thôi, mà là một pipeline hoàn chỉnh có các trạm kiểm soát:
 
-1. 预检项目根、占位符和 Story System 健康状态
-2. 刷新本章 runtime contract
-3. 调用 `context-agent` 生成写作任务书
-4. 根据任务书起草正文
-5. 调用 `reviewer` 做多维审查，blocking issue 不通过则阻断
-6. 润色、排版、Anti-AI 终检
-7. 调用 `data-agent` 提取事实
-8. 生成 `CHAPTER_COMMIT`，驱动 state、index、summary、memory、vector 投影
-9. 执行章节级备份
+1. Kiểm tra sơ bộ (`preflight`) thư mục dự án, placeholder và tình trạng Story System
+2. Làm mới runtime contract của chương hiện tại
+3. Gọi `context-agent` xuất phiếu nhiệm vụ viết chương
+4. Dựa theo phiếu nhiệm vụ để phác thảo chính văn
+5. Gọi `reviewer` thẩm định đa chiều; nếu có blocking issue chưa xử lý thì chặn lại
+6. Trau chuốt, định dạng và kiểm tra cuối theo chuẩn Anti-AI
+7. Gọi `data-agent` trích xuất sự kiện thực tế
+8. Tạo `CHAPTER_COMMIT`, kích hoạt cập nhật 5 tầng chiếu (`state`, `index`, `summary`, `memory`, `vector`)
+9. Thực hiện sao lưu ở cấp độ chương
 
-这么设计，是为了把“怎么写”和“写了什么”分开：文笔和节奏可以放开发挥，但发生过的事实必须登记、过审、存档，不能含糊。
+Thiết kế này tách bạch giữa "viết thế nào" và "đã viết những gì": văn phong và nhịp điệu có thể bay bổng tự do, nhưng những sự kiện đã xảy ra trong truyện bắt buộc phải được ghi sổ, thẩm định và lưu trữ rành mạch.
 
-### 最终报告怎么看
+### Cách đọc báo cáo cuối phiên
 
-`/webnovel-init`、`/webnovel-plan`、`/webnovel-write` 和 `/webnovel-review` 结束时都会给一份面向作者的最终报告，不直接把内部 JSON、traceback 或长命令日志甩出来。报告先给一句总状态：
+Khi `/webnovel-init`, `/webnovel-plan`, `/webnovel-write` và `/webnovel-review` kết thúc, hệ thống luôn trả về một báo cáo cuối phiên thân thiện với tác giả thay vì đổ thẳng JSON nội bộ, traceback hoặc log lệnh dài dòng. Báo cáo mở đầu bằng một dòng trạng thái tổng:
 
-- **已完成**：目标产物和关键校验都通过，可以进入下一步。
-- **部分完成**：主要产物已保留，但有跳过项、自动处理项或待确认的小尾巴。
-- **需要你处理**：系统已经停在安全位置，需要你决定创作方向、事实取舍、是否覆盖文件或如何处理 blocking 问题。
-- **未完成**：关键产物没有可信生成，按报告里的恢复建议重跑或排查。
+- **Đã hoàn thành**: Sản phẩm mục tiêu và các bước kiểm tra then chốt đều đạt, có thể sang bước kế tiếp.
+- **Hoàn thành một phần**: Sản phẩm chính đã được giữ lại, nhưng có mục được bỏ qua, mục hệ thống đã tự xử lý hoặc phần nhỏ chờ xác nhận.
+- **Cần bạn xử lý**: Hệ thống đã dừng tại điểm an toàn, cần bạn quyết định hướng sáng tác, chọn giữ/bỏ sự kiện, ghi đè tệp hay hướng xử lý blocking issue.
+- **Chưa hoàn thành**: Sản phẩm then chốt chưa tạo được một cách tin cậy; hãy chạy lại hoặc kiểm tra theo hướng dẫn khôi phục trong báo cáo.
 
-下面固定三段：一是产生的文件与完成情况，二是过程中遇到的问题与异常耗时，三是下一步建议。系统自动处理过的事也会写出来，比如投影失败后已补跑成功；只有不可恢复故障才会提示查看 `.webnovel/logs/run_last.log`。
+Bên dưới cố định 3 phần: (1) tệp đã tạo và tiến độ hoàn thành, (2) vấn đề phát sinh hoặc bước chậm bất thường trong quá trình chạy, và (3) gợi ý bước tiếp theo. Những việc hệ thống tự khắc phục được (chẳng hạn projection bị lỗi nhưng đã chạy bù thành công) cũng được ghi rõ; chỉ khi gặp sự cố không thể tự khôi phục mới nhắc bạn mở `.webnovel/logs/run_last.log`.
 
-执行过程中只会看到少量进度提示，告诉你当前在做什么、会产生什么；只有创作方向、事实一致性、文件覆盖风险或 blocking issue 需要裁决时才会问你。重复执行同一条 `/webnovel-write 章号` 时，系统会先检查可信断点，尽量从失败点继续，不重写已经可信完成的正文、审查、提交或备份。
+Trong lúc chạy, hệ thống chỉ hiện một số mốc tiến độ ngắn gọn cho biết đang làm gì và sắp tạo ra gì; chỉ khi cần bạn phân xử hướng cốt truyện, tính nhất quán sự kiện, rủi ro ghi đè tệp hoặc blocking issue mới hỏi ý kiến. Khi chạy lại cùng một lệnh `/webnovel-write <số chương>`, hệ thống kiểm tra điểm dừng tin cậy trước để tiếp tục từ chỗ lỗi nếu có thể, không ghi đè lại chính văn, báo cáo thẩm định, commit hoặc bản sao lưu đã hoàn tất hợp lệ.
 
-## 内置题材
+## Thể loại tích hợp sẵn
 
-内置 37 个中文网文题材模板，也支持把几个题材揉在一起写。下面只列一部分：
+Plugin tích hợp sẵn 37 mẫu thể loại tiểu thuyết mạng Trung Quốc và hỗ trợ kết hợp nhiều thể loại với nhau. Dưới đây là một số ví dụ tiêu biểu:
 
-| 类型 | 题材示例 |
+| Nhóm | Thể loại tiêu biểu |
 |------|----------|
-| 玄幻修仙类 | 修仙、系统流、高武、西幻、无限流、末世、科幻 |
-| 都市现代类 | 都市异能、都市日常、都市脑洞、现实题材、电竞、直播文 |
-| 言情类 | 古言、宫斗宅斗、青春甜宠、豪门总裁、狗血言情、替身文、种田 |
-| 特殊题材 | 规则怪谈、悬疑脑洞、悬疑灵异、历史古代、抗战谍战、知乎短篇、克苏鲁 |
+| Huyền huyễn & Tu tiên | Tu tiên, Dòng hệ thống, Cao võ, Tây huyễn, Dòng vô hạn, Mạt thế, Khoa huyễn |
+| Đô thị & Hiện đại | Đô thị dị năng, Đô thị đời thường, Đô thị não động, Đề tài hiện thực, eSports, Truyện livestream |
+| Ngôn tình | Ngôn tình cổ đại, Cung đấu trạch đấu, Ngọt sủng thanh xuân, Hào môn tổng tài, Ngôn tình cẩu huyết, Truyện thế thân, Điền văn |
+| Thể loại đặc thù | Quy tắc quái đàm, Huyền nghi não động, Huyền nghi linh dị, Lịch sử cổ đại, Kháng chiến điệp chiến, Truyện ngắn kiểu Zhihu, Cthulhu |
 
-完整列表见 [题材模板文档](docs/guides/genres.md)。
+Danh sách đầy đủ xem tại [Tài liệu mẫu thể loại](docs/guides/genres.md).
 
-## 命令速查
+## Tra cứu nhanh lệnh
 
-### Claude Code Skill 命令
+### Lệnh Skill trên Claude Code
 
-| 命令 | 示例 | 用途 |
+| Lệnh | Ví dụ | Mục đích |
 |------|------|------|
-| `/webnovel-init` | `/webnovel-init` | 初始化新书项目 |
-| `/webnovel-plan` | `/webnovel-plan 1` | 生成卷纲、时间线和章纲 |
-| `/webnovel-write` | `/webnovel-write 45` | 写作并提交指定章节 |
-| `/webnovel-review` | `/webnovel-review 1-5` | 审查章节范围 |
-| `/webnovel-query` | `/webnovel-query 萧炎` | 查询角色、伏笔、状态等信息 |
-| `/webnovel-learn` | `/webnovel-learn "这个钩子设计有效"` | 写入项目经验记忆 |
-| `/webnovel-dashboard` | `/webnovel-dashboard` | 启动只读可视化面板 |
-| `/webnovel-doctor` | `/webnovel-doctor --chapter 12` | 只读体检项目文件、DB、RAG 和依赖 |
+| `/webnovel-init` | `/webnovel-init` | Khởi tạo dự án truyện mới |
+| `/webnovel-plan` | `/webnovel-plan 1` | Tạo dàn ý quyển, dòng thời gian và dàn ý chương |
+| `/webnovel-write` | `/webnovel-write 45` | Viết và commit chương chỉ định |
+| `/webnovel-review` | `/webnovel-review 1-5` | Thẩm định phạm vi chương |
+| `/webnovel-query` | `/webnovel-query Tiêu Viêm` | Tra cứu nhân vật, phục bút, trạng thái... |
+| `/webnovel-learn` | `/webnovel-learn "Cách cài móc câu này hiệu quả"` | Ghi kinh nghiệm viết vào trí nhớ dự án |
+| `/webnovel-dashboard` | `/webnovel-dashboard` | Khởi chạy bảng điều khiển trực quan chỉ đọc |
+| `/webnovel-doctor` | `/webnovel-doctor --chapter 12` | Kiểm tra sức khỏe chỉ đọc cho tệp, DB, RAG và gói phụ thuộc |
 
-### CLI 入口
+### Cổng CLI
 
-所有命令行工具统一从 `scripts/webnovel.py` 进入：
+Mọi công cụ dòng lệnh đều gọi thống nhất qua `scripts/webnovel.py`:
 
 ```bash
-python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" <子命令> [参数]
+python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" <subcommand> [args]
 ```
 
-常用子命令：
+Các lệnh con thường dùng:
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `where` | 打印当前解析出的书项目根目录 |
-| `preflight` | 校验插件路径、项目根、Story System 健康状态 |
-| `project-status` | 输出机器可读短状态、phase 和下一步 |
-| `doctor` | 阶段感知项目体检，给出影响和修复建议 |
-| `write-gate` | 写前、提交前、提交后三个自然边界校验 |
-| `projections` | 基于已有 commit 补跑或重放投影 |
-| `story-system` | 生成合同种子和 runtime contracts |
-| `chapter-commit` | 提交章节事实并驱动投影 |
-| `story-events` | 查询章节事件或检查事件链健康 |
-| `memory` | 查看、查询、导出和回填长期记忆 |
-| `rag` | 管理向量索引和检索状态 |
-| `status` | 输出项目健康报告 |
+| `where` | In đường dẫn thư mục gốc dự án truyện đang phân giải được |
+| `preflight` | Kiểm tra đường dẫn plugin, thư mục gốc dự án và sức khỏe Story System |
+| `project-status` | Xuất trạng thái ngắn gọn cho máy đọc, giai đoạn (`phase`) và bước tiếp theo |
+| `doctor` | Kiểm tra sức khỏe dự án theo giai đoạn, chỉ ra tác động và gợi ý sửa |
+| `write-gate` | Kiểm tra 3 ranh giới tự nhiên: trước khi viết, trước khi commit, sau khi commit |
+| `projections` | Chạy bù hoặc phát lại (`replay`) các projection từ commit sẵn có |
+| `story-system` | Tạo hợp đồng hạt giống (`seed`) và runtime contracts |
+| `chapter-commit` | Chốt sự kiện chương (`CHAPTER_COMMIT`) và kích hoạt cập nhật projection |
+| `story-events` | Tra cứu sự kiện chương hoặc kiểm tra tính toàn vẹn chuỗi sự kiện |
+| `memory` | Xem, tra cứu, xuất và điền bù trí nhớ dài hạn |
+| `rag` | Quản lý chỉ mục vector và trạng thái truy xuất |
+| `status` | Xuất báo cáo sức khỏe tổng quan của dự án |
+| `localize-project` | Chuyển dự án tạo bằng bản tiếng Trung sang cấu trúc tiếng Việt |
 
-更多命令见 [命令详解](docs/guides/commands.md)。
+Xem thêm đầy đủ các lệnh tại [Chi tiết lệnh](docs/guides/commands.md).
 
-## 文档导航
+## Điều hướng tài liệu
 
-| 文档 | 内容 |
+| Tài liệu | Nội dung |
 |------|------|
-| [文档中心](docs/README.md) | 所有文档索引和推荐阅读顺序 |
-| [系统架构与模块](docs/architecture/overview.md) | 核心理念、Agent 分工、Story System 设计 |
-| [命令详解](docs/guides/commands.md) | Skill 命令和 CLI 子命令速查 |
-| [RAG 与配置](docs/guides/rag-and-config.md) | 检索流程、环境变量、默认模型 |
-| [题材模板](docs/guides/genres.md) | 37 个题材模板和复合题材规则 |
-| [项目结构与运维](docs/operations/operations.md) | 目录层级、健康检查、备份恢复 |
-| [插件发版](docs/operations/plugin-release.md) | Marketplace 发版和版本同步流程 |
+| [Trung tâm tài liệu](docs/README.md) | Mục lục toàn bộ tài liệu và thứ tự đọc khuyến nghị |
+| [Kiến trúc hệ thống & mô-đun](docs/architecture/overview.md) | Triết lý cốt lõi, phân công Agent, thiết kế Story System |
+| [Chi tiết lệnh](docs/guides/commands.md) | Tra cứu nhanh lệnh Skill và lệnh con CLI |
+| [RAG và cấu hình](docs/guides/rag-and-config.md) | Quy trình truy xuất, biến môi trường, model mặc định |
+| [Mẫu thể loại](docs/guides/genres.md) | 37 mẫu thể loại và quy tắc phối trộn thể loại kết hợp |
+| [Cấu trúc dự án & vận hành](docs/operations/operations.md) | Phân tầng thư mục, kiểm tra sức khỏe, sao lưu và khôi phục |
+| [Phát hành plugin](docs/operations/plugin-release.md) | Quy trình phát hành Marketplace và đồng bộ phiên bản |
 
-## 开发与测试
+## Phát triển và kiểm thử
 
-克隆仓库后安装依赖：
+Sau khi clone kho mã nguồn, cài đặt các gói phụ thuộc:
 
 ```bash
 python -m pip install -r requirements.txt
 python -m pip install -r webnovel-writer/scripts/requirements.txt
 ```
 
-运行测试：
+Chạy bộ kiểm thử:
 
 ```bash
 python -m pytest
 ```
 
-Dashboard 前端位于 `webnovel-writer/dashboard/frontend/`，发布版已经包含 `dist/` 构建产物。开发前端时可单独进入该目录执行：
+Frontend của Dashboard nằm tại `webnovel-writer/dashboard/frontend/`, bản phát hành đã đóng gói sẵn sản phẩm build trong `dist/`. Khi phát triển giao diện, vào trực tiếp thư mục đó để chạy:
 
 ```bash
 npm install
 npm run dev
 ```
 
-## 排查问题
+## Xử lý sự cố
 
-优先执行预检：
+Ưu tiên chạy kiểm tra sơ bộ trước:
 
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" preflight
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" doctor --format text
 ```
 
-重点查看：
+Các điểm cần kiểm tra kỹ:
 
-- `story_runtime.mainline_ready` 是否为 true
-- `.story-system/commits/chapter_XXX.commit.json` 是否存在且 accepted
-- `projection_status` 是否全部为 `done` 或 `skipped`
-- `index.db`、`summaries/`、`memory_scratchpad.json` 是否正常生成
-- RAG API Key 是否已写入书项目根目录的 `.env`
+- `story_runtime.mainline_ready` có là `true` hay không
+- `.story-system/commits/chapter_XXX.commit.json` có tồn tại và ở trạng thái `accepted` hay không
+- `projection_status` có toàn bộ là `done` hoặc `skipped` hay không
+- `index.db`, `summaries/`, `memory_scratchpad.json` có được tạo bình thường hay không
+- Đã ghi RAG API Key vào tệp `.env` ở thư mục gốc dự án truyện chưa
 
-更多运维说明见 [项目结构与运维](docs/operations/operations.md)。
+Xem thêm hướng dẫn vận hành tại [Cấu trúc dự án & vận hành](docs/operations/operations.md).
 
-## 贡献
+## Đóng góp
 
-欢迎提 Issue 和 PR。最好用仓库里自带的模板，把复现步骤、环境信息、影响范围和验证方式填一下，也记得先给隐私信息脱敏。
+Hoan nghênh gửi Issue và PR. Nên sử dụng mẫu có sẵn trong kho mã nguồn để điền rõ các bước tái hiện, thông tin môi trường, phạm vi ảnh hưởng và cách kiểm chứng; đồng thời nhớ ẩn các thông tin nhạy cảm trước khi gửi.
 
-建议流程：
+Quy trình gợi ý:
 
 ```bash
 git checkout -b feature/your-feature
@@ -365,45 +378,45 @@ git commit -m "feat: add your feature"
 git push origin feature/your-feature
 ```
 
-适合贡献的方向：
+Các hướng đóng góp phù hợp:
 
-- 新题材模板和题材规则
-- 更强的章节审查维度
-- Dashboard 信息架构和可视化
-- RAG 检索、实体消歧、长期记忆
-- Windows/macOS/Linux 兼容性问题
-- 文档、示例项目和新手教程
+- Mẫu thể loại và quy tắc thể loại mới
+- Tiêu chí thẩm định chương sâu và sắc bén hơn
+- Kiến trúc thông tin và trực quan hóa trên Dashboard
+- Truy xuất RAG, khử nhập nhằng thực thể, trí nhớ dài hạn
+- Lỗi tương thích Windows/macOS/Linux
+- Tài liệu, dự án mẫu và hướng dẫn cho người mới
 
-## 更新简介
+## Tóm tắt cập nhật
 
-| 版本 | 主要变化 |
+| Phiên bản | Thay đổi chính |
 |------|----------|
-| **v6.2.1 (当前)** | 修复 Windows 写章提交偶发的拒绝访问（WinError 5）：资料文件被短暂占用时自动重试 |
-| **v6.2.0** | 写章结果更清楚，失败后更好恢复 |
-| **v6.1.0** | 插件运行时加固：新增 doctor/project-status/write-gate/projection 重放、hooks、行为 eval 与发布校验 |
-| **v6.0.0** | Story System 全链路上线（合同种子 + 运行时合同 + 章节提交 + 事件审计），补齐集成测试 |
-| **v5.5.5** | 长期记忆闭环：写前注入 + 写后沉淀，新增 `memory` 运维命令 |
-| **v5.5.4** | 写作链提示词强约束，统一中文化审查和报告文案 |
-| **v5.5.3** | 统一 `preflight` 预检命令，修复 Windows 终端编码问题 |
-| **v5.5.2** | 大纲章节名同步到正文文件名 |
-| **v5.5.1** | 修复卷级大纲上下文提取，补齐 Dashboard 和 Learn 命令文档 |
-| **v5.5.0** | 新增只读可视化 Dashboard，支持实时刷新 |
-| **v5.4.4** | 接入 Plugin Marketplace 安装机制 |
-| **v5.4.3** | 增强 RAG 智能上下文（`auto/graph_hybrid` 回退 BM25） |
-| **v5.3** | 引入追读力系统（Hook / Cool-point / 微兑现 / 债务追踪） |
+| **v6.2.1 (hiện tại)** | Sửa lỗi từ chối truy cập ngẫu nhiên (WinError 5) trên Windows khi commit chương: tự động thử lại nếu tệp tư liệu đang bị khóa tạm thời |
+| **v6.2.0** | Kết quả viết chương rõ ràng hơn, dễ khôi phục hơn sau khi gặp lỗi |
+| **v6.1.0** | Gia cố runtime cho plugin: thêm `doctor` / `project-status` / `write-gate` / phát lại projection, hooks, eval hành vi và kiểm tra phát hành |
+| **v6.0.0** | Ra mắt trọn vẹn chuỗi Story System (hợp đồng hạt giống + runtime contracts + commit chương + kiểm toán sự kiện), bổ sung kiểm thử tích hợp |
+| **v5.5.5** | Khép kín vòng lặp trí nhớ dài hạn: nạp ngữ cảnh trước khi viết + kết tinh sau khi viết, thêm lệnh vận hành `memory` |
+| **v5.5.4** | Siết chặt ràng buộc trong prompt chuỗi viết, thống nhất câu chữ thẩm định và báo cáo |
+| **v5.5.3** | Thống nhất lệnh kiểm tra sơ bộ `preflight`, sửa lỗi mã hóa ký tự trên terminal Windows |
+| **v5.5.2** | Đồng bộ tên chương trong dàn ý vào tên tệp chính văn |
+| **v5.5.1** | Sửa lỗi trích xuất ngữ cảnh dàn ý cấp quyển, bổ sung tài liệu cho Dashboard và lệnh Learn |
+| **v5.5.0** | Ra mắt Dashboard trực quan chỉ đọc, hỗ trợ tự động làm mới theo thời gian thực |
+| **v5.4.4** | Tích hợp cơ chế cài đặt qua Plugin Marketplace |
+| **v5.4.3** | Nâng cấp ngữ cảnh thông minh RAG (`auto/graph_hybrid` lùi về BM25 khi cần) |
+| **v5.3** | Ra mắt hệ thống sức hút đọc tiếp (Hook / Cool-point / vi trả thưởng / theo dõi nợ sức hút) |
 
-## 开源协议
+## Giấy phép mã nguồn mở
 
-本项目使用 [GPL v3](LICENSE) 协议。
+Dự án này sử dụng giấy phép [GPL v3](LICENSE).
 
-## Star 历史
+## Lịch sử Star
 
 [![Star History Chart](https://api.star-history.com/svg?repos=lingfengQAQ/webnovel-writer&type=Date)](https://star-history.com/#lingfengQAQ/webnovel-writer&Date)
 
-## 致谢
+## Ghi nhận & Cảm ơn
 
-本项目使用 Claude Code、Gemini CLI 与 Codex 配合 Vibe Coding 方式开发。
+Dự án gốc được phát triển theo phong cách Vibe Coding với sự phối hợp của Claude Code, Gemini CLI và Codex.
 
-灵感来源：[Linux.do 帖子](https://linux.do/t/topic/1397944/49)
+Nguồn cảm hứng: [Bài viết trên Linux.do](https://linux.do/t/topic/1397944/49)
 
-感谢 `oh-story-claudecode` 提供拆文流程参考。
+Cảm ơn `oh-story-claudecode` đã cung cấp tài liệu tham khảo cho quy trình phân tích truyện mẫu.

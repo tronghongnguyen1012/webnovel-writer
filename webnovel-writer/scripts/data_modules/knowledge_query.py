@@ -13,7 +13,7 @@ class KnowledgeQuery:
         self._db_path = self.project_root / ".webnovel" / "index.db"
 
     def entity_state_at_chapter(self, entity_id: str, chapter: int) -> Dict[str, Any]:
-        """查询实体在指定章节时的状态（从 state_changes 反推）。"""
+        """Truy vấn trạng thái của thực thể tại chương chỉ định (suy ngược từ state_changes)."""
         conn = sqlite3.connect(str(self._db_path))
         conn.row_factory = sqlite3.Row
         try:
@@ -42,7 +42,7 @@ class KnowledgeQuery:
             conn.close()
 
     def entity_relationships_at_chapter(self, entity_id: str, chapter: int) -> Dict[str, Any]:
-        """查询实体在指定章节时的所有关系。"""
+        """Truy vấn mọi quan hệ của thực thể tại chương chỉ định."""
         conn = sqlite3.connect(str(self._db_path))
         conn.row_factory = sqlite3.Row
         try:

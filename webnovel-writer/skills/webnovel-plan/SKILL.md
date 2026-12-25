@@ -1,31 +1,31 @@
 ---
 name: webnovel-plan
-description: 基于总纲生成卷纲、时间线和章纲，并把新增设定增量写回现有设定集。
+description: Dựa trên tổng cương để sinh dàn ý quyển, dòng thời gian và dàn ý chi tiết từng chương, đồng thời ghi bù thiết lập mới phát sinh vào bộ thiết lập hiện có.
 allowed-tools: Read Write Edit Bash AskUserQuestion
-argument-hint: "[卷号，如 1]"
+argument-hint: "[số quyển, ví dụ: 1]"
 ---
 
-# Outline Planning
+# Lập kế hoạch dàn ý (Outline Planning)
 
-主 agent 职责：基于总纲增量细化卷纲/时间线/章纲，把新增设定写回设定集，并刷新 Story System 写作合同。不重做全局故事，不重写整份总纲或设定集。
+Trách nhiệm của agent chính: dựa trên tổng cương (`Dàn-ý/Tổng-cương.md`) để chi tiết hóa tăng dần dàn ý quyển / dòng thời gian / dàn ý chương, ghi bù thiết lập mới vào `Thiết-lập/` (bộ thiết lập) và làm mới hợp đồng viết chương của Story System. Không làm lại toàn bộ cốt truyện, không viết lại toàn bộ tổng cương hay bộ thiết lập.
 
-## 执行原则
+## Nguyên tắc thực thi
 
-1. 只做增量补齐，不重写整份总纲或设定集。
-2. 先锁定卷级节奏，再批量拆章。
-3. 时间线是硬约束，所有章纲必须带时间字段。
-4. 若发现总纲与设定冲突，先阻断，再等用户裁决。
-5. 优先级链：用户明确要求 > 总纲核心冲突与卷末高潮 > 时间线硬约束 > skill 默认流程 > reference 建议。
+1. Chỉ bổ sung tăng dần, không viết lại toàn bộ tổng cương hay bộ thiết lập.
+2. Chốt nhịp cấp quyển trước, rồi mới tách dàn ý chương theo từng lô.
+3. Dòng thời gian là ràng buộc cứng; mọi dàn ý chương bắt buộc phải có trường thời gian.
+4. Nếu phát hiện tổng cương và bộ thiết lập xung đột, chặn trước rồi đợi bạn phán quyết.
+5. Chuỗi ưu tiên: yêu cầu rõ ràng của bạn > xung đột cốt lõi và cao trào cuối quyển trong tổng cương > ràng buộc cứng của dòng thời gian > quy trình mặc định của skill > gợi ý trong tài liệu tham khảo.
 
-## 阻断条件
+## Điều kiện chặn
 
-- 项目根不合法或总纲缺失。
-- 总纲缺少卷名 / 章节范围 / 核心冲突 / 卷末高潮 → 阻断并请求用户补全。
-- Step 2 / Step 8 发现设定冲突 → 标记 `BLOCKER`，等待用户裁决。
-- 批量拆章时时间回跳且未标注闪回 → 阻断当前批次。
-- Step 9 验证失败 → 只重做失败批次，不覆盖整卷。
+- Thư mục gốc dự án không hợp lệ hoặc thiếu `Dàn-ý/Tổng-cương.md` (tổng cương).
+- Tổng cương thiếu tên quyển / phạm vi chương / xung đột cốt lõi / cao trào cuối quyển → chặn và yêu cầu bạn bổ sung.
+- Step 2 / Step 8 phát hiện xung đột thiết lập → đánh dấu `BLOCKER`, đợi bạn phán quyết.
+- Khi tách dàn ý chương hàng loạt mà thời gian nhảy lùi nhưng không đánh dấu hồi tưởng (flashback) → chặn lô hiện tại.
+- Step 9 kiểm chứng thất bại → chỉ làm lại lô bị lỗi, không ghi đè cả quyển.
 
-## 环境准备
+## Chuẩn bị môi trường
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -36,168 +36,187 @@ export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WOR
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" placeholder-scan --format text
 ```
 
-规划开始 / 结束都运行 `placeholder-scan`；plan 阶段发现占位先警告并补齐相关文件，进入写章前不得保留当前章相关实体的 `[待...]` / `暂名` / `{占位}`。
+Chạy `placeholder-scan` ở cả lúc bắt đầu và lúc kết thúc lập kế hoạch; nếu phát hiện placeholder ở giai đoạn `plan`, cảnh báo trước và bổ sung vào các tệp liên quan; trước khi bước vào viết chương tuyệt đối không để lại `[Chờ ...]` / `(tên tạm)` / `{giữ chỗ}` ở các thực thể liên quan tới chương hiện tại.
 
-## 读取策略（按阶段触发，不预读全部 reference）
+## Chiến lược đọc tài liệu (kích hoạt theo giai đoạn, không đọc trước toàn bộ reference)
 
-每个 reference 只在对应 Step 触发时读取，且优先区段读：先用 `Grep` 匹配 `^#{2,4} ` 定位标题锚点行号，再用 `Read` 的 offset/limit 取目标段。
+Mỗi tài liệu tham khảo chỉ đọc khi đúng Step tương ứng kích hoạt, và ưu tiên đọc theo phân đoạn: dùng `Grep` khớp `^#{2,4} ` để định vị số dòng tiêu đề neo, rồi dùng `Read` với `offset`/`limit` lấy đúng đoạn mục tiêu.
 
-| 触发 | 读取方式 | 文件 |
-|------|---------|------|
-| Step 4 | 全文 | `${SKILL_ROOT}/../../templates/output/大纲-卷节拍表.md` |
-| Step 5 | 全文 | `${SKILL_ROOT}/../../templates/output/大纲-卷时间线.md` |
-| Step 6 always | 区段 | `${SKILL_ROOT}/../../references/genre-profiles.md`（仅当前 genre 的 `### 2.x` 段） |
-| Step 6 always | 全文 | `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md` |
-| 章纲拆分 always | 区段 | `${SKILL_ROOT}/../../references/outlining/plot-signal-vs-spoiler.md` |
-| Step 6 需要爽点 | 区段 | `${SKILL_ROOT}/../../references/shared/cool-points-guide.md` |
-| Step 6/7 需要冲突 | 区段 | `${SKILL_ROOT}/references/outlining/conflict-design.md` |
-| Step 6/7 特定节奏 | 区段 | `${SKILL_ROOT}/references/outlining/genre-volume-pacing.md` |
-| Step 7 追读力分析 | 区段 | `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` |
-| Step 7 章纲细化 + 节点规范 | 区段 | `${SKILL_ROOT}/references/outlining/chapter-planning.md` |
+| Kích hoạt | Cách đọc | Tệp |
+|---|---|---|
+| Step 4 | Toàn văn | `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md` |
+| Step 5 | Toàn văn | `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md` |
+| Step 6 luôn đọc | Phân đoạn | `${SKILL_ROOT}/../../references/genre-profiles.md` (chỉ đọc mục `### 2.x` của genre hiện tại) |
+| Step 6 luôn đọc | Toàn văn | `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md` |
+| Tách dàn ý chương luôn đọc | Phân đoạn | `${SKILL_ROOT}/../../references/outlining/plot-signal-vs-spoiler.md` |
+| Step 6 cần điểm sảng | Phân đoạn | `${SKILL_ROOT}/../../references/shared/cool-points-guide.md` |
+| Step 6/7 cần xung đột | Phân đoạn | `${SKILL_ROOT}/references/outlining/conflict-design.md` |
+| Step 6/7 nhịp đặc thù | Phân đoạn | `${SKILL_ROOT}/references/outlining/genre-volume-pacing.md` |
+| Step 7 phân tích sức hút đọc tiếp | Phân đoạn | `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` |
+| Step 7 chi tiết hóa dàn ý chương + quy chuẩn nút | Phân đoạn | `${SKILL_ROOT}/references/outlining/chapter-planning.md` |
 
-CSV 创作参考用检索读，不 `cat` 整表：
+Tham khảo sáng tác dạng CSV đọc bằng truy vấn, không `cat` cả bảng (giữ nguyên tên bảng CSV; `--genre` dùng tên thể loại chuẩn như `"Huyền huyễn"`, `"Tiên hiệp"`, `"Đô thị"`):
 
 ```bash
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 爽点与节奏 --query "{卷级核心冲突}" --genre "${GENRE}"
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 桥段套路 --query "{卷级核心冲突}" --genre "${GENRE}"
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 命名规则 --query "角色命名" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Điểm-sảng-và-nhịp-truyện --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Môtíp-tình-tiết --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Quy-tắc-đặt-tên --query "đặt tên nhân vật" --genre "${GENRE}"
 ```
 
-## 执行流程
+## Quy trình thực thi
 
-### Step 1：加载项目数据并确认前置条件
+### Step 1: Nạp dữ liệu dự án và xác nhận điều kiện tiên quyết
 
 ```bash
-# 项目配置/投影状态（兼容读取，不作为写后事实真源）
+# Cấu hình dự án / trạng thái chiếu (đọc để tương thích, không dùng làm nguồn chuẩn dữ kiện sau khi viết)
 cat "$PROJECT_ROOT/.webnovel/state.json"
 
-# 总纲（全局蓝图）；确认卷名/章节范围/核心冲突/卷末高潮，不足则阻断
-cat "$PROJECT_ROOT/大纲/总纲.md"
+# Tổng cương (bản thiết kế toàn cục); xác nhận tên quyển/phạm vi chương/xung đột cốt lõi/cao trào cuối quyển, thiếu thì chặn
+cat "$PROJECT_ROOT/Dàn-ý/Tổng-cương.md"
 
-# 题材（来自 init 配置快照，后续 CSV 检索和裁决匹配依赖此值）；写后主链真源仍是 .story-system/
+# Thể loại (lấy từ bản chụp cấu hình init; việc truy vấn CSV và đối khớp phán quyết phía sau phụ thuộc giá trị Hán này); nguồn chuẩn trước khi viết vẫn là .story-system/
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
 ```
 
-按需读取设定集：`设定集/世界观.md`、`设定集/力量体系.md`、`设定集/主角卡.md`、`设定集/反派设计.md`、`.webnovel/idea_bank.json`。
+Đọc theo nhu cầu các tệp trong `Thiết-lập/` (thư mục bộ thiết lập): `Thiết-lập/Thế-giới-quan.md` (thế giới quan), `Thiết-lập/Hệ-thống-sức-mạnh.md` (hệ thống sức mạnh), `Thiết-lập/Hồ-sơ-nhân-vật-chính.md` (hồ sơ nhân vật chính), `Thiết-lập/Thiết-kế-phản-diện.md` (thiết kế phản diện), `.webnovel/idea_bank.json`.
 
-**跨卷状态读取**（已有已完成卷，即 `.webnovel/summaries/` 下有文件时必须执行）：
+**Đọc trạng thái xuyên quyển** (khi đã có quyển hoàn thành, tức có tệp trong `.webnovel/summaries/`, bắt buộc phải chạy):
 
 ```bash
-# 最近 5 章摘要
+# Tóm tắt 5 chương gần nhất
 for ch in $(seq $((START_CH - 5)) $((START_CH - 1))); do
   cat "$PROJECT_ROOT/.webnovel/summaries/ch$(printf '%04d' $ch).md" 2>/dev/null
 done
 
-# 核心角色当前状态 / 核心关系当前状态 / 活跃伏笔（跨卷未回收）
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-entity-state --entity "{protagonist_id}" --at-chapter {上一卷最后章}
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-relationships --entity "{protagonist_id}" --at-chapter {上一卷最后章}
+# Trạng thái nhân vật cốt lõi / quan hệ cốt lõi / phục bút đang hoạt động (chưa thu hồi xuyên quyển)
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-entity-state --entity "{protagonist_id}" --at-chapter {chương_cuối_quyển_trước}
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" knowledge query-relationships --entity "{protagonist_id}" --at-chapter {chương_cuối_quyển_trước}
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" memory-contract get-open-loops
 ```
 
-### Step 2：补齐设定基线
+### Step 2: Bổ sung nền tảng bộ thiết lập
 
-让设定集从骨架进入"可规划、可写作"。增量补齐，不清空、不重写整文件；发现冲突先列出并阻断。
+Đưa `Thiết-lập/` từ khung sườn lên trạng thái "lập kế hoạch được, viết được". Chỉ bổ sung tăng dần, không xóa trắng, không viết lại cả tệp; phát hiện xung đột thì liệt kê ra trước và chặn lại.
 
-- `设定集/世界观.md`：世界边界、社会结构、关键地点用途。
-- `设定集/力量体系.md`：境界链、限制、代价与冷却。
-- `设定集/主角卡.md`：欲望、缺陷、初始资源与限制。
-- `设定集/反派设计.md`：小/中/大反派层级与镜像关系。
+- `Thiết-lập/Thế-giới-quan.md`: ranh giới thế giới, cấu trúc xã hội, công dụng các địa điểm then chốt.
+- `Thiết-lập/Hệ-thống-sức-mạnh.md`: chuỗi cảnh giới, giới hạn, cái giá và thời gian hồi.
+- `Thiết-lập/Hồ-sơ-nhân-vật-chính.md`: khát vọng, khuyết điểm, tài nguyên ban đầu và giới hạn.
+- `Thiết-lập/Thiết-kế-phản-diện.md`: phân tầng tiểu/trung/đại phản diện và quan hệ đối xứng phản chiếu.
 
-### Step 3：选择目标卷并确认范围
+### Step 3: Chọn quyển mục tiêu và xác nhận phạm vi
 
-确认卷名、章节范围、核心冲突，以及是否有特殊要求（视角、情感线、题材偏移）。
+Xác nhận tên quyển, phạm vi chương, xung đột cốt lõi và các yêu cầu đặc biệt (góc nhìn, tuyến tình cảm, dịch chuyển thể loại).
 
-### Step 4：生成卷节拍表
+### Step 4: Tạo bảng tiết tấu quyển
 
-加载模板 `${SKILL_ROOT}/../../templates/output/大纲-卷节拍表.md`。
+Nạp mẫu `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md`.
 
-硬要求：必须填写中段反转，确无则写"无（理由：...）"；危机链至少 3 次递增；卷末新钩子必须能落到最后一章的章末未闭合问题。
+Yêu cầu cứng: bắt buộc phải điền đảo chiều giữa quyển, nếu thật sự không có thì ghi "Không (lý do: ...)"; chuỗi khủng hoảng tăng dần ít nhất 3 nấc; móc câu (hook) mới ở cuối quyển phải hạ cánh được vào câu hỏi mở cuối chương của chương cuối cùng.
 
-输出文件：`大纲/第{volume_id}卷-节拍表.md`
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md` (bảng tiết tấu quyển).
 
-### Step 5：生成卷时间线表
+### Step 5: Tạo dòng thời gian quyển
 
-加载模板 `${SKILL_ROOT}/../../templates/output/大纲-卷时间线.md`。
+Nạp mẫu `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md`.
 
-硬要求：必须明确时间体系与本卷时间跨度；有倒计时事件时列出并标记 D-N。
+Yêu cầu cứng: phải xác định rõ hệ thống thời gian và độ dài thời gian của quyển này; nếu có sự kiện đếm ngược thì liệt kê và gắn nhãn `D-N`.
 
-输出文件：`大纲/第{volume_id}卷-时间线.md`
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md` (dòng thời gian quyển).
 
-### Step 6：生成卷纲骨架
+### Step 6: Tạo khung dàn ý quyển
 
-必读 `${SKILL_ROOT}/../../references/genre-profiles.md` 与 `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md`；按需读取爽点 / 冲突 / 节奏 reference（见读取策略表）。
+Bắt buộc đọc `${SKILL_ROOT}/../../references/genre-profiles.md` và `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md`; đọc theo nhu cầu các tài liệu điểm sảng / xung đột / nhịp truyện (xem bảng chiến lược đọc tài liệu).
 
-卷纲必须明确：卷摘要、关键人物与反派层级、Strand 分布、爽点密度规划、伏笔规划、约束触发规划。
+Dàn ý quyển phải nêu rõ: tóm tắt quyển, nhân vật then chốt và cấp bậc phản diện, phân bố `Strand`, quy hoạch mật độ điểm sảng, quy hoạch phục bút, quy hoạch kích hoạt ràng buộc.
 
-跨卷一致性检查（非首卷必须执行）：
+Kiểm tra nhất quán xuyên quyển (bắt buộc với các quyển không phải quyển đầu):
 
-- 上一卷未回收的伏笔必须出现在新卷伏笔规划中（继续推进或标记回收）。
-- 角色关系变化必须延续，不能当上一卷没发生过。
-- 主角能力 / 境界必须承接，不回退也不跳级（除非有剧情解释）。
+- Phục bút chưa thu hồi ở quyển trước phải xuất hiện trong quy hoạch phục bút của quyển mới (tiếp tục đẩy tiến trình hoặc đánh dấu thu hồi).
+- Biến đổi quan hệ nhân vật phải được kế thừa, không được xem như quyển trước chưa từng xảy ra.
+- Năng lực / cảnh giới nhân vật chính phải tiếp nối liền mạch, không tụt lùi hay nhảy cóc vô cớ (trừ khi có giải thích bằng cốt truyện).
 
-### Step 7：批量生成章纲
+### Step 7: Tạo dàn ý chương hàng loạt
 
-批次规则：默认 `10章/批`；复杂题材或多线并进降到 `8章/批`；简单升级流放宽到 `12章/批`；不建议单批超过 `12章`。
+Quy tắc chia lô: mặc định `10 chương/lô`; thể loại phức tạp hoặc đa tuyến song hành giảm xuống `8 chương/lô`; dòng thăng cấp đơn giản có thể nới lên `12 chương/lô`; không nên vượt quá `12 chương` mỗi lô.
 
-按需读取 `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` 与 `${SKILL_ROOT}/references/outlining/chapter-planning.md`。
+Đọc theo nhu cầu `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` và `${SKILL_ROOT}/references/outlining/chapter-planning.md`.
 
-每章必须包含：目标、阻力、代价、时间锚点、章内时间跨度、与上章时间差、倒计时状态、爽点、Strand、反派层级、视角/主角、关键实体、本章变化、章末未闭合问题、钩子，以及结构化节点 `CBN`、`CPNs`、`CEN`、`必须覆盖节点`、`本章禁区`。
+Mỗi chương phải đủ thông tin: mục tiêu, trở lực, cái giá, mốc thời gian, độ dài thời gian trong chương, chênh lệch thời gian với chương trước, trạng thái đếm ngược, điểm sảng, `Strand`, cấp bậc phản diện, góc nhìn/nhân vật chính, thực thể then chốt, biến đổi trong chương, câu hỏi mở cuối chương, móc câu (hook), cùng các nút cấu trúc `CBN`, `CPNs`, `CEN`, `Nút bắt buộc phải chạm`, `Vùng cấm của chương`.
 
-#### 结构化节点
+Khi ghi ra tệp `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md`, giữ nguyên định dạng tiêu đề `### Chương N: {tiêu đề}` và các nhãn đầu dòng sau để `chapter_outline_loader.py` đọc lại chính xác:
+- `- Mục tiêu:`
+- `- Trở lực:`
+- `- Cái giá:`
+- `- Mốc thời gian:`
+- `- Khoảng thời gian trong chương:`
+- `- Trạng thái đếm ngược:`
+- `- CBN:`
+- `- CPNs:`
+- `- CEN:`
+- `- Nút bắt buộc phải chạm:`
+- `- Vùng cấm của chương:`
+- `- Câu hỏi mở cuối chương:`
+- `- Loại móc câu:`
+- `- Độ mạnh móc câu:`
+- `- Thực thể then chốt:`
+- `- Strand:`
+- `- Tầng phản diện:`
 
-节点格式统一为 `主体 | 动作/变化 | 对象/结果`（写作执行骨架，不追求严格语法 SVO）。完整格式说明、字段细则与示例见 `${SKILL_ROOT}/references/outlining/chapter-planning.md` 的「结构化节点规范」，按需区段读，不在本文件内联。
+#### Nút cấu trúc
 
-核心约束：
+Định dạng nút thống nhất theo mẫu `Chủ thể | Hành động/Biến đổi | Đối tượng/Kết quả` (khung xương phục vụ viết chương, không ép câu chữ SVO quá cứng). Giải thích đầy đủ, chi tiết trường và ví dụ xem mục `## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)` trong `${SKILL_ROOT}/references/outlining/chapter-planning.md` — đọc phân đoạn theo nhu cầu, không chép thẳng vào tệp này.
 
-- 每章固定 1 个 `CBN`、`2-4 个 CPN`、固定 1 个 `CEN`；`CPNs` 按时间顺序排列。
-- 相邻章节 `CEN -> 下一章 CBN` 必须逻辑承接（首章和末章除外）。
-- `必须覆盖节点`最多 4 个，建议 `CBN + CEN + 1~2 个核心 CPN`；可选节点只作建议，不作 fail 主依据。
-- `本章禁区`不超过 5 条，只写本章绝对不能发生的硬禁区，不写风格类建议。
-- 向后兼容：旧项目章纲缺失上述字段时，下游流程正常执行，仅跳过结构化检查。
+Ràng buộc cốt lõi:
 
-输出文件：`大纲/第{volume_id}卷-详细大纲.md`
+- Mỗi chương cố định 1 `CBN`, `2–4 CPN`, cố định 1 `CEN`; `CPNs` xếp theo thứ tự thời gian.
+- Hai chương liền kề bắt buộc phải nối khớp logic `CEN -> CBN chương sau` (trừ chương đầu và chương cuối).
+- `Nút bắt buộc phải chạm` tối đa 4 mục, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`; nút tùy chọn chỉ làm gợi ý, không làm căn cứ đánh trượt chính.
+- `Vùng cấm của chương` không quá 5 điều, chỉ ghi các vùng cấm cứng tuyệt đối không được xảy ra trong chương, không ghi gợi ý về văn phong.
+- Tương thích ngược: khi dàn ý chương của dự án cũ thiếu các trường trên, luồng phía sau vẫn chạy bình thường, chỉ bỏ qua bước kiểm tra nút cấu trúc.
 
-### Step 8：把新增设定写回现有设定集
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md` (dàn ý chi tiết quyển).
 
-输入：卷节拍表、卷时间线表、卷详细大纲、现有设定集文件。
+### Step 8: Ghi bù thiết lập mới vào bộ thiết lập hiện có
 
-写回规则：只增量补充相关段落；新角色写入角色卡或角色组；新势力 / 地点 / 规则写入世界观或力量体系；新反派层级写入反派设计。
+Đầu vào: bảng tiết tấu quyển, dòng thời gian quyển, dàn ý chi tiết quyển và các tệp trong `Thiết-lập/` hiện có.
 
-硬规则：若发现与总纲或既有设定冲突，标记 `BLOCKER` 并停止后续更新。
+Quy tắc ghi bù: chỉ bổ sung tăng dần vào các đoạn liên quan; nhân vật mới ghi vào `Hồ-sơ-nhân-vật-chính.md` hoặc `Nhóm-nhân-vật-chính.md`; thế lực / địa điểm / quy tắc mới ghi vào `Thế-giới-quan.md` hoặc `Hệ-thống-sức-mạnh.md`; cấp bậc phản diện mới ghi vào `Thiết-kế-phản-diện.md`.
 
-### Step 9：验证、保存并更新状态
+Quy tắc cứng: nếu phát hiện xung đột với tổng cương hoặc thiết lập đã có, đánh dấu `BLOCKER` và dừng cập nhật tiếp.
 
-必须通过：节拍表 / 时间线表 / 详细大纲均存在且非空；每章时间字段齐全；时间线单调递增；倒计时推进正确；新设定已回写；`BLOCKER=0`；有节点时相邻章节 `CEN -> CBN` 无明显逻辑冲突且每章`必须覆盖节点`不超过 4 个。
+### Step 9: Kiểm chứng, lưu và cập nhật trạng thái
 
-验证全部通过后，生成显式结构化写回文件 `大纲/第{volume_id}卷-总纲写回.json`（只写规划中显式列出的伏笔 / 开放环，禁止从卷纲自由文本推断）：
+Bắt buộc phải đạt: bảng tiết tấu / dòng thời gian / dàn ý chi tiết đều tồn tại và không rỗng; mỗi chương đủ trường thời gian; dòng thời gian tăng đơn điệu; đếm ngược tiến triển chính xác; thiết lập mới đã ghi bù; `BLOCKER=0`; khi có nút cấu trúc thì hai chương liền kề `CEN -> CBN` không xung đột logic rõ rệt và mỗi chương có `Nút bắt buộc phải chạm` không quá 4 mục.
+
+Sau khi toàn bộ kiểm chứng đạt, tạo tệp ghi ngược có cấu trúc tường minh `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json` (chỉ ghi các phục bút / vòng lặp mở được liệt kê tường minh trong quy hoạch, cấm tự suy đoán từ văn bản tự do của dàn ý quyển; giữ nguyên `"level": "vòng lặp mở kéo dài"` cho vòng lặp mở liên quyển):
 
 ```json
 {
   "next_volume_anchor": {
     "volume": 2,
-    "volume_name": "下一卷卷名",
-    "core_conflict": "下一卷核心冲突",
-    "volume_end_climax": "下一卷卷末高潮"
+    "volume_name": "Tên quyển tiếp theo",
+    "core_conflict": "Xung đột cốt lõi quyển tiếp theo",
+    "volume_end_climax": "Cao trào cuối quyển tiếp theo"
   },
   "foreshadow_writeback": [
-    {"content": "本卷规划明确新增的伏笔", "buried_chapter": "第10章", "payoff_chapter": "", "level": "卷级"}
+    {"content": "Phục bút mới được xác định rõ trong quy hoạch quyển này", "buried_chapter": "Chương 10", "payoff_chapter": "", "level": "cấp quyển"}
   ],
   "open_loop_writeback": [
-    {"content": "本卷结束后仍持续开放的问题", "buried_chapter": "", "payoff_chapter": "", "level": "持续开放环"}
+    {"content": "Vấn đề vẫn tiếp tục mở sau khi kết thúc quyển này", "buried_chapter": "", "payoff_chapter": "", "level": "vòng lặp mở kéo dài"}
   ]
 }
 ```
 
-执行最小总纲写回（只更新 `大纲/总纲.md` 的 V+1 卷名 / 核心冲突 / 卷末高潮与伏笔表，不生成下一卷详细大纲 / 节拍表 / 时间线 / 章纲）：
+Thực hiện ghi ngược tối thiểu vào tổng cương (chỉ cập nhật tên quyển V+1 / xung đột cốt lõi / cao trào cuối quyển và bảng phục bút trong `Dàn-ý/Tổng-cương.md`, không tạo trước dàn ý chi tiết / bảng tiết tấu / dòng thời gian / dàn ý chương của quyển sau):
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" master-outline-sync \
   --volume {volume_id} \
-  --writeback-file "大纲/第{volume_id}卷-总纲写回.json" \
+  --writeback-file "Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json" \
   --format text
 ```
 
-更新状态：
+Cập nhật trạng thái:
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" update-state -- \
@@ -205,9 +224,9 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" update-state 
   --chapters-range "{start}-{end}"
 ```
 
-### Step 10：刷新 Story System 写作合同（本次规划已落到具体章节时必须执行）
+### Step 10: Làm mới hợp đồng viết chương Story System (bắt buộc chạy khi lần lập kế hoạch này đã chi tiết xuống từng chương)
 
-genre 从 `state.json` 初始化配置快照读取；写前主链真源是 `.story-system/` 合同树。必须先从详细大纲解析真实 `CHAPTER_GOAL`，禁止传 `{章纲目标}` / `第N章章纲目标` 这类占位文本。
+`genre` đọc từ bản chụp cấu hình khởi tạo trong `state.json`; nguồn chuẩn trước khi viết của luồng chính là cây hợp đồng `.story-system/`. Phải tách `CHAPTER_GOAL` thực tế từ dàn ý chi tiết trước khi gọi, cấm truyền văn bản giữ chỗ như `{Mục tiêu chương}` / `Chương N mục tiêu chương`.
 
 ```bash
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -216,25 +235,25 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" sto
   --genre "${GENRE}" --chapter {chapter_num} --persist --emit-runtime-contracts --format both
 ```
 
-生成后必须把 `.story-system/MASTER_SETTING.json`、`.story-system/volumes/`、`.story-system/chapters/`、`.story-system/reviews/` 视为后续写作主链输入。进入写章前不得保留当前章相关实体的 `[待...]` / `暂名` / `{占位}`。
+Sau khi tạo xong, phải coi `.story-system/MASTER_SETTING.json`, `.story-system/volumes/`, `.story-system/chapters/`, `.story-system/reviews/` là đầu vào luồng chính cho bước viết chương sau đó. Trước khi bước vào viết chương không được còn `[Chờ ...]` / `(tên tạm)` / `{giữ chỗ}` của các thực thể liên quan tới chương hiện tại.
 
-## 硬失败条件
+## Điều kiện thất bại cứng
 
-- 节拍表 / 时间线表 / 详细大纲不存在或为空。
-- 中段反转缺失且未给出理由。
-- 任一章节缺少时间字段；时间回跳且未标注闪回；倒计时算术冲突。
-- 与总纲核心冲突或卷末高潮明显冲突。
-- 存在 `BLOCKER` 未裁决。
+- Bảng tiết tấu / dòng thời gian / dàn ý chi tiết không tồn tại hoặc rỗng.
+- Thiếu đảo chiều giữa quyển mà không nêu lý do.
+- Bất kỳ chương nào thiếu trường thời gian; thời gian nhảy lùi không gắn nhãn hồi tưởng; phép tính đếm ngược mâu thuẫn.
+- Xung đột rõ rệt với xung đột cốt lõi hoặc cao trào cuối quyển trong tổng cương.
+- Còn `BLOCKER` chưa được phán quyết.
 
-## 恢复规则
+## Quy tắc khôi phục
 
-1. 只重做失败批次，不覆盖整卷文件。
-2. 最后一个批次无效时，只删除并重写该批次。
-3. 仅在全部验证通过后更新状态。
+1. Chỉ làm lại lô bị lỗi, không ghi đè toàn bộ tệp cả quyển.
+2. Khi lô cuối cùng không hợp lệ, chỉ xóa và viết lại đúng lô đó.
+3. Chỉ cập nhật trạng thái sau khi mọi kiểm chứng đều đạt.
 
-## 作者友好过程提示与恢复契约
+## Khế ước nhắc tiến trình và khôi phục thân thiện với tác giả
 
-规划开始前先说明本次会经历：检查总纲与设定 -> 生成节拍表 -> 生成时间线 -> 拆章纲 -> 写回新增设定 -> 刷新写作合同。过程提示用作者语言，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
+Trước khi bắt đầu lập kế hoạch, nói rõ quy trình lần này sẽ đi qua: kiểm tra tổng cương & thiết lập -> tạo bảng tiết tấu -> tạo dòng thời gian -> tách dàn ý chương -> ghi bù thiết lập mới -> làm mới hợp đồng viết chương. Nhắc tiến trình dùng ngôn ngữ dành cho tác giả, không xuất trực tiếp JSON thô, traceback hoặc log lệnh dài; chi tiết kỹ thuật ghi vào `.webnovel/logs/run_last.log`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-log \
@@ -243,11 +262,11 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run
   --format text
 ```
 
-过程提示每次不超过两行，只说当前动作和影响，例如“正在拆本卷章纲：会把每章目标、时间锚点和禁区写清楚”。少打扰确认策略：默认继续推进；只有总纲 / 设定冲突、时间线回跳、卷末钩子取舍、需要覆盖已有规划时才询问。
+Mỗi lần nhắc tiến trình không quá hai dòng, chỉ nêu thao tác hiện tại và tác động, ví dụ: "Đang tách dàn ý từng chương cho quyển này: sẽ chốt rõ mục tiêu, mốc thời gian và vùng cấm của từng chương". Chiến lược xác nhận ít làm phiền: mặc định tiếp tục thực hiện; chỉ hỏi khi có xung đột giữa tổng cương và thiết lập, thời gian nhảy lùi, cần cân nhắc móc câu cuối quyển, hoặc cần ghi đè quy hoạch đã có.
 
-需要用户裁决时使用有限选项，并说明影响；例如沿用总纲 / 修改设定 / 暂停规划。卡住时必须说明卡点、已完成内容和恢复建议，例如“节拍表和时间线已保留，第 21-30 章拆分失败；重新运行 `/webnovel-plan {volume_id}` 会只重做失败批次”。
+Khi cần bạn phán quyết, dùng các lựa chọn giới hạn kèm tác động; ví dụ: giữ theo tổng cương / sửa bộ thiết lập / tạm dừng lập kế hoạch. Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục, ví dụ: "Bảng tiết tấu và dòng thời gian đã được giữ lại, tách chương 21–30 bị lỗi; chạy lại `/webnovel-plan {volume_id}` sẽ chỉ làm lại lô bị lỗi".
 
-不可恢复故障才在最终报告提示 `.webnovel/logs/run_last.log`；平时只保留日志，不打扰作者。收尾必须调用作者报告 helper：
+Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn. Cuối luồng phải gọi helper báo cáo cho tác giả:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" user-report \
@@ -256,44 +275,44 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
   --format text
 ```
 
-## 作者友好最终报告契约
+## Khế ước báo cáo cuối thân thiện với tác giả
 
-最终回复必须面向作者，不输出原始 JSON、traceback 或长命令日志。使用固定三段式，并以一句总状态开头：
+Phản hồi cuối phải hướng tới tác giả, không xuất JSON thô, traceback hoặc log lệnh dài. Dùng cố định cấu trúc ba phần và mở đầu bằng một câu trạng thái chung:
 
 ```text
-总状态：已完成 / 部分完成 / 需要你处理 / 未完成。
+Trạng thái chung: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành.
 
-一、产生的文件与完成情况
+I. Tệp đã tạo và tình trạng hoàn thành
 - ...
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：...
-- 建议确认：...
-- 必须处理：...
+II. Vấn đề gặp phải và thời gian xử lý bất thường
+- Đã tự động xử lý: ...
+- Đề xuất xác nhận: ...
+- Bắt buộc xử lý: ...
 
-三、下一步建议
+III. Đề xuất bước tiếp theo
 - ...
 ```
 
-必须汇报：
-- `大纲/第{volume_id}卷-节拍表.md`。
-- `大纲/第{volume_id}卷-时间线.md`。
-- `大纲/第{volume_id}卷-详细大纲.md`。
-- 新增设定写回了哪些设定集文件。
-- `大纲/第{volume_id}卷-总纲写回.json`。
-- `master-outline-sync`、`update-state`、Story System 合同刷新是否完成。
-- 占位符、时间线、节点承接是否通过。
+Bắt buộc phải báo cáo:
+- `Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md`.
+- Thiết lập mới đã được ghi bù vào những tệp nào trong `Thiết-lập/`.
+- `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json`.
+- `master-outline-sync`, `update-state` và việc làm mới hợp đồng Story System đã hoàn tất hay chưa.
+- Kiểm tra placeholder, dòng thời gian và nối tiếp các nút có đạt hay không.
 
-异常分类：
-- 已自动处理：只重做失败批次、补齐非阻断占位、重跑合同刷新。
-- 建议确认：新增角色名、势力名、卷末钩子需要作者看一眼。
-- 必须处理：总纲 / 设定冲突、时间线回跳、`BLOCKER` 未裁决、当前章相关占位残留。
+Phân loại bất thường:
+- Đã tự động xử lý: chỉ làm lại lô lỗi, bổ sung placeholder không gây chặn, chạy lại làm mới hợp đồng.
+- Đề xuất xác nhận: tên nhân vật mới, tên thế lực mới, móc câu cuối quyển cần bạn xem lại một lượt.
+- Bắt buộc xử lý: xung đột tổng cương / bộ thiết lập, thời gian nhảy lùi, `BLOCKER` chưa phán quyết, còn placeholder của chương hiện tại.
 
-下一步建议必须使用任务化语言 + 可复制命令，例如：
+Đề xuất bước tiếp theo phải dùng ngôn ngữ hành động rõ việc + câu lệnh sao chép dùng ngay, ví dụ:
 
 ```text
-- 接下来可以写第一章：
+- Tiếp theo bạn có thể viết chương 1:
   /webnovel-write 1
 ```
 
-不写 token 统计；如需排查故障，只给日志路径或建议运行 `/webnovel-doctor`。
+Không ghi thống kê token; nếu cần chẩn đoán sự cố, chỉ đưa đường dẫn log hoặc gợi ý chạy `/webnovel-doctor`.

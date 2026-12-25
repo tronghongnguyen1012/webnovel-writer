@@ -1,47 +1,47 @@
 ---
 name: webnovel-write
-description: 产出可发布章节，完整执行上下文→起草→审查→润色→提交→备份。
+description: "Viết và xuất bản chương truyện hoàn chỉnh theo quy trình đầy đủ: ngữ cảnh → viết nháp → thẩm định → trau chuốt → commit → sao lưu."
 allowed-tools: Read Write Edit Grep Bash Agent AskUserQuestion
-argument-hint: "[章号] [--fast|--minimal]"
+argument-hint: "[số chương] [--fast|--minimal]"
 ---
 
-# 写章流程
+# Quy trình viết chương
 
-## 目标
+## Mục tiêu
 
-产出可发布章节到 `正文/第{NNNN}章-{title}.md`。默认 2000-2500 字，用户/大纲另有要求时从之。
+Xuất chương hoàn chỉnh có thể đăng vào `Chính-văn/Chương-{NNNN}-{title}.md` (thư mục chính văn). Mặc định 2000–2500 từ; tuân theo yêu cầu riêng của bạn hoặc dàn ý nếu có quy định khác.
 
-## 模式
+## Chế độ
 
-| 模式 | 流程 |
-|------|------|
-| 默认 | Step 1→2→3→4→5→6 |
-| `--fast` | Step 1→2→3(轻量)→4→5→6 |
-| `--minimal` | Step 1→2→3(写 no-review artifact)→4(仅排版)→5→6 |
+| Chế độ | Quy trình |
+|---|---|
+| Mặc định | Step 1→2→3→4→5→6 |
+| `--fast` | Step 1→2→3(rút gọn)→4→5→6 |
+| `--minimal` | Step 1→2→3(ghi artifact `no-review`)→4(chỉ dàn trang)→5→6 |
 
-## 硬规则
+## Quy tắc cứng
 
-- 禁止并步、跳步、伪造审查
-- 必须使用 `Agent` 工具调用指定 subagent；不得用主流程口头代替 subagent 输出
-- 审查只跑一轮；blocking issue 定点修复或经用户裁决后才进 Step 4/5
-- 失败只补跑失败步骤，不回退
-- 参考资料按步骤按需加载
+- Cấm gộp bước, nhảy cóc hoặc giả mạo kết quả thẩm định
+- Phải dùng công cụ `Agent` để gọi đúng subagent chỉ định; không được để luồng chính trả lời miệng thay cho output của subagent
+- Chỉ thẩm định đúng một vòng; mọi `blocking issue` phải sửa đúng điểm hoặc có phán quyết của bạn rồi mới được sang Step 4/5
+- Khi lỗi chỉ chạy bù bước bị hỏng, không lùi lại toàn bộ
+- Tài liệu tham khảo chỉ nạp theo nhu cầu ở đúng từng bước
 
-## 优先级
+## Thứ tự ưu tiên
 
-用户要求 > 状态机硬门槛 > 项目约束（总纲/设定/记忆）> skill 流程 > reference 建议
+Yêu cầu của bạn > Cổng kiểm tra cứng của state machine > Ràng buộc dự án (tổng cương/thiết lập/ký ức) > Quy trình skill > Gợi ý tham khảo
 
-## CSV 检索（Step 2 按需）
+## Truy vấn CSV (Step 2 theo nhu cầu)
 
 ```bash
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill write --table {表名} --query "{关键词}" --genre {题材}
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill write --table {tên_bảng_CSV} --query "{từ_khóa}" --genre {mã_thể_loại_Hán}
 ```
 
-触发条件：新角色→命名规则，战斗→场景写法，多角色对话→写作技法，情感描写→写作技法，高频桥段→场景写法。
+Điều kiện kích hoạt (giữ nguyên tên bảng CSV): nhân vật mới → `Quy-tắc-đặt-tên`, chiến đấu → `Cách-viết-cảnh`, đối thoại nhiều nhân vật → `Kỹ-thuật-viết`, tả cảm xúc → `Kỹ-thuật-viết`, tình tiết tần suất cao → `Cách-viết-cảnh`. Tham số `--genre` dùng tên thể loại chuẩn đặt trong nháy kép (như `"Huyền huyễn"`, `"Tiên hiệp"`, `"Đô thị"`).
 
-## 执行流程
+## Quy trình thực thi
 
-### 准备：预检
+### Chuẩn bị: Kiểm tra trước (Preflight)
 
 ```bash
 export WORKSPACE_ROOT="${CLAUDE_PROJECT_DIR:-$PWD}"
@@ -54,9 +54,9 @@ export PROJECT_ROOT="$(python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-roo
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" placeholder-scan --format text
 ```
 
-### 准备：刷新合同树
+### Chuẩn bị: Làm mới cây hợp đồng
 
-genre 从 `.webnovel/state.json` 的初始化配置快照读取，用于刷新合同树；写前主链真源仍是 `.story-system/` 合同。调用 story-system 前必须先从详细大纲解析真实本章目标，禁止传 `{章纲目标}`、`第N章章纲目标` 等占位 query。
+`genre` đọc từ bản chụp cấu hình khởi tạo trong `.webnovel/state.json` để làm mới cây hợp đồng; nguồn chuẩn trước khi viết của luồng chính vẫn là các hợp đồng trong `.story-system/`. Trước khi gọi `story-system`, phải tách mục tiêu chương thực tế từ dàn ý chi tiết, cấm truyền chuỗi giữ chỗ như `{Mục tiêu chương}` hay `Chương N mục tiêu chương` làm query.
 
 ```bash
 GENRE="$(python -X utf8 -c "import json,sys; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -68,20 +68,20 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage prewrite --format json
 ```
 
-必备文件：`MASTER_SETTING.json`（调性/禁忌）、`volume_{NNN}.json`（卷级节奏）、`chapter_{NNN}.review.json`（必须节点/禁区）。缺失则阻断。
+Tệp bắt buộc: `MASTER_SETTING.json` (tông truyện/điều cấm), `volume_{NNN}.json` (nhịp quyển), `chapter_{NNN}.review.json` (nút bắt buộc/vùng cấm). Thiếu tệp nào là chặn ngay.
 
-`chapter_{NNN}.json` 必须优先检查顶层 `chapter_directive`。`chapter_focus` 只能来自 `chapter_directive.goal` 或真实 query，不得从 `dynamic_context` 的参考摘要继承。
+`chapter_{NNN}.json` phải ưu tiên kiểm tra trường `chapter_directive` ở tầng ngoài cùng. `chapter_focus` chỉ được lấy từ `chapter_directive.goal` hoặc query thực tế, không được kế thừa từ tóm tắt tham khảo của `dynamic_context`.
 
-写作任务书排序必须固定为：
-1. 本章硬性约束：`chapter_directive.goal/time_anchor/chapter_span/countdown/chapter_end_open_question`
-2. CBN/CPNs/CEN 与 `must_cover_nodes`
-3. 本章禁区：`forbidden_zones`，违反即不通过
-4. 风格指引：reasoning、主角卡 OOC 警戒、anti_patterns
-5. 场景写法补充：`dynamic_context`，仅作风格参考，不能覆盖章纲约束
+Thứ tự của phiếu nhiệm vụ viết chương phải cố định như sau:
+1. Ràng buộc cứng của chương: `chapter_directive.goal/time_anchor/chapter_span/countdown/chapter_end_open_question`
+2. `CBN`/`CPNs`/`CEN` và `must_cover_nodes`
+3. Vùng cấm của chương: `forbidden_zones` — vi phạm là không đạt
+4. Chỉ dẫn văn phong: `reasoning`, cảnh báo OOC ở hồ sơ nhân vật chính, `anti_patterns`
+5. Bổ sung cách viết cảnh: `dynamic_context` — chỉ dùng tham khảo văn phong, không được ghi đè ràng buộc của dàn ý chương
 
-### Step 1：context-agent 生成写作任务书
+### Step 1: context-agent tạo phiếu nhiệm vụ viết chương
 
-必须使用 `Agent` 工具调用 `context-agent`，不得由主流程自行整理任务书。
+Phải dùng công cụ `Agent` để gọi `context-agent`; luồng chính không được tự tổng hợp phiếu nhiệm vụ.
 
 Use the Agent tool to run `webnovel-writer:context-agent`.
 
@@ -90,18 +90,18 @@ Task:
 - project_root=${PROJECT_ROOT}
 - scripts_dir=${SCRIPTS_DIR}
 - storage_path=${PROJECT_ROOT}/.webnovel
-- state_file=${PROJECT_ROOT}/.webnovel/state.json（projection/read-model，仅兼容读取）
-- 先 research，再按 本章硬性约束 → CBN/CPNs/CEN → 本章禁区 → 风格指引 → dynamic_context 补充参考 的顺序输出五段写作任务书。
-- 上下文不足时返回 blocker。
+- state_file=${PROJECT_ROOT}/.webnovel/state.json (projection/read-model, chỉ đọc để tương thích)
+- Thực hiện research trước, sau đó xuất phiếu nhiệm vụ viết chương gồm 5 phần theo đúng thứ tự: Ràng buộc cứng của chương → CBN/CPNs/CEN → Vùng cấm của chương → Chỉ dẫn văn phong → Tham khảo bổ sung từ `dynamic_context`.
+- Trả về `blocker` nếu thiếu ngữ cảnh.
 
-产物：一份写作任务书，能独立支撑 Step 2 起草。
+Thành phẩm: một phiếu nhiệm vụ viết chương có thể hỗ trợ độc lập cho Step 2 viết nháp.
 
-调用后主流程必须记录 `SubagentRun` 汇总（仅供最终报告使用）：
+Sau khi gọi, luồng chính phải ghi nhận tổng hợp `SubagentRun` (chỉ dùng cho báo cáo cuối):
 
 ```json
 {
   "name": "context-agent",
-  "user_label": "整理写作依据",
+  "user_label": "Thu thập căn cứ viết chương",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -111,15 +111,15 @@ Task:
 }
 ```
 
-上下文不足、legacy fallback、伏笔数据缺失、任务书不完整或耗时异常，必须写入 `problems` / `auto_handled`，不得在最终报告中静默。
+Khi thiếu ngữ cảnh, dùng `legacy fallback`, thiếu dữ liệu phục bút, phiếu nhiệm vụ chưa đầy đủ hoặc thời gian xử lý bất thường, phải ghi vào `problems` / `auto_handled`, không được bỏ qua im lặng trong báo cáo cuối.
 
-### Step 2：起草正文
+### Step 2: Viết nháp chính văn
 
-只根据任务书起草。不加载 core-constraints/anti-ai-guide（已内化到任务书）。只输出纯正文，无占位符。有结构化节点时围绕 CBN→CPNs→CEN 展开。中文思维写作。
+Chỉ viết nháp dựa trên phiếu nhiệm vụ viết chương. Không nạp `core-constraints`/`anti-ai-guide` (đã nội hóa vào phiếu nhiệm vụ). Chỉ xuất thuần chính văn, không để placeholder. Khi có nút cấu trúc, triển khai xoay quanh `CBN`→`CPNs`→`CEN`. Viết bằng tư duy và văn phong truyện mạng tiếng Việt tự nhiên.
 
-### Step 3：审查
+### Step 3: Thẩm định
 
-必须使用 `Agent` 工具调用 `reviewer`，不得由主流程伪造审查 JSON。
+Phải dùng công cụ `Agent` để gọi `reviewer`; luồng chính không được tự bịa JSON thẩm định.
 
 Use the Agent tool to run `webnovel-writer:reviewer`.
 
@@ -128,17 +128,17 @@ Task:
 - chapter_file=${CHAPTER_FILE}
 - project_root=${PROJECT_ROOT}
 - scripts_dir=${SCRIPTS_DIR}
-- 只返回严格的 reviewer schema JSON，不写任何文件。
-- 不评分、不口头总结。
+- Chỉ trả về JSON đúng chuẩn reviewer schema, không ghi bất kỳ tệp nào.
+- Không chấm điểm, không tóm tắt bằng lời.
 
-reviewer 只返回 JSON；主流程负责用 `Write` 把返回的 JSON 写入 `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`（reviewer 不持 Write，是这份 artifact 的非写入方）。随后必须运行 review-pipeline；review-pipeline 会把同一路径覆盖为标准 review_result artifact（含 `blocking_count`），供 precommit gate 与后续提交命令使用。
+`reviewer` chỉ trả về JSON; luồng chính chịu trách nhiệm dùng `Write` ghi JSON trả về vào `${PROJECT_ROOT}/.webnovel/tmp/review_results.json` (`reviewer` không giữ `Write`, là bên không ghi trực tiếp artifact này). Sau đó phải chạy `review-pipeline`; `review-pipeline` sẽ ghi đè chính đường dẫn đó thành artifact `review_result` chuẩn (có `blocking_count`) để `precommit gate` và các lệnh commit phía sau sử dụng.
 
-调用后主流程必须记录 `SubagentRun` 汇总（仅供最终报告使用）：
+Sau khi gọi, luồng chính phải ghi nhận tổng hợp `SubagentRun` (chỉ dùng cho báo cáo cuối):
 
 ```json
 {
   "name": "reviewer",
-  "user_label": "写作检查",
+  "user_label": "Kiểm tra bản viết",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -148,38 +148,38 @@ reviewer 只返回 JSON；主流程负责用 `Write` 把返回的 JSON 写入 `$
 }
 ```
 
-reviewer 跳过、失败、输出不完整、`--minimal` 写 no-review artifact、blocking issue、维度跳过或耗时异常，必须写入 `problems` / `auto_handled`，不得在最终报告中静默。
+Khi `reviewer` bị bỏ qua, thất bại, output không đầy đủ, `--minimal` ghi artifact `no-review`, có `blocking issue`, bỏ qua chiều kiểm tra hoặc thời gian xử lý bất thường, phải ghi vào `problems` / `auto_handled`, không được bỏ qua im lặng trong báo cáo cuối.
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" review-pipeline \
   --chapter {chapter_num} \
   --review-results "${PROJECT_ROOT}/.webnovel/tmp/review_results.json" \
   --metrics-out "${PROJECT_ROOT}/.webnovel/tmp/review_metrics.json" \
-  --report-file "审查报告/第{chapter_num}章审查报告.md" \
+  --report-file "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md" \
   --save-metrics
 ```
 
-审查只跑一轮，reviewer 只调用一次。`blocking=true` 的问题在不改剧情、不破设定的前提下定点修复后直接进 Step 4，不重新调用 reviewer；确实无法修复的 blocking 问题用 `AskUserQuestion` 让用户裁决（接受当前版本 / 手动修复 / 放弃）。非 blocking issue 交给 Step 4 处理。`--fast` 只检查 setting/timeline/continuity。
+Chỉ thẩm định một vòng, chỉ gọi `reviewer` một lần. Với vấn đề `blocking=true`, sửa đúng điểm mà không đổi cốt truyện và không phá thiết lập rồi đi thẳng sang Step 4, không gọi lại `reviewer`; nếu thật sự không thể sửa dứt điểm vấn đề `blocking`, dùng `AskUserQuestion` để bạn phán quyết (chấp nhận bản hiện tại / tự sửa tay / hủy bỏ). Các vấn đề không phải `blocking issue` chuyển sang Step 4 xử lý. `--fast` chỉ kiểm tra `setting`/`timeline`/`continuity`.
 
-`--minimal` 不调用 reviewer 与 `review-pipeline`，但必须**覆盖写入**本章新的 no-review `review_results.json`（禁止复用旧 artifact），使 Step 5 提交链有有效 `--review-result`（成功标准“审查已落库”对 `--minimal` 的豁免仍成立）：
+`--minimal` không gọi `reviewer` và `review-pipeline`, nhưng phải **ghi đè** `review_results.json` `no-review` mới cho chương này (cấm dùng lại artifact cũ), để chuỗi commit ở Step 5 có `--review-result` hợp lệ (tiêu chí thành công "kết quả thẩm định đã lưu" vẫn được miễn trừ cho `--minimal`):
 
 ```bash
 python -X utf8 -c "import json,os; from pathlib import Path; root=Path(os.environ['PROJECT_ROOT']); ch=int('{chapter_num}'); p=root/'.webnovel'/'tmp'/'review_results.json'; p.parent.mkdir(parents=True,exist_ok=True); p.write_text(json.dumps({'chapter':ch,'issues':[],'issues_count':0,'blocking_count':0,'has_blocking':False,'summary':'minimal mode: reviewer skipped by user-selected --minimal flow','review_skipped':True,'review_mode':'minimal'},ensure_ascii=False,indent=2),encoding='utf-8')"
 ```
 
-### Step 4：润色
+### Step 4: Trau chuốt
 
-`references/polish-guide.md` 区段读：先 `Grep` 匹配 `^#{1,3} ` 定位锚点行号，再 `Read` 的 offset/limit 取段——主路径取 `## 2. 执行顺序（必须按序）`；Anti-AI 终检单独区段取 `## 2A. Anti-AI 检测细则` 与 `## Phase 1 增补：Anti-AI 规范（7层，原版）`（词库段），不全文读。`references/writing/typesetting.md`、`references/style-adapter.md` 短文件，全文读。
+Đọc theo phân đoạn với `references/polish-guide.md`: trước tiên dùng `Grep` khớp `^#{1,3} ` để định vị số dòng neo, rồi dùng `Read` với `offset`/`limit` lấy đúng đoạn — luồng chính lấy `## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)`; phần kiểm tra cuối Anti-AI đọc riêng hai đoạn `## 2A. Chi tiết kiểm tra Anti-AI (tương ứng bước 3 trong thứ tự thực hiện)` và `## Phase 1 bổ sung: Quy chuẩn Anti-AI (7 tầng, nguyên bản)` (kho từ vựng), không đọc toàn bộ tệp. `references/writing/typesetting.md` và `references/style-adapter.md` là tệp ngắn, đọc toàn bộ.
 
-顺序：修复非 blocking issue → 风格适配 → 排版 → Anti-AI 终检。
+Thứ tự: sửa vấn đề không gây `blocking` → điều chỉnh văn phong → dàn trang → kiểm tra cuối Anti-AI.
 
-只改表达不改事实。`anti_ai_force_check=fail` 时不进 Step 5。`--minimal` 仅排版。
+Chỉ sửa cách diễn đạt, không sửa dữ kiện. Không được sang Step 5 khi `anti_ai_force_check=fail`. `--minimal` chỉ dàn trang.
 
-### Step 5：提交
+### Step 5: Commit
 
-#### 5.1 Data Agent 提取事实
+#### 5.1 Data Agent trích xuất dữ kiện
 
-必须使用 `Agent` 工具调用 `data-agent`，产出 fulfillment_result / disambiguation_result / extraction_result 三份 JSON，并复用 Step 3 的 review_results。
+Phải dùng công cụ `Agent` để gọi `data-agent`, tạo ba tệp JSON `fulfillment_result` / `disambiguation_result` / `extraction_result`, và tái sử dụng `review_results` ở Step 3.
 
 Use the Agent tool to run `webnovel-writer:data-agent`.
 
@@ -189,17 +189,17 @@ Task:
 - project_root=${PROJECT_ROOT}
 - scripts_dir=${SCRIPTS_DIR}
 - output_dir=${PROJECT_ROOT}/.webnovel/tmp
-- 按你自己的 schema（见 data-agent 输出格式段）生成 fulfillment_result.json、disambiguation_result.json、extraction_result.json 三份 artifact。
-- 你是这三份 artifact 的唯一写入者；不直接写 state/index/summaries/memory/vectors/projection。
+- Tạo ba artifact `fulfillment_result.json`, `disambiguation_result.json`, `extraction_result.json` theo đúng schema của bạn (xem mục định dạng đầu ra của `data-agent`).
+- Bạn là bên ghi duy nhất của ba artifact này; không ghi trực tiếp `state/index/summaries/memory/vectors/projection`.
 
-artifact 字段 schema 由 data-agent 自身定义、runtime validator 校验；主流程只检查文件存在与 schema，不重写、不补写、不口头替代。
+Schema các trường của artifact do `data-agent` tự định nghĩa và được runtime validator kiểm tra; luồng chính chỉ kiểm tra sự tồn tại của tệp và schema, không viết lại, không ghi bù và không trả lời miệng thay thế.
 
-调用后主流程必须记录 `SubagentRun` 汇总（仅供最终报告使用）：
+Sau khi gọi, luồng chính phải ghi nhận tổng hợp `SubagentRun` (chỉ dùng cho báo cáo cuối):
 
 ```json
 {
   "name": "data-agent",
-  "user_label": "保存本章故事事实",
+  "user_label": "Lưu dữ kiện cốt truyện chương",
   "status": "completed | partial | failed | skipped",
   "problems": [],
   "auto_handled": [],
@@ -209,18 +209,18 @@ artifact 字段 schema 由 data-agent 自身定义、runtime validator 校验；
 }
 ```
 
-三份 artifact 写入状态、schema 不合格、pending 消歧、长时间无进展或输出不完整，必须写入 `problems`；自动重跑或降级处理必须写入 `auto_handled`。
+Trạng thái ghi ba artifact, schema không đạt, mục khử nhập nhằng `pending`, treo lâu không tiến triển hoặc output không đầy đủ phải ghi vào `problems`; việc tự chạy lại hoặc xử lý hạ cấp phải ghi vào `auto_handled`.
 
-#### 5.2 提交前校验与 CHAPTER_COMMIT
+#### 5.2 Kiểm tra trước khi commit và CHAPTER_COMMIT
 
-先跑 precommit gate：
+Chạy `precommit gate` trước:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage precommit --format json
 ```
 
-precommit 通过后，运行提交前只读 `git diff` 变更面校验（写入所有权 sanity check，只读、不 stage、不提交）：
+Sau khi `precommit` đạt, chạy kiểm tra vùng thay đổi `git diff` chỉ đọc trước khi commit (kiểm tra quyền sở hữu ghi: chỉ đọc, không `stage`, không `commit`):
 
 ```bash
 if git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -229,9 +229,9 @@ if git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; the
 fi
 ```
 
-变更面不得出现插件目录、其他书项目、其他章节正文或不属于本章流程的手写状态文件；`git diff` 只覆盖 git 可见文件，SQLite / `.webnovel/` 内部语义由 5.3 postcommit 与 runtime 只读查询验证。若项目根不是 git worktree，记录“跳过 git diff 校验”，不得因此跳过 precommit gate。本步只读，禁止在此执行 `git add`/`git commit`。
+Vùng thay đổi không được xuất hiện thư mục plugin, dự án truyện khác, chính văn chương khác hoặc tệp trạng thái viết tay không thuộc quy trình chương này; `git diff` chỉ bao phủ các tệp Git theo dõi được, còn ngữ nghĩa bên trong SQLite / `.webnovel/` do bước `postcommit` ở 5.3 và truy vấn chỉ đọc runtime xác minh. Nếu gốc dự án không phải git worktree, ghi nhận "bỏ qua kiểm tra git diff", không được vì thế mà bỏ qua `precommit gate`. Bước này chỉ đọc, cấm chạy `git add`/`git commit` tại đây.
 
-校验通过后运行 chapter-commit：
+Kiểm tra đạt xong mới chạy `chapter-commit`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" chapter-commit \
@@ -242,29 +242,29 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" cha
   --extraction-result "${PROJECT_ROOT}/.webnovel/tmp/extraction_result.json"
 ```
 
-自动判定：blocking_count>0 或 missed_nodes 非空 或 pending 非空 → rejected，否则 accepted。
+Phán quyết tự động: nếu `blocking_count>0` hoặc `missed_nodes` khác rỗng hoặc `pending` khác rỗng → `rejected`, ngược lại → `accepted`.
 
-#### 5.3 验证投影
+#### 5.3 Xác minh projection
 
-projection_status 五项（state/index/summary/memory/vector）全部 done 或 skipped。
+Cả năm mục `projection_status` (`state/index/summary/memory/vector`) đều phải đạt `done` hoặc `skipped`.
 
-chapter_status 由 projection writer 自动推进：accepted→committed，rejected→rejected。
+`chapter_status` do `projection writer` tự động đẩy tiến trình: `accepted`→`committed`, `rejected`→`rejected`.
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage postcommit --format json
 ```
 
-#### 5.4 失败隔离
+#### 5.4 Cô lập lỗi
 
-commit 未生成→重跑 5.2。projection 失败→只补跑 projection，不回退 Step 1-4。
+Chưa sinh commit → chạy lại 5.2. Lỗi projection → chỉ chạy bù projection, không lùi lại Step 1–4.
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   projections retry --chapter {chapter_num} --format json
 ```
 
-### Step 6：Git 备份
+### Step 6: Sao lưu Git
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" backup \
@@ -272,11 +272,11 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" bac
   --chapter-title "{title}"
 ```
 
-备份必须以解析后的 `PROJECT_ROOT` 为准，禁止从工作区父目录执行裸全量 Git add，避免把书项目仓库作为父仓库的嵌入仓库/submodule 加入。
+Việc sao lưu phải lấy `PROJECT_ROOT` đã phân giải làm chuẩn; cấm chạy lệnh `git add` toàn bộ trần từ thư mục cha của workspace để tránh lồng repo dự án truyện thành kho nhúng/submodule trong repo cha.
 
-## 作者友好过程提示与恢复契约
+## Khế ước nhắc tiến trình và khôi phục thân thiện với tác giả
 
-开始写章前先用作者语言说明本次目标、主要阶段和是否需要守在旁边，不承诺固定耗时。过程提示只说当前在做什么和会产生什么，不直接输出原始 JSON、traceback 或长命令日志；技术详情写入 `.webnovel/logs/run_last.log`：
+Trước khi bắt đầu viết chương, hãy nói rõ bằng ngôn ngữ cho tác giả biết mục tiêu lần này, các chặng chính và việc bạn có cần ngồi chờ bên cạnh hay không, không cam kết thời gian cố định. Nhắc tiến trình chỉ nêu đang làm gì và sẽ tạo ra gì, không xuất trực tiếp JSON thô, traceback hoặc log lệnh dài; chi tiết kỹ thuật ghi vào `.webnovel/logs/run_last.log`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-log \
@@ -285,16 +285,16 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run
   --format text
 ```
 
-写章过程节点（最多 6 个）：
+Các chặng viết chương (tối đa 6 chặng):
 
-1. 检查项目环境：确认项目、占位符和本章要求可用。
-2. 整理写作依据：读取章纲、最近剧情和未回收伏笔。
-3. 起草正文：根据写作任务书生成本章正文。
-4. 写作检查：审查阻断问题和高收益修改建议。
-5. 保存本章故事事实：提取本章目标完成情况、歧义和新事实。
-6. 提交备份：把本章事实入账、更新故事资料并备份。
+1. Kiểm tra môi trường dự án: xác nhận dự án, placeholder và yêu cầu chương đều sẵn sàng.
+2. Thu thập căn cứ viết chương: đọc dàn ý chương, diễn biến gần đây và phục bút chưa thu hồi.
+3. Viết nháp chính văn: tạo nội dung chương dựa theo phiếu nhiệm vụ viết chương.
+4. Kiểm tra bản viết: rà soát vấn đề gây chặn và gợi ý chỉnh sửa giá trị cao.
+5. Lưu dữ kiện cốt truyện chương: trích xuất mức hoàn thành mục tiêu, nhập nhằng và dữ kiện mới.
+6. Commit và sao lưu: ghi sổ cái dữ kiện chương, cập nhật tư liệu cốt truyện và sao lưu.
 
-重复执行同一章时，先读取可信断点：
+Khi chạy lại cùng một chương, trước hết đọc điểm dừng tin cậy:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run-ledger write-resume \
@@ -303,15 +303,15 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" run
   --format json
 ```
 
-`run-ledger write-resume` 只给续跑建议，不自动覆盖文件。它会根据正文、审查结果、data artifacts、commit、projection 和备份状态判断从哪里继续。正文被手动改过、章纲更新晚于正文、本章已 accepted 又重跑时，必须停下用有限选项询问：沿用当前正文 / 重新起草 / 只查看状态；不得覆盖作者手改。
+`run-ledger write-resume` chỉ đưa ra gợi ý chạy tiếp, không tự động ghi đè tệp. Lệnh này căn cứ trạng thái chính văn, kết quả thẩm định, các data artifact, commit, projection và sao lưu để xác định nên tiếp tục từ đâu. Khi chính văn đã bị sửa tay, dàn ý chương được cập nhật muộn hơn chính văn, hoặc chương này đã accepted mà chạy lại, phải dừng lại hỏi bằng lựa chọn giới hạn: giữ nguyên chính văn hiện tại / viết nháp lại / chỉ xem trạng thái; không được ghi đè phần tác giả đã sửa tay.
 
-每个关键步骤完成后记录 `run-ledger record-write-step`，至少记录 step、status、输入/输出文件路径、problems、auto_handled 和 duration_ms，供下一次续跑和最终报告使用。
+Sau mỗi bước trọng yếu, ghi `run-ledger record-write-step` với tối thiểu `step`, `status`, đường dẫn tệp vào/ra, `problems`, `auto_handled` và `duration_ms` để dùng cho lần chạy tiếp và báo cáo cuối.
 
-少打扰确认策略：默认继续推进；只有创作方向、事实一致性、文件覆盖风险或 blocking issue 无法定点处理时才问。需要用户裁决时给 2-3 个有限选项，并说明每个选项影响。
+Chiến lược xác nhận ít làm phiền: mặc định tiếp tục thực hiện; chỉ hỏi khi liên quan đến hướng sáng tác, tính nhất quán dữ kiện, nguy cơ ghi đè tệp hoặc có `blocking issue` không thể sửa đúng điểm. Khi cần bạn phán quyết, đưa 2–3 lựa chọn giới hạn và nêu rõ tác động của từng lựa chọn.
 
-卡住时必须说明卡点、已完成内容和恢复建议：例如“正文和审查报告已保留，保存本章故事事实失败；重新运行 `/webnovel-write {chapter_num}` 会从 data-agent 继续”。不可恢复故障才在最终报告提示 `.webnovel/logs/run_last.log`；平时只保留日志，不打扰作者。
+Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục: ví dụ "Chính văn và báo cáo thẩm định (`Báo-cáo-thẩm-định/`) đã được giữ lại, bước lưu dữ kiện cốt truyện chương bị lỗi; chạy lại `/webnovel-write {chapter_num}` sẽ tiếp tục từ `data-agent`". Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn.
 
-收尾必须调用作者报告 helper，优先以 helper 输出组织最终回复：
+Cuối luồng phải gọi helper báo cáo cho tác giả, ưu tiên dùng kết quả từ helper để tổ chức phản hồi cuối:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" user-report \
@@ -320,66 +320,66 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" use
   --format text
 ```
 
-## 充分性闸门
+## Cổng kiểm tra đủ điều kiện
 
-1. 正文文件存在且非空
-2. 审查已落库（`--minimal` 除外）
-3. blocking=true 必须在 Step 3 定点修复或经用户裁决
-4. anti_ai_force_check=pass（`--minimal` 除外）
-5. accepted CHAPTER_COMMIT，projection 五项 done/skipped
-6. chapter_status=committed（projection 自动推进）
-7. `write-gate` 的 prewrite / precommit / postcommit 均通过
+1. Tệp chính văn tồn tại và không rỗng
+2. Kết quả thẩm định đã lưu (trừ `--minimal`)
+3. Mọi lỗi `blocking=true` phải được sửa đúng điểm ở Step 3 hoặc có phán quyết của bạn
+4. `anti_ai_force_check=pass` (trừ `--minimal`)
+5. `CHAPTER_COMMIT` đạt `accepted`, năm mục projection đều `done`/`skipped`
+6. `chapter_status=committed` (projection tự động đẩy tiến trình)
+7. Cả ba cổng `prewrite` / `precommit` / `postcommit` của `write-gate` đều đạt
 
-## 失败恢复
+## Khôi phục khi lỗi
 
-审查缺失→重跑 Step 3。摘要/状态/记忆缺失→重跑 Step 5。润色失真→回 Step 4 修复后重跑 Step 5。
+Thiếu thẩm định → chạy lại Step 3. Thiếu tóm tắt/trạng thái/ký ức → chạy lại Step 5. Trau chuốt làm lệch dữ kiện → quay lại Step 4 sửa rồi chạy lại Step 5.
 
-## 作者友好最终报告契约
+## Khế ước báo cáo cuối thân thiện với tác giả
 
-最终回复必须面向作者，不输出原始 JSON、traceback 或长命令日志。使用固定三段式，并以一句总状态开头：
+Phản hồi cuối phải hướng tới tác giả, không xuất JSON thô, traceback hoặc log lệnh dài. Dùng cố định cấu trúc ba phần và mở đầu bằng một câu trạng thái chung:
 
 ```text
-总状态：已完成 / 部分完成 / 需要你处理 / 未完成。
+Trạng thái chung: Đã hoàn thành / Hoàn thành một phần / Cần bạn xử lý / Chưa hoàn thành.
 
-一、产生的文件与完成情况
+I. Tệp đã tạo và tình trạng hoàn thành
 - ...
 
-二、过程中遇到的问题与异常耗时
-- 已自动处理：...
-- 建议确认：...
-- 必须处理：...
+II. Vấn đề gặp phải và thời gian xử lý bất thường
+- Đã tự động xử lý: ...
+- Đề xuất xác nhận: ...
+- Bắt buộc xử lý: ...
 
-三、下一步建议
+III. Đề xuất bước tiếp theo
 - ...
 ```
 
-必须汇报：
-- 正文文件路径。
-- 审查报告路径。
-- `.webnovel/tmp/review_results.json`。
-- `.webnovel/tmp/fulfillment_result.json`。
-- `.webnovel/tmp/disambiguation_result.json`。
-- `.webnovel/tmp/extraction_result.json`。
-- `.story-system/commits/chapter_{NNN}.commit.json`。
-- state / index / summary / memory / vector 更新状态。
-- 备份状态。
-- 是否可以继续写下一章。
+Bắt buộc phải báo cáo:
+- Đường dẫn tệp chính văn.
+- Đường dẫn báo cáo thẩm định.
+- `.webnovel/tmp/review_results.json`.
+- `.webnovel/tmp/fulfillment_result.json`.
+- `.webnovel/tmp/disambiguation_result.json`.
+- `.webnovel/tmp/extraction_result.json`.
+- `.story-system/commits/chapter_{NNN}.commit.json`.
+- Trạng thái cập nhật state / index / summary / memory / vector.
+- Trạng thái sao lưu.
+- Có thể viết tiếp chương sau hay chưa.
 
-状态规则：
-- `chapter-commit rejected`、任一 `write-gate` failed、projection failed 时，最终状态不得写“已完成”。
-- `--fast` 和 `--minimal` 的跳过项必须说明；`--minimal` 跳过审查时归入“已自动处理”或“建议确认”，不得假装已完成完整审查。
-- projection retry 发生时必须说明已自动处理和最终结果。
+Quy tắc trạng thái:
+- Khi `chapter-commit rejected`, bất kỳ `write-gate` nào `failed`, hoặc `projection failed`, trạng thái cuối không được ghi "Đã hoàn thành".
+- Phải nêu rõ các mục bị bỏ qua của `--fast` và `--minimal`; khi `--minimal` bỏ qua thẩm định phải xếp vào "Đã tự động xử lý" hoặc "Đề xuất xác nhận", không được giả vờ đã hoàn thành thẩm định đầy đủ.
+- Nếu có xảy ra `projection retry`, phải nêu rõ đã tự động xử lý và kết quả cuối cùng.
 
-异常分类：
-- 已自动处理：projection retry 成功、RAG 临时降级但不影响结果、旧 no-review artifact 被本章新 artifact 覆盖。
-- 建议确认：新增角色名 / 设定名、低置信歧义但不阻断、非阻断审查建议。
-- 必须处理：blocking issue 未裁决、data artifacts 缺失或 schema 不完整、commit rejected、projection failed。
+Phân loại bất thường:
+- Đã tự động xử lý: `projection retry` thành công, RAG tạm thời hạ cấp nhưng không ảnh hưởng kết quả, artifact `no-review` cũ được ghi đè bằng artifact mới của chương này.
+- Đề xuất xác nhận: tên nhân vật / tên thiết lập mới thêm, nhập nhằng độ tin cậy thấp nhưng không gây chặn, gợi ý thẩm định không gây chặn.
+- Bắt buộc xử lý: `blocking issue` chưa được phán quyết, thiếu data artifact hoặc schema chưa đầy đủ, `commit rejected`, `projection failed`.
 
-下一步建议必须使用任务化语言 + 可复制命令，例如：
+Đề xuất bước tiếp theo phải dùng ngôn ngữ hành động rõ việc + câu lệnh sao chép dùng ngay, ví dụ:
 
 ```text
-- 接下来可以写下一章：
+- Tiếp theo bạn có thể viết chương kế tiếp:
   /webnovel-write {next_chapter}
 ```
 
-不写 token 统计；如需排查故障，只给日志路径或建议运行 `/webnovel-doctor`。
+Không ghi thống kê token; nếu cần chẩn đoán sự cố, chỉ đưa đường dẫn log hoặc gợi ý chạy `/webnovel-doctor`.

@@ -1,149 +1,149 @@
-# Webnovel-Writer Harness v6 设计文档
+# Tài liệu thiết kế Webnovel-Writer Harness v6
 
-> 日期：2026-04-02（更新：2026-04-09）
-> 状态：草案 v7（v6 + 实现对齐修正，Phase 1/2A/3/4 已完成）
-> 基于：用户反馈 + issue#5 token 分析 + 23 条问题清单
-
----
-
-## 1. 终极目标
-
-写出一本长篇网络小说（500-2000 章），支持多种主流题材。要求：
-- 文笔优秀，减少 AI 味
-- 剧情跌宕起伏，出人意料（AI 主导创意，作者事后审核）
-- 长上下文后保持文风且不吃书
-- 完善的人机协作，可注入作者灵感
-- 系统稳定，减少上下文消耗
-- 合适的错误改善机制
-
-## 2. 核心原则
-
-- **Claude Code 本身就是 harness**——不另建编排层，充分利用原生能力（/resume、Task、子 agent 隔离、自动 compaction）
-- **卷纲是 harness**——给写作 AI 足够约束，防止跑偏、失控、遗忘
-- **记忆是根基**——防吃书靠记忆系统，不靠大纲节点
-- **减法优先**——砍掉不产生价值的环节，而非叠加更多流程
-
-### 2.1 本轮非目标（Out of Scope for v6 Migration Baseline）
-
-以下事项方向已确认但**不在 v6 迁移基线内**，避免 scope creep：
-
-- **Plan schema 全量落地**——章纲字段草案仅作为参考，plan skill 重构排在 Phase 6
-- **References 全量范例化**——P0 方法论先补，P1 允许后续迭代
-- **Memory 底层存储重构**——Phase 5，先冻结 v0 契约即可
-- **Init 迭代打磨机制**——待 init 方案细化，不阻塞主链
-- **Anti-AI 超越黑名单的新机制**——Phase 7，当前先用 reviewer ai_flavor 维度兜底
-
-本轮优先：**主流程收敛（废弃 → 合并 → 接口冻结）+ 迁移退出标准达成**。
+> Ngày: 2026-04-02 (cập nhật: 2026-04-09)
+> Trạng thái: bản thảo v7 (v6 + sửa cho khớp hiện thực, Phase 1/2A/3/4 đã hoàn thành)
+> Dựa trên: phản hồi người dùng + phân tích token ở issue#5 + danh sách 23 vấn đề
 
 ---
 
-## 3. 问题清单（23 条）
+## 1. Mục tiêu tối hậu
+
+Viết ra một bộ truyện mạng dài kỳ (500-2000 chương), hỗ trợ nhiều thể loại chủ lưu. Yêu cầu:
+- Văn phong tốt, giảm mùi AI
+- Cốt truyện thăng trầm, bất ngờ (AI chủ đạo ý tưởng, tác giả duyệt sau)
+- Ngữ cảnh dài mà vẫn giữ văn phong và không quên thiết lập
+- Cộng tác người-máy hoàn thiện, tác giả chèn được linh cảm
+- Hệ thống ổn định, giảm tiêu hao ngữ cảnh
+- Cơ chế cải thiện lỗi phù hợp
+
+## 2. Nguyên tắc cốt lõi
+
+- **Bản thân Claude Code là harness** - không dựng thêm tầng điều phối, tận dụng năng lực gốc (/resume, Task, cô lập agent con, compaction tự động)
+- **Dàn ý quyển là harness** - cho AI viết đủ ràng buộc, tránh lệch hướng, mất kiểm soát, quên
+- **Trí nhớ là nền tảng** - chống quên thiết lập nhờ hệ thống trí nhớ, không nhờ nút dàn ý
+- **Ưu tiên phép trừ** - cắt khâu không tạo giá trị, thay vì chồng thêm quy trình
+
+### 2.1 Phi mục tiêu của lượt này (Out of Scope for v6 Migration Baseline)
+
+Các việc sau đã chốt hướng nhưng **không nằm trong đường cơ sở chuyển đổi v6**, tránh scope creep:
+
+- **Triển khai đầy đủ Plan schema** - bản thảo trường dàn ý chương chỉ để tham khảo, tái cấu trúc skill plan xếp ở Phase 6
+- **Đưa ví dụ mẫu vào toàn bộ References** - phương pháp luận P0 bổ sung trước, P1 cho phép lặp về sau
+- **Tái cấu trúc lưu trữ tầng dưới của Memory** - Phase 5, trước mắt đóng băng hợp đồng v0 là đủ
+- **Cơ chế mài giũa lặp của Init** - chờ chi tiết hóa phương án init, không chặn mạch chính
+- **Cơ chế Anti-AI mới vượt khỏi danh sách đen** - Phase 7, hiện dùng chiều ai_flavor của reviewer đỡ trước
+
+Ưu tiên lượt này: **gom quy trình chính (bỏ → gộp → đóng băng giao diện) + đạt tiêu chuẩn kết thúc chuyển đổi**.
+
+---
+
+## 3. Danh sách vấn đề (23 mục)
 
 ### 3.1 Init
 
-| # | 问题 | 根因 |
+| # | Vấn đề | Nguyên nhân gốc |
 |---|------|------|
-| 1 | 参考文件重结构轻范例 | 教了"格式"没教"品味"，LLM 知道填什么字段但不知道什么内容算好 |
-| 2 | 缺少题材标杆 | 没有"好世界书长什么样"的真实小说范例作为 few-shot |
-| 3 | 生成不可迭代 | 总纲、设定集一次生成就结束，无打磨循环 |
+| 1 | Tệp tham khảo nặng cấu trúc nhẹ ví dụ | Dạy "định dạng" mà không dạy "gu", LLM biết điền trường nào nhưng không biết nội dung thế nào là hay |
+| 2 | Thiếu chuẩn mực theo thể loại | Không có trích đoạn truyện thật kiểu "sổ thế giới tốt trông thế nào" làm few-shot |
+| 3 | Sinh ra rồi không lặp được | Tổng cương, bộ thiết lập sinh một lần là xong, không có vòng mài giũa |
 
 ### 3.2 Plan
 
-| # | 问题 | 根因 |
+| # | Vấn đề | Nguyên nhân gốc |
 |---|------|------|
-| 4 | 约束了"发生什么"而非"方向和边界" | 章纲写"主角救了叫朵朵的小女孩"→全量灌入写作 AI→剧透 |
-| 5 | 缺少卷级叙事功能定义 | 每章在卷中承担什么角色（起/承/转/合）不明确 |
-| 6 | 时间约束太显性 | 时间锚点、倒计时直接写在章纲里，AI 反复在正文中提及 |
-| 7 | Strand 比例硬编码 60/20/20 | 不同题材节奏不同，末世文和甜宠文不可能一样 |
-| 8 | 四层产出下游利用率不明 | 节拍表、时间线、卷纲、章纲——write 阶段真正消费的只有章纲 |
-| 9 | 10 章/批生成质量递减 | 后面几章趋向套路化 |
+| 4 | Ràng buộc "chuyện gì xảy ra" thay vì "hướng và ranh giới" | Dàn ý chương viết "nhân vật chính cứu cô bé tên Đóa Đóa" → đổ hết cho AI viết → lộ trước cốt truyện |
+| 5 | Thiếu định nghĩa chức năng tự sự cấp quyển | Mỗi chương giữ vai gì trong quyển (khởi/thừa/chuyển/hợp) không rõ |
+| 6 | Ràng buộc thời gian quá lộ | Mốc thời gian, đếm ngược viết thẳng trong dàn ý chương, AI nhắc đi nhắc lại trong chính văn |
+| 7 | Tỷ lệ Strand viết cứng 60/20/20 | Mỗi thể loại một nhịp, truyện mạt thế và truyện ngọt sủng không thể như nhau |
+| 8 | Không rõ hạ nguồn dùng được bao nhiêu trong bốn tầng sản phẩm | Bảng tiết tấu, dòng thời gian, dàn ý quyển, dàn ý chương - giai đoạn write thật sự chỉ dùng dàn ý chương |
+| 9 | Sinh 10 chương/lô chất lượng giảm dần | Mấy chương cuối dễ rập khuôn |
 
 ### 3.3 Write
 
-| # | 问题 | 根因 |
+| # | Vấn đề | Nguyên nhân gốc |
 |---|------|------|
-| 10 | 流水线太重 | 8 步 + workflow 记录，大量 token 花在流程管理而非写作 |
-| 11 | context-agent 是 token 黑洞 | 全量灌入所有数据，输出巨大执行包 |
-| 12 | 审查消耗大产出低 | 6 个 checker 各自独立 context，打 90 分但用户觉得很差 |
-| 13 | anti-AI 必须加强 | 黑名单只能挡已知口癖，挡不了叙事结构/情绪表达/节奏层面的 AI 味 |
-| 14 | data-agent 太重 | 9 个子步骤，归入记忆模块统一设计 |
-| 15 | 写作和回写耦合 | 回写失败卡住整条链，但回写时机不变（下一章前必须完成） |
-| 16 | workflow_manager + resume skill 浪费 | Claude Code 原生 /resume 即可恢复中断会话 |
+| 10 | Dây chuyền quá nặng | 8 bước + ghi nhận workflow, lượng lớn token tốn vào quản lý quy trình thay vì viết |
+| 11 | context-agent là hố đen token | Đổ hết mọi dữ liệu, xuất gói thực thi khổng lồ |
+| 12 | Thẩm định tốn nhiều mà cho ra ít | 6 checker mỗi cái một context riêng, chấm 90 điểm mà người dùng thấy rất tệ |
+| 13 | Bắt buộc tăng cường anti-AI | Danh sách đen chỉ chặn được tật nói đã biết, không chặn được mùi AI ở tầng cấu trúc tự sự/diễn đạt cảm xúc/nhịp |
+| 14 | data-agent quá nặng | 9 bước con, gom vào module trí nhớ thiết kế thống nhất |
+| 15 | Viết và ghi ngược dính nhau | Ghi ngược lỗi là kẹt cả chuỗi, nhưng thời điểm ghi ngược không đổi (phải xong trước chương sau) |
+| 16 | workflow_manager + skill resume lãng phí | /resume gốc của Claude Code đủ khôi phục phiên gián đoạn |
 
-### 3.4 记忆
+### 3.4 Trí nhớ
 
-| # | 问题 | 根因 |
+| # | Vấn đề | Nguyên nhân gốc |
 |---|------|------|
-| 17 | 6 种存储太分散 | state.json / index.db / scratchpad / summaries / vectors / snapshots 各自读写 |
-| 18 | 分层不符合写作直觉 | 应按时效分级：近期（详细）→ 中期（摘要）→ 远期（活跃事实） |
-| 19 | 时间线不是索引轴 | 所有记忆应挂在时间线上，支持"第 N 章时角色是什么状态"的查询 |
-| 20 | 记忆类型需明确 | 角色状态（可变）、世界规则（稳定）、伏笔（有生命周期）、时间线（单调递增） |
+| 17 | 6 loại lưu trữ quá phân tán | state.json / index.db / scratchpad / summaries / vectors / snapshots mỗi cái tự đọc ghi |
+| 18 | Phân tầng không hợp trực giác viết | Nên phân cấp theo tính thời sự: gần (chi tiết) → trung hạn (tóm tắt) → xa (dữ kiện còn hoạt động) |
+| 19 | Dòng thời gian chưa phải trục chỉ mục | Mọi trí nhớ phải treo trên dòng thời gian, hỗ trợ hỏi "ở chương N nhân vật đang ở trạng thái nào" |
+| 20 | Cần nêu rõ loại trí nhớ | Trạng thái nhân vật (biến đổi), quy tắc thế giới (ổn định), phục bút (có vòng đời), dòng thời gian (tăng đơn điệu) |
 
-### 3.5 系统级
+### 3.5 Cấp hệ thống
 
-| # | 问题 | 根因 |
+| # | Vấn đề | Nguyên nhân gốc |
 |---|------|------|
-| 21 | Skill/Agent prompt 格式混乱 | 缺少统一模板，每个文件组织方式不同，LLM 抓不住重点 |
-| 22 | 参考资料需要清理和补充 | 删冗余、补方法论（含真实小说片段作为正面/反面范例） |
-| 23 | Token 消耗过高 | 单章 300-500 万，审查占大头但产出最低 |
+| 21 | Định dạng prompt Skill/Agent lộn xộn | Thiếu mẫu thống nhất, mỗi tệp tổ chức một kiểu, LLM không nắm được trọng điểm |
+| 22 | Tài liệu tham khảo cần dọn và bổ sung | Bỏ phần thừa, bổ sung phương pháp luận (gồm trích đoạn truyện thật làm ví dụ đạt/tránh) |
+| 23 | Tiêu hao token quá cao | Mỗi chương 3-5 triệu, thẩm định chiếm phần lớn nhưng cho ra ít nhất |
 
 ---
 
-## 4. 已确认的设计方向
+## 4. Hướng thiết kế đã xác nhận
 
-### 4.1 废弃项
+### 4.1 Các mục bỏ đi
 
-| 废弃 | 替代 |
+| Bỏ | Thay bằng |
 |------|------|
-| workflow_manager.py | Claude Code 原生 /resume |
-| resume skill | Claude Code 原生 /resume |
-| Step 2B（独立风格适配步骤） | 合并到 Step 4 润色 |
-| 6 个独立 checker agent | 合并为 1 个审查 agent |
-| 审查评分机制 | 改为 code review 格式输出具体问题清单 |
-| memory_scratchpad.json（长记忆系统） | 基于远端无长记忆版本重新设计统一记忆模块 |
+| workflow_manager.py | /resume gốc của Claude Code |
+| resume skill | /resume gốc của Claude Code |
+| Step 2B (bước thích ứng văn phong độc lập) | Gộp vào Step 4 trau chuốt |
+| 6 checker agent độc lập | Gộp thành 1 agent thẩm định |
+| Cơ chế chấm điểm thẩm định | Đổi sang xuất danh sách vấn đề cụ thể theo kiểu code review |
+| memory_scratchpad.json (hệ trí nhớ dài hạn) | Thiết kế lại module trí nhớ thống nhất dựa trên bản remote không có trí nhớ dài hạn |
 
-### 4.2 Write 流程（新）
+### 4.2 Quy trình Write (mới)
 
 ```
-Step 0.5 预检
-  → Step 1 上下文搜集（context-agent，research 模式）
-  → Step 2 起草
-  → Step 3 审查（单 agent，code review 格式）
-  → Step 4 润色 + 风格适配 + anti-AI
-  → Step 5 数据回写（统一记忆模块，单次调用）
-  → Step 6 Git 备份
+Step 0.5 kiểm tra trước
+  → Step 1 thu thập ngữ cảnh (context-agent, chế độ research)
+  → Step 2 phác thảo
+  → Step 3 thẩm định (một agent, định dạng code review)
+  → Step 4 trau chuốt + thích ứng văn phong + anti-AI
+  → Step 5 ghi ngược dữ liệu (module trí nhớ thống nhất, gọi một lần)
+  → Step 6 sao lưu Git
 ```
 
-**章节状态模型（单调递进，不可回退）：**
+**Mô hình trạng thái chương (tiến đơn điệu, không thể lùi):**
 
-| 状态 | 进入条件 | 允许结束会话 | 允许开始下一章 | 允许 git backup |
+| Trạng thái | Điều kiện vào | Cho kết thúc phiên | Cho bắt đầu chương sau | Cho git backup |
 |------|----------|:---:|:---:|:---:|
-| `chapter_drafted` | Step 2 完成，正文初稿存在 | ✅ | ❌ | ❌ |
-| `chapter_reviewed` | Step 3-4 完成，blocking 清零且 anti-AI 复检通过 | ✅ | ❌ | ❌ |
-| `chapter_committed` | Step 5 完成，记忆回写成功 | ✅ | ✅ | ✅ |
+| `chapter_drafted` | Step 2 hoàn thành, đã có bản nháp chính văn | ✅ | ❌ | ❌ |
+| `chapter_reviewed` | Step 3-4 hoàn thành, blocking về 0 và kiểm lại anti-AI đạt | ✅ | ❌ | ❌ |
+| `chapter_committed` | Step 5 hoàn thành, ghi ngược trí nhớ thành công | ✅ | ✅ | ✅ |
 
-状态推进规则：
-- 由 Step 2/4/5 完成时分别推进，写入 `state.json.progress.chapter_status[NNNN]`
-- Step 5 失败不回滚 Step 1-4，章节停留在 `chapter_reviewed`，不得开始下一章
-- 允许带着回写 debt 结束会话，但下次会话必须先补完 Step 5
-- 查询入口：`python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" state get-chapter-status --chapter {N}`
+Quy tắc đẩy trạng thái:
+- Do Step 2/4/5 đẩy khi hoàn thành từng bước, ghi vào `state.json.progress.chapter_status[NNNN]`
+- Step 5 thất bại không quay lui Step 1-4, chương dừng ở `chapter_reviewed`, không được bắt đầu chương sau
+- Cho phép kết thúc phiên khi còn nợ ghi ngược, nhưng phiên sau phải làm xong Step 5 trước
+- Cửa truy vấn: `python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" state get-chapter-status --chapter {N}`
 
-### 4.3 Context-Agent（新模式）
+### 4.3 Context-Agent (chế độ mới)
 
-从"一次性全量灌入 → 输出巨大执行包"改为 research 模式：
+Từ "đổ hết một lần → xuất gói thực thi khổng lồ" đổi sang chế độ research:
 
-1. 调用记忆模块合并接口 → 拿到基础上下文（章纲目标、角色状态、未闭合伏笔）
-2. 思考：这章还需要什么额外信息？
-3. 按需调用记忆模块独立接口补充（某角色历史、某条世界规则、上章结尾）
-4. 确认信息充分 → 按固定格式输出写作提示
+1. Gọi giao diện gộp của module trí nhớ → lấy ngữ cảnh nền (mục tiêu dàn ý chương, trạng thái nhân vật, phục bút chưa đóng)
+2. Suy nghĩ: chương này còn cần thông tin gì thêm?
+3. Gọi giao diện độc lập của module trí nhớ để bổ sung khi cần (lịch sử một nhân vật, một quy tắc thế giới, đoạn kết chương trước)
+4. Xác nhận đủ thông tin → xuất chỉ dẫn viết theo định dạng cố định
 
-### 4.4 审查（新模式）
+### 4.4 Thẩm định (chế độ mới)
 
-- 默认 1 个 agent，一次灌入正文 + 记忆中的角色状态/世界规则
-- 输出格式为结构化问题清单（code review 风格）
-- **保留拆分口**：若实测发现 ai_flavor 检出率显著下降或单次上下文过载，允许追加一次轻量二次专项检查（如仅 ai_flavor 维度），但不回到 6 agent 模式：
+- Mặc định 1 agent, nạp một lần chính văn + trạng thái nhân vật/quy tắc thế giới trong trí nhớ
+- Định dạng đầu ra là danh sách vấn đề có cấu trúc (kiểu code review)
+- **Chừa cửa tách**: nếu đo thực tế thấy tỷ lệ phát hiện ai_flavor giảm rõ hoặc một lần nạp quá tải ngữ cảnh, cho phép thêm một lượt kiểm chuyên đề nhẹ thứ hai (như chỉ chiều ai_flavor), nhưng không quay lại chế độ 6 agent:
 
-**最小 schema：**
+**Schema tối thiểu:**
 
 ```json
 {
@@ -151,60 +151,60 @@ Step 0.5 预检
     {
       "severity": "critical | high | medium | low",
       "category": "continuity | setting | character | timeline | ai_flavor | logic | pacing | other",
-      "location": "第3段",
-      "description": "主角使用了第15章已失去的能力'xxx'",
-      "evidence": "原文：'萧炎催动xxx斗技' vs 记忆：第15章已失去该能力",
-      "fix_hint": "改为使用当前已有的yyy能力",
+      "location": "đoạn 3",
+      "description": "Nhân vật chính dùng năng lực 'xxx' đã mất ở chương 15",
+      "evidence": "Nguyên văn: 'Tiêu Viêm thúc đấu kỹ xxx' vs trí nhớ: chương 15 đã mất năng lực này",
+      "fix_hint": "Đổi sang dùng năng lực yyy hiện có",
       "blocking": true
     }
   ],
   "blocking_count": 1,
-  "summary": "发现1个阻断问题，2个高优问题"
+  "summary": "Phát hiện 1 vấn đề chặn, 2 vấn đề ưu tiên cao"
 }
 ```
 
-**阻断规则：**
-- `blocking=true` 的问题替代原 `timeline_gate` 语义——存在任何 blocking issue 时，不得进入 Step 4
-- `severity=critical` 默认 `blocking=true`；其余 severity 由审查 agent 判断
+**Quy tắc chặn:**
+- Vấn đề `blocking=true` thay cho ngữ nghĩa `timeline_gate` cũ - còn bất kỳ blocking issue nào thì không được vào Step 4
+- `severity=critical` mặc định `blocking=true`; các severity còn lại do agent thẩm định phán đoán
 
-**blocking 修复循环：**
-- 存在 blocking issue 时，由主流程（非 reviewer）修复对应问题
-- 修复后必须重跑 Step 3（完整审查），确认 blocking 清零
-- 若用户明确覆盖（如判断为误报），可跳过重审直接进入 Step 4，需在 review report 中标注覆盖原因
+**Vòng lặp sửa blocking:**
+- Khi có blocking issue, quy trình chính (không phải reviewer) sửa vấn đề tương ứng
+- Sửa xong phải chạy lại Step 3 (thẩm định đầy đủ), xác nhận blocking về 0
+- Nếu người dùng ghi đè rõ ràng (như phán đoán là báo nhầm) thì bỏ qua thẩm định lại, vào thẳng Step 4, nhưng phải ghi lý do ghi đè trong review report
 
-**指标沉淀（轻量）：**
-- 每次审查结果写入 `index.db.review_metrics`，字段：`chapter, issues_count, blocking_count, categories, severity_counts, timestamp`
-- 用于趋势观测（连续 N 章某类问题反复出现 → 提示系统性问题）
-- `overall_score` 保留为**衍生兼容字段**（由 severity_weighted 扣分计算），仅用于排序/趋势，**不可用于 gate 决策**
-- gate 决策始终以 `blocking=true` 和 issue 明细为准
-- 落库 schema 以 `review-schema.md` 冻结版为准；逻辑观测以轻量字段（issues_count/blocking_count/categories）为主，物理落库可保留兼容字段（overall_score/dimension_scores），待 dashboard/consumer 完成迁移后再评估裁撤
+**Lắng đọng chỉ số (nhẹ):**
+- Kết quả mỗi lần thẩm định ghi vào `index.db.review_metrics`, các trường: `chapter, issues_count, blocking_count, categories, severity_counts, timestamp`
+- Dùng để quan sát xu hướng (N chương liên tiếp lặp lại một loại vấn đề → báo vấn đề mang tính hệ thống)
+- `overall_score` giữ làm **trường tương thích phái sinh** (tính theo điểm trừ severity_weighted), chỉ dùng xếp hạng/xu hướng, **không dùng để quyết định gate**
+- Quyết định gate luôn căn cứ `blocking=true` và chi tiết issue
+- Schema ghi kho lấy bản đóng băng của `review-schema.md` làm chuẩn; quan sát logic chủ yếu dùng trường nhẹ (issues_count/blocking_count/categories), ghi vật lý được giữ trường tương thích (overall_score/dimension_scores), chờ dashboard/consumer chuyển xong mới xét cắt bỏ
 
-**anti-AI 职责划分：**
-- **Step 3 负责发现** anti-AI 问题（category="ai_flavor"），列入问题清单
-- **Step 4 负责修复**——消费 Step 3 的 ai_flavor issue 逐条修改
-- **Step 4 修复后，必须独立复检**——默认路径：重跑 `reviewer`，仅启用 `ai_flavor` 维度。Step 4 不得自判 pass/fail
-- 替代检查方案必须同时满足以下全部条件才视为等价：
-  1. 独立于 Step 4 执行（不可由润色流程自判）
-  2. 结构化 JSON 输出（含 `blocking_count`）
-  3. 结果可落盘、可追溯（写入 `.webnovel/tmp/`）
-- 理由：避免"自己改、自己说通过"的闭环偏差
+**Phân chia trách nhiệm anti-AI:**
+- **Step 3 lo phát hiện** vấn đề anti-AI (category="ai_flavor"), đưa vào danh sách vấn đề
+- **Step 4 lo sửa** - tiêu dùng ai_flavor issue của Step 3, sửa từng mục
+- **Step 4 sửa xong phải kiểm lại độc lập** - đường mặc định: chạy lại `reviewer`, chỉ bật chiều `ai_flavor`. Step 4 không được tự phán pass/fail
+- Phương án kiểm tra thay thế phải thỏa đồng thời mọi điều kiện sau mới coi là tương đương:
+  1. Chạy độc lập với Step 4 (quy trình trau chuốt không được tự phán)
+  2. Đầu ra JSON có cấu trúc (có `blocking_count`)
+  3. Kết quả ghi đĩa được, truy vết được (ghi vào `.webnovel/tmp/`)
+- Lý do: tránh thiên lệch vòng kín "tự sửa, tự bảo đạt"
 
-### 4.5 记忆模块（分两阶段交付）
+### 4.5 Module trí nhớ (giao theo hai giai đoạn)
 
-**阶段 A：接口契约（先定，不依赖存储实现）**
+**Giai đoạn A: hợp đồng giao diện (chốt trước, không phụ thuộc hiện thực lưu trữ)**
 
-上层消费者（context-agent、data-agent、审查 agent）只依赖以下契约：
+Bên tiêu dùng tầng trên (context-agent, data-agent, agent thẩm định) chỉ phụ thuộc hợp đồng sau:
 
-**v0（已实现，当前冻结）：**
+**v0 (đã hiện thực, hiện đóng băng):**
 
-> v0 接口已通过 `memory_contract.py`（Protocol + 类型定义）和 `memory_contract_adapter.py`（适配器）实现，CLI 入口为 `webnovel.py memory-contract` 子命令。context-agent 已在使用。
+> Giao diện v0 đã hiện thực qua `memory_contract.py` (Protocol + định nghĩa kiểu) và `memory_contract_adapter.py` (adapter), cửa CLI là lệnh con `webnovel.py memory-contract`. context-agent đang dùng.
 
 ```python
-# 合并接口
+# Giao diện gộp
 memory.commit_chapter(chapter: int, result: dict) -> CommitResult
 memory.load_context(chapter: int, budget_tokens: int) -> ContextPack
 
-# 独立接口（context-agent research 模式按需调用）
+# Giao diện độc lập (chế độ research của context-agent gọi khi cần)
 memory.query_entity(entity_id: str) -> EntitySnapshot
 memory.query_rules(domain: str) -> list[Rule]
 memory.read_summary(chapter: int) -> str
@@ -212,170 +212,170 @@ memory.get_open_loops(status: str = "active") -> list[OpenLoop]
 memory.get_timeline(from_ch: int, to_ch: int) -> list[TimelineEvent]
 ```
 
-**v1（Phase 3 增强目标，v0 冻结后再迭代）：**
+**v1 (mục tiêu tăng cường của Phase 3, đóng băng v0 rồi mới lặp tiếp):**
 
-- `commit_chapter` 的 `result: dict` → 替换为类型化 `CommitPayload`（明确字段：chapter_file、review_result、entities、summary 等）
-- `load_context` 增加 `intent: Literal["draft", "review", "repair"]` 参数，按意图裁剪返回内容
-- `query_rules` 的 `domain: str` → 细化为 `domain: str, scope: str = "all"` 支持子域过滤
-- 所有返回结构统一包含横切元数据：`source`、`chapter_range`、`confidence`
+- `result: dict` của `commit_chapter` → thay bằng `CommitPayload` có kiểu (nêu rõ trường: chapter_file, review_result, entities, summary, v.v.)
+- `load_context` thêm tham số `intent: Literal["draft", "review", "repair"]`, cắt nội dung trả về theo ý định
+- `domain: str` của `query_rules` → chi tiết hóa thành `domain: str, scope: str = "all"` để lọc theo miền con
+- Mọi cấu trúc trả về thống nhất có siêu dữ liệu cắt ngang: `source`, `chapter_range`, `confidence`
 
-v0 → v1 的升级不影响上层 prompt，仅影响 CLI 参数和返回字段丰富度。
+Việc nâng v0 → v1 không ảnh hưởng prompt tầng trên, chỉ ảnh hưởng tham số CLI và độ phong phú của trường trả về.
 
-**阶段 B：存储实现（后做）**
+**Giai đoạn B: hiện thực lưu trữ (làm sau)**
 
-已确认方向：
-- 按时效分层：近期（详细）→ 中期（摘要）→ 远期（活跃事实）
-- 时间线作为索引轴
-- 记忆类型：角色状态（可变）、世界规则（稳定）、伏笔（有生命周期）
-- 具体实现方案搁置，待进一步思考
+Hướng đã xác nhận:
+- Phân tầng theo tính thời sự: gần (chi tiết) → trung hạn (tóm tắt) → xa (dữ kiện còn hoạt động)
+- Dòng thời gian làm trục chỉ mục
+- Loại trí nhớ: trạng thái nhân vật (biến đổi), quy tắc thế giới (ổn định), phục bút (có vòng đời)
+- Phương án hiện thực cụ thể tạm gác, chờ suy nghĩ thêm
 
-### 4.6 Plan（章纲约束重构方向）
+### 4.6 Plan (hướng tái cấu trúc ràng buộc dàn ý chương)
 
-章纲作为 harness 给 write 足够约束，但约束形式需要变：
-- **约束"方向和边界"**，不约束"具体发生什么"
-- **时间约束隐性化**——不在章纲里写死时间锚点，通过记忆系统间接传递，写后校验
-- **Strand 比例按题材预设**，不硬编码 60/20/20
-- **卷级叙事功能**——每章需要标注在卷中的叙事角色（起/承/转/合）
-- 具体章纲字段设计待定
+Dàn ý chương với vai trò harness cho write đủ ràng buộc, nhưng hình thức ràng buộc phải đổi:
+- **Ràng buộc "hướng và ranh giới"**, không ràng buộc "cụ thể xảy ra chuyện gì"
+- **Ẩn ràng buộc thời gian** - không viết chết mốc thời gian trong dàn ý chương, truyền gián tiếp qua hệ thống trí nhớ, viết xong mới kiểm tra
+- **Tỷ lệ Strand đặt sẵn theo thể loại**, không viết cứng 60/20/20
+- **Chức năng tự sự cấp quyển** - mỗi chương cần ghi vai tự sự của nó trong quyển (khởi/thừa/chuyển/hợp)
+- Thiết kế trường cụ thể của dàn ý chương chờ chốt
 
-**章纲最小字段草案（待验证）：**
+**Bản thảo trường tối thiểu của dàn ý chương (chờ kiểm chứng):**
 
-内容层（章纲本体）：
+Tầng nội dung (bản thân dàn ý chương):
 ```json
 {
-  "chapter_goal": "主角通过考验进入迦南学院",
-  "must_payoff": ["第3章埋下的丹药伏笔"],
-  "forbidden_turns": ["主角不可直接暴露隐藏身份"],
-  "narrative_role_in_arc": "承",
+  "chapter_goal": "Nhân vật chính vượt thử thách vào Học viện Già Nam",
+  "must_payoff": ["phục bút đan dược chôn ở chương 3"],
+  "forbidden_turns": ["nhân vật chính không được lộ thẳng thân phận ẩn"],
+  "narrative_role_in_arc": "thừa",
   "strand_profile": "main_heavy",
-  "time_pressure_source": "入学截止"
+  "time_pressure_source": "hạn chót nhập học"
 }
 ```
 
-消费策略层（控制章纲如何喂给写作 AI，不属于故事内容）：
+Tầng chiến lược tiêu dùng (điều khiển cách đưa dàn ý chương cho AI viết, không thuộc nội dung truyện):
 ```json
 {
   "writer_exposure_policy": {
     "verbatim_fields": ["chapter_goal", "must_payoff", "forbidden_turns"],
     "transform_fields": {
-      "narrative_role_in_arc": "转为隐性节奏提示，不直接告知'承'",
-      "time_pressure_source": "仅作为校验依据，不在正文中直接提及具体数字或倒计时"
+      "narrative_role_in_arc": "chuyển thành gợi ý nhịp ngầm, không nói thẳng là 'thừa'",
+      "time_pressure_source": "chỉ làm căn cứ kiểm tra, không nhắc thẳng con số cụ thể hay đếm ngược trong chính văn"
     }
   }
 }
 ```
 
-说明：
-- `chapter_goal`：方向而非剧透，不写"主角救了叫朵朵的小女孩"
-- `forbidden_turns`：明确边界，防止跑偏
-- `strand_profile`：取代硬编码数值配比，由 genre-profiles 定义具体权重（如 `main_heavy` = 主线 70%+、`balanced` = 均衡、`relationship_heavy` = 感情线主导）
-- `writer_exposure_policy`：独立于内容层，由 context-agent 消费时解释，章纲 schema 本身不混入传输逻辑
+Giải thích:
+- `chapter_goal`: nêu hướng chứ không lộ cốt truyện, không viết "nhân vật chính cứu cô bé tên Đóa Đóa"
+- `forbidden_turns`: nêu rõ ranh giới, tránh lệch hướng
+- `strand_profile`: thay tỷ lệ số viết cứng, trọng số cụ thể do genre-profiles định nghĩa (như `main_heavy` = tuyến chính 70%+, `balanced` = cân bằng, `relationship_heavy` = tuyến tình cảm chủ đạo)
+- `writer_exposure_policy`: độc lập với tầng nội dung, context-agent diễn giải khi tiêu dùng, bản thân schema dàn ý chương không trộn logic truyền tải
 
-### 4.7 Skill/Agent Prompt 统一模板
+### 4.7 Mẫu thống nhất cho prompt Skill/Agent
 
-每个 skill/agent 文件按固定结构编写：
+Mỗi tệp skill/agent viết theo cấu trúc cố định:
 
 ```
-1. 身份与目标
-2. 可用工具与脚本（含调用方式）
-3. 思维链（ReAct / 其他）
-4. 输入
-5. 执行流程（每步：输入 → 动作 → 输出）
-6. 边界与禁区
-7. 检查清单
-8. 输出格式
-9. 错误处理
+1. Danh tính và mục tiêu
+2. Công cụ và script dùng được (kèm cách gọi)
+3. Chuỗi tư duy (ReAct / khác)
+4. Đầu vào
+5. Quy trình thực thi (mỗi bước: đầu vào → hành động → đầu ra)
+6. Ranh giới và vùng cấm
+7. Danh sách kiểm tra
+8. Định dạng đầu ra
+9. Xử lý lỗi
 ```
 
-### 4.8 参考资料
+### 4.8 Tài liệu tham khảo
 
-**删除**：冗余引用、已废弃文档、重复的 shared 引用（共 13 个文件）
+**Xóa**: tham chiếu thừa, tài liệu đã bỏ, tham chiếu shared trùng lặp (tổng 13 tệp)
 
-**补充**（P0，16 条）：
-- 反派设计、镜像反派、对手梯度、人物关系动力学
-- 时间线设计、长篇升级节奏、反派压迫递进、伏笔埋设与回收
-- 感情线递进、身份隐藏与曝光
-- 暧昧/打脸/反转/对峙场景写法
-- 章节开头钩子、章节结尾 cliffhanger
+**Bổ sung** (P0, 16 mục):
+- Thiết kế phản diện, phản diện đối gương, bậc thang đối thủ, động lực học quan hệ nhân vật
+- Thiết kế dòng thời gian, nhịp thăng cấp trường thiên, áp lực phản diện tăng dần, chôn và thu hồi phục bút
+- Tuyến tình cảm tăng tiến, che giấu và lộ thân phận
+- Cách viết cảnh mập mờ/tát mặt/đảo chiều/đối đầu
+- Móc câu mở chương, cliffhanger kết chương
 
-**要求**：参考资料按优先级分层补充真实小说片段：
-- **P0（关键方法论）**：必须包含真实小说片段作为正面/反面范例——追读力钩子、反转写法、对峙场景等直接影响写作质量的方法论
-- **P1（次级方法论）**：允许先用自写范例或抽象示例，后续逐步替换为真实片段
+**Yêu cầu**: tài liệu tham khảo bổ sung trích đoạn truyện thật theo tầng ưu tiên:
+- **P0 (phương pháp luận then chốt)**: bắt buộc có trích đoạn truyện thật làm ví dụ đạt/tránh - móc câu sức hút đọc tiếp, cách viết đảo chiều, cảnh đối đầu và những phương pháp ảnh hưởng trực tiếp chất lượng viết
+- **P1 (phương pháp luận thứ yếu)**: cho phép dùng ví dụ tự viết hoặc ví dụ trừu tượng trước, về sau thay dần bằng trích đoạn thật
 
-**改造**：现有 genres/ 和 write/references/ 下的文件从"结构模板"改为"方法论 + 范例 + 反面教材"
+**Cải tạo**: các tệp hiện có dưới genres/ và write/references/ đổi từ "mẫu cấu trúc" thành "phương pháp luận + ví dụ mẫu + phản ví dụ"
 
 ---
 
-## 5. 未解决的设计问题
+## 5. Vấn đề thiết kế chưa giải quyết
 
-| # | 问题 | 状态 |
+| # | Vấn đề | Trạng thái |
 |---|------|------|
-| 1 | 记忆模块具体实现（分层、存储、接口） | 搁置，待进一步思考 |
-| 2 | 章纲具体字段设计（什么算"方向和边界"） | 已有最小草案（见 4.6），待实际 plan 验证后定稿 |
-| 3 | anti-AI 的具体机制（超越黑名单的方案） | 待写作 prompt 设计时解决 |
-| 4 | context-agent 输出的写作提示具体格式 | 待 write 方案细化 |
-| 5 | 参考资料的真实小说片段收集 | 待用户收集 |
-| 6 | Init 的迭代打磨机制 | 待 init 方案细化 |
-| 7 | 节拍表/时间线是否保留 | 待确认下游是否消费 |
-| 8 | 批量生成章纲的最佳批次大小 | 待实验 |
-| 9 | Memory 契约 v0→v1 增强 | Phase 3 细化：CommitPayload 类型化、load_context 增加 intent、返回结构加横切元数据（详见 4.5 v1 目标） |
+| 1 | Hiện thực cụ thể của module trí nhớ (phân tầng, lưu trữ, giao diện) | Tạm gác, chờ suy nghĩ thêm |
+| 2 | Thiết kế trường cụ thể của dàn ý chương (thế nào là "hướng và ranh giới") | Đã có bản thảo tối thiểu (xem 4.6), chờ plan thực tế kiểm chứng rồi chốt |
+| 3 | Cơ chế cụ thể của anti-AI (phương án vượt khỏi danh sách đen) | Chờ giải quyết khi thiết kế prompt viết |
+| 4 | Định dạng cụ thể của chỉ dẫn viết do context-agent xuất | Chờ chi tiết hóa phương án write |
+| 5 | Thu thập trích đoạn truyện thật cho tài liệu tham khảo | Chờ người dùng thu thập |
+| 6 | Cơ chế mài giũa lặp của Init | Chờ chi tiết hóa phương án init |
+| 7 | Có giữ bảng tiết tấu/dòng thời gian không | Chờ xác nhận hạ nguồn có dùng không |
+| 8 | Cỡ lô tối ưu khi sinh hàng loạt dàn ý chương | Chờ thử nghiệm |
+| 9 | Tăng cường hợp đồng Memory v0→v1 | Phase 3 chi tiết hóa: CommitPayload có kiểu, load_context thêm intent, cấu trúc trả về thêm siêu dữ liệu cắt ngang (xem mục tiêu v1 ở 4.5) |
 
 ---
 
-## 6. Token 优化预估
+## 6. Ước tính tối ưu token
 
-> 以下为方向性估算，具体取决于正文长度、审查轮次、research 命中率。需用真实运行日志验证。
+> Dưới đây là ước lượng định hướng, cụ thể tùy độ dài chính văn, số lượt thẩm định, tỷ lệ trúng của research. Cần kiểm chứng bằng nhật ký chạy thật.
 
-| 环节 | 当前 | 优化后（预估区间） | 节省 |
+| Khâu | Hiện tại | Sau tối ưu (khoảng ước tính) | Tiết kiệm |
 |------|------|--------|------|
-| 审查 | ~200 万（6 agent × ~33 万） | 30-50 万（1 agent，含 Step 4 后 ai_flavor 复检） | ~75-85% |
-| Context-agent | ~50 万（全量灌入） | 10-20 万（按需检索） | ~60-80% |
-| 风格适配 | ~30 万（独立 Step 2B） | 0（合并到润色） | 100% |
-| Workflow 记录 | ~5 万（16 次 CLI） | 0（废弃） | 100% |
-| **单章总计** | 300-500 万 | **预估 80-150 万** | ~60-70% |
+| Thẩm định | ~2 triệu (6 agent × ~330 nghìn) | 300-500 nghìn (1 agent, gồm kiểm lại ai_flavor sau Step 4) | ~75-85% |
+| Context-agent | ~500 nghìn (đổ hết) | 100-200 nghìn (tìm khi cần) | ~60-80% |
+| Thích ứng văn phong | ~300 nghìn (Step 2B độc lập) | 0 (gộp vào trau chuốt) | 100% |
+| Ghi nhận workflow | ~50 nghìn (16 lần CLI) | 0 (bỏ) | 100% |
+| **Tổng mỗi chương** | 3-5 triệu | **ước tính 800 nghìn - 1,5 triệu** | ~60-70% |
 
-假设条件：
-- 单章正文 2000-2500 字
-- 审查无 blocking 需返工的情况
-- context-agent research 模式命中率 > 80%
+Điều kiện giả định:
+- Chính văn mỗi chương 2000-2500 chữ
+- Thẩm định không có blocking phải làm lại
+- Tỷ lệ trúng của chế độ research trong context-agent > 80%
 
 ---
 
-## 7. 实施路径（建议）
+## 7. Lộ trình thực hiện (đề nghị)
 
-| 阶段 | 内容 | 依赖 | 状态 |
+| Giai đoạn | Nội dung | Phụ thuộc | Trạng thái |
 |------|------|------|------|
-| Phase 1 | 废弃 workflow/resume + 审查合并 + Step 2B 合并 | 无 | **✅ 已完成** |
-| Phase 2A | Skill/Agent prompt 统一模板 + 参考资料清理（删冗余） | 无 | **✅ 已完成** |
-| Phase 2B | 参考资料范例补强（真实小说片段） | 用户收集素材 | 待定 |
-| Phase 3 | 记忆模块接口契约设计 | 无 | **✅ 已完成** |
-| Phase 4 | Context-agent research 模式重构 | Phase 3（契约） | **✅ 已完成** |
-| Phase 5 | 记忆模块存储实现 | Phase 3（契约）+ 用户设计确认 | 待定 |
-| Phase 6 | Plan 章纲约束重构 | Phase 4+5 | 待定 |
-| Phase 7 | anti-AI 加强 + 写作 prompt 优化 | Phase 2A+4 | 待定 |
+| Phase 1 | Bỏ workflow/resume + gộp thẩm định + gộp Step 2B | Không | **✅ Đã hoàn thành** |
+| Phase 2A | Mẫu thống nhất cho prompt Skill/Agent + dọn tài liệu tham khảo (bỏ phần thừa) | Không | **✅ Đã hoàn thành** |
+| Phase 2B | Tăng cường ví dụ mẫu cho tài liệu tham khảo (trích đoạn truyện thật) | Người dùng thu thập tư liệu | Chờ chốt |
+| Phase 3 | Thiết kế hợp đồng giao diện module trí nhớ | Không | **✅ Đã hoàn thành** |
+| Phase 4 | Tái cấu trúc chế độ research của context-agent | Phase 3 (hợp đồng) | **✅ Đã hoàn thành** |
+| Phase 5 | Hiện thực lưu trữ module trí nhớ | Phase 3 (hợp đồng) + người dùng xác nhận thiết kế | Chờ chốt |
+| Phase 6 | Tái cấu trúc ràng buộc dàn ý chương của Plan | Phase 4+5 | Chờ chốt |
+| Phase 7 | Tăng cường anti-AI + tối ưu prompt viết | Phase 2A+4 | Chờ chốt |
 
-注：Phase 1/2A/3 可并行探索，但合并前需一次**接口冻结**，优先冻结以下两项：
-- `review-schema`（reviewer 输出格式 + metrics 落库字段）
-- `memory-contract CLI`（记忆模块接口签名 + 返回类型）
+Ghi chú: Phase 1/2A/3 khảo sát song song được, nhưng trước khi gộp cần một lần **đóng băng giao diện**, ưu tiên đóng băng hai mục sau:
+- `review-schema` (định dạng đầu ra của reviewer + trường metrics ghi kho)
+- `memory-contract CLI` (chữ ký giao diện module trí nhớ + kiểu trả về)
 
-冻结后 Phase 1/2A 的 prompt 改动才有稳定的接口可依赖。
+Đóng băng xong thì thay đổi prompt của Phase 1/2A mới có giao diện ổn định để dựa vào.
 
 ---
 
-## 8. 迁移退出标准（Migration Exit Criteria）
+## 8. Tiêu chuẩn kết thúc chuyển đổi (Migration Exit Criteria)
 
-以下条件全部满足时，视为 v6 迁移完成：
+Khi mọi điều kiện sau đều thỏa thì coi như chuyển đổi v6 hoàn tất:
 
-1. **仓库内不再存在对 6 个 checker 的运行时引用**——skill/agent prompt 中无 `continuity-checker`、`setting-checker` 等旧名
-2. **webnovel-write / webnovel-review 均只走 reviewer 流**——审查路径唯一
-3. **`workflow_manager` 相关代码完全移除**——不残留 import、调用或配置
-4. **legacy 术语分层清零**：
-   - 运行时引用（skill/agent/script 中）：**0 处**
-   - prompt/skill 生效路径引用：**0 处**
-   - 测试 fixture / 迁移兼容样本：允许存在，但必须集中在 `evals/` 或 `tests/` 目录
-   - 历史文档（docs/）：允许存在，但必须标注 `[deprecated]`
-5. **至少 1 个真实项目完成连续 10 章验证**，验收维度：
-   - 无流程阻断异常（全链路 plan → write → review → data 跑通）
-   - 无状态回写错乱（chapter_status 单调递进，state.json / index.db 一致）
-   - 无 review / write / data 契约不一致（reviewer 输出可被 review-pipeline 正确解析，data-agent 产物符合 memory v0 契约）
-6. **章节状态模型已落地到 state.json**——`chapter_drafted` / `chapter_reviewed` / `chapter_committed` 可通过 CLI 查询，状态推进由 Step 2/4/5 原子写入
+1. **Trong repo không còn tham chiếu lúc chạy tới 6 checker** - trong prompt skill/agent không còn tên cũ như `continuity-checker`, `setting-checker`
+2. **webnovel-write / webnovel-review đều chỉ đi luồng reviewer** - đường thẩm định duy nhất
+3. **Mã liên quan `workflow_manager` đã gỡ hoàn toàn** - không sót import, lời gọi hay cấu hình
+4. **Thuật ngữ legacy về 0 theo tầng**:
+   - Tham chiếu lúc chạy (trong skill/agent/script): **0 chỗ**
+   - Tham chiếu trên đường có hiệu lực của prompt/skill: **0 chỗ**
+   - Fixture test / mẫu tương thích chuyển đổi: cho phép tồn tại, nhưng phải tập trung ở thư mục `evals/` hoặc `tests/`
+   - Tài liệu lịch sử (docs/): cho phép tồn tại, nhưng phải gắn nhãn `[deprecated]`
+5. **Ít nhất 1 dự án thật hoàn thành kiểm chứng 10 chương liên tiếp**, các chiều nghiệm thu:
+   - Không có bất thường chặn quy trình (thông suốt toàn chuỗi plan → write → review → data)
+   - Không rối khi ghi ngược trạng thái (chapter_status tiến đơn điệu, state.json / index.db khớp nhau)
+   - Không lệch hợp đồng giữa review / write / data (đầu ra reviewer được review-pipeline phân tích đúng, sản phẩm data-agent đúng hợp đồng memory v0)
+6. **Mô hình trạng thái chương đã triển khai vào state.json** - truy vấn được `chapter_drafted` / `chapter_reviewed` / `chapter_committed` qua CLI, việc đẩy trạng thái do Step 2/4/5 ghi nguyên tử

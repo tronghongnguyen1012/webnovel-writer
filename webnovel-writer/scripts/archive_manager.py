@@ -1,34 +1,34 @@
 #!/usr/bin/env python3
 """
-state.json 数据归档管理脚本
+Script quản lý lưu trữ dữ liệu state.json
 
-目标：防止 state.json 无限增长，确保 200 万字长跑稳定运行
+Mục tiêu: ngăn state.json phình to vô hạn, bảo đảm viết dài 2 triệu chữ vẫn chạy ổn định
 
-功能：
-1. 智能归档长期未使用的数据（角色/伏笔/审查报告）
-2. 自动触发条件检测（文件大小/章节数）
-3. 安全备份与恢复机制
-4. 归档数据可随时恢复
+Chức năng:
+1. Tự động lưu trữ dữ liệu lâu không dùng (nhân vật/phục bút/báo cáo thẩm định)
+2. Tự kiểm tra điều kiện kích hoạt (kích thước tệp/số chương)
+3. Cơ chế sao lưu và khôi phục an toàn
+4. Dữ liệu đã lưu trữ có thể khôi phục bất cứ lúc nào
 
-归档策略：
-- 角色：超过 50 章未出场的次要角色 → archive/characters.json
-- 伏笔：status="已回收" 且超过 20 章的伏笔 → archive/plot_threads.json
-- 审查报告：超过 50 章的旧报告 → archive/reviews.json
+Chiến lược lưu trữ:
+- Nhân vật: nhân vật thứ yếu quá 50 chương không xuất hiện → archive/characters.json
+- Phục bút: phục bút có status="đã thu hồi" và đã quá 20 chương → archive/plot_threads.json
+- Báo cáo thẩm định: báo cáo cũ quá 50 chương → archive/reviews.json
 
-使用方式：
-  # 自动归档检查（推荐在 update_state.py 之后调用）
+Cách dùng:
+  # Tự động kiểm tra lưu trữ (nên gọi sau update_state.py)
   python archive_manager.py --auto-check
 
-  # 强制归档（忽略触发条件）
+  # Buộc lưu trữ (bỏ qua điều kiện kích hoạt)
   python archive_manager.py --force
 
-  # 恢复特定角色
-  python archive_manager.py --restore-character "李雪"
+  # Khôi phục một nhân vật cụ thể
+  python archive_manager.py --restore-character "Lý Tuyết"
 
-  # 查看归档统计
+  # Xem thống kê lưu trữ
   python archive_manager.py --stats
 
-  # Dry-run 模式（仅显示将被归档的数据）
+  # Chế độ dry-run (chỉ hiển thị dữ liệu sẽ được lưu trữ)
   python archive_manager.py --auto-check --dry-run
 """
 
@@ -42,12 +42,12 @@ from pathlib import Path
 from runtime_compat import enable_windows_utf8_stdio
 
 # ============================================================================
-# 安全修复：导入安全工具函数（P1 MEDIUM）
+# Sửa lỗi bảo mật: import các hàm tiện ích an toàn (P1 MEDIUM)
 # ============================================================================
 from security_utils import create_secure_directory, atomic_write_json
 from project_locator import resolve_project_root
 
-# v5.1 引入: 使用 IndexManager 读取实体
+# Có từ v5.1: dùng IndexManager để đọc thực thể
 try:
     from data_modules.index_manager import IndexManager
     from data_modules.config import get_config
@@ -55,17 +55,17 @@ except ImportError:
     from scripts.data_modules.index_manager import IndexManager
     from scripts.data_modules.config import get_config
 
-# Windows UTF-8 编码修复
+# Sửa lỗi mã hóa UTF-8 trên Windows
 if sys.platform == "win32":
     enable_windows_utf8_stdio()
 
 
 class ArchiveManager:
-    """state.json 数据归档管理器"""
+    """Trình quản lý lưu trữ dữ liệu state.json"""
 
     def __init__(self, project_root=None):
         if project_root is None:
-            # 默认使用当前目录
+            # Mặc định dùng thư mục hiện tại
             project_root = Path.cwd()
         else:
             project_root = Path(project_root)
@@ -74,48 +74,48 @@ class ArchiveManager:
         self.state_file = project_root / ".webnovel" / "state.json"
         self.archive_dir = project_root / ".webnovel" / "archive"
 
-        # v5.1 引入: IndexManager 用于读取实体
+        # Có từ v5.1: IndexManager dùng để đọc thực thể
         self._config = get_config(project_root)
         self._index_manager = IndexManager(self._config)
 
         # ============================================================================
-        # 安全修复：使用安全目录创建函数（P1 MEDIUM）
-        # 原代码: self.archive_dir.mkdir(parents=True, exist_ok=True)
-        # 漏洞: 未设置权限，使用OS默认（可能为755，允许同组用户读取）
+        # Sửa lỗi bảo mật: dùng hàm tạo thư mục an toàn (P1 MEDIUM)
+        # Mã cũ: self.archive_dir.mkdir(parents=True, exist_ok=True)
+        # Lỗ hổng: không đặt quyền, dùng mặc định của hệ điều hành (có thể là 755, cho người cùng nhóm đọc)
         # ============================================================================
         create_secure_directory(str(self.archive_dir))
 
-        # 归档文件路径
+        # Đường dẫn các tệp lưu trữ
         self.characters_archive = self.archive_dir / "characters.json"
         self.plot_threads_archive = self.archive_dir / "plot_threads.json"
         self.reviews_archive = self.archive_dir / "reviews.json"
 
-        # 归档规则配置
+        # Cấu hình quy tắc lưu trữ
         self.config = {
-            "character_inactive_threshold": 50,  # 角色超过 50 章未出场视为不活跃
-            "plot_resolved_threshold": 20,       # 已回收伏笔超过 20 章后归档
-            "review_old_threshold": 50,          # 审查报告超过 50 章后归档
-            "file_size_trigger_mb": 1.0,         # state.json 超过 1.0MB 触发强制归档
-            "chapter_trigger": 10                # 每 10 章检查一次
+            "character_inactive_threshold": 50,  # Nhân vật quá 50 chương không xuất hiện thì coi là không hoạt động
+            "plot_resolved_threshold": 20,       # Phục bút đã thu hồi quá 20 chương thì lưu trữ
+            "review_old_threshold": 50,          # Báo cáo thẩm định quá 50 chương thì lưu trữ
+            "file_size_trigger_mb": 1.0,         # state.json vượt 1.0MB thì buộc lưu trữ
+            "chapter_trigger": 10                # Cứ 10 chương kiểm tra một lần
         }
 
     def load_state(self):
-        """加载 state.json"""
+        """Nạp state.json"""
         if not self.state_file.exists():
-            print(f"❌ state.json 不存在: {self.state_file}")
+            print(f"❌ state.json không tồn tại: {self.state_file}")
             sys.exit(1)
 
         with open(self.state_file, 'r', encoding='utf-8') as f:
             return json.load(f)
 
     def save_state(self, state):
-        """保存 state.json（原子化写入）"""
-        # 使用集中式原子写入（自动备份）
+        """Lưu state.json (ghi nguyên tử)"""
+        # Dùng hàm ghi nguyên tử tập trung (tự sao lưu)
         atomic_write_json(self.state_file, state, use_lock=True, backup=True)
-        print(f"✅ state.json 已原子化更新")
+        print("✅ state.json đã được cập nhật nguyên tử")
 
     def load_archive(self, archive_file):
-        """加载归档文件"""
+        """Nạp tệp lưu trữ"""
         if not archive_file.exists():
             return []
 
@@ -123,18 +123,18 @@ class ArchiveManager:
             return json.load(f)
 
     def save_archive(self, archive_file, data):
-        """保存归档文件（原子化写入）"""
+        """Lưu tệp lưu trữ (ghi nguyên tử)"""
         atomic_write_json(archive_file, data, use_lock=True, backup=True)
 
     def check_trigger_conditions(self, state):
-        """检查是否需要触发归档"""
+        """Kiểm tra có cần kích hoạt lưu trữ không"""
         current_chapter = state.get("progress", {}).get("current_chapter", 0)
 
-        # 条件 1: 文件大小超过阈值
+        # Điều kiện 1: kích thước tệp vượt ngưỡng
         file_size_mb = self.state_file.stat().st_size / (1024 * 1024)
         size_trigger = file_size_mb >= self.config["file_size_trigger_mb"]
 
-        # 条件 2: 章节数是触发间隔的倍数
+        # Điều kiện 2: số chương là bội số của khoảng kích hoạt
         chapter_trigger = (current_chapter % self.config["chapter_trigger"]) == 0 and current_chapter > 0
 
         return {
@@ -146,21 +146,21 @@ class ArchiveManager:
         }
 
     def identify_inactive_characters(self, state):
-        """识别不活跃的次要角色（v5.1 引入，v5.4 沿用）"""
+        """Tìm nhân vật thứ yếu không còn hoạt động (có từ v5.1, giữ ở v5.4)"""
         current_chapter = state.get("progress", {}).get("current_chapter", 0)
         threshold = self.config["character_inactive_threshold"]
 
-        # v5.1 引入: 从 SQLite 获取所有角色实体
-        characters = self._index_manager.get_entities_by_type("角色")
+        # Có từ v5.1: lấy mọi thực thể nhân vật từ SQLite
+        characters = self._index_manager.get_entities_by_type("nhân vật")
 
         inactive = []
         for char in characters:
-            # 只归档次要角色（tier="装饰" 或 tier="支线"）
+            # Chỉ lưu trữ nhân vật thứ yếu (tier="trang trí" hoặc tier="tuyến phụ")
             tier = str(char.get("tier", "")).strip()
-            if tier == "核心":
+            if tier == "cốt lõi":
                 continue
 
-            # 检查最后出场章节
+            # Kiểm tra chương xuất hiện gần nhất
             last_appearance = char.get("last_appearance", 0)
             try:
                 last_appearance = int(last_appearance)
@@ -189,7 +189,7 @@ class ArchiveManager:
         return inactive
 
     def identify_resolved_plot_threads(self, state):
-        """识别可归档的已回收伏笔"""
+        """Tìm phục bút đã thu hồi có thể lưu trữ"""
         current_chapter = state.get("progress", {}).get("current_chapter", 0)
         plot_threads = state.get("plot_threads", {}) or {}
         foreshadowing = plot_threads.get("foreshadowing", []) or []
@@ -197,13 +197,13 @@ class ArchiveManager:
         threshold = self.config["plot_resolved_threshold"]
 
         archivable = []
-        # 新格式：plot_threads.foreshadowing（用 status 标识是否已回收）
+        # Định dạng mới: plot_threads.foreshadowing (dùng status để đánh dấu đã thu hồi hay chưa)
         if isinstance(foreshadowing, list):
             for item in foreshadowing:
                 if not isinstance(item, dict):
                     continue
                 status = str(item.get("status", "")).strip()
-                if status not in ["已回收", "resolved"]:
+                if status not in ["đã thu hồi", "resolved"]:
                     continue
                 try:
                     resolved_chapter = int(item.get("resolved_chapter", 0))
@@ -217,7 +217,7 @@ class ArchiveManager:
                         "resolved_chapter": resolved_chapter
                     })
 
-        # 旧格式兼容：plot_threads.resolved（直接存已回收列表）
+        # Tương thích định dạng cũ: plot_threads.resolved (lưu thẳng danh sách đã thu hồi)
         if isinstance(resolved_legacy, list):
             for item in resolved_legacy:
                 if not isinstance(item, dict):
@@ -237,13 +237,13 @@ class ArchiveManager:
         return archivable
 
     def identify_old_reviews(self, state):
-        """识别可归档的旧审查报告"""
+        """Tìm báo cáo thẩm định cũ có thể lưu trữ"""
         current_chapter = state.get("progress", {}).get("current_chapter", 0)
         reviews = state.get("review_checkpoints", [])
         threshold = self.config["review_old_threshold"]
 
         def _parse_end_chapter(review: dict) -> int:
-            # 新格式：{"chapters":"5-6","report":"...","reviewed_at":"..."}
+            # Định dạng mới: {"chapters":"5-6","report":"...","reviewed_at":"..."}
             chapters = review.get("chapters")
             if isinstance(chapters, str):
                 parts = [p.strip() for p in chapters.replace("—", "-").split("-") if p.strip()]
@@ -253,7 +253,7 @@ class ArchiveManager:
                     except ValueError:
                         pass
 
-            # 旧格式：{"chapter_range":[5,6], "date":"..."}
+            # Định dạng cũ: {"chapter_range":[5,6], "date":"..."}
             cr = review.get("chapter_range")
             if isinstance(cr, (list, tuple)) and len(cr) >= 2:
                 try:
@@ -261,7 +261,7 @@ class ArchiveManager:
                 except (TypeError, ValueError):
                     pass
 
-            # 兜底：从 report 文件名里抓 "Ch5-6" 或 "第005-006"
+            # Dự phòng: lấy "Ch5-6" hoặc "Chương-005-006" từ tên tệp trong report
             report = review.get("report")
             if isinstance(report, str):
                 import re
@@ -271,7 +271,7 @@ class ArchiveManager:
                         return int(m.group(2))
                     except ValueError:
                         pass
-                m = re.search(r"第(\d+)[-–—](\d+)章", report)
+                m = re.search(r"Chương[-_ ]*(\d+)[-–—](\d+)", report, re.IGNORECASE)
                 if m:
                     try:
                         return int(m.group(2))
@@ -295,30 +295,30 @@ class ArchiveManager:
         return old_reviews
 
     def archive_characters(self, inactive_list, dry_run=False):
-        """归档不活跃角色（v5.1 引入：使用 IndexManager 更新状态）"""
+        """Lưu trữ nhân vật không hoạt động (có từ v5.1: cập nhật trạng thái bằng IndexManager)"""
         if not inactive_list:
             return 0
 
-        # 加载现有归档
+        # Nạp dữ liệu lưu trữ hiện có
         archived = self.load_archive(self.characters_archive)
 
-        # 添加时间戳
+        # Thêm dấu thời gian
         timestamp = datetime.now().isoformat()
         for item in inactive_list:
             item["character"]["archived_at"] = timestamp
             archived.append(item["character"])
 
-            # v5.1 引入: 通过 IndexManager 更新实体状态
+            # Có từ v5.1: cập nhật trạng thái thực thể qua IndexManager
             if not dry_run:
                 try:
                     entity_id = item["character"].get("id")
                     if entity_id:
-                        # 更新实体的 current_json 添加 archived 标记
+                        # Thêm dấu archived vào current_json của thực thể
                         self._index_manager.update_entity_field(
                             entity_id, "status", "archived"
                         )
                 except Exception as e:
-                    print(f"⚠️ 实体状态更新失败（不影响归档）: {e}")
+                    print(f"⚠️ Cập nhật trạng thái thực thể thất bại (không ảnh hưởng lưu trữ): {e}")
 
         if not dry_run:
             self.save_archive(self.characters_archive, archived)
@@ -326,14 +326,14 @@ class ArchiveManager:
         return len(inactive_list)
 
     def archive_plot_threads(self, resolved_list, dry_run=False):
-        """归档已回收伏笔"""
+        """Lưu trữ phục bút đã thu hồi"""
         if not resolved_list:
             return 0
 
-        # 加载现有归档
+        # Nạp dữ liệu lưu trữ hiện có
         archived = self.load_archive(self.plot_threads_archive)
 
-        # 添加时间戳
+        # Thêm dấu thời gian
         timestamp = datetime.now().isoformat()
         for item in resolved_list:
             item["thread"]["archived_at"] = timestamp
@@ -345,14 +345,14 @@ class ArchiveManager:
         return len(resolved_list)
 
     def archive_reviews(self, old_reviews_list, dry_run=False):
-        """归档旧审查报告"""
+        """Lưu trữ báo cáo thẩm định cũ"""
         if not old_reviews_list:
             return 0
 
-        # 加载现有归档
+        # Nạp dữ liệu lưu trữ hiện có
         archived = self.load_archive(self.reviews_archive)
 
-        # 添加时间戳
+        # Thêm dấu thời gian
         timestamp = datetime.now().isoformat()
         for item in old_reviews_list:
             item["review"]["archived_at"] = timestamp
@@ -364,11 +364,11 @@ class ArchiveManager:
         return len(old_reviews_list)
 
     def remove_from_state(self, state, inactive_chars, resolved_threads, old_reviews):
-        """从 state.json/SQLite 中移除已归档的数据（v5.1 引入，v5.4 沿用）"""
-        # v5.1 引入: 角色数据在 SQLite，archive_characters 已处理状态更新
-        # 这里只需要处理 state.json 中的伏笔和审查报告
+        """Gỡ dữ liệu đã lưu trữ khỏi state.json/SQLite (có từ v5.1, giữ ở v5.4)"""
+        # Có từ v5.1: dữ liệu nhân vật nằm trong SQLite, archive_characters đã cập nhật trạng thái
+        # Ở đây chỉ cần xử lý phục bút và báo cáo thẩm định trong state.json
 
-        # 移除已归档的伏笔
+        # Gỡ phục bút đã lưu trữ
         if resolved_threads:
             thread_ids = {
                 (item.get("thread", {}) or {}).get("content") or (item.get("thread", {}) or {}).get("description")
@@ -389,7 +389,7 @@ class ArchiveManager:
                 ]
             state["plot_threads"] = plot_threads
 
-        # 移除旧审查报告
+        # Gỡ báo cáo thẩm định cũ
         if old_reviews:
             review_keys = set()
             for item in old_reviews:
@@ -406,80 +406,80 @@ class ArchiveManager:
         return state
 
     def run_auto_check(self, force=False, dry_run=False):
-        """自动归档检查"""
+        """Tự động kiểm tra lưu trữ"""
         state = self.load_state()
 
-        # 检查触发条件
+        # Kiểm tra điều kiện kích hoạt
         trigger = self.check_trigger_conditions(state)
 
         if not force and not trigger["should_archive"]:
-            print("✅ 无需归档（触发条件未满足）")
-            print(f"   文件大小: {trigger['file_size_mb']:.2f} MB (阈值: {self.config['file_size_trigger_mb']} MB)")
-            print(f"   当前章节: {trigger['current_chapter']} (每 {self.config['chapter_trigger']} 章触发)")
+            print("✅ Không cần lưu trữ (chưa đạt điều kiện kích hoạt)")
+            print(f"   Kích thước tệp: {trigger['file_size_mb']:.2f} MB (ngưỡng: {self.config['file_size_trigger_mb']} MB)")
+            print(f"   Chương hiện tại: {trigger['current_chapter']} (kích hoạt mỗi {self.config['chapter_trigger']} chương)")
             return
 
-        print("🔍 开始归档检查...")
-        print(f"   文件大小: {trigger['file_size_mb']:.2f} MB")
-        print(f"   当前章节: {trigger['current_chapter']}")
+        print("🔍 Bắt đầu kiểm tra lưu trữ...")
+        print(f"   Kích thước tệp: {trigger['file_size_mb']:.2f} MB")
+        print(f"   Chương hiện tại: {trigger['current_chapter']}")
 
-        # 识别可归档数据
+        # Tìm dữ liệu có thể lưu trữ
         inactive_chars = self.identify_inactive_characters(state)
         resolved_threads = self.identify_resolved_plot_threads(state)
         old_reviews = self.identify_old_reviews(state)
 
-        # 输出统计
-        print(f"\n📊 归档统计:")
-        print(f"   不活跃角色: {len(inactive_chars)}")
-        print(f"   已回收伏笔: {len(resolved_threads)}")
-        print(f"   旧审查报告: {len(old_reviews)}")
+        # In thống kê
+        print("\n📊 Thống kê lưu trữ:")
+        print(f"   Nhân vật không hoạt động: {len(inactive_chars)}")
+        print(f"   Phục bút đã thu hồi: {len(resolved_threads)}")
+        print(f"   Báo cáo thẩm định cũ: {len(old_reviews)}")
 
         if not (inactive_chars or resolved_threads or old_reviews):
-            print("\n✅ 无需归档（无符合条件的数据）")
+            print("\n✅ Không cần lưu trữ (không có dữ liệu đủ điều kiện)")
             return
 
-        # Dry-run 模式
+        # Chế độ dry-run
         if dry_run:
-            print("\n🔍 [Dry-run] 将被归档的数据:")
+            print("\n🔍 [Dry-run] Dữ liệu sẽ được lưu trữ:")
             if inactive_chars:
-                print("\n   不活跃角色:")
-                for item in inactive_chars[:5]:  # 只显示前 5 个
-                    print(f"   - {item['character']['name']} (超过 {item['inactive_chapters']} 章未出场)")
+                print("\n   Nhân vật không hoạt động:")
+                for item in inactive_chars[:5]:  # Chỉ hiển thị 5 mục đầu
+                    print(f"   - {item['character']['name']} (quá {item['inactive_chapters']} chương chưa xuất hiện)")
             if resolved_threads:
-                print("\n   已回收伏笔:")
+                print("\n   Phục bút đã thu hồi:")
                 for item in resolved_threads[:5]:
                     desc = item["thread"].get("content") or item["thread"].get("description") or ""
-                    print(f"   - {str(desc)[:30]}... (已回收 {item['chapters_since_resolved']} 章)")
+                    print(f"   - {str(desc)[:30]}... (đã thu hồi {item['chapters_since_resolved']} chương)")
             if old_reviews:
-                print("\n   旧审查报告:")
+                print("\n   Báo cáo thẩm định cũ:")
                 for item in old_reviews[:5]:
-                    print(f"   - Ch{item['review_chapter']} ({item['chapters_since_review']} 章前)")
+                    print(f"   - Ch{item['review_chapter']} ({item['chapters_since_review']} chương trước)")
             return
 
-        # 执行归档
+        # Thực hiện lưu trữ
         chars_archived = self.archive_characters(inactive_chars, dry_run=dry_run)
         threads_archived = self.archive_plot_threads(resolved_threads, dry_run=dry_run)
         reviews_archived = self.archive_reviews(old_reviews, dry_run=dry_run)
 
-        # 从 state.json 中移除
+        # Gỡ khỏi state.json
         state = self.remove_from_state(state, inactive_chars, resolved_threads, old_reviews)
         self.save_state(state)
 
-        # 最终统计
-        print(f"\n✅ 归档完成:")
-        print(f"   角色归档: {chars_archived} → {self.characters_archive.name}")
-        print(f"   伏笔归档: {threads_archived} → {self.plot_threads_archive.name}")
-        print(f"   报告归档: {reviews_archived} → {self.reviews_archive.name}")
+        # Thống kê cuối
+        print("\n✅ Lưu trữ hoàn tất:")
+        print(f"   Nhân vật đã lưu trữ: {chars_archived} → {self.characters_archive.name}")
+        print(f"   Phục bút đã lưu trữ: {threads_archived} → {self.plot_threads_archive.name}")
+        print(f"   Báo cáo đã lưu trữ: {reviews_archived} → {self.reviews_archive.name}")
 
-        # 显示归档后的文件大小
+        # Hiển thị kích thước tệp sau khi lưu trữ
         new_size_mb = self.state_file.stat().st_size / (1024 * 1024)
         saved_mb = trigger["file_size_mb"] - new_size_mb
-        print(f"\n💾 文件大小: {trigger['file_size_mb']:.2f} MB → {new_size_mb:.2f} MB (节省 {saved_mb:.2f} MB)")
+        print(f"\n💾 Kích thước tệp: {trigger['file_size_mb']:.2f} MB → {new_size_mb:.2f} MB (tiết kiệm {saved_mb:.2f} MB)")
 
     def restore_character(self, name):
-        """恢复归档的角色（v5.1 引入：使用 IndexManager 恢复状态）"""
+        """Khôi phục nhân vật đã lưu trữ (có từ v5.1: khôi phục trạng thái bằng IndexManager)"""
         archived = self.load_archive(self.characters_archive)
 
-        # 查找角色
+        # Tìm nhân vật
         char_to_restore = None
         for char in archived:
             if char["name"] == name:
@@ -487,77 +487,77 @@ class ArchiveManager:
                 break
 
         if not char_to_restore:
-            print(f"❌ 归档中未找到角色: {name}")
+            print(f"❌ Không tìm thấy nhân vật trong kho lưu trữ: {name}")
             return False
 
         restored_character = dict(char_to_restore)
         restored_character.pop("archived_at", None)
 
-        # v5.1 引入: 恢复到 SQLite (通过 IndexManager)
+        # Có từ v5.1: khôi phục vào SQLite (qua IndexManager)
         char_id = restored_character.get("id", restored_character.get("name", "unknown"))
         try:
-            # 更新实体状态为 active
+            # Đổi trạng thái thực thể thành active
             self._index_manager.update_entity_field(char_id, "status", "active")
         except Exception as e:
-            print(f"❌ 实体状态恢复失败，归档已保留: {e}")
+            print(f"❌ Khôi phục trạng thái thực thể thất bại, kho lưu trữ được giữ nguyên: {e}")
             return False
 
         archived = [char for char in archived if char.get("name") != name]
         try:
             self.save_archive(self.characters_archive, archived)
         except Exception as e:
-            print(f"❌ 归档更新失败，角色已恢复但归档未删除: {e}")
+            print(f"❌ Cập nhật kho lưu trữ thất bại, nhân vật đã khôi phục nhưng bản lưu trữ chưa xóa: {e}")
             return False
 
-        print(f"✅ 角色已恢复: {name}")
+        print(f"✅ Đã khôi phục nhân vật: {name}")
         return True
 
     def show_stats(self):
-        """显示归档统计"""
+        """Hiển thị thống kê lưu trữ"""
         chars = self.load_archive(self.characters_archive)
         threads = self.load_archive(self.plot_threads_archive)
         reviews = self.load_archive(self.reviews_archive)
 
-        print("📊 归档统计:")
-        print(f"   角色归档: {len(chars)}")
-        print(f"   伏笔归档: {len(threads)}")
-        print(f"   报告归档: {len(reviews)}")
+        print("📊 Thống kê lưu trữ:")
+        print(f"   Nhân vật đã lưu trữ: {len(chars)}")
+        print(f"   Phục bút đã lưu trữ: {len(threads)}")
+        print(f"   Báo cáo đã lưu trữ: {len(reviews)}")
 
-        # 计算归档文件大小
+        # Tính kích thước tệp lưu trữ
         total_size = 0
         for archive_file in [self.characters_archive, self.plot_threads_archive, self.reviews_archive]:
             if archive_file.exists():
                 total_size += archive_file.stat().st_size
 
-        print(f"   归档大小: {total_size / 1024:.2f} KB")
+        print(f"   Kích thước lưu trữ: {total_size / 1024:.2f} KB")
 
-        # 显示 state.json 大小
+        # Hiển thị kích thước state.json
         state_size_mb = self.state_file.stat().st_size / (1024 * 1024)
-        print(f"\n💾 state.json 当前大小: {state_size_mb:.2f} MB")
+        print(f"\n💾 Kích thước hiện tại của state.json: {state_size_mb:.2f} MB")
 
 
 def main():
-    parser = argparse.ArgumentParser(description="state.json 数据归档管理")
+    parser = argparse.ArgumentParser(description="Quản lý lưu trữ dữ liệu state.json")
 
-    parser.add_argument("--auto-check", action="store_true", help="自动归档检查")
-    parser.add_argument("--force", action="store_true", help="强制归档（忽略触发条件）")
-    parser.add_argument("--dry-run", action="store_true", help="Dry-run 模式（仅显示将被归档的数据）")
-    parser.add_argument("--restore-character", metavar="NAME", help="恢复归档的角色")
-    parser.add_argument("--stats", action="store_true", help="显示归档统计")
-    parser.add_argument("--project-root", metavar="PATH", help="项目根目录（默认为当前目录）")
+    parser.add_argument("--auto-check", action="store_true", help="Kiểm tra lưu trữ tự động")
+    parser.add_argument("--force", action="store_true", help="Bắt buộc lưu trữ (bỏ qua điều kiện kích hoạt)")
+    parser.add_argument("--dry-run", action="store_true", help="Chế độ Dry-run (chỉ hiển thị dữ liệu sẽ được lưu trữ)")
+    parser.add_argument("--restore-character", metavar="NAME", help="Khôi phục nhân vật đã lưu trữ")
+    parser.add_argument("--stats", action="store_true", help="Hiển thị thống kê lưu trữ")
+    parser.add_argument("--project-root", metavar="PATH", help="Thư mục gốc dự án (mặc định là thư mục hiện tại)")
 
     args = parser.parse_args()
 
-    # 解析项目根目录（允许传入“工作区根目录”，统一解析到真正的 book project_root）
+    # Phân giải thư mục gốc dự án (cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện)
     try:
         project_root = str(resolve_project_root(args.project_root) if args.project_root else resolve_project_root())
     except FileNotFoundError as exc:
-        print(f"❌ 无法定位项目根目录（需要包含 .webnovel/state.json）: {exc}", file=sys.stderr)
+        print(f"❌ Không thể định vị thư mục gốc dự án (cần chứa .webnovel/state.json): {exc}", file=sys.stderr)
         sys.exit(1)
 
     manager = ArchiveManager(project_root=project_root)
 
-    # 执行操作
+    # Thực hiện thao tác
     if args.auto_check or args.force:
         manager.run_auto_check(force=args.force, dry_run=args.dry_run)
     elif args.restore_character:

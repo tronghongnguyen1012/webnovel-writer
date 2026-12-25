@@ -12,9 +12,9 @@ from runtime_compat import enable_windows_utf8_stdio
 
 
 REQUIRED_VOLUME_ARTIFACTS = (
-    "第{volume}卷-节拍表.md",
-    "第{volume}卷-时间线.md",
-    "第{volume}卷-详细大纲.md",
+    "Quyển-{volume}-Bảng-tiết-tấu.md",
+    "Quyển-{volume}-Dòng-thời-gian.md",
+    "Quyển-{volume}-Dàn-ý-chi-tiết.md",
 )
 
 
@@ -36,7 +36,7 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 def _require_current_volume_artifacts(project_root: Path, volume: int) -> list[str]:
     missing: list[str] = []
-    outline_dir = project_root / "大纲"
+    outline_dir = project_root / "Dàn-ý"
     for pattern in REQUIRED_VOLUME_ARTIFACTS:
         path = outline_dir / pattern.format(volume=volume)
         if not path.is_file() or not path.read_text(encoding="utf-8").strip():
@@ -54,7 +54,7 @@ def _resolve_writeback_source(
     volume: int,
     writeback_file: str | Path | None,
 ) -> Path:
-    expected = (outline_dir / f"第{volume}卷-总纲写回.json").resolve()
+    expected = (outline_dir / f"Quyển-{volume}-Ghi-ngược-tổng-cương.json").resolve()
     if writeback_file:
         candidate = Path(writeback_file)
         if not candidate.is_absolute():
@@ -87,7 +87,7 @@ def _normalize_anchor(payload: dict[str, Any], expected_volume: int) -> dict[str
     if not isinstance(raw, dict):
         raise MasterOutlineSyncError("writeback JSON missing object field: next_volume_anchor")
 
-    volume_value = raw.get("volume") or raw.get("volume_id") or raw.get("卷号") or expected_volume
+    volume_value = raw.get("volume") or raw.get("volume_id") or raw.get("Số quyển") or expected_volume
     try:
         volume = int(volume_value)
     except (TypeError, ValueError) as exc:
@@ -95,9 +95,9 @@ def _normalize_anchor(payload: dict[str, Any], expected_volume: int) -> dict[str
     if volume != expected_volume:
         raise MasterOutlineSyncError(f"next_volume_anchor.volume must be {expected_volume}, got {volume}")
 
-    name = raw.get("volume_name") or raw.get("name") or raw.get("卷名")
-    conflict = raw.get("core_conflict") or raw.get("核心冲突")
-    climax = raw.get("volume_end_climax") or raw.get("end_climax") or raw.get("卷末高潮")
+    name = raw.get("volume_name") or raw.get("name") or raw.get("Tên quyển")
+    conflict = raw.get("core_conflict") or raw.get("Xung đột cốt lõi")
+    climax = raw.get("volume_end_climax") or raw.get("end_climax") or raw.get("Cao trào cuối quyển")
     if not all(_cell(v) for v in (name, conflict, climax)):
         raise MasterOutlineSyncError(
             "next_volume_anchor requires volume_name, core_conflict, and volume_end_climax"
@@ -107,13 +107,13 @@ def _normalize_anchor(payload: dict[str, Any], expected_volume: int) -> dict[str
         "volume_name": _cell(name),
         "core_conflict": _cell(conflict),
         "volume_end_climax": _cell(climax),
-        "chapters_range": _cell(raw.get("chapters_range") or raw.get("章节范围") or ""),
+        "chapters_range": _cell(raw.get("chapters_range") or raw.get("Phạm vi chương") or ""),
     }
 
 
 def _update_volume_table(text: str, anchor: dict[str, str]) -> tuple[str, bool]:
     lines = text.splitlines()
-    header_idx = next((i for i, line in enumerate(lines) if line.strip().startswith("| 卷号")), None)
+    header_idx = next((i for i, line in enumerate(lines) if line.strip().startswith("| Số quyển")), None)
     new_row = _render_row(
         [
             anchor["volume"],
@@ -126,8 +126,8 @@ def _update_volume_table(text: str, anchor: dict[str, str]) -> tuple[str, bool]:
     if header_idx is None:
         addition = [
             "",
-            "## 卷划分",
-            "| 卷号 | 卷名 | 章节范围 | 核心冲突 | 卷末高潮 |",
+            "## Phân chia quyển",
+            "| Số quyển | Tên quyển | Phạm vi chương | Xung đột cốt lõi | Cao trào cuối quyển |",
             "|------|------|----------|----------|----------|",
             new_row,
         ]
@@ -161,8 +161,8 @@ def _update_volume_table(text: str, anchor: dict[str, str]) -> tuple[str, bool]:
 def _structured_writeback_items(payload: dict[str, Any]) -> list[dict[str, str]]:
     items: list[dict[str, str]] = []
     for field, default_level in (
-        ("foreshadow_writeback", "伏笔"),
-        ("open_loop_writeback", "持续开放环"),
+        ("foreshadow_writeback", "phục bút"),
+        ("open_loop_writeback", "vòng lặp mở kéo dài"),
     ):
         raw_items = payload.get(field, [])
         if raw_items is None:
@@ -172,15 +172,15 @@ def _structured_writeback_items(payload: dict[str, Any]) -> list[dict[str, str]]
         for raw in raw_items:
             if not isinstance(raw, dict):
                 raise MasterOutlineSyncError(f"{field} entries must be objects")
-            content = raw.get("content") or raw.get("text") or raw.get("伏笔内容")
+            content = raw.get("content") or raw.get("text") or raw.get("Nội dung phục bút")
             if not _cell(content):
                 continue
             items.append(
                 {
                     "content": _cell(content),
-                    "buried_chapter": _cell(raw.get("buried_chapter") or raw.get("bury_chapter") or raw.get("埋设章") or ""),
-                    "payoff_chapter": _cell(raw.get("payoff_chapter") or raw.get("recover_chapter") or raw.get("回收章") or ""),
-                    "level": _cell(raw.get("level") or raw.get("层级") or default_level),
+                    "buried_chapter": _cell(raw.get("buried_chapter") or raw.get("bury_chapter") or raw.get("Chương cài") or ""),
+                    "payoff_chapter": _cell(raw.get("payoff_chapter") or raw.get("recover_chapter") or raw.get("Chương thu hồi") or ""),
+                    "level": _cell(raw.get("level") or raw.get("Tầng") or default_level),
                 }
             )
     return items
@@ -191,13 +191,13 @@ def _append_foreshadow_rows(text: str, items: list[dict[str, str]]) -> tuple[str
         return text, 0
 
     lines = text.splitlines()
-    header_idx = next((i for i, line in enumerate(lines) if line.strip().startswith("| 伏笔内容")), None)
+    header_idx = next((i for i, line in enumerate(lines) if line.strip().startswith("| Nội dung phục bút")), None)
     if header_idx is None:
         lines.extend(
             [
                 "",
-                "## 伏笔表",
-                "| 伏笔内容 | 埋设章 | 回收章 | 层级 |",
+                "## Bảng phục bút",
+                "| Nội dung phục bút | Chương cài | Chương thu hồi | Tầng |",
                 "|----------|--------|--------|------|",
             ]
         )
@@ -249,10 +249,10 @@ def sync_master_outline(
 
     _require_current_volume_artifacts(root, volume)
 
-    outline_dir = root / "大纲"
-    master_path = outline_dir / "总纲.md"
+    outline_dir = root / "Dàn-ý"
+    master_path = outline_dir / "Tổng-cương.md"
     if not master_path.is_file():
-        raise MasterOutlineSyncError("missing master outline: 大纲/总纲.md")
+        raise MasterOutlineSyncError("missing master outline: Dàn-ý/Tổng-cương.md")
 
     source_path = _resolve_writeback_source(root, outline_dir, volume, writeback_file)
     payload = _read_json(source_path)
@@ -277,10 +277,10 @@ def sync_master_outline(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Sync minimal next-volume anchors into 大纲/总纲.md")
+    parser = argparse.ArgumentParser(description="Đồng bộ điểm neo tối thiểu cho quyển tiếp theo vào Dàn-ý/Tổng-cương.md")
     parser.add_argument("--project-root", required=True)
-    parser.add_argument("--volume", type=int, required=True, help="当前已完成规划的卷号")
-    parser.add_argument("--writeback-file", default="", help="显式结构化写回 JSON；默认 大纲/第N卷-总纲写回.json")
+    parser.add_argument("--volume", type=int, required=True, help="Số quyển hiện tại đã lập kế hoạch xong")
+    parser.add_argument("--writeback-file", default="", help="JSON ghi ngược có cấu trúc tường minh; mặc định Dàn-ý/Quyển-N-Ghi-ngược-tổng-cương.json")
     parser.add_argument("--format", choices=["json", "text"], default="json")
     args = parser.parse_args()
 

@@ -1,76 +1,76 @@
 ---
 name: tag-specification
-purpose: XML 标签格式参考
+purpose: Tài liệu tham khảo định dạng XML tag
 ---
 
 <context>
-此文件用于 XML 标签格式参考。
+Tệp này dùng để tham khảo định dạng XML tag.
 
-**当前约定**：
-- 章节写作时**不再要求**添加 XML 标签
-- Data Agent 会自动从纯正文中提取实体，写入 index.db
-- 标签仅用于**手动标注**场景（如明确标记重要实体、补充提取遗漏）
-- 如果你选择使用标签，请遵循以下规范
+**Quy ước hiện tại**:
+- Khi viết chương truyện **không còn bắt buộc** phải chèn XML tag
+- Data Agent sẽ tự động trích xuất thực thể từ chính văn thuần túy rồi ghi vào `index.db`
+- Tag chỉ dùng cho tình huống **gắn nhãn thủ công** (như đánh dấu rõ thực thể quan trọng hoặc bổ sung phần trích xuất bị sót)
+- Nếu bạn chọn dùng tag, hãy tuân thủ quy chuẩn bên dưới
 </context>
 
 <instructions>
 
-## 标签总览
+## Tổng quan các tag
 
-| 标签 | 用途 | 必填属性 |
-|------|------|----------|
-| `<entity>` | 新建/自动更新实体（角色/地点/物品/势力/招式） | type, name |
-| `<entity-alias>` | 注册实体别名/称号 | id/ref, alias |
-| `<entity-update>` | 更新实体属性（支持 set/unset/add/remove/inc + 历史追踪） | id/ref, `<set>` 等 |
-| `<skill>` | 金手指技能 | name, level, desc, cooldown |
-| `<foreshadow>` | 伏笔埋设 | content, tier |
-| `<relationship>` | 角色关系 | char1, char2, type |
-| `<deviation>` | 大纲偏离标记 | reason |
+| Tag | Công dụng | Thuộc tính bắt buộc |
+|---|---|---|
+| `<entity>` | Tạo mới / tự động cập nhật thực thể (`nhân vật` / `địa điểm` / `vật phẩm` / `thế lực` / `chiêu thức`) | `type`, `name` |
+| `<entity-alias>` | Đăng ký biệt danh / danh hiệu cho thực thể | `id`/`ref`, `alias` |
+| `<entity-update>` | Cập nhật thuộc tính thực thể (hỗ trợ `set`/`unset`/`add`/`remove`/`inc` + theo dõi lịch sử) | `id`/`ref`, `<set>`, v.v. |
+| `<skill>` | Kỹ năng của bàn tay vàng | `name`, `level`, `desc`, `cooldown` |
+| `<foreshadow>` | Cắm phục bút | `content`, `tier` |
+| `<relationship>` | Quan hệ nhân vật | `char1`, `char2`, `type` |
+| `<deviation>` | Đánh dấu sai lệch so với dàn ý | `reason` |
 
-## 属性详解
+## Giải thích chi tiết thuộc tính
 
-### tier（层级）
-- **核心**: 影响主线剧情，必须追踪
-- **支线**: 丰富剧情，应该追踪
-- **装饰**: 增加真实感，可选追踪
+### `tier` (tầng phân cấp — giữ nguyên giá trị enum)
+- **`cốt lõi`**: Ảnh hưởng trực tiếp đến tuyến chính, bắt buộc phải theo dõi
+- **`tuyến phụ`**: Làm phong phú cốt truyện, nên theo dõi
+- **`trang trí`**: Tăng tính chân thực, theo dõi tùy chọn
 
-### type（实体类型）
-角色 / 地点 / 物品 / 势力 / 招式
+### `type` (loại thực thể — giữ nguyên giá trị enum)
+`nhân vật` / `địa điểm` / `vật phẩm` / `thế lực` / `chiêu thức`
 
-### id / ref（实体引用）
-- **id（推荐）**: 稳定唯一标识（便于后续更新/加别名）
-- **ref**: 用已出现过的名称/别名引用（通过 index.db aliases 表自动解析）
-- **type（可选）**: 当 ref 有歧义时用于消歧（如同名不同人）；若仍歧义必须改用 `id`
+### `id` / `ref` (tham chiếu thực thể)
+- **`id` (khuyến nghị)**: Mã định danh duy nhất ổn định (tiện cho việc cập nhật / thêm biệt danh về sau)
+- **`ref`**: Tham chiếu bằng tên gọi hoặc biệt danh đã từng xuất hiện (tự động phân giải qua bảng `aliases` trong `index.db`)
+- **`type` (tùy chọn)**: Dùng để khử nhập nhằng khi `ref` trùng tên (như trùng tên khác người); nếu vẫn mơ hồ thì bắt buộc đổi sang dùng `id`
 
-### `<entity-update>` 子操作
-- **set**: `<set key="k" value="v" reason="可选"/>`
-- **unset**: `<unset key="k" reason="可选"/>`
-- **add**: `<add key="k" value="v" reason="可选"/>`（数组追加，自动去重）
-- **remove**: `<remove key="k" value="v" reason="可选"/>`（数组移除）
-- **inc**: `<inc key="k" delta="1" reason="可选"/>`（数值递增，默认 +1）
+### Thao tác con của `<entity-update>`
+- **`set`**: `<set key="k" value="v" reason="tùy chọn"/>`
+- **`unset`**: `<unset key="k" reason="tùy chọn"/>`
+- **`add`**: `<add key="k" value="v" reason="tùy chọn"/>` (thêm vào mảng, tự động khử trùng)
+- **`remove`**: `<remove key="k" value="v" reason="tùy chọn"/>` (xóa khỏi mảng)
+- **`inc`**: `<inc key="k" delta="1" reason="tùy chọn"/>` (tăng giá trị số, mặc định +1)
 
-**顶层字段白名单**（可直接更新实体顶层而非 current）：`tier`, `desc`, `canonical_name`, `importance`, `status`, `parent`
+**Danh sách trắng các trường tầng đỉnh** (có thể cập nhật trực tiếp tầng đỉnh thực thể thay vì nằm trong `current`): `tier`, `desc`, `canonical_name`, `importance`, `status`, `parent`
 
-> **建议**: `<entity>` 强烈建议补充 `desc` 和 `tier`，否则后续检索和一致性检查会变差。
+> **Khuyến nghị**: Với `<entity>`, rất nên bổ sung `desc` và `tier`, nếu không chất lượng truy xuất và kiểm tra nhất quán về sau sẽ giảm đi đáng kể.
 
-## 放置规则
+## Quy tắc đặt vị trí
 
-- **推荐**: 章节末尾统一放置（便于管理）
-- **允许**: 实体首次出现的段落末尾
-- **要求**: 标签独占一行，不夹在正文句子中
+- **Khuyến nghị**: Gom chung xuống cuối chương (tiện quản lý)
+- **Cho phép**: Đặt ở cuối đoạn văn nơi thực thể xuất hiện lần đầu
+- **Yêu cầu**: Tag phải nằm trên một dòng riêng, không chèn lọt giữa câu chính văn
 
-### 隐藏写法（推荐）
+### Cách viết ẩn (khuyến nghị)
 
 ```markdown
-正文内容...
+Nội dung chính văn...
 
 <!--
-<entity type="角色" id="luchen" name="陆辰" desc="主角，觉醒时空能力" tier="核心"/>
-<entity-alias id="luchen" alias="陆队" context="加入特勤队后"/>
-<entity-update id="luchen"><set key="realm" value="F级-觉醒者" reason="觉醒完成"/></entity-update>
-<skill name="时间回溯" level="1" desc="回到10秒前" cooldown="24小时"/>
-<foreshadow content="神秘老者的玉佩" tier="核心" target="50"/>
-<relationship char1_id="luchen" char2_id="liwe" type="ally" intensity="60" desc="初步合作"/>
+<entity type="nhân vật" id="luchen" name="Lục Thần" desc="Nhân vật chính, thức tỉnh năng lực thời không" tier="cốt lõi"/>
+<entity-alias id="luchen" alias="Đội trưởng Lục" context="Sau khi gia nhập đội đặc nhiệm"/>
+<entity-update id="luchen"><set key="realm" value="Cấp F - Giác Tỉnh Giả" reason="Hoàn thành thức tỉnh"/></entity-update>
+<skill name="Quay Ngược Thời Gian" level="1" desc="Trở về 10 giây trước" cooldown="24 giờ"/>
+<foreshadow content="Miếng ngọc bội của ông lão bí ẩn" tier="cốt lõi" target="50"/>
+<relationship char1_id="luchen" char2_id="liwe" type="ally" intensity="60" desc="Hợp tác bước đầu"/>
 -->
 ```
 
@@ -79,66 +79,66 @@ purpose: XML 标签格式参考
 <examples>
 
 <example>
-<input>标记新角色</input>
+<input>Đánh dấu nhân vật mới</input>
 <output>
 ```xml
-<entity type="角色" id="luchen" name="陆辰" desc="主角，觉醒时空能力的大学生" tier="核心"/>
-<entity type="角色" id="liwe" name="李薇" desc="女主，神秘背景的校花" tier="核心"/>
-<entity type="角色" name="咖啡店老板" desc="看似普通实则深藏不露" tier="装饰"/>
+<entity type="nhân vật" id="luchen" name="Lục Thần" desc="Nhân vật chính, sinh viên đại học thức tỉnh năng lực thời không" tier="cốt lõi"/>
+<entity type="nhân vật" id="liwe" name="Lý Vi" desc="Nữ chính, hoa khôi trường mang bối cảnh bí ẩn" tier="cốt lõi"/>
+<entity type="nhân vật" name="Ông chủ quán cà phê" desc="Bề ngoài bình thường nhưng thực chất sâu không lường được" tier="trang trí"/>
 ```
 </output>
 </example>
 
 <example>
-<input>注册新称号/别名</input>
+<input>Đăng ký danh hiệu / biệt danh mới</input>
 <output>
 ```xml
-<entity-alias id="luchen" alias="陆队" context="加入特勤队后"/>
-<entity-alias ref="陆辰" alias="继承者" context="系统确认身份后"/>
+<entity-alias id="luchen" alias="Đội trưởng Lục" context="Sau khi gia nhập đội đặc nhiệm"/>
+<entity-alias ref="Lục Thần" alias="Người Kế Thừa" context="Sau khi hệ thống xác nhận thân phận"/>
 ```
 </output>
 </example>
 
 <example>
-<input>更新实体属性（境界/位置/状态/归属等）</input>
+<input>Cập nhật thuộc tính thực thể (cảnh giới / vị trí / trạng thái / phe phái...)</input>
 <output>
 ```xml
 <entity-update id="luchen">
-  <set key="realm" value="E级-掌控者" reason="危机中突破"/>
-  <set key="location" value="城西废弃实验室"/>
+  <set key="realm" value="Cấp E - Khống Chế Giả" reason="Đột phá giữa cơn nguy cấp"/>
+  <set key="location" value="Phòng thí nghiệm bỏ hoang phía tây thành"/>
 </entity-update>
 ```
 </output>
 </example>
 
 <example>
-<input>标记新技能</input>
+<input>Đánh dấu kỹ năng mới</input>
 <output>
 ```xml
-<skill name="时间回溯" level="1" desc="回到10秒前的状态" cooldown="24小时"/>
-<skill name="空间锚点" level="2" desc="设置传送锚点，可瞬移返回" cooldown="1小时"/>
-<skill name="时间感知" level="1" desc="被动技能，预知3秒内的危险" cooldown="无"/>
+<skill name="Quay Ngược Thời Gian" level="1" desc="Trở về trạng thái 10 giây trước" cooldown="24 giờ"/>
+<skill name="Neo Không Gian" level="2" desc="Đặt điểm neo dịch chuyển để tức thời quay lại" cooldown="1 giờ"/>
+<skill name="Cảm Tri Thời Gian" level="1" desc="Kỹ năng bị động, đoán trước nguy hiểm trong 3 giây" cooldown="Không"/>
 ```
 </output>
 </example>
 
 <example>
-<input>埋设伏笔</input>
+<input>Cắm phục bút</input>
 <output>
 ```xml
-<foreshadow content="神秘老者留下的玉佩开始发光" tier="核心" target="50" location="废弃实验室"/>
-<foreshadow content="李薇手腕上的奇怪纹身" tier="支线" target="30" characters="李薇,陆辰"/>
-<foreshadow content="咖啡店老板意味深长的眼神" tier="装饰"/>
+<foreshadow content="Miếng ngọc bội ông lão bí ẩn để lại bắt đầu phát sáng" tier="cốt lõi" target="50" location="Phòng thí nghiệm bỏ hoang"/>
+<foreshadow content="Hình xăm kỳ lạ trên cổ tay Lý Vi" tier="tuyến phụ" target="30" characters="Lý Vi,Lục Thần"/>
+<foreshadow content="Ánh mắt đầy ẩn ý của ông chủ quán cà phê" tier="trang trí"/>
 ```
 </output>
 </example>
 
 <example>
-<input>标记大纲偏离</input>
+<input>Đánh dấu sai lệch dàn ý</input>
 <output>
 ```xml
-<deviation reason="临时灵感，增加李薇与陆辰的情感互动，为后续感情线铺垫"/>
-<deviation reason="原计划本章突破，但节奏过快，延迟到下章"/>
+<deviation reason="Cảm hứng đột xuất, tăng thêm tương tác tình cảm giữa Lý Vi và Lục Thần để lót nền cho tuyến tình cảm về sau"/>
+<deviation reason="Theo kế hoạch ban đầu chương này sẽ đột phá, nhưng nhịp độ hơi gấp nên lùi sang chương sau"/>
 ```
 </output>
 </example>
@@ -146,9 +146,9 @@ purpose: XML 标签格式参考
 </examples>
 
 <errors>
-❌ `<entity type='角色' .../>` → ✅ 使用双引号 `type="角色"`
-❌ `<entity type="角色" ...>` → ✅ 自闭合 `.../>` 或补全 `</entity>`
-❌ `<Entity type="角色" .../>` → ✅ 小写标签名 `<entity`
-❌ `[NEW_ENTITY: 角色, 陆辰, ...]` → ✅ 使用XML格式
-❌ `<entity-update ref="xxx"></entity-update>` → ✅ 至少包含一个 `<set key="..." value="..."/>`
+❌ `<entity type='nhân vật' .../>` → ✅ Dùng ngoặc kép chuẩn `type="nhân vật"`
+❌ `<entity type="nhân vật" ...>` → ✅ Tự đóng thẻ `.../>` hoặc bổ sung thẻ đóng `</entity>`
+❌ `<Entity type="nhân vật" .../>` → ✅ Tên tag viết thường `<entity`
+❌ `[NEW_ENTITY: nhân vật, Lục Thần, ...]` → ✅ Dùng định dạng XML
+❌ `<entity-update ref="xxx"></entity-update>` → ✅ Phải chứa tối thiểu một thẻ `<set key="..." value="..."/>`
 </errors>

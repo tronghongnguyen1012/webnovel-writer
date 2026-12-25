@@ -1,80 +1,80 @@
-# 命令详解
+# Chi tiết lệnh
 
-## Skill 命令（在 Claude Code 中使用）
+## Lệnh Skill (dùng trong Claude Code)
 
 ### `/webnovel-init`
 
-初始化小说项目，生成目录结构、设定模板和状态文件。
+Khởi tạo dự án tiểu thuyết, tạo cấu trúc thư mục, mẫu bộ thiết lập và tệp trạng thái.
 
-产出：
+Sản phẩm:
 
-- `.webnovel/state.json`（运行时状态）
-- `设定集/`（世界观、力量体系、主角卡、金手指设计、反派设计等）
-- `大纲/总纲.md`、`大纲/爽点规划.md`
-- `.env.example`（RAG 配置模板）
+- `.webnovel/state.json` (trạng thái lúc chạy)
+- `Thiết-lập/` (thế giới quan, hệ thống sức mạnh, hồ sơ nhân vật chính, thiết kế bàn tay vàng, thiết kế phản diện, v.v.)
+- `Dàn-ý/Tổng-cương.md`, `Dàn-ý/Kế-hoạch-điểm-sảng.md`
+- `.env.example` (mẫu cấu hình RAG)
 
-### `/webnovel-plan [卷号]`
+### `/webnovel-plan [số quyển]`
 
-生成卷级规划与章节大纲。
+Tạo quy hoạch cấp quyển và dàn ý chương.
 
 ```bash
 /webnovel-plan 1
 /webnovel-plan 2-3
 ```
 
-### `/webnovel-write [章号]`
+### `/webnovel-write [số chương]`
 
-执行完整章节创作流程（`context-agent` 先 research 并生成写作任务书 → 按任务书起草正文 → 审查 → 润色 → 数据落盘）。
+Chạy trọn quy trình sáng tác một chương (`context-agent` research trước rồi lập phiếu nhiệm vụ viết → phác thảo chính văn theo phiếu → thẩm định → trau chuốt → ghi dữ liệu).
 
 ```bash
 /webnovel-write 1
 /webnovel-write 45
 ```
 
-### `/webnovel-review [范围]`
+### `/webnovel-review [phạm vi]`
 
-对已有章节做多维质量审查。
+Thẩm định chất lượng nhiều chiều cho các chương đã có.
 
 ```bash
 /webnovel-review 1-5
 /webnovel-review 45
 ```
 
-### `/webnovel-query [关键词]`
+### `/webnovel-query [từ khóa]`
 
-查询角色、伏笔、节奏、状态等运行时信息。
-
-```bash
-/webnovel-query 萧炎
-/webnovel-query 伏笔
-```
-
-### `/webnovel-learn [内容]`
-
-从当前会话或用户输入中提取可复用写作模式，写入项目记忆。
+Tra cứu thông tin lúc chạy như nhân vật, phục bút, nhịp truyện, trạng thái.
 
 ```bash
-/webnovel-learn "本章的危机钩设计很有效，悬念拉满"
+/webnovel-query Tiêu Viêm
+/webnovel-query phục bút
 ```
 
-产出：`.webnovel/project_memory.json`
+### `/webnovel-learn [nội dung]`
+
+Rút ra mô thức viết dùng lại được từ phiên hiện tại hoặc từ lời người dùng, ghi vào trí nhớ dự án.
+
+```bash
+/webnovel-learn "Móc câu nguy cơ của chương này rất hiệu quả, treo nghi vấn tối đa"
+```
+
+Sản phẩm: `.webnovel/project_memory.json`
 
 ### `/webnovel-dashboard`
 
-启动只读可视化面板，查看项目状态、实体关系、章节与大纲内容。
+Mở bảng điều khiển trực quan chỉ đọc, xem trạng thái dự án, quan hệ thực thể, nội dung chương và dàn ý.
 
 ```bash
 /webnovel-dashboard
 ```
 
-说明：
+Ghi chú:
 
-- 默认只读，不会修改项目文件
-- 前端构建产物已随插件发布，无需本地 `npm build`
+- Mặc định chỉ đọc, không sửa tệp dự án
+- Bản build frontend đã phát hành kèm plugin, không cần `npm build` trên máy
 
 ### `/webnovel-doctor [--chapter N] [--deep]`
 
-只读体检当前网文项目，检查阶段应有文件、JSON、SQLite、RAG 配置、Python 依赖与 Dashboard 产物，并给出影响和修复建议。
+Kiểm tra sức khỏe chỉ đọc cho dự án truyện mạng hiện tại: tệp cần có theo giai đoạn, JSON, SQLite, cấu hình RAG, phụ thuộc Python và bản build Dashboard, kèm ảnh hưởng và gợi ý sửa.
 
 ```bash
 /webnovel-doctor
@@ -82,43 +82,43 @@
 /webnovel-doctor --deep
 ```
 
-说明：
+Ghi chú:
 
-- 不写入项目，不安装依赖，不启动服务
-- 会先判断当前项目阶段，init 刚结束时不会按终态项目误报
+- Không ghi vào dự án, không cài phụ thuộc, không khởi động dịch vụ
+- Xét giai đoạn hiện tại của dự án trước, nên vừa init xong sẽ không bị báo lỗi oan như dự án đã hoàn chỉnh
 
-## 统一 CLI（命令行使用）
+## CLI thống nhất (dùng ở dòng lệnh)
 
-所有 CLI 命令的入口都是 `webnovel.py`，格式：
-
-```bash
-python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" <子命令> [参数]
-```
-
-### 作者友好运行体验
-
-`/webnovel-init`、`/webnovel-plan`、`/webnovel-write` 和 `/webnovel-review` 结束时都会输出统一最终报告。报告不直接输出原始 JSON、traceback 或长命令日志，而是先给一句总状态，再分三段说明：产生的文件与完成情况、过程中遇到的问题与异常耗时、下一步建议。
-
-总状态有四种：
-
-- **已完成**：目标产物和关键校验都通过。
-- **部分完成**：主要产物已保留，但存在跳过项、自动处理项或待确认事项。
-- **需要你处理**：系统停在安全位置，需要作者裁决创作方向、事实取舍、文件覆盖或 blocking 问题。
-- **未完成**：关键产物没有可信生成，需要按报告建议重跑或排查。
-
-长流程执行中只显示少量过程提示，说明当前阶段和会产生什么。自动补跑投影、重新 emit 缺失合同这类幂等操作不会打断作者，但会出现在最终报告里。重复执行同一条主命令时，系统会优先检查可信断点；首版断点续跑重点覆盖 `/webnovel-write`，尽量从失败点继续，而不是重写已可信完成的正文、审查、提交或备份。
-
-## Story System 主链
-
-推荐按以下顺序执行：
-
-1. 生成合同
+Mọi lệnh CLI đều đi qua `webnovel.py`, theo dạng:
 
 ```bash
-python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" story-system "玄幻退婚流" --chapter 12 --persist --emit-runtime-contracts --format both
+python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" <lệnh-con> [tham số]
 ```
 
-2. 提交章节
+### Trải nghiệm chạy thân thiện với tác giả
+
+`/webnovel-init`, `/webnovel-plan`, `/webnovel-write` và `/webnovel-review` khi kết thúc đều in báo cáo cuối thống nhất. Báo cáo không đổ JSON gốc, traceback hay nhật ký lệnh dài, mà nêu trước một câu trạng thái tổng, rồi chia ba phần: tệp đã tạo và mức độ hoàn thành, vấn đề gặp phải và bước chậm bất thường, gợi ý bước tiếp theo.
+
+Có bốn trạng thái tổng:
+
+- **Đã hoàn thành**: sản phẩm mục tiêu và các kiểm tra then chốt đều đạt.
+- **Hoàn thành một phần**: sản phẩm chính đã được giữ, nhưng có mục bỏ qua, mục tự xử lý hoặc việc chờ xác nhận.
+- **Cần bạn xử lý**: hệ thống dừng ở vị trí an toàn, cần tác giả phân xử hướng sáng tác, chọn giữ/bỏ sự kiện, ghi đè tệp hoặc vấn đề blocking.
+- **Chưa hoàn thành**: sản phẩm then chốt chưa tạo được một cách tin cậy, cần chạy lại hoặc tìm lỗi theo gợi ý trong báo cáo.
+
+Trong quy trình dài chỉ hiện ít lời nhắc tiến độ, cho biết đang ở giai đoạn nào và sẽ tạo ra gì. Các thao tác lũy đẳng như tự chạy bù projection, emit lại hợp đồng còn thiếu sẽ không làm phiền tác giả, nhưng có mặt trong báo cáo cuối. Khi chạy lại cùng một lệnh chính, hệ thống ưu tiên kiểm tra điểm dừng tin cậy; bản đầu của tính năng tiếp tục từ điểm dừng tập trung vào `/webnovel-write`, cố gắng đi tiếp từ chỗ lỗi thay vì viết lại chính văn, thẩm định, commit hay bản sao lưu đã hoàn thành tin cậy.
+
+## Mạch chính Story System
+
+Nên chạy theo thứ tự sau:
+
+1. Tạo hợp đồng
+
+```bash
+python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" story-system "Huyền huyễn dòng từ hôn" --chapter 12 --persist --emit-runtime-contracts --format both
+```
+
+2. Commit chương
 
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" chapter-commit \
@@ -129,30 +129,31 @@ python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJE
   --extraction-result ".webnovel/tmp/extraction_result.json"
 ```
 
-3. 检查主链健康
+3. Kiểm tra sức khỏe mạch chính
 
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" preflight --format json
 ```
 
-其中 `.story-system/` 是主链真源，`.webnovel/*` 是投影/read-model。
+Trong đó `.story-system/` là nguồn sự thật của mạch chính, `.webnovel/*` là projection/read-model.
 
-### 常用工具子命令
+### Lệnh con công cụ thường dùng
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `where` | 打印当前解析出的项目根目录 |
-| `preflight` | 校验 CLI 环境、脚本路径和项目根是否可用 |
-| `project-status` | 输出机器可读短状态（phase、目标章节、下一步），不占用旧 `status` |
-| `doctor` | 阶段感知项目体检（目录、文件、DB、RAG、依赖、Dashboard） |
-| `write-gate` | 写章自然边界校验（`prewrite` / `precommit` / `postcommit`） |
-| `projections` | 从已有 commit 补跑或重放 projection |
-| `user-report` | 渲染作者友好的最终报告，可输出 text/json |
-| `run-ledger` | 记录写章步骤状态，或生成 `/webnovel-write` 断点续跑建议 |
-| `run-log` | 写入脱敏运行日志 `.webnovel/logs/run_last.log` |
-| `use <路径>` | 绑定当前工作区使用的书项目 |
+| `where` | In thư mục gốc dự án đang phân giải được |
+| `preflight` | Kiểm tra môi trường CLI, đường dẫn script và thư mục gốc dự án có dùng được không |
+| `project-status` | Xuất trạng thái ngắn cho máy đọc (phase, chương mục tiêu, bước tiếp theo), không chiếm chỗ của `status` cũ |
+| `doctor` | Kiểm tra sức khỏe dự án theo giai đoạn (thư mục, tệp, DB, RAG, phụ thuộc, Dashboard) |
+| `write-gate` | Kiểm tra ranh giới tự nhiên khi viết chương (`prewrite` / `precommit` / `postcommit`) |
+| `projections` | Chạy bù hoặc phát lại projection từ commit đã có |
+| `user-report` | Kết xuất báo cáo cuối thân thiện với tác giả, xuất được text/json |
+| `run-ledger` | Ghi trạng thái các bước viết chương, hoặc tạo gợi ý tiếp tục `/webnovel-write` từ điểm dừng |
+| `run-log` | Ghi nhật ký chạy đã khử dữ liệu nhạy cảm vào `.webnovel/logs/run_last.log` |
+| `use <đường dẫn>` | Gắn dự án truyện dùng cho không gian làm việc hiện tại |
+| `localize-project` | Chuyển dự án truyện tạo bằng bản tiếng Trung sang cấu trúc tiếng Việt; mặc định chỉ xem trước, thêm `--apply` để thực hiện (tự sao lưu trước) |
 
-示例：
+Ví dụ:
 
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" user-report --stage write --chapter 12 --format text
@@ -160,78 +161,78 @@ python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJE
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" run-log --event write_failed --payload-json "{\"chapter\":12,\"reason\":\"projection timeout\"}"
 ```
 
-### 数据模块子命令
+### Lệnh con của các module dữ liệu
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `index` | 索引管理（`process-chapter`、`stats` 等） |
-| `state` | 状态管理 |
-| `rag` | RAG 向量索引（`index-chapter`、`stats` 等） |
-| `entity` | 实体链接 |
-| `context` | 上下文管理 |
-| `style` | 风格采样 |
-| `migrate` | state.json → SQLite 迁移 |
+| `index` | Quản lý chỉ mục (`process-chapter`, `stats`, v.v.) |
+| `state` | Quản lý trạng thái |
+| `rag` | Chỉ mục vector RAG (`index-chapter`, `stats`, v.v.) |
+| `entity` | Liên kết thực thể |
+| `context` | Quản lý ngữ cảnh |
+| `style` | Lấy mẫu văn phong |
+| `migrate` | Chuyển state.json → SQLite |
 
-### 运维子命令
+### Lệnh con vận hành
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `status` | 宏观创作健康报告（`--focus all` / `--focus urgency`），仍转发到 `status_reporter.py` |
-| `update-state` | 手动更新状态 |
-| `backup` | 备份管理 |
-| `archive` | 归档管理 |
-| `extract-context` | 提取章节上下文（`--chapter N --format json`） |
+| `status` | Báo cáo sức khỏe sáng tác tổng quan (`--focus all` / `--focus urgency`), vẫn chuyển tiếp tới `status_reporter.py` |
+| `update-state` | Cập nhật trạng thái thủ công |
+| `backup` | Quản lý sao lưu |
+| `archive` | Quản lý lưu trữ |
+| `extract-context` | Trích ngữ cảnh chương (`--chapter N --format json`) |
 
-### 长期记忆子命令
+### Lệnh con trí nhớ dài hạn
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `memory stats` | 查看总量、分类统计 |
-| `memory query` | 按 category/subject/status 过滤查询 |
-| `memory dump` | 导出完整 scratchpad 内容 |
-| `memory conflicts` | 查看同主键 active 冲突项 |
-| `memory bootstrap` | 从 index.db 与 summaries 回填初始长期记忆 |
-| `memory update` | 对指定章节结果执行手动映射写入 |
+| `memory stats` | Xem tổng số và thống kê theo loại |
+| `memory query` | Lọc truy vấn theo category/subject/status |
+| `memory dump` | Xuất toàn bộ nội dung scratchpad |
+| `memory conflicts` | Xem các mục active xung đột cùng khóa chính |
+| `memory bootstrap` | Nạp bù trí nhớ dài hạn ban đầu từ index.db và summaries |
+| `memory update` | Ghi ánh xạ thủ công cho kết quả của chương chỉ định |
 
-示例：
+Ví dụ:
 
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" memory stats
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" memory query --category character_state --subject xiaoyan
 ```
 
-### Story System 子命令
+### Lệnh con Story System
 
-| 子命令 | 说明 |
+| Lệnh con | Mô tả |
 |--------|------|
-| `story-system "<题材>" --persist` | 写入合同种子（`MASTER_SETTING.json` 等） |
-| `story-system "<题材>" --emit-runtime-contracts --chapter N` | 生成运行时合同 + 写前校验 |
-| `chapter-commit --chapter N` | 提交章节 commit（可附带 review/fulfillment/disambiguation/extraction 结果） |
-| `write-gate --chapter N --stage prewrite` | 写前检查项目阶段、Story System 合同和占位符 |
-| `write-gate --chapter N --stage precommit` | 提交前检查正文和四类 commit artifacts |
-| `write-gate --chapter N --stage postcommit` | 提交后检查 commit 与 projection 状态 |
-| `projections retry --chapter N` | 基于已有 commit 补跑单章 projection |
-| `projections replay --from-chapter A --to-chapter B` | 按章节范围重放 projection |
-| `user-report --stage write --chapter N` | 汇总本次写章产物、问题和下一步建议 |
-| `run-ledger record-write-step --chapter N` | 记录写章关键步骤的状态、输入输出、问题和耗时 |
-| `run-ledger write-resume --chapter N` | 根据可信断点输出续跑建议，不自动覆盖文件 |
-| `run-log --event <name>` | 写入脱敏日志，供不可恢复故障排查 |
-| `story-events --chapter N` | 查询指定章节事件 |
-| `story-events --health` | 事件链健康检查 |
-| `memory-contract` | 记忆合同管理 |
-| `review-pipeline --chapter N --review-results <file>` | 审查流水线 |
+| `story-system "<thể loại>" --persist` | Ghi hợp đồng hạt giống (`MASTER_SETTING.json`, v.v.) |
+| `story-system "<thể loại>" --emit-runtime-contracts --chapter N` | Tạo hợp đồng lúc chạy + kiểm tra trước khi viết |
+| `chapter-commit --chapter N` | Nộp commit của chương (có thể kèm kết quả review/fulfillment/disambiguation/extraction) |
+| `write-gate --chapter N --stage prewrite` | Trước khi viết: kiểm tra giai đoạn dự án, hợp đồng Story System và placeholder |
+| `write-gate --chapter N --stage precommit` | Trước khi commit: kiểm tra chính văn và bốn loại commit artifacts |
+| `write-gate --chapter N --stage postcommit` | Sau khi commit: kiểm tra trạng thái commit và projection |
+| `projections retry --chapter N` | Chạy bù projection của một chương từ commit đã có |
+| `projections replay --from-chapter A --to-chapter B` | Phát lại projection theo khoảng chương |
+| `user-report --stage write --chapter N` | Tổng hợp sản phẩm, vấn đề và gợi ý bước tiếp theo của lần viết chương này |
+| `run-ledger record-write-step --chapter N` | Ghi trạng thái, đầu vào/đầu ra, vấn đề và thời gian của các bước then chốt khi viết chương |
+| `run-ledger write-resume --chapter N` | Đưa ra gợi ý tiếp tục dựa trên điểm dừng tin cậy, không tự ghi đè tệp |
+| `run-log --event <name>` | Ghi nhật ký đã khử dữ liệu nhạy cảm, để tìm lỗi khi gặp sự cố không khôi phục được |
+| `story-events --chapter N` | Truy vấn sự kiện của chương chỉ định |
+| `story-events --health` | Kiểm tra sức khỏe chuỗi sự kiện |
+| `memory-contract` | Quản lý hợp đồng trí nhớ |
+| `review-pipeline --chapter N --review-results <file>` | Quy trình xử lý thẩm định |
 
-示例：
+Ví dụ:
 
 ```bash
-python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" story-system "玄幻退婚流" --persist
+python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" story-system "Huyền huyễn dòng từ hôn" --persist
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" chapter-commit --chapter 12 --review-result .webnovel/tmp/review.json
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" story-events --health
 ```
 
-产物：
+Sản phẩm:
 
 - `story-system --persist` → `.story-system/MASTER_SETTING.json`
-- `--emit-runtime-contracts` → `volumes/*.json` 与 `reviews/*.review.json`
+- `--emit-runtime-contracts` → `volumes/*.json` và `reviews/*.review.json`
 - `chapter-commit` → `commits/*.commit.json`
-- `story-events` → 读取 `events/*.events.json` 或 `index.db.story_events`
+- `story-events` → đọc `events/*.events.json` hoặc `index.db.story_events`

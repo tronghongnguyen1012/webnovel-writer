@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-State Manager - 状态管理模块 (v5.4)
+State Manager - module quản lý trạng thái (v5.4)
 
-管理 state.json 的读写操作：
-- 实体状态管理
-- 进度追踪
-- 关系记录
+Quản lý việc đọc ghi state.json:
+- Quản lý trạng thái thực thể
+- Theo dõi tiến độ
+- Ghi quan hệ
 
-v5.1 变更（v5.4 沿用）:
-- 集成 SQLStateManager，同步写入 SQLite (index.db)
-- state.json 保留精简数据，大数据自动迁移到 SQLite
+Thay đổi ở v5.1 (giữ ở v5.4):
+- Tích hợp SQLStateManager, đồng bộ ghi vào SQLite (index.db)
+- state.json giữ dữ liệu gọn, dữ liệu lớn tự chuyển sang SQLite
 """
 
 import json
@@ -34,20 +34,20 @@ logger = logging.getLogger(__name__)
 
 
 try:
-    # 当 scripts 目录在 sys.path 中（常见：从 scripts/ 运行）
+    # Khi thư mục scripts nằm trong sys.path (hay gặp: chạy từ scripts/)
     from security_utils import atomic_write_json, read_json_safe
 except ImportError:  # pragma: no cover
-    # 当以 `python -m scripts.data_modules...` 从仓库根目录运行
+    # Khi chạy `python -m scripts.data_modules...` từ gốc repo
     from scripts.security_utils import atomic_write_json, read_json_safe
 
 
 @dataclass
 class EntityState:
-    """实体状态"""
+    """Trạng thái thực thể"""
     id: str
     name: str
-    type: str  # 角色/地点/物品/势力
-    tier: str = "装饰"  # 核心/重要/次要/装饰
+    type: str  # nhân vật/địa điểm/vật phẩm/thế lực
+    tier: str = "trang trí"  # cốt lõi/quan trọng/thứ yếu/trang trí
     aliases: List[str] = field(default_factory=list)
     attributes: Dict[str, Any] = field(default_factory=dict)
     first_appearance: int = 0
@@ -56,7 +56,7 @@ class EntityState:
 
 @dataclass
 class Relationship:
-    """实体关系"""
+    """Quan hệ thực thể"""
     from_entity: str
     to_entity: str
     type: str
@@ -66,7 +66,7 @@ class Relationship:
 
 @dataclass
 class StateChange:
-    """状态变化记录"""
+    """Bản ghi biến đổi trạng thái"""
     entity_id: str
     field: str
     old_value: Any
@@ -78,11 +78,11 @@ class StateChange:
 
 @dataclass
 class _EntityPatch:
-    """待写入的实体增量补丁（用于锁内合并）"""
+    """Bản vá tăng dần của thực thể chờ ghi (để gộp khi đang giữ khóa)"""
     entity_type: str
     entity_id: str
     replace: bool = False
-    base_entity: Optional[Dict[str, Any]] = None  # 新建实体时的完整快照（用于填充缺失字段）
+    base_entity: Optional[Dict[str, Any]] = None  # Ảnh chụp đầy đủ khi tạo thực thể mới (để điền các trường còn thiếu)
     top_updates: Dict[str, Any] = field(default_factory=dict)
     current_updates: Dict[str, Any] = field(default_factory=dict)
     appearance_chapter: Optional[int] = None
@@ -104,29 +104,29 @@ def _unique_aliases(*groups: Any) -> List[str]:
 
 
 class StateManager:
-    """状态管理器（v5.1 entities_v3 格式 + SQLite 同步，v5.4 沿用）"""
+    """Trình quản lý trạng thái (định dạng entities_v3 v5.1 + đồng bộ SQLite, giữ ở v5.4)"""
 
-    # v5.0 引入的实体类型
-    ENTITY_TYPES = ["角色", "地点", "物品", "势力", "招式"]
+    # Các loại thực thể có từ v5.0
+    ENTITY_TYPES = ["nhân vật", "địa điểm", "vật phẩm", "thế lực", "chiêu thức"]
 
-    # 章节状态机（单调递进）
+    # Máy trạng thái của chương (chỉ tiến, không lùi)
     CHAPTER_STATUS_ORDER = ["chapter_drafted", "chapter_reviewed", "chapter_committed"]
     REJECTED_CHAPTER_STATUS = "chapter_rejected"
 
     def __init__(self, config=None, enable_sqlite_sync: bool = True):
         """
-        初始化状态管理器
+        Khởi tạo trình quản lý trạng thái
 
-        参数:
-        - config: 配置对象
-        - enable_sqlite_sync: 是否启用 SQLite 同步 (默认 True)
+        Tham số:
+        - config: đối tượng cấu hình
+        - enable_sqlite_sync: có bật đồng bộ SQLite không (mặc định True)
         """
         self.config = config or get_config()
         self._state: Dict[str, Any] = {}
-        # 与 security_utils.atomic_write_json 保持一致：state.json.lock
+        # Giữ nhất quán với security_utils.atomic_write_json: state.json.lock
         self._lock_path = self.config.state_file.with_suffix(self.config.state_file.suffix + ".lock")
 
-        # v5.1 引入: SQLite 同步
+        # Có từ v5.1: đồng bộ SQLite
         self._enable_sqlite_sync = enable_sqlite_sync
         self._sql_state_manager = None
         if enable_sqlite_sync:
@@ -134,9 +134,9 @@ class StateManager:
                 from .sql_state_manager import SQLStateManager
                 self._sql_state_manager = SQLStateManager(self.config)
             except ImportError:
-                pass  # SQLStateManager 不可用时静默降级
+                pass  # Không dùng được SQLStateManager thì lặng lẽ hạ cấp
 
-        # 待写入的增量（锁内重读 + 合并 + 写入）
+        # Phần tăng dần chờ ghi (đọc lại khi giữ khóa + gộp + ghi)
         self._pending_entity_patches: Dict[tuple[str, str], _EntityPatch] = {}
         self._pending_alias_entries: Dict[str, List[Dict[str, str]]] = {}
         self._pending_state_changes: List[Dict[str, Any]] = []
@@ -148,7 +148,7 @@ class StateManager:
         self._pending_chapter_status: Dict[str, str] = {}
         self._pending_chapter_meta: Dict[str, Any] = {}
 
-        # v5.1 引入: 缓存待同步到 SQLite 的数据
+        # Có từ v5.1: đệm dữ liệu chờ đồng bộ vào SQLite
         self._pending_sqlite_data: Dict[str, Any] = {
             "entities_appeared": [],
             "entities_new": [],
@@ -163,7 +163,7 @@ class StateManager:
         return datetime.now().strftime("%Y-%m-%d %H:%M:%S")
 
     def _ensure_state_schema(self, state: Dict[str, Any]) -> Dict[str, Any]:
-        """确保 state.json 具备运行所需的关键字段（尽量不破坏既有数据）。"""
+        """Bảo đảm state.json có đủ các trường then chốt để chạy (cố không phá dữ liệu đã có)."""
         if not isinstance(state, dict):
             state = {}
 
@@ -171,7 +171,7 @@ class StateManager:
         state.setdefault("progress", {})
         state.setdefault("protagonist_state", {})
 
-        # relationships: 旧版本可能是 list（实体关系），v5.0 运行态用 dict（人物关系/重要关系）
+        # relationships: bản cũ có thể là list (quan hệ thực thể), từ v5.0 lúc chạy dùng dict (quan hệ nhân vật/quan hệ quan trọng)
         relationships = state.get("relationships")
         if isinstance(relationships, list):
             state.setdefault("structured_relationships", [])
@@ -198,8 +198,8 @@ class StateManager:
         )
 
         entities_v3 = state.get("entities_v3")
-        # v5.1 引入: entities_v3, alias_index, state_changes, structured_relationships 已迁移到 index.db
-        # 不再在 state.json 中初始化或维护这些字段
+        # Có từ v5.1: entities_v3, alias_index, state_changes, structured_relationships đã chuyển sang index.db
+        # Không còn khởi tạo hay duy trì các trường này trong state.json
 
         if not isinstance(state.get("disambiguation_warnings"), list):
             state["disambiguation_warnings"] = []
@@ -207,7 +207,7 @@ class StateManager:
         if not isinstance(state.get("disambiguation_pending"), list):
             state["disambiguation_pending"] = []
 
-        # progress 基础字段
+        # Các trường cơ bản của progress
         progress = state["progress"]
         if not isinstance(progress, dict):
             progress = {}
@@ -219,7 +219,7 @@ class StateManager:
         return state
 
     def _load_state(self):
-        """加载状态文件"""
+        """Nạp tệp trạng thái"""
         if self.config.state_file.exists():
             self._state = read_json_safe(self.config.state_file, default={})
             self._state = self._ensure_state_schema(self._state)
@@ -228,15 +228,15 @@ class StateManager:
 
     def save_state(self) -> Dict[str, Any]:
         """
-        保存状态文件（锁内重读 + 合并 + 原子写入）。
+        Lưu tệp trạng thái (đọc lại khi giữ khóa + gộp + ghi nguyên tử).
 
-        解决多 Agent 并行下的“读-改-写覆盖”风险：
-        - 获取锁
-        - 重新读取磁盘最新 state.json
-        - 仅合并本实例产生的增量（pending_*）
-        - 原子化写入
+        Khắc phục nguy cơ "đọc - sửa - ghi đè" khi nhiều Agent chạy song song:
+        - Lấy khóa
+        - Đọc lại state.json mới nhất trên đĩa
+        - Chỉ gộp phần tăng dần do phiên này tạo ra (pending_*)
+        - Ghi nguyên tử
         """
-        # 无增量时不写入，避免无意义覆盖
+        # Không có phần tăng dần thì không ghi, tránh ghi đè vô nghĩa
         has_pending = any(
             [
                 self._pending_entity_patches,
@@ -262,7 +262,7 @@ class StateManager:
                 disk_state = read_json_safe(self.config.state_file, default={})
                 disk_state = self._ensure_state_schema(disk_state)
 
-                # progress（合并为 max(chapter) + words_delta 累加）
+                # progress (gộp thành max(chapter) + cộng dồn words_delta)
                 if self._pending_progress_chapter is not None or self._pending_progress_words_delta != 0:
                     progress = disk_state.get("progress", {})
                     if not isinstance(progress, dict):
@@ -313,14 +313,14 @@ class StateManager:
                         chapter_status[chapter] = pending_status
                     progress["last_updated"] = self._now_progress_timestamp()
 
-                # v5.1 引入: 强制使用 SQLite 模式，移除大数据字段
-                # 确保 state.json 中不存在这些膨胀字段
+                # Có từ v5.1: bắt buộc dùng chế độ SQLite, bỏ các trường dữ liệu lớn
+                # Bảo đảm state.json không còn các trường phình to này
                 for field in ["entities_v3", "alias_index", "state_changes", "structured_relationships"]:
                     disk_state.pop(field, None)
-                # 标记已迁移
+                # Đánh dấu đã chuyển
                 disk_state["_migrated_to_sqlite"] = True
 
-                # disambiguation_warnings（追加去重 + 截断）
+                # disambiguation_warnings (nối thêm, bỏ trùng + cắt bớt)
                 if self._pending_disambiguation_warnings:
                     warnings_list = disk_state.get("disambiguation_warnings")
                     if not isinstance(warnings_list, list):
@@ -345,12 +345,12 @@ class StateManager:
                         warnings_list.append(w)
                         existing_keys.add(k)
 
-                    # 只保留最近 N 条，避免文件无限增长
+                    # Chỉ giữ N mục gần nhất, tránh tệp phình vô hạn
                     max_keep = self.config.max_disambiguation_warnings
                     if len(warnings_list) > max_keep:
                         disk_state["disambiguation_warnings"] = warnings_list[-max_keep:]
 
-                # disambiguation_pending（追加去重 + 截断）
+                # disambiguation_pending (nối thêm, bỏ trùng + cắt bớt)
                 if self._pending_disambiguation_pending:
                     pending_list = disk_state.get("disambiguation_pending")
                     if not isinstance(pending_list, list):
@@ -379,7 +379,7 @@ class StateManager:
                     if len(pending_list) > max_keep:
                         disk_state["disambiguation_pending"] = pending_list[-max_keep:]
 
-                # chapter_meta（新增：按章节号覆盖写入）
+                # chapter_meta (thêm mới: ghi đè theo số chương)
                 if self._pending_chapter_meta:
                     chapter_meta = disk_state.get("chapter_meta")
                     if not isinstance(chapter_meta, dict):
@@ -387,17 +387,17 @@ class StateManager:
                         disk_state["chapter_meta"] = chapter_meta
                     chapter_meta.update(self._pending_chapter_meta)
 
-                # 原子写入（锁已持有，不再二次加锁）
+                # Ghi nguyên tử (đã giữ khóa, không khóa lần hai)
                 atomic_write_json(self.config.state_file, disk_state, use_lock=False, backup=True)
 
-                # v5.1 引入: 同步到 SQLite（失败时保留 pending 以便重试）
+                # Có từ v5.1: đồng bộ vào SQLite (thất bại thì giữ pending để thử lại)
                 sqlite_pending_snapshot = self._snapshot_sqlite_pending()
                 sqlite_sync_ok = self._sync_to_sqlite()
 
-                # 同步内存为磁盘最新快照
+                # Đồng bộ bộ nhớ theo ảnh chụp mới nhất trên đĩa
                 self._state = disk_state
 
-                # state.json 侧 pending 已写盘，直接清空
+                # pending phía state.json đã ghi đĩa, xóa luôn
                 self._pending_disambiguation_warnings.clear()
                 self._pending_disambiguation_pending.clear()
                 self._pending_chapter_meta.clear()
@@ -405,7 +405,7 @@ class StateManager:
                 self._pending_progress_words_delta = 0
                 self._pending_chapter_status.clear()
 
-                # SQLite 侧 pending：成功后清空，失败则恢复快照（避免静默丢数据）
+                # pending phía SQLite: thành công thì xóa, thất bại thì khôi phục ảnh chụp (tránh lặng lẽ mất dữ liệu)
                 if sqlite_sync_ok:
                     self._pending_entity_patches.clear()
                     self._pending_alias_entries.clear()
@@ -418,18 +418,18 @@ class StateManager:
                 return {"saved": True, "sqlite_sync_ok": sqlite_sync_ok}
 
         except filelock.Timeout:
-            raise RuntimeError("无法获取 state.json 文件锁，请稍后重试")
+            raise RuntimeError("Không thể lấy khóa tệp state.json, vui lòng thử lại sau")
 
     def _sync_to_sqlite(self) -> bool:
-        """同步待处理数据到 SQLite（v5.1 引入，v5.4 沿用）"""
+        """Đồng bộ dữ liệu chờ xử lý vào SQLite (có từ v5.1, giữ ở v5.4)"""
         if not self._sql_state_manager:
             return True
 
-        # 方式1: 通过 process_chapter_result 收集的数据
+        # Cách 1: dữ liệu thu qua process_chapter_result
         sqlite_data = self._pending_sqlite_data
         chapter = sqlite_data.get("chapter")
 
-        # 记录已处理的 (entity_id, chapter) 组合，避免重复写入 appearances
+        # Ghi các cặp (entity_id, chapter) đã xử lý, tránh ghi trùng vào appearances
         processed_appearances = set()
 
         if chapter is not None:
@@ -441,7 +441,7 @@ class StateManager:
                     state_changes=sqlite_data.get("state_changes", []),
                     relationships_new=sqlite_data.get("relationships_new", [])
                 )
-                # 标记已处理的出场记录
+                # Đánh dấu các lần xuất hiện đã xử lý
                 for entity in sqlite_data.get("entities_appeared", []):
                     if entity.get("id"):
                         processed_appearances.add((entity.get("id"), chapter))
@@ -453,8 +453,8 @@ class StateManager:
                 logger.warning("SQLite sync failed (process_chapter_entities): %s", exc)
                 return False
 
-        # 方式2: 使用 add_entity/update_entity 收集的增量数据。
-        # 数据缓存在 _pending_entity_patches 等变量中。
+        # Cách 2: dữ liệu tăng dần thu bằng add_entity/update_entity.
+        # Dữ liệu được đệm trong các biến như _pending_entity_patches.
         try:
             return self._sync_pending_patches_to_sqlite(processed_appearances)
         except Exception as exc:
@@ -462,11 +462,11 @@ class StateManager:
             return False
 
     def _sync_pending_patches_to_sqlite(self, processed_appearances: set = None) -> bool:
-        """同步 _pending_entity_patches 等到 SQLite（v5.1 引入，v5.4 沿用）
+        """Đồng bộ _pending_entity_patches và các phần tương tự vào SQLite (có từ v5.1, giữ ở v5.4)
 
         Args:
-            processed_appearances: 已通过 process_chapter_entities 处理的 (entity_id, chapter) 集合，
-                                   用于避免重复写入 appearances 表（防止覆盖 mentions）
+            processed_appearances: tập (entity_id, chapter) đã xử lý qua process_chapter_entities,
+                                   dùng để không ghi trùng vào bảng appearances (tránh ghi đè mentions)
         """
         if not self._sql_state_manager:
             return True
@@ -474,22 +474,22 @@ class StateManager:
         if processed_appearances is None:
             processed_appearances = set()
 
-        # 元数据字段（不应写入 current_json）
+        # Các trường siêu dữ liệu (không được ghi vào current_json)
         METADATA_FIELDS = {"canonical_name", "tier", "desc", "is_protagonist", "is_archived"}
 
         try:
             from .sql_state_manager import EntityData
             from .index_manager import EntityMeta
 
-            # 同步实体补丁
+            # Đồng bộ bản vá thực thể
             for (entity_type, entity_id), patch in self._pending_entity_patches.items():
                 if patch.base_entity:
-                    # 新实体
+                    # Thực thể mới
                     entity_data = EntityData(
                         id=entity_id,
                         type=entity_type,
                         name=patch.base_entity.get("canonical_name", entity_id),
-                        tier=patch.base_entity.get("tier", "装饰"),
+                        tier=patch.base_entity.get("tier", "trang trí"),
                         desc=patch.base_entity.get("desc", ""),
                         current=patch.base_entity.get("current", {}),
                         aliases=patch.base_entity.get("aliases", []),
@@ -499,7 +499,7 @@ class StateManager:
                     )
                     self._sql_state_manager.upsert_entity(entity_data)
 
-                    # 记录首次出场（跳过已处理的，避免覆盖 mentions）
+                    # Ghi lần xuất hiện đầu (bỏ qua mục đã xử lý, tránh ghi đè mentions)
                     if patch.appearance_chapter is not None:
                         if (entity_id, patch.appearance_chapter) not in processed_appearances:
                             self._sql_state_manager._index_manager.record_appearance(
@@ -507,30 +507,30 @@ class StateManager:
                                 chapter=patch.appearance_chapter,
                                 mentions=[entity_data.name],
                                 confidence=1.0,
-                                skip_if_exists=True  # 关键：不覆盖已有记录
+                                skip_if_exists=True  # Điểm mấu chốt: không ghi đè bản ghi đã có
                             )
                 else:
-                    # 更新现有实体
+                    # Cập nhật thực thể đã có
                     has_metadata_updates = bool(patch.top_updates and
                                                  any(k in METADATA_FIELDS for k in patch.top_updates))
 
-                    # 非元数据的 top_updates 应该当作 current 更新
-                    # 例如：realm, layer, location 等状态字段
+                    # top_updates không phải siêu dữ liệu thì phải coi là cập nhật current
+                    # Ví dụ: các trường trạng thái như realm, layer, location
                     non_metadata_top_updates = {
                         k: v for k, v in patch.top_updates.items()
                         if k not in METADATA_FIELDS
                     } if patch.top_updates else {}
 
-                    # 合并 current_updates 和非元数据的 top_updates
+                    # Gộp current_updates với top_updates không phải siêu dữ liệu
                     effective_current_updates = {**non_metadata_top_updates}
                     if patch.current_updates:
                         effective_current_updates.update(patch.current_updates)
 
                     if has_metadata_updates:
-                        # 有元数据更新：使用 upsert_entity(update_metadata=True)
+                        # Có cập nhật siêu dữ liệu: dùng upsert_entity(update_metadata=True)
                         existing = self._sql_state_manager.get_entity(entity_id)
                         if existing:
-                            # 合并 current
+                            # Gộp current
                             current = existing.get("current_json", {})
                             if isinstance(current, str):
                                 import json
@@ -545,7 +545,7 @@ class StateManager:
                                 id=entity_id,
                                 type=existing.get("type", entity_type),
                                 canonical_name=new_canonical_name or old_canonical_name,
-                                tier=patch.top_updates.get("tier", existing.get("tier", "装饰")),
+                                tier=patch.top_updates.get("tier", existing.get("tier", "trang trí")),
                                 desc=patch.top_updates.get("desc", existing.get("desc", "")),
                                 current=current,
                                 first_appearance=existing.get("first_appearance", 0),
@@ -555,30 +555,30 @@ class StateManager:
                             )
                             self._sql_state_manager._index_manager.upsert_entity(entity_meta, update_metadata=True)
 
-                            # 如果 canonical_name 改名，自动注册新名字为 alias
+                            # Nếu canonical_name đổi tên thì tự đăng ký tên mới làm alias
                             if new_canonical_name and new_canonical_name != old_canonical_name:
                                 self._sql_state_manager.register_alias(
                                     new_canonical_name, entity_id, existing.get("type", entity_type)
                                 )
                     elif effective_current_updates:
-                        # 只有 current 更新（包括非元数据的 top_updates）
+                        # Chỉ có cập nhật current (gồm top_updates không phải siêu dữ liệu)
                         self._sql_state_manager.update_entity_current(entity_id, effective_current_updates)
 
-                    # 更新 last_appearance 并记录出场
+                    # Cập nhật last_appearance và ghi nhận xuất hiện
                     if patch.appearance_chapter is not None:
                         self._sql_state_manager._update_last_appearance(entity_id, patch.appearance_chapter)
-                        # 补充 appearances 记录
-                        # 使用 skip_if_exists=True 避免覆盖已有记录的 mentions
+                        # Bổ sung bản ghi appearances
+                        # Dùng skip_if_exists=True để không ghi đè mentions của bản ghi đã có
                         if (entity_id, patch.appearance_chapter) not in processed_appearances:
                             self._sql_state_manager._index_manager.record_appearance(
                                 entity_id=entity_id,
                                 chapter=patch.appearance_chapter,
                                 mentions=[],
                                 confidence=1.0,
-                                skip_if_exists=True  # 关键：不覆盖已有记录
+                                skip_if_exists=True  # Điểm mấu chốt: không ghi đè bản ghi đã có
                             )
 
-            # 同步别名
+            # Đồng bộ biệt danh
             for alias, entries in self._pending_alias_entries.items():
                 for entry in entries:
                     entity_type = entry.get("type")
@@ -586,7 +586,7 @@ class StateManager:
                     if entity_type and entity_id:
                         self._sql_state_manager.register_alias(alias, entity_id, entity_type)
 
-            # 同步状态变化
+            # Đồng bộ biến đổi trạng thái
             for change in self._pending_state_changes:
                 self._sql_state_manager.record_state_change(
                     entity_id=change.get("entity_id", ""),
@@ -597,12 +597,12 @@ class StateManager:
                     chapter=change.get("chapter", 0)
                 )
 
-            # 同步关系
+            # Đồng bộ quan hệ
             for rel in self._pending_structured_relationships:
                 self._sql_state_manager.upsert_relationship(
                     from_entity=rel.get("from_entity", ""),
                     to_entity=rel.get("to_entity", ""),
-                    type=rel.get("type", "相识"),
+                    type=rel.get("type", "quen biết"),
                     description=rel.get("description", ""),
                     chapter=rel.get("chapter", 0)
                 )
@@ -610,12 +610,12 @@ class StateManager:
             return True
 
         except Exception as e:
-            # SQLite 同步失败时记录警告（不中断主流程）
+            # Đồng bộ SQLite thất bại thì ghi cảnh báo (không ngắt luồng chính)
             logger.warning("SQLite sync failed: %s", e)
             return False
 
     def _snapshot_sqlite_pending(self) -> Dict[str, Any]:
-        """抓取 SQLite 侧 pending 快照，用于同步失败回滚内存队列。"""
+        """Chụp lại pending phía SQLite, để trả hàng đợi trong bộ nhớ về cũ khi đồng bộ thất bại."""
         return {
             "entity_patches": deepcopy(self._pending_entity_patches),
             "alias_entries": deepcopy(self._pending_alias_entries),
@@ -625,7 +625,7 @@ class StateManager:
         }
 
     def _restore_sqlite_pending(self, snapshot: Dict[str, Any]) -> None:
-        """恢复 SQLite 侧 pending 快照，避免同步失败后数据静默丢失。"""
+        """Khôi phục ảnh chụp pending phía SQLite, tránh lặng lẽ mất dữ liệu khi đồng bộ thất bại."""
         self._pending_entity_patches = snapshot.get("entity_patches", {})
         self._pending_alias_entries = snapshot.get("alias_entries", {})
         self._pending_state_changes = snapshot.get("state_changes", [])
@@ -639,7 +639,7 @@ class StateManager:
         })
 
     def _clear_pending_sqlite_data(self):
-        """清空待同步的 SQLite 数据"""
+        """Xóa dữ liệu SQLite chờ đồng bộ"""
         self._pending_sqlite_data = {
             "entities_appeared": [],
             "entities_new": [],
@@ -648,14 +648,14 @@ class StateManager:
             "chapter": None
         }
 
-    # ==================== 进度管理 ====================
+    # ==================== Quản lý tiến độ ====================
 
     def get_current_chapter(self) -> int:
-        """获取当前章节号"""
+        """Lấy số chương hiện tại"""
         return self._state.get("progress", {}).get("current_chapter", 0)
 
     def update_progress(self, chapter: int, words: int = 0):
-        """更新进度"""
+        """Cập nhật tiến độ"""
         if "progress" not in self._state:
             self._state["progress"] = {}
         self._state["progress"]["current_chapter"] = chapter
@@ -663,7 +663,7 @@ class StateManager:
             total = self._state["progress"].get("total_words", 0)
             self._state["progress"]["total_words"] = total + words
 
-        # 记录增量：锁内合并时用 max(chapter) + words_delta 累加
+        # Ghi phần tăng dần: khi gộp trong khóa dùng max(chapter) + cộng dồn words_delta
         if self._pending_progress_chapter is None:
             self._pending_progress_chapter = chapter
         else:
@@ -671,19 +671,19 @@ class StateManager:
         if words > 0:
             self._pending_progress_words_delta += int(words)
 
-    # ==================== 章节状态管理 ====================
+    # ==================== Quản lý trạng thái chương ====================
 
     def get_chapter_status(self, chapter: int) -> Optional[str]:
-        """查询章节状态。"""
+        """Truy vấn trạng thái chương."""
         statuses = self._state.get("progress", {}).get("chapter_status", {})
         return statuses.get(str(chapter))
 
     def set_chapter_status(self, chapter: int, status: str) -> None:
-        """设置章节状态（单调递进，不可回退）。"""
+        """Đặt trạng thái chương (chỉ tiến, không được lùi)."""
         valid_statuses = set(self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS])
         if status not in valid_statuses:
             raise ValueError(
-                f"无效状态: {status}，有效值: {self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS]}"
+                f"Trạng thái không hợp lệ: {status}, giá trị hợp lệ: {self.CHAPTER_STATUS_ORDER + [self.REJECTED_CHAPTER_STATUS]}"
             )
 
         current = self.get_chapter_status(chapter)
@@ -692,10 +692,10 @@ class StateManager:
             new_idx = self._chapter_status_rank(status)
             if new_idx < current_idx:
                 raise ValueError(
-                    f"章节 {chapter} 状态不可回退: {current} -> {status}"
+                    f"Trạng thái chương {chapter} không thể quay lui: {current} -> {status}"
                 )
             if new_idx == current_idx:
-                return  # 幂等
+                return  # Lũy đẳng
 
         progress = self._state.setdefault("progress", {})
         chapter_status = progress.setdefault("chapter_status", {})
@@ -712,48 +712,48 @@ class StateManager:
             return -1
 
     def _save_state(self) -> None:
-        """直接持久化当前内存状态到 state.json（轻量写入，不走 pending 合并）。"""
+        """Lưu thẳng trạng thái trong bộ nhớ xuống state.json (ghi nhẹ, không qua gộp pending)."""
         self.config.ensure_dirs()
         atomic_write_json(self.config.state_file, self._state, backup=False)
 
-    # ==================== 实体管理 (v5.1 SQLite-first) ====================
+    # ==================== Quản lý thực thể (SQLite-first v5.1) ====================
 
     def get_entity(self, entity_id: str, entity_type: str = None) -> Optional[Dict]:
-        """获取实体（v5.1 引入：优先从 SQLite 读取）"""
-        # v5.1 引入: 优先从 SQLite 读取
+        """Lấy thực thể (có từ v5.1: ưu tiên đọc từ SQLite)"""
+        # Có từ v5.1: ưu tiên đọc từ SQLite
         if self._sql_state_manager:
             entity = self._sql_state_manager.get_entity(entity_id)
             if entity:
                 return entity
 
-        # 回退到内存 state (兼容未迁移场景)
+        # Lùi về state trong bộ nhớ (tương thích trường hợp chưa chuyển)
         entities_v3 = self._state.get("entities_v3", {})
         if entity_type:
             return entities_v3.get(entity_type, {}).get(entity_id)
 
-        # 遍历所有类型查找
+        # Duyệt mọi loại để tìm
         for type_name, entities in entities_v3.items():
             if entity_id in entities:
                 return entities[entity_id]
         return None
 
     def get_entity_type(self, entity_id: str) -> Optional[str]:
-        """获取实体所属类型"""
-        # v5.1 引入: 优先从 SQLite 读取
+        """Lấy loại của thực thể"""
+        # Có từ v5.1: ưu tiên đọc từ SQLite
         if self._sql_state_manager:
             entity = self._sql_state_manager._index_manager.get_entity(entity_id)
             if entity:
                 return entity.get("type")
 
-        # 回退到内存 state
+        # Lùi về state trong bộ nhớ
         for type_name, entities in self._state.get("entities_v3", {}).items():
             if entity_id in entities:
                 return type_name
         return None
 
     def get_all_entities(self) -> Dict[str, Dict]:
-        """获取所有实体（扁平化视图）"""
-        # v5.1 引入: 优先从 SQLite 读取
+        """Lấy mọi thực thể (dạng phẳng)"""
+        # Có từ v5.1: ưu tiên đọc từ SQLite
         if self._sql_state_manager:
             result = {}
             for entity_type in self.ENTITY_TYPES:
@@ -765,7 +765,7 @@ class StateManager:
             if result:
                 return result
 
-        # 回退到内存 state
+        # Lùi về state trong bộ nhớ
         result = {}
         for type_name, entities in self._state.get("entities_v3", {}).items():
             for eid, e in entities.items():
@@ -773,19 +773,19 @@ class StateManager:
         return result
 
     def get_entities_by_type(self, entity_type: str) -> Dict[str, Dict]:
-        """按类型获取实体"""
-        # v5.1 引入: 优先从 SQLite 读取
+        """Lấy thực thể theo loại"""
+        # Có từ v5.1: ưu tiên đọc từ SQLite
         if self._sql_state_manager:
             entities = self._sql_state_manager._index_manager.get_entities_by_type(entity_type)
             if entities:
                 return {e.get("id"): e for e in entities if e.get("id")}
 
-        # 回退到内存 state
+        # Lùi về state trong bộ nhớ
         return self._state.get("entities_v3", {}).get(entity_type, {})
 
     def get_entities_by_tier(self, tier: str) -> Dict[str, Dict]:
-        """按层级获取实体"""
-        # v5.1 引入: 优先从 SQLite 读取
+        """Lấy thực thể theo tầng"""
+        # Có từ v5.1: ưu tiên đọc từ SQLite
         if self._sql_state_manager:
             result = {}
             for entity_type in self.ENTITY_TYPES:
@@ -797,7 +797,7 @@ class StateManager:
             if result:
                 return result
 
-        # 回退到内存 state
+        # Lùi về state trong bộ nhớ
         result = {}
         for type_name, entities in self._state.get("entities_v3", {}).items():
             for eid, e in entities.items():
@@ -806,10 +806,10 @@ class StateManager:
         return result
 
     def add_entity(self, entity: EntityState) -> bool:
-        """添加新实体（v5.0 entities_v3 格式，v5.4 沿用）"""
+        """Thêm thực thể mới (định dạng entities_v3 v5.0, giữ ở v5.4)"""
         entity_type = entity.type
         if entity_type not in self.ENTITY_TYPES:
-            entity_type = "角色"
+            entity_type = "nhân vật"
 
         if "entities_v3" not in self._state:
             self._state["entities_v3"] = {t: {} for t in self.ENTITY_TYPES}
@@ -817,11 +817,11 @@ class StateManager:
         if entity_type not in self._state["entities_v3"]:
             self._state["entities_v3"][entity_type] = {}
 
-        # 检查是否已存在
+        # Kiểm tra đã có chưa
         if entity.id in self._state["entities_v3"][entity_type]:
             return False
 
-        # 转换为 v3 格式
+        # Chuyển sang định dạng v3
         v3_entity = {
             "canonical_name": entity.name,
             "tier": entity.tier,
@@ -834,7 +834,7 @@ class StateManager:
         }
         self._state["entities_v3"][entity_type][entity.id] = v3_entity
 
-        # 记录实体补丁（新建：仅填充缺失字段，避免覆盖并发写入）
+        # Ghi bản vá thực thể (tạo mới: chỉ điền trường thiếu, tránh ghi đè lần ghi đồng thời)
         patch = self._pending_entity_patches.get((entity_type, entity.id))
         if patch is None:
             patch = _EntityPatch(entity_type=entity_type, entity_id=entity.id)
@@ -842,7 +842,7 @@ class StateManager:
         patch.replace = True
         patch.base_entity = v3_entity
 
-        # v5.1 引入: 注册别名到 index.db (通过 SQLStateManager)
+        # Có từ v5.1: đăng ký biệt danh vào index.db (qua SQLStateManager)
         if self._sql_state_manager:
             self._sql_state_manager._index_manager.register_alias(entity.name, entity.id, entity_type)
             for alias in entity.aliases:
@@ -852,25 +852,25 @@ class StateManager:
         return True
 
     def _register_alias_internal(self, entity_id: str, entity_type: str, alias: str):
-        """内部方法：注册别名到 index.db（v5.1 引入）"""
+        """Phương thức nội bộ: đăng ký biệt danh vào index.db (có từ v5.1)"""
         if not alias:
             return
-        # v5.1 引入: 直接写入 SQLite
+        # Có từ v5.1: ghi thẳng vào SQLite
         if self._sql_state_manager:
             self._sql_state_manager._index_manager.register_alias(alias, entity_id, entity_type)
 
     def update_entity(self, entity_id: str, updates: Dict[str, Any], entity_type: str = None) -> bool:
-        """更新实体属性（v5.0 引入，v5.4 沿用）"""
+        """Cập nhật thuộc tính thực thể (có từ v5.0, giữ ở v5.4)"""
         # v5.1+ SQLite-first:
-        # - entity_type 可能来自 SQLite（entities 表），但 state.json 不再持久化 entities_v3。
-        # - 因此不能假设 self._state["entities_v3"][type][id] 一定存在（issues7 日志曾 KeyError）。
+        # - entity_type có thể lấy từ SQLite (bảng entities), nhưng state.json không còn lưu entities_v3.
+        # - Vì vậy không được giả định self._state["entities_v3"][type][id] luôn có (nhật ký issues7 từng bị KeyError).
         resolved_type = entity_type or self.get_entity_type(entity_id)
         if not resolved_type:
             return False
         if resolved_type not in self.ENTITY_TYPES:
-            resolved_type = "角色"
+            resolved_type = "nhân vật"
 
-        # 仅在内存存在 v3 实体时才更新内存快照（不强行创建，避免 state.json 再膨胀）
+        # Chỉ cập nhật ảnh chụp trong bộ nhớ khi đã có thực thể v3 (không ép tạo, tránh state.json phình lại)
         entities_v3 = self._state.get("entities_v3")
         entity = None
         if isinstance(entities_v3, dict):
@@ -878,7 +878,7 @@ class StateManager:
             if isinstance(bucket, dict):
                 entity = bucket.get(entity_id)
 
-        # SQLite 启用时，即使内存实体缺失，也要记录 patch，确保 current 能增量写回 index.db
+        # Khi bật SQLite, dù trong bộ nhớ thiếu thực thể vẫn phải ghi patch, để current ghi tăng dần về index.db được
         patch = None
         if self._sql_state_manager:
             patch = self._pending_entity_patches.get((resolved_type, entity_id))
@@ -917,7 +917,7 @@ class StateManager:
         return did_any
 
     def update_entity_appearance(self, entity_id: str, chapter: int, entity_type: str = None):
-        """更新实体出场章节"""
+        """Cập nhật chương xuất hiện của thực thể"""
         if not entity_type:
             entity_type = self.get_entity_type(entity_id)
         if not entity_type:
@@ -935,7 +935,7 @@ class StateManager:
                 entity["first_appearance"] = chapter
             entity["last_appearance"] = chapter
 
-            # 记录补丁：锁内应用 first=min(non-zero), last=max
+            # Ghi bản vá: khi giữ khóa áp dụng first=min(non-zero), last=max
             patch = self._pending_entity_patches.get((entity_type, entity_id))
             if patch is None:
                 patch = _EntityPatch(entity_type=entity_type, entity_id=entity_id)
@@ -945,7 +945,7 @@ class StateManager:
             else:
                 patch.appearance_chapter = max(int(patch.appearance_chapter), int(chapter))
 
-    # ==================== 状态变化记录 ====================
+    # ==================== Bản ghi biến đổi trạng thái ====================
 
     def record_state_change(
         self,
@@ -956,7 +956,7 @@ class StateManager:
         reason: str,
         chapter: int
     ):
-        """记录状态变化"""
+        """Ghi biến đổi trạng thái"""
         if "state_changes" not in self._state:
             self._state["state_changes"] = []
 
@@ -972,17 +972,17 @@ class StateManager:
         self._state["state_changes"].append(change_dict)
         self._pending_state_changes.append(change_dict)
 
-        # 同时更新实体属性
+        # Đồng thời cập nhật thuộc tính thực thể
         self.update_entity(entity_id, {"attributes": {field: new_value}})
 
     def get_state_changes(self, entity_id: Optional[str] = None) -> List[Dict]:
-        """获取状态变化历史"""
+        """Lấy lịch sử biến đổi trạng thái"""
         changes = self._state.get("state_changes", [])
         if entity_id:
             changes = [c for c in changes if c.get("entity_id") == entity_id]
         return changes
 
-    # ==================== 关系管理 ====================
+    # ==================== Quản lý quan hệ ====================
 
     def add_relationship(
         self,
@@ -992,7 +992,7 @@ class StateManager:
         description: str,
         chapter: int
     ):
-        """添加关系"""
+        """Thêm quan hệ"""
         rel = Relationship(
             from_entity=from_entity,
             to_entity=to_entity,
@@ -1001,7 +1001,7 @@ class StateManager:
             chapter=chapter
         )
 
-        # v5.0 引入: 实体关系存入 structured_relationships，避免与 relationships(人物关系字典) 冲突
+        # Có từ v5.0: quan hệ thực thể lưu vào structured_relationships, tránh đụng với relationships (từ điển quan hệ nhân vật)
         if "structured_relationships" not in self._state:
             self._state["structured_relationships"] = []
         rel_dict = asdict(rel)
@@ -1009,7 +1009,7 @@ class StateManager:
         self._pending_structured_relationships.append(rel_dict)
 
     def get_relationships(self, entity_id: Optional[str] = None) -> List[Dict]:
-        """获取关系列表"""
+        """Lấy danh sách quan hệ"""
         rels = self._state.get("structured_relationships", [])
         if entity_id:
             rels = [
@@ -1018,15 +1018,15 @@ class StateManager:
             ]
         return rels
 
-    # ==================== 批量操作 ====================
+    # ==================== Thao tác theo lô ====================
 
     def _record_disambiguation(self, chapter: int, uncertain_items: Any) -> List[str]:
         """
-        记录消歧反馈到 state.json，便于 Writer/Context Agent 感知风险。
+        Ghi phản hồi khử nhập nhằng vào state.json, để Writer/Context Agent biết rủi ro.
 
-        约定：
-        - >= extraction_confidence_medium：写入 disambiguation_warnings（采用但警告）
-        - < extraction_confidence_medium：写入 disambiguation_pending（需人工确认）
+        Quy ước:
+        - >= extraction_confidence_medium: ghi vào disambiguation_warnings (dùng nhưng có cảnh báo)
+        - < extraction_confidence_medium: ghi vào disambiguation_pending (cần người xác nhận)
         """
         if not isinstance(uncertain_items, list) or not uncertain_items:
             return []
@@ -1048,7 +1048,7 @@ class StateManager:
             except (TypeError, ValueError):
                 confidence = 0.0
 
-            # 候选：支持 [{"type","id"}...] 或 ["id1","id2"] 两种形式
+            # Ứng viên: hỗ trợ hai dạng [{"type","id"}...] hoặc ["id1","id2"]
             candidates_raw = item.get("candidates", [])
             candidates: List[Dict[str, str]] = []
             if isinstance(candidates_raw, list):
@@ -1078,7 +1078,7 @@ class StateManager:
             elif adopted_raw is True:
                 chosen_id = suggested_id
             else:
-                # 兼容字段名：entity_id / chosen_id
+                # Tên trường tương thích: entity_id / chosen_id
                 chosen_id = str(item.get("entity_id") or item.get("chosen_id") or "").strip() or suggested_id
 
             context = str(item.get("context", "") or "").strip()
@@ -1101,55 +1101,55 @@ class StateManager:
                 self._state.setdefault("disambiguation_warnings", []).append(record)
                 self._pending_disambiguation_warnings.append(record)
                 chosen_part = f" → {chosen_id}" if chosen_id else ""
-                warnings.append(f"消歧警告: {mention}{chosen_part} (confidence: {confidence:.2f})")
+                warnings.append(f"Cảnh báo phân giải đồng âm: {mention}{chosen_part} (confidence: {confidence:.2f})")
             else:
                 self._state.setdefault("disambiguation_pending", []).append(record)
                 self._pending_disambiguation_pending.append(record)
-                warnings.append(f"消歧需人工确认: {mention} (confidence: {confidence:.2f})")
+                warnings.append(f"Phân giải đồng âm cần xác nhận thủ công: {mention} (confidence: {confidence:.2f})")
 
         return warnings
 
     def process_chapter_result(self, chapter: int, result: Dict) -> List[str]:
         """
-        处理 Data Agent 的章节处理结果（v5.1 引入，v5.4 沿用）
+        Xử lý kết quả chương của Data Agent (có từ v5.1, giữ ở v5.4)
 
-        输入格式:
-        - entities_appeared: 出场实体列表
-        - entities_new: 新实体列表
-        - state_changes: 状态变化列表
-        - relationships_new: 新关系列表
+        Định dạng đầu vào:
+        - entities_appeared: danh sách thực thể xuất hiện
+        - entities_new: danh sách thực thể mới
+        - state_changes: danh sách biến đổi trạng thái
+        - relationships_new: danh sách quan hệ mới
 
-        返回警告列表
+        Trả về danh sách cảnh báo
         """
         warnings = []
 
-        # v5.1 引入: 记录章节号用于 SQLite 同步
+        # Có từ v5.1: ghi số chương để đồng bộ SQLite
         self._pending_sqlite_data["chapter"] = chapter
 
-        # 处理出场实体
+        # Xử lý thực thể xuất hiện
         for entity in result.get("entities_appeared", []):
             entity_id = entity.get("id")
             entity_type = entity.get("type")
             if entity_id:
                 self.update_entity_appearance(entity_id, chapter, entity_type)
-                resolved_type = entity_type or self.get_entity_type(entity_id) or "角色"
+                resolved_type = entity_type or self.get_entity_type(entity_id) or "nhân vật"
                 for alias in _unique_aliases(entity.get("mentions", [])):
                     entries = self._pending_alias_entries.setdefault(alias, [])
                     alias_entry = {"type": resolved_type, "id": entity_id}
                     if alias_entry not in entries:
                         entries.append(alias_entry)
-                # v5.1 引入: 缓存用于 SQLite 同步
+                # Có từ v5.1: đệm lại để đồng bộ SQLite
                 self._pending_sqlite_data["entities_appeared"].append(entity)
 
-        # 处理新实体
+        # Xử lý thực thể mới
         for entity in result.get("entities_new", []):
             entity_id = entity.get("suggested_id") or entity.get("id")
             if entity_id and entity_id != "NEW":
                 new_entity = EntityState(
                     id=entity_id,
                     name=entity.get("name", ""),
-                    type=entity.get("type", "角色"),
-                    tier=entity.get("tier", "装饰"),
+                    type=entity.get("type", "nhân vật"),
+                    tier=entity.get("tier", "trang trí"),
                     aliases=_unique_aliases(
                         entity.get("mentions", []), entity.get("aliases", [])
                     ),
@@ -1157,11 +1157,11 @@ class StateManager:
                     last_appearance=chapter
                 )
                 if not self.add_entity(new_entity):
-                    warnings.append(f"实体已存在: {entity_id}")
-                # v5.1 引入: 缓存用于 SQLite 同步
+                    warnings.append(f"Thực thể đã tồn tại: {entity_id}")
+                # Có từ v5.1: đệm lại để đồng bộ SQLite
                 self._pending_sqlite_data["entities_new"].append(entity)
 
-        # 处理状态变化
+        # Xử lý biến đổi trạng thái
         for change in result.get("state_changes", []):
             self.record_state_change(
                 entity_id=change.get("entity_id", ""),
@@ -1171,10 +1171,10 @@ class StateManager:
                 reason=change.get("reason", ""),
                 chapter=chapter
             )
-            # v5.1 引入: 缓存用于 SQLite 同步
+            # Có từ v5.1: đệm lại để đồng bộ SQLite
             self._pending_sqlite_data["state_changes"].append(change)
 
-        # 处理关系
+        # Xử lý quan hệ
         for rel in result.get("relationships_new", []):
             self.add_relationship(
                 from_entity=rel.get("from", ""),
@@ -1183,27 +1183,27 @@ class StateManager:
                 description=rel.get("description", ""),
                 chapter=chapter
             )
-            # v5.1 引入: 缓存用于 SQLite 同步
+            # Có từ v5.1: đệm lại để đồng bộ SQLite
             self._pending_sqlite_data["relationships_new"].append(rel)
 
-        # 处理消歧不确定项（不影响实体写入，但必须对 Writer 可见）
+        # Xử lý mục khử nhập nhằng chưa chắc chắn (không ảnh hưởng việc ghi thực thể, nhưng Writer phải nhìn thấy)
         warnings.extend(self._record_disambiguation(chapter, result.get("uncertain", [])))
 
 
-        # 写入 chapter_meta（钩子/模式/结束状态）
+        # Ghi chapter_meta (móc câu/mô thức/trạng thái kết thúc)
         chapter_meta = result.get("chapter_meta")
         if isinstance(chapter_meta, dict):
             meta_key = f"{int(chapter):04d}"
             self._state.setdefault("chapter_meta", {})
             self._state["chapter_meta"][meta_key] = chapter_meta
             self._pending_chapter_meta[meta_key] = chapter_meta
-        # 更新进度
+        # Cập nhật tiến độ
         self.update_progress(chapter)
 
-        # 同步主角状态（entities_v3 → protagonist_state）
+        # Đồng bộ trạng thái nhân vật chính (entities_v3 → protagonist_state)
         self.sync_protagonist_from_entity()
 
-        # 长期记忆写入（best-effort，不阻断主流程）
+        # Ghi trí nhớ dài hạn (best-effort, không chặn luồng chính)
         try:
             from .memory.writer import MemoryWriter
 
@@ -1215,65 +1215,65 @@ class StateManager:
 
         return warnings
 
-    # ==================== 导出 ====================
+    # ==================== Xuất dữ liệu ====================
 
     def export_for_context(self) -> Dict:
-        """导出用于上下文的精简版状态（v5.0 引入，v5.4 沿用）"""
-        # 从 entities_v3 构建精简视图
+        """Xuất trạng thái rút gọn dùng cho ngữ cảnh (có từ v5.0, giữ ở v5.4)"""
+        # Dựng dạng xem rút gọn từ entities_v3
         entities_flat = {}
         for type_name, entities in self._state.get("entities_v3", {}).items():
             for eid, e in entities.items():
                 entities_flat[eid] = {
                     "name": e.get("canonical_name", eid),
                     "type": type_name,
-                    "tier": e.get("tier", "装饰"),
+                    "tier": e.get("tier", "trang trí"),
                     "current": e.get("current", {})
                 }
 
         return {
             "progress": self._state.get("progress", {}),
             "entities": entities_flat,
-            # v5.1 引入: alias_index 已迁移到 index.db，这里返回空（兼容性）
+            # Có từ v5.1: alias_index đã chuyển sang index.db, ở đây trả về rỗng (để tương thích)
             "alias_index": {},
-            "recent_changes": [],  # v5.1 引入: 从 index.db 查询
+            "recent_changes": [],  # Có từ v5.1: truy vấn từ index.db
             "disambiguation": {
                 "warnings": self._state.get("disambiguation_warnings", [])[-self.config.export_disambiguation_slice:],
                 "pending": self._state.get("disambiguation_pending", [])[-self.config.export_disambiguation_slice:],
             },
         }
 
-    # ==================== 主角同步 ====================
+    # ==================== Đồng bộ nhân vật chính ====================
 
     def get_protagonist_entity_id(self) -> Optional[str]:
-        """获取主角实体 ID（通过 is_protagonist 标记或 SQLite 查询）"""
-        # 方式1: 通过 SQLStateManager 查询 (v5.1)
+        """Lấy ID thực thể nhân vật chính (qua dấu is_protagonist hoặc truy vấn SQLite)"""
+        # Cách 1: truy vấn qua SQLStateManager (v5.1)
         if self._sql_state_manager:
             protagonist = self._sql_state_manager.get_protagonist()
             if protagonist:
                 return protagonist.get("id")
 
-        # 方式2: 通过 protagonist_state.name 查找别名
+        # Cách 2: tra biệt danh theo protagonist_state.name
         protag_name = self._state.get("protagonist_state", {}).get("name")
         if protag_name and self._sql_state_manager:
             entities = self._sql_state_manager._index_manager.get_entities_by_alias(protag_name)
             for entry in entities:
-                if entry.get("type") == "角色":
+                if entry.get("type") == "nhân vật":
                     return entry.get("id")
 
         return None
 
     def sync_protagonist_from_entity(self, entity_id: str = None):
         """
-        将主角实体的状态同步到 protagonist_state (v5.1: 从 SQLite 读取)
+        Đồng bộ trạng thái thực thể nhân vật chính vào protagonist_state (v5.1: đọc từ SQLite)
 
-        用于确保 consistency-checker 等依赖 protagonist_state 的组件获取最新数据
+        Để các thành phần phụ thuộc protagonist_state như consistency-checker có dữ liệu mới nhất
         """
         if entity_id is None:
             entity_id = self.get_protagonist_entity_id()
         if entity_id is None:
             return
 
-        entity = self.get_entity(entity_id, "角色")
+        entity = self.get_entity(entity_id, "nhân vật")
         if not entity:
             return
 
@@ -1289,14 +1289,14 @@ class StateManager:
             current = {}
         protag = self._state.setdefault("protagonist_state", {})
 
-        # 同步境界
+        # Đồng bộ cảnh giới
         if "realm" in current:
             power = protag.setdefault("power", {})
             power["realm"] = current["realm"]
             if "layer" in current:
                 power["layer"] = current["layer"]
 
-        # 同步位置
+        # Đồng bộ vị trí
         if "location" in current:
             loc = protag.setdefault("location", {})
             loc["current"] = current["location"]
@@ -1305,9 +1305,9 @@ class StateManager:
 
     def sync_protagonist_to_entity(self, entity_id: str = None):
         """
-        将 protagonist_state 同步到 entities_v3 中的主角实体
+        Đồng bộ protagonist_state vào thực thể nhân vật chính trong entities_v3
 
-        用于初始化或手动编辑 protagonist_state 后保持一致性
+        Để giữ nhất quán sau khi khởi tạo hoặc sửa tay protagonist_state
         """
         if entity_id is None:
             entity_id = self.get_protagonist_entity_id()
@@ -1320,23 +1320,23 @@ class StateManager:
 
         updates = {}
 
-        # 同步境界
+        # Đồng bộ cảnh giới
         power = protag.get("power", {})
         if power.get("realm"):
             updates["realm"] = power["realm"]
         if power.get("layer"):
             updates["layer"] = power["layer"]
 
-        # 同步位置
+        # Đồng bộ vị trí
         loc = protag.get("location", {})
         if loc.get("current"):
             updates["location"] = loc["current"]
 
         if updates:
-            self.update_entity(entity_id, updates, "角色")
+            self.update_entity(entity_id, updates, "nhân vật")
 
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 def main():
     import argparse
@@ -1348,32 +1348,32 @@ def main():
     from .index_manager import IndexManager
 
     parser = argparse.ArgumentParser(description="State Manager CLI (v5.4)")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 读取进度
+    # Đọc tiến độ
     subparsers.add_parser("get-progress")
 
-    # 获取实体
+    # Lấy thực thể
     get_entity_parser = subparsers.add_parser("get-entity")
     get_entity_parser.add_argument("--id", required=True)
 
-    # 列出实体
+    # Liệt kê thực thể
     list_parser = subparsers.add_parser("list-entities")
-    list_parser.add_argument("--type", help="按类型过滤")
-    list_parser.add_argument("--tier", help="按层级过滤")
+    list_parser.add_argument("--type", help="Lọc theo loại")
+    list_parser.add_argument("--tier", help="Lọc theo tầng phân cấp")
 
-    # 处理章节结果
+    # Xử lý kết quả chương
     process_parser = subparsers.add_parser("process-chapter")
-    process_parser.add_argument("--chapter", type=int, required=True, help="章节号")
-    process_parser.add_argument("--data", required=True, help="JSON 格式的处理结果")
+    process_parser.add_argument("--chapter", type=int, required=True, help="Số chương")
+    process_parser.add_argument("--data", required=True, help="Kết quả xử lý định dạng JSON")
 
-    # 查询章节状态
+    # Truy vấn trạng thái chương
     status_get_parser = subparsers.add_parser("get-chapter-status")
     status_get_parser.add_argument("--chapter", type=int, required=True)
 
-    # 设置章节状态
+    # Đặt trạng thái chương
     status_set_parser = subparsers.add_parser("set-chapter-status")
     status_set_parser.add_argument("--chapter", type=int, required=True)
     status_set_parser.add_argument("--status", required=True,
@@ -1383,10 +1383,10 @@ def main():
     args = parser.parse_args(argv)
     command_started_at = time.perf_counter()
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 
@@ -1396,7 +1396,7 @@ def main():
             print_error(
                 "INVALID_PROJECT_ROOT",
                 str(exc),
-                suggestion="请传入包含 .webnovel/state.json 的书项目根目录，或先通过 webnovel.py 解析 project_root。",
+                suggestion="Hãy truyền vào thư mục gốc dự án truyện chứa .webnovel/state.json, hoặc phân giải project_root qua webnovel.py trước.",
                 )
             raise SystemExit(1) from exc
         config = DataModulesConfig.from_project_root(resolved_root)
@@ -1442,7 +1442,7 @@ def main():
         if entity:
             emit_success(entity, message="entity")
         else:
-            emit_error("NOT_FOUND", f"未找到实体: {args.id}")
+            emit_error("NOT_FOUND", f"Không tìm thấy thực thể: {args.id}")
 
     elif args.command == "list-entities":
         if args.type:
@@ -1469,9 +1469,9 @@ def main():
         if validated is None:
             err = format_validation_error(last_exc) if last_exc else {
                 "code": "SCHEMA_VALIDATION_FAILED",
-                "message": "数据结构校验失败",
+                "message": "Kiểm tra cấu trúc dữ liệu thất bại",
                 "details": {"errors": []},
-                "suggestion": "请检查 data-agent 输出字段是否完整且类型正确",
+                "suggestion": "Hãy kiểm tra xem các trường đầu ra của data-agent đã đầy đủ và đúng kiểu chưa",
             }
             emit_error(err["code"], err["message"], suggestion=err.get("suggestion"))
             return
@@ -1481,8 +1481,8 @@ def main():
         if not save_result.get("sqlite_sync_ok", True):
             emit_error(
                 "SQLITE_SYNC_FAILED",
-                "章节状态已写入 state.json，但 SQLite 同步失败",
-                suggestion=f"请运行 webnovel.py projections retry --chapter {args.chapter} 补偿投影",
+                "Trạng thái chương đã ghi vào state.json, nhưng đồng bộ SQLite thất bại",
+                suggestion=f"Hãy chạy webnovel.py projections retry --chapter {args.chapter} để bù projection",
                 chapter=args.chapter,
             )
             raise SystemExit(1)
@@ -1501,7 +1501,7 @@ def main():
                      message="chapter_status_set")
 
     else:
-        emit_error("UNKNOWN_COMMAND", "未指定有效命令", suggestion="请查看 --help")
+        emit_error("UNKNOWN_COMMAND", "Chưa chỉ định lệnh hợp lệ", suggestion="Hãy xem --help")
 
 
 if __name__ == "__main__":

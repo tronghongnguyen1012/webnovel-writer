@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from chapter_outline_loader import load_chapter_outline, load_chapter_plot_structure
+from chapter_outline_loader import OUTLINE_FIELD_LABELS, load_chapter_outline, load_chapter_plot_structure
 
 from runtime_compat import enable_windows_utf8_stdio
 
@@ -36,26 +36,44 @@ def _ensure_scripts_path():
         sys.path.insert(0, str(scripts_dir))
 
 
-_RAG_TRIGGER_KEYWORDS = (
-    "关系",
-    "恩怨",
-    "冲突",
-    "敌对",
-    "同盟",
-    "师徒",
-    "身份",
-    "线索",
-    "伏笔",
-    "回收",
-    "地点",
-    "势力",
-    "真相",
-    "来历",
+_RAG_RELATION_KEYWORDS = (
+    "quan hệ", "thầy trò", "sư đồ", "thù địch", "kẻ thù", "đối địch", "đồng minh", "liên minh",
+)
+_RAG_PLACE_KEYWORDS = (
+    "địa điểm", "thế lực",
+)
+_RAG_FORESHADOW_KEYWORDS = (
+    "phục bút", "manh mối", "thu hồi",
+)
+_RAG_GENERAL_KEYWORDS = (
+    "ân oán", "xung đột", "mâu thuẫn", "đối đầu", "thân phận", "danh tính",
+    "chân tướng", "sự thật", "lai lịch", "nguồn gốc",
+)
+# (từ khóa, chủ đề truy vấn), xét theo thứ tự.
+_RAG_TOPICS = (
+    (_RAG_RELATION_KEYWORDS, "quan hệ nhân vật và động cơ"),
+    (_RAG_PLACE_KEYWORDS, "địa điểm, thế lực và ràng buộc cảnh"),
+    (_RAG_FORESHADOW_KEYWORDS, "phục bút và manh mối"),
+    (_RAG_GENERAL_KEYWORDS, "manh mối then chốt của cốt truyện"),
+)
+# Nhãn trường của dàn ý ("Chương 3:", "- Mục tiêu:") chỉ gây nhiễu truy vấn.
+_OUTLINE_LABELS = sorted(
+    {
+        *OUTLINE_FIELD_LABELS,
+        "Góc nhìn/Nhân vật chính", "Góc nhìn", "Điểm sảng", "Biến đổi trong chương", "Móc câu", "Strand",
+        "Chênh lệch thời gian với chương trước", "Xung đột cốt lõi",
+    },
+    key=len,
+    reverse=True,
+)
+_OUTLINE_LABEL_RE = re.compile(
+    r"^Chương\s*\d+\s*:|(?:^|(?<=\s))-\s*(?:%s)\s*:" % "|".join(re.escape(label) for label in _OUTLINE_LABELS),
+    re.IGNORECASE,
 )
 
 
 def find_project_root(start_path: Path | None = None) -> Path:
-    """解析真实书项目根（包含 `.webnovel/state.json` 的目录）。"""
+    """Phân giải thư mục gốc thật của dự án truyện (thư mục chứa `.webnovel/state.json`)."""
     from project_locator import resolve_project_root
 
     if start_path is None:
@@ -75,7 +93,7 @@ def _load_summary_file(project_root: Path, chapter_num: int) -> str:
         return ""
 
     text = summary_path.read_text(encoding="utf-8")
-    summary_match = re.search(r"##\s*剧情摘要\s*\r?\n(.+?)(?=\r?\n##|$)", text, re.DOTALL)
+    summary_match = re.search(r"##\s*Tóm tắt cốt truyện\s*\r?\n(.+?)(?=\r?\n##|$)", text, re.DOTALL | re.IGNORECASE)
     if summary_match:
         return summary_match.group(1).strip()
     return ""
@@ -89,29 +107,29 @@ def extract_chapter_summary(project_root: Path, chapter_num: int) -> str:
 
     chapter_file = find_chapter_file(project_root, chapter_num)
     if not chapter_file or not chapter_file.exists():
-        return f"⚠️ 第{chapter_num}章文件不存在"
+        return f"⚠️ Tệp chương {chapter_num} không tồn tại"
 
     content = chapter_file.read_text(encoding="utf-8")
 
-    summary_match = re.search(r"##\s*本章摘要\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL)
+    summary_match = re.search(r"##\s*Tóm tắt chương này\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL | re.IGNORECASE)
     if summary_match:
         return summary_match.group(1).strip()
 
-    stats_match = re.search(r"##\s*本章统计\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL)
+    stats_match = re.search(r"##\s*Thống kê chương này\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL | re.IGNORECASE)
     if stats_match:
-        return f"[无摘要，仅统计]\n{stats_match.group(1).strip()}"
+        return f"[Không có tóm tắt, chỉ có thống kê]\n{stats_match.group(1).strip()}"
 
     lines = content.split("\n")
     text_lines = [line for line in lines if not line.startswith("#") and line.strip()]
     text = "\n".join(text_lines)[:500]
-    return f"[自动截取前500字]\n{text}..."
+    return f"[Tự động cắt 500 ký tự đầu]\n{text}..."
 
 
 def extract_state_summary(project_root: Path) -> str:
     """Extract key fields from `.webnovel/state.json`."""
     state_file = project_root / ".webnovel" / "state.json"
     if not state_file.exists():
-        return "⚠️ state.json 不存在"
+        return "⚠️ state.json không tồn tại"
 
     state = json.loads(state_file.read_text(encoding="utf-8"))
     summary_parts: List[str] = []
@@ -119,17 +137,17 @@ def extract_state_summary(project_root: Path) -> str:
     if "progress" in state:
         progress = state["progress"]
         summary_parts.append(
-            f"**进度**: 第{progress.get('current_chapter', '?')}章 / {progress.get('total_words', '?')}字"
+            f"**Tiến độ**: Chương {progress.get('current_chapter', '?')} / {progress.get('total_words', '?')} chữ"
         )
 
     if "protagonist_state" in state:
         ps = state["protagonist_state"]
         power = ps.get("power", {})
-        summary_parts.append(f"**主角实力**: {power.get('realm', '?')} {power.get('layer', '?')}层")
-        summary_parts.append(f"**当前位置**: {ps.get('location', '?')}")
+        summary_parts.append(f"**Thực lực nhân vật chính**: {power.get('realm', '?')} tầng {power.get('layer', '?')}")
+        summary_parts.append(f"**Vị trí hiện tại**: {ps.get('location', '?')}")
         golden_finger = ps.get("golden_finger", {})
         summary_parts.append(
-            f"**金手指**: {golden_finger.get('name', '?')} Lv.{golden_finger.get('level', '?')}"
+            f"**Bàn tay vàng**: {golden_finger.get('name', '?')} Lv.{golden_finger.get('level', '?')}"
         )
 
     if "strand_tracker" in state:
@@ -144,19 +162,19 @@ def extract_state_summary(project_root: Path) -> str:
                 strand = row.get("strand") or row.get("dominant") or "unknown"
                 items.append(f"Ch{chapter}:{strand}")
             if items:
-                summary_parts.append(f"**近5章Strand**: {', '.join(items)}")
+                summary_parts.append(f"**Strand 5 chương gần nhất**: {', '.join(items)}")
 
     plot_threads = state.get("plot_threads", {}) if isinstance(state.get("plot_threads"), dict) else {}
     foreshadowing = plot_threads.get("foreshadowing", [])
     if isinstance(foreshadowing, list) and foreshadowing:
-        active = [row for row in foreshadowing if row.get("status") in {"active", "未回收"}]
+        active = [row for row in foreshadowing if row.get("status") in {"active", "chưa thu hồi"}]
         urgent = [row for row in active if row.get("urgency", 0) > 50]
         if urgent:
             urgent_list = [
-                f"{row.get('content', '?')[:30]}... (紧急度:{row.get('urgency')})"
+                f"{row.get('content', '?')[:30]}... (mức khẩn cấp: {row.get('urgency')})"
                 for row in urgent[:3]
             ]
-            summary_parts.append(f"**紧急伏笔**: {'; '.join(urgent_list)}")
+            summary_parts.append(f"**Phục bút khẩn cấp**: {'; '.join(urgent_list)}")
 
     return "\n".join(summary_parts)
 
@@ -175,20 +193,18 @@ def _build_rag_query(outline: str, chapter_num: int, min_chars: int, max_chars: 
     if not plain or len(plain) < min_chars:
         return ""
 
-    if not any(keyword in plain for keyword in _RAG_TRIGGER_KEYWORDS):
+    _ensure_scripts_path()
+    from data_modules.text_utils import contains_keyword
+
+    for keywords, topic in _RAG_TOPICS:
+        if contains_keyword(plain, keywords):
+            break
+    else:
         return ""
 
-    if "关系" in plain or "师徒" in plain or "敌对" in plain or "同盟" in plain:
-        topic = "人物关系与动机"
-    elif "地点" in plain or "势力" in plain:
-        topic = "地点势力与场景约束"
-    elif "伏笔" in plain or "线索" in plain or "回收" in plain:
-        topic = "伏笔与线索"
-    else:
-        topic = "剧情关键线索"
-
     clean_max = max(40, int(max_chars))
-    return f"第{chapter_num}章 {topic}：{plain[:clean_max]}"
+    body = re.sub(r"\s+", " ", _OUTLINE_LABEL_RE.sub(" ", plain)).strip()
+    return f"Chương {chapter_num} {topic}: {body[:clean_max]}"
 
 
 def _search_with_rag(
@@ -325,7 +341,7 @@ def build_chapter_context_payload(project_root: Path, chapter_num: int) -> Dict[
     prev_summaries = []
     for prev_ch in range(max(1, chapter_num - 2), chapter_num):
         summary = extract_chapter_summary(project_root, prev_ch)
-        prev_summaries.append(f"### 第{prev_ch}章摘要\n{summary}")
+        prev_summaries.append(f"### Tóm tắt chương {prev_ch}\n{summary}")
 
     state_summary = extract_state_summary(project_root)
     contract_context = _load_contract_context(project_root, chapter_num)
@@ -355,16 +371,16 @@ def build_chapter_context_payload(project_root: Path, chapter_num: int) -> Dict[
 
 
 def _render_text(payload: Dict[str, Any]) -> str:
-    """JSON 序列化输出，text 渲染由 context-agent 负责。"""
+    """Xuất tuần tự hóa JSON, phần kết xuất text do context-agent lo."""
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 
 def main():
-    parser = argparse.ArgumentParser(description="提取章节创作所需的精简上下文")
-    parser.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser = argparse.ArgumentParser(description="Trích xuất ngữ cảnh tinh gọn phục vụ sáng tác chương")
+    parser.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
     parser.add_argument("--format", choices=["json"], default="json",
-                        help="输出格式（始终 JSON，text 渲染由 context-agent 负责）")
+                        help="Định dạng đầu ra (luôn là JSON, phần render text do context-agent phụ trách)")
 
     args = parser.parse_args()
 
@@ -378,7 +394,7 @@ def main():
         print(json.dumps(payload, ensure_ascii=False, indent=2))
 
     except Exception as exc:
-        print(f"❌ 错误: {exc}", file=sys.stderr)
+        print(f"❌ Lỗi: {exc}", file=sys.stderr)
         sys.exit(1)
 
 

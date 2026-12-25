@@ -1,400 +1,400 @@
-# Webnovel Writer Story System Pro Max 架构改造 Spec
+# Spec cải tạo kiến trúc Story System Pro Max của Webnovel Writer
 
-> 日期：2026-04-12
-> 状态：草案 v1
-> 目标：在不破坏现有 `reference_search.py` 与 CSV 检索契约的前提下，为 Webnovel Writer 增加“题材推理 + 多表聚合 + Master/Chapter 持久化覆盖”能力。
+> Ngày: 2026-04-12
+> Trạng thái: bản thảo v1
+> Mục tiêu: không phá `reference_search.py` hiện có và hợp đồng tìm kiếm CSV, thêm cho Webnovel Writer năng lực "suy luận thể loại + tổng hợp nhiều bảng + ghi đè Master/Chapter lưu bền".
 
 ---
 
-## 1. 文档定位
+## 1. Định vị tài liệu
 
-### 1.1 与既有 spec 的关系
+### 1.1 Quan hệ với các spec đã có
 
-本 spec 是以下文档的补充，不替代它们：
+Spec này bổ sung cho các tài liệu sau, không thay thế chúng:
 
 - `2026-04-02-harness-v6-design.md`
 - `2026-04-09-skills-restructure-and-reference-gaps.md`
 
-其中：
+Trong đó:
 
-- `2026-04-02-harness-v6-design.md` 负责主流程与 harness 架构。
-- `2026-04-09-skills-restructure-and-reference-gaps.md` 负责 `skills / references / scripts` 的职责边界与 reference 设计原则。
-- **本 spec** 负责在现有 CSV 知识库之上，补出一个新的系统层：`Story System`。
+- `2026-04-02-harness-v6-design.md` lo quy trình chính và kiến trúc harness.
+- `2026-04-09-skills-restructure-and-reference-gaps.md` lo ranh giới trách nhiệm của `skills / references / scripts` và nguyên tắc thiết kế reference.
+- **Spec này** lo bổ sung một tầng hệ thống mới trên kho tri thức CSV hiện có: `Story System`.
 
-### 1.2 本 spec 要解决的问题
+### 1.2 Vấn đề spec này giải quyết
 
-当前系统已经能做离散检索，但仍存在三个结构性问题：
+Hệ thống hiện đã tìm kiếm rời rạc được, nhưng vẫn có ba vấn đề cấu trúc:
 
-1. 检索结果是“散条目”，不是“系统设定”。
-2. 大模型看完单次搜索结果后，容易遗忘全局约束与毒点。
-3. 不同章节缺少稳定的“局部覆盖全局”的持久化承载方式。
+1. Kết quả tìm kiếm là "mục rời", không phải "thiết lập hệ thống".
+2. LLM đọc xong kết quả một lần tìm thì dễ quên ràng buộc toàn cục và độc điểm.
+3. Các chương khác nhau thiếu cách chở lưu bền ổn định cho việc "cục bộ ghi đè toàn cục".
 
-因此需要引入一个新的上层能力：
+Vì vậy cần đưa vào một năng lực tầng trên mới:
 
-- 先做题材/流派层面的全局路由
-- 再做多表聚合
-- 最后持久化为 `MASTER + Chapter Overrides`
-
----
-
-## 2. 目标与非目标
-
-### 2.1 目标
-
-本轮改造目标只有五个：
-
-1. 新增一张“题材与调性推理”路由表，用来把模糊题材输入转成结构化写作方向。
-2. 新增 `story_system.py`，作为现有 CSV 检索之上的聚合器。
-3. 定义 `StorySystemDict` 的稳定数据契约。
-4. 建立 `.story-system/` 的持久化规范，并明确 `Master + Overrides` 的覆盖规则。
-5. 为后续 skills / prompt 集成预留稳定挂点。
-
-### 2.2 非目标
-
-本轮**不做**以下事情：
-
-1. 不替换或改写现有 `reference_search.py` 的职责。
-2. 不把所有 md reference 全量迁入 CSV。
-3. 不强制把所有现有 CSV 表的毒点字段改成同一个列名。
-4. 不在本 spec 中假定某个具体 `SKILL.md` 文件一定存在于当前仓库。
-5. 不要求重型测试矩阵，也不要求对每个知识点逐条写测试。
+- Định tuyến toàn cục ở tầng thể loại/dòng truyện trước
+- Rồi tổng hợp nhiều bảng
+- Cuối cùng lưu bền thành `MASTER + Chapter Overrides`
 
 ---
 
-## 3. 设计原则
+## 2. Mục tiêu và phi mục tiêu
 
-### 3.1 保留底层检索 primitive
+### 2.1 Mục tiêu
 
-[`reference_search.py`](D:/wk/novel%20skill/webnovel-writer/webnovel-writer/scripts/reference_search.py) 当前已经稳定承担以下职责：
+Lượt cải tạo này chỉ có năm mục tiêu:
 
-- 读取 CSV
-- 按 `skill / table / query / genre` 过滤
-- 做 BM25-lite 评分
-- 返回稳定 JSON envelope
+1. Thêm một bảng định tuyến "suy luận thể loại và tông truyện", chuyển đầu vào thể loại mơ hồ thành hướng viết có cấu trúc.
+2. Thêm `story_system.py` làm bộ tổng hợp phía trên việc tìm kiếm CSV hiện có.
+3. Định nghĩa hợp đồng dữ liệu ổn định của `StorySystemDict`.
+4. Lập quy chuẩn lưu bền `.story-system/`, và nêu rõ quy tắc ghi đè `Master + Overrides`.
+5. Chừa sẵn điểm móc ổn định cho việc tích hợp skills / prompt về sau.
 
-该脚本已有回归测试保护，见：
+### 2.2 Phi mục tiêu
+
+Lượt này **không làm** các việc sau:
+
+1. Không thay thế hay viết lại trách nhiệm của `reference_search.py` hiện có.
+2. Không chuyển toàn bộ md reference vào CSV.
+3. Không ép đổi trường độc điểm của mọi bảng CSV hiện có thành cùng một tên cột.
+4. Không giả định trong spec này rằng một tệp `SKILL.md` cụ thể nào đó chắc chắn có trong repo hiện tại.
+5. Không đòi ma trận test nặng, cũng không đòi viết test cho từng điểm tri thức.
+
+---
+
+## 3. Nguyên tắc thiết kế
+
+### 3.1 Giữ primitive tìm kiếm tầng dưới
+
+[`reference_search.py`](D:/wk/novel%20skill/webnovel-writer/webnovel-writer/scripts/reference_search.py) hiện đã gánh ổn định các trách nhiệm sau:
+
+- Đọc CSV
+- Lọc theo `skill / table / query / genre`
+- Chấm điểm BM25-lite
+- Trả về JSON envelope ổn định
+
+Script này đã có test hồi quy bảo vệ, xem:
 
 - [`test_reference_search.py`](D:/wk/novel%20skill/webnovel-writer/webnovel-writer/scripts/tests/test_reference_search.py)
 
-因此本轮不应把它改造成系统级聚合器。正确分层应为：
+Vì vậy lượt này không nên cải tạo nó thành bộ tổng hợp cấp hệ thống. Phân tầng đúng phải là:
 
-- `reference_search.py`：底层单次搜索 primitive
-- `story_system.py`：系统级 orchestration 与持久化入口
+- `reference_search.py`: primitive tìm kiếm một lần ở tầng dưới
+- `story_system.py`: orchestration cấp hệ thống và cửa lưu bền
 
-### 3.2 不强推现有表结构大改
+### 3.2 Không ép đại tu cấu trúc bảng hiện có
 
-现有 CSV 契约已在 [`README.md`](D:/wk/novel%20skill/webnovel-writer/webnovel-writer/references/csv/README.md) 中明确，当前内容量也已经较大。
+Hợp đồng CSV hiện có đã nêu rõ trong [`README.md`](D:/wk/novel%20skill/webnovel-writer/webnovel-writer/references/csv/README.md), lượng nội dung hiện tại cũng đã khá lớn.
 
-本轮应坚持：
+Lượt này phải kiên trì:
 
-- **新增优于重写**
-- **映射优于大规模改列名**
-- **只对真正缺失的能力加新结构**
+- **Thêm mới tốt hơn viết lại**
+- **Ánh xạ tốt hơn đổi tên cột hàng loạt**
+- **Chỉ thêm cấu trúc mới cho năng lực thật sự thiếu**
 
-### 3.3 Master 与 Chapter 必须可机读
+### 3.3 Master và Chapter bắt buộc máy đọc được
 
-如果 `.story-system/` 只保存“给人看的 markdown”，后续 agent 仍需要再次解析半结构化文本，容易变脆。
+Nếu `.story-system/` chỉ lưu "markdown cho người xem", agent về sau vẫn phải phân tích lại văn bản bán cấu trúc, dễ mong manh.
 
-因此本轮持久化必须采用**双产物**：
+Vì vậy lưu bền ở lượt này bắt buộc dùng **sản phẩm đôi**:
 
-- Markdown：给人读
-- JSON：给脚本和 agent 读
+- Markdown: cho người đọc
+- JSON: cho script và agent đọc
 
-### 3.4 覆盖规则必须显式，不允许模糊覆盖
+### 3.4 Quy tắc ghi đè bắt buộc tường minh, không cho ghi đè mơ hồ
 
-不能只写“chapter 覆盖 master”。
+Không được chỉ viết "chapter ghi đè master".
 
-必须把字段分成三类：
+Bắt buộc chia trường thành ba loại:
 
-1. `locked`：禁止局部覆盖
-2. `append_only`：局部只能补充
-3. `override_allowed`：局部允许覆盖
+1. `locked`: cấm ghi đè cục bộ
+2. `append_only`: cục bộ chỉ được bổ sung
+3. `override_allowed`: cục bộ được phép ghi đè
 
-否则局部设定会轻易冲掉全局设定与全局红线。
+Nếu không, thiết lập cục bộ sẽ dễ dàng cuốn trôi thiết lập toàn cục và lằn ranh đỏ toàn cục.
 
-### 3.5 Anti-Patterns 只做归一化聚合，不做强行同名
+### 3.5 Anti-Patterns chỉ làm tổng hợp chuẩn hóa, không ép trùng tên
 
-现有各表的“毒点/误区”字段不统一，例如：
+Trường "độc điểm/lỗi thường gặp" của các bảng hiện có không thống nhất, ví dụ:
 
-- `场景写法.csv`：`反面写法`
-- `写作技法.csv`：`常见误区`
-- `爽点与节奏.csv`：`常见崩盘误区`
-- `人设与关系.csv`：`忌讳写法`
+- `Cách-viết-cảnh.csv`: `Cách viết sai mẫu`
+- `Kỹ-thuật-viết.csv`: `Lỗi thường gặp`
+- `Điểm-sảng-và-nhịp-truyện.csv`: `Lỗi sập nhịp thường gặp`
+- `Nhân-vật-và-quan-hệ.csv`: `Cách viết cần tránh`
 
-这本身没有问题。
+Bản thân việc này không sao.
 
-本轮正确做法是：
+Cách làm đúng ở lượt này là:
 
-- 在 `story_system.py` 内建立 anti-pattern source field 映射
-- 在渲染阶段统一归一化为 `Anti-Patterns`
-- 只对真正缺失毒点承载的表，新增专门字段
-
----
-
-## 4. 当前基线
-
-### 4.1 当前可用 CSV 表
-
-当前 `references/csv` 中已存在：
-
-- `命名规则.csv`
-- `场景写法.csv`
-- `写作技法.csv`
-- `桥段套路.csv`
-- `人设与关系.csv`
-- `爽点与节奏.csv`
-- `金手指与设定.csv`
-
-### 4.2 当前 CSV 通用契约
-
-现有通用列已稳定：
-
-- `编号`
-- `适用技能`
-- `分类`
-- `层级`
-- `关键词`
-- `意图与同义词`
-- `适用题材`
-- `大模型指令`
-- `核心摘要`
-- `详细展开`
-
-因此新增表应继续遵守这个契约，而不是重新发明一套列体系。
-
-### 4.3 当前缺失能力
-
-当前系统缺失的不是“知识量”，而是以下能力：
-
-1. 对模糊题材输入做全局路由的能力
-2. 在多张表之间做分层聚合的能力
-3. 把聚合结果稳定落地为章节级覆盖文档的能力
+- Lập ánh xạ anti-pattern source field trong `story_system.py`
+- Ở giai đoạn kết xuất chuẩn hóa thống nhất thành `Anti-Patterns`
+- Chỉ thêm trường chuyên dùng cho bảng thật sự thiếu chỗ chở độc điểm
 
 ---
 
-## 5. 新增数据结构：题材与调性推理.csv
+## 4. Đường cơ sở hiện tại
 
-### 5.1 文件位置
+### 4.1 Các bảng CSV hiện dùng được
 
-新增文件：
+Trong `references/csv` hiện đã có:
 
-- `webnovel-writer/references/csv/题材与调性推理.csv`
+- `Quy-tắc-đặt-tên.csv`
+- `Cách-viết-cảnh.csv`
+- `Kỹ-thuật-viết.csv`
+- `Môtíp-tình-tiết.csv`
+- `Nhân-vật-và-quan-hệ.csv`
+- `Điểm-sảng-và-nhịp-truyện.csv`
+- `Bàn-tay-vàng-và-thiết-lập.csv`
 
-建议前缀：
+### 4.2 Hợp đồng chung của CSV hiện tại
+
+Các cột chung hiện có đã ổn định:
+
+- `Mã số`
+- `Skill áp dụng`
+- `Phân loại`
+- `Tầng`
+- `Từ khóa`
+- `Ý định và từ đồng nghĩa`
+- `Thể loại áp dụng`
+- `Chỉ dẫn cho LLM`
+- `Tóm tắt cốt lõi`
+- `Triển khai chi tiết`
+
+Vì vậy bảng mới phải tiếp tục tuân theo hợp đồng này, không phát minh lại một hệ cột khác.
+
+### 4.3 Năng lực hiện còn thiếu
+
+Thứ hệ thống hiện thiếu không phải "lượng tri thức", mà là các năng lực sau:
+
+1. Năng lực định tuyến toàn cục cho đầu vào thể loại mơ hồ
+2. Năng lực tổng hợp phân tầng giữa nhiều bảng
+3. Năng lực ghi kết quả tổng hợp ổn định thành tài liệu ghi đè cấp chương
+
+---
+
+## 5. Cấu trúc dữ liệu mới: Suy-luận-thể-loại-và-tông-truyện.csv
+
+### 5.1 Vị trí tệp
+
+Tệp mới:
+
+- `webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`
+
+Tiền tố đề nghị:
 
 - `GR-`
 
-### 5.2 文件职责
+### 5.2 Trách nhiệm của tệp
 
-这不是普通知识条目表，而是**路由表**。
+Đây không phải bảng mục tri thức thông thường, mà là **bảng định tuyến**.
 
-它的职责不是提供某一个桥段/某一种技法，而是回答：
+Trách nhiệm của nó không phải cung cấp một môtíp/một kỹ pháp nào đó, mà trả lời:
 
-- 这个题材的大基调是什么
-- 这个题材的节奏应该怎么起
-- 这个题材优先查哪些基础表
-- 这个题材优先查哪些动态表
-- 这个题材绝对不能碰哪些毒点
+- Tông lớn của thể loại này là gì
+- Nhịp của thể loại này nên khởi thế nào
+- Thể loại này ưu tiên tra bảng cơ bản nào
+- Thể loại này ưu tiên tra bảng động nào
+- Thể loại này tuyệt đối không được chạm độc điểm nào
 
-### 5.3 列设计
+### 5.3 Thiết kế cột
 
-除通用列外，新增以下专属列：
+Ngoài cột chung, thêm các cột riêng sau:
 
-| 列名 | 必填 | 说明 |
+| Tên cột | Bắt buộc | Giải thích |
 |------|------|------|
-| `题材/流派` | 是 | 主标签，如“赘婿流”“赛博朋克黑客流”“规则动物园” |
-| `题材别名` | 是 | 同义词、平台黑话、俗称，使用 `|` |
-| `核心调性` | 是 | 全局情绪与气质 |
-| `节奏策略` | 是 | 开局节奏、兑现节奏、章节节拍 |
-| `主冲突模板` | 否 | 默认冲突骨架 |
-| `必选爽点` | 否 | 该题材高频必备交付 |
-| `强制禁忌/毒点` | 是 | 题材级全局红线 |
-| `推荐基础检索表` | 是 | 如 `命名规则|人设与关系|金手指与设定` |
-| `推荐动态检索表` | 是 | 如 `桥段套路|爽点与节奏|场景写法` |
-| `基础检索权重` | 否 | 对基础表的排序提示 |
-| `动态检索权重` | 否 | 对动态表的排序提示 |
-| `默认查询词` | 否 | 当用户输入过于模糊时的默认扩展检索词 |
+| `Thể loại/Dòng truyện` | Có | Nhãn chính, như "dòng ở rể", "dòng hacker cyberpunk", "vườn thú quy tắc" |
+| `Tên gọi khác` | Có | Từ đồng nghĩa, tiếng lóng nền tảng, tên thường gọi, dùng `|` |
+| `Tông truyện cốt lõi` | Có | Cảm xúc và khí chất toàn cục |
+| `Chiến lược nhịp` | Có | Nhịp mở đầu, nhịp trả thưởng, nhịp chương |
+| `Mẫu xung đột chính` | Không | Khung xung đột mặc định |
+| `Điểm sảng bắt buộc` | Không | Phần giao cho độc giả bắt buộc, tần suất cao của thể loại |
+| `Điều cấm/Độc điểm` | Có | Lằn ranh đỏ toàn cục cấp thể loại |
+| `Bảng tra cơ bản` | Có | Như `Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Bàn-tay-vàng-và-thiết-lập` |
+| `Bảng tra động` | Có | Như `Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh` |
+| `Trọng số bảng cơ bản` | Không | Gợi ý thứ tự cho bảng cơ bản |
+| `Trọng số bảng động` | Không | Gợi ý thứ tự cho bảng động |
+| `Từ khóa mặc định` | Không | Từ tìm kiếm mở rộng mặc định khi đầu vào người dùng quá mơ hồ |
 
-### 5.4 设计说明
+### 5.4 Giải thích thiết kế
 
-这张表必须能同时服务三类输入：
+Bảng này phải phục vụ được cùng lúc ba loại đầu vào:
 
-1. 明确题材输入
-   例如：`赘婿流`
+1. Đầu vào thể loại rõ ràng
+   Ví dụ: `dòng ở rể`
 
-2. 组合题材输入
-   例如：`赛博朋克黑客流`
+2. Đầu vào thể loại tổ hợp
+   Ví dụ: `dòng hacker cyberpunk`
 
-3. 模糊风格输入
-   例如：`压抑一点，后面爆`
+3. Đầu vào phong cách mơ hồ
+   Ví dụ: `kìm nén một chút, sau bùng nổ`
 
-因此 `题材别名` 和 `默认查询词` 是必要字段，不是可有可无。
+Vì vậy `Tên gọi khác` và `Từ khóa mặc định` là trường cần thiết, không phải có cũng được không có cũng được.
 
 ---
 
-## 6. Anti-Patterns 归一化规则
+## 6. Quy tắc chuẩn hóa Anti-Patterns
 
-### 6.1 现有表的归一化映射
+### 6.1 Ánh xạ chuẩn hóa của các bảng hiện có
 
-本轮不强制全表改名，采用映射层：
+Lượt này không ép đổi tên toàn bộ bảng, dùng tầng ánh xạ:
 
 ```python
 ANTI_PATTERN_SOURCE_FIELDS = {
-    "场景写法": ["反面写法"],
-    "写作技法": ["常见误区"],
-    "爽点与节奏": ["常见崩盘误区"],
-    "人设与关系": ["忌讳写法"],
-    "桥段套路": ["忌讳写法"],
-    "题材与调性推理": ["强制禁忌/毒点"],
+    "Cách-viết-cảnh": ["Cách viết sai mẫu"],
+    "Kỹ-thuật-viết": ["Lỗi thường gặp"],
+    "Điểm-sảng-và-nhịp-truyện": ["Lỗi sập nhịp thường gặp"],
+    "Nhân-vật-và-quan-hệ": ["Cách viết cần tránh"],
+    "Môtíp-tình-tiết": ["Cách viết cần tránh"],
+    "Suy-luận-thể-loại-và-tông-truyện": ["Điều cấm/Độc điểm"],
 }
 ```
 
-### 6.2 桥段套路.csv 的处理
+### 6.2 Xử lý Môtíp-tình-tiết.csv
 
-当前 `桥段套路.csv` 只有：
+`Môtíp-tình-tiết.csv` hiện chỉ có:
 
-- `桥段名称`
-- `前置铺垫`
-- `核心爽点`
-- `转折设计`
-- `反套路变种`
+- `Tên tình tiết`
+- `Dọn đường`
+- `Điểm sảng cốt lõi`
+- `Thiết kế bước ngoặt`
+- `Biến thể phá sáo lộ`
 
-其中 `反套路变种` 不是 anti-pattern 字段，不能直接拿来当“毒点”。
+Trong đó `Biến thể phá sáo lộ` không phải trường anti-pattern, không được lấy thẳng làm "độc điểm".
 
-因此本轮建议：
+Vì vậy lượt này đề nghị:
 
-- 为 `桥段套路.csv` **新增** `忌讳写法` 列
-- 新录入条目逐步补齐
-- 老条目允许暂时为空
+- **Thêm** cột `Cách viết cần tránh` cho `Môtíp-tình-tiết.csv`
+- Mục mới nhập bổ sung dần cho đủ
+- Mục cũ cho phép tạm để trống
 
-### 6.3 最终聚合规则
+### 6.3 Quy tắc tổng hợp cuối cùng
 
-系统渲染时的 `Anti-Patterns` 为以下内容的并集：
+`Anti-Patterns` khi hệ thống kết xuất là hợp của các nội dung sau:
 
-1. `题材与调性推理.csv` 的全局毒点
-2. 动态检索命中的条目级毒点
-3. Chapter 局部追加毒点
+1. Độc điểm toàn cục của `Suy-luận-thể-loại-và-tông-truyện.csv`
+2. Độc điểm cấp mục trúng khi tìm kiếm động
+3. Độc điểm bổ sung cục bộ của Chapter
 
-注意：
+Lưu ý:
 
-- Chapter 可以**新增**局部毒点
-- Chapter 不能删除 Master 的全局毒点
+- Chapter được **thêm** độc điểm cục bộ
+- Chapter không được xóa độc điểm toàn cục của Master
 
 ---
 
-## 7. 新增脚本：story_system.py
+## 7. Script mới: story_system.py
 
-### 7.1 文件位置
+### 7.1 Vị trí tệp
 
-新增：
+Thêm mới:
 
 - `webnovel-writer/scripts/story_system.py`
 
-### 7.2 角色定位
+### 7.2 Định vị vai trò
 
-`story_system.py` 是系统聚合层，不是底层检索层。
+`story_system.py` là tầng tổng hợp hệ thống, không phải tầng tìm kiếm phía dưới.
 
-它负责：
+Nó phụ trách:
 
-1. 题材路由
-2. 多表查询编排
-3. 结果聚合
-4. Markdown / JSON 双格式输出
-5. `.story-system/` 持久化
+1. Định tuyến thể loại
+2. Điều phối truy vấn nhiều bảng
+3. Tổng hợp kết quả
+4. Xuất hai định dạng Markdown / JSON
+5. Lưu bền `.story-system/`
 
-它不负责：
+Nó không phụ trách:
 
-1. 替代 `reference_search.py`
-2. 直接生成正文
-3. 解析或执行具体 skill 主流程
+1. Thay `reference_search.py`
+2. Sinh thẳng chính văn
+3. Phân tích hay thực thi quy trình chính của skill cụ thể
 
-### 7.3 CLI 设计
+### 7.3 Thiết kế CLI
 
-建议 CLI：
+CLI đề nghị:
 
 ```bash
-python story_system.py "玄幻退婚流"
-python story_system.py "玄幻退婚流" --persist
-python story_system.py "拍卖会打脸" --persist --chapter chapter_015
-python story_system.py "压抑一点，后面爆" --genre 现言 --persist
-python story_system.py "规则动物园" --format json
+python story_system.py "huyền huyễn dòng từ hôn"
+python story_system.py "huyền huyễn dòng từ hôn" --persist
+python story_system.py "tát mặt ở phiên đấu giá" --persist --chapter chapter_015
+python story_system.py "kìm nén một chút, sau bùng nổ" --genre "Ngôn tình hiện đại" --persist
+python story_system.py "vườn thú quy tắc" --format json
 ```
 
-建议参数：
+Tham số đề nghị:
 
-| 参数 | 必填 | 说明 |
+| Tham số | Bắt buộc | Giải thích |
 |------|------|------|
-| 位置参数 `query` | 是 | 用户当前意图或题材描述 |
-| `--genre` | 否 | 手动指定题材 |
-| `--chapter` | 否 | 章节 override 名，如 `chapter_015` |
-| `--persist` | 否 | 是否写入 `PROJECT_ROOT/.story-system/` |
-| `--format` | 否 | `markdown` / `json` / `both` |
-| `--csv-dir` | 否 | 兼容测试与自定义目录 |
-| `--story-root` | 否 | 指定显式 `.story-system/` 目录；仅开发/测试场景使用，主链运行时默认基于 `PROJECT_ROOT` 解析 |
+| Tham số vị trí `query` | Có | Ý định hiện tại của người dùng hoặc mô tả thể loại |
+| `--genre` | Không | Chỉ định thể loại bằng tay |
+| `--chapter` | Không | Tên override của chương, như `chapter_015` |
+| `--persist` | Không | Có ghi vào `PROJECT_ROOT/.story-system/` không |
+| `--format` | Không | `markdown` / `json` / `both` |
+| `--csv-dir` | Không | Tương thích test và thư mục tùy chỉnh |
+| `--story-root` | Không | Chỉ định tường minh thư mục `.story-system/`; chỉ dùng khi phát triển/kiểm thử, runtime mạch chính mặc định phân giải theo `PROJECT_ROOT` |
 
-### 7.4 主流程
+### 7.4 Quy trình chính
 
-`story_system.py` 的执行顺序应固定为：
+Thứ tự thực thi của `story_system.py` cố định là:
 
-#### Step 1：题材推理
+#### Step 1: suy luận thể loại
 
-输入 `query` 后，优先查 `题材与调性推理.csv`：
+Nhập `query` xong, ưu tiên tra `Suy-luận-thể-loại-và-tông-truyện.csv`:
 
-- 若命中明确题材 → 使用题材路由结果
-- 若命中多个题材 → 做加权排序并返回主路由 + 候选路由
-- 若未命中 → 进入 fallback
+- Nếu trúng thể loại rõ ràng → dùng kết quả định tuyến thể loại
+- Nếu trúng nhiều thể loại → xếp hạng có trọng số và trả về định tuyến chính + định tuyến ứng viên
+- Nếu không trúng → vào fallback
 
-#### Step 2：fallback 路由
+#### Step 2: định tuyến fallback
 
-未命中时，按以下顺序降级：
+Khi không trúng, hạ cấp theo thứ tự sau:
 
-1. 用户手动传入 `--genre` 时，以 `--genre` 为主
-2. 从 `query` 中抽取与现有各表高频关键词最接近的题材名
-3. 若仍失败，进入“通用写作路由”：
-   - 基础表默认查：`命名规则|人设与关系|金手指与设定`
-   - 动态表默认查：`桥段套路|爽点与节奏|场景写法`
+1. Người dùng truyền tay `--genre` thì lấy `--genre` làm chính
+2. Trích từ `query` tên thể loại gần nhất với từ khóa tần suất cao của các bảng hiện có
+3. Vẫn thất bại thì vào "định tuyến viết chung":
+   - Bảng cơ bản mặc định tra: `Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Bàn-tay-vàng-và-thiết-lập`
+   - Bảng động mặc định tra: `Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh`
 
-#### Step 3：基础表检索
+#### Step 3: tìm kiếm bảng cơ bản
 
-根据题材路由表给出的 `推荐基础检索表`：
+Theo `Bảng tra cơ bản` do bảng định tuyến thể loại đưa ra:
 
-- 对每张基础表取 Top 1
-- 基础表默认包括：
-  - `命名规则`
-  - `人设与关系`
-  - `金手指与设定`
-  - 未来可扩展：`题材与调性推理`
+- Mỗi bảng cơ bản lấy Top 1
+- Bảng cơ bản mặc định gồm:
+  - `Quy-tắc-đặt-tên`
+  - `Nhân-vật-và-quan-hệ`
+  - `Bàn-tay-vàng-và-thiết-lập`
+  - Tương lai mở rộng được: `Suy-luận-thể-loại-và-tông-truyện`
 
-#### Step 4：动态表检索
+#### Step 4: tìm kiếm bảng động
 
-根据题材路由表给出的 `推荐动态检索表`：
+Theo `Bảng tra động` do bảng định tuyến thể loại đưa ra:
 
-- 对每张动态表取 Top 2
-- 动态表默认包括：
-  - `桥段套路`
-  - `爽点与节奏`
-  - `场景写法`
-  - 可选补充：`写作技法`
+- Mỗi bảng động lấy Top 2
+- Bảng động mặc định gồm:
+  - `Môtíp-tình-tiết`
+  - `Điểm-sảng-và-nhịp-truyện`
+  - `Cách-viết-cảnh`
+  - Bổ sung tùy chọn: `Kỹ-thuật-viết`
 
-#### Step 5：Anti-Patterns 聚合
+#### Step 5: tổng hợp Anti-Patterns
 
-把题材级毒点和条目级误区字段做统一归并。
+Gộp thống nhất độc điểm cấp thể loại và trường lỗi thường gặp cấp mục.
 
-#### Step 6：渲染与持久化
+#### Step 6: kết xuất và lưu bền
 
-输出：
+Đầu ra:
 
 - `StorySystemDict`
-- Markdown 视图
-- 可选写入 `.story-system/`
+- Góc nhìn Markdown
+- Tùy chọn ghi vào `.story-system/`
 
 ---
 
-## 8. StorySystemDict 数据契约
+## 8. Hợp đồng dữ liệu StorySystemDict
 
-### 8.1 顶层结构
+### 8.1 Cấu trúc cấp cao nhất
 
-建议数据结构：
+Cấu trúc dữ liệu đề nghị:
 
 ```json
 {
@@ -409,73 +409,73 @@ python story_system.py "规则动物园" --format json
 }
 ```
 
-### 8.2 详细字段
+### 8.2 Các trường chi tiết
 
 #### `meta`
 
-记录：
+Ghi:
 
-- 查询词
-- 显式题材
-- 推理命中题材
-- 是否 chapter 模式
-- 生成时间
+- Từ truy vấn
+- Thể loại tường minh
+- Thể loại suy luận trúng
+- Có phải chế độ chapter không
+- Thời gian sinh
 
 #### `route`
 
-记录：
+Ghi:
 
-- 主路由题材
-- 候选题材
-- 路由命中依据
-- 推荐基础表
-- 推荐动态表
+- Thể loại định tuyến chính
+- Thể loại ứng viên
+- Căn cứ trúng định tuyến
+- Bảng cơ bản gợi ý
+- Bảng động gợi ý
 
 #### `master_constraints`
 
-记录全局不可轻易改动的内容：
+Ghi nội dung toàn cục không được sửa tùy tiện:
 
-- 核心调性
-- 节奏策略
-- 主冲突模板
-- 金手指硬限制
-- 主角硬约束
-- 全局毒点
+- Tông truyện cốt lõi
+- Chiến lược nhịp
+- Mẫu xung đột chính
+- Giới hạn cứng của bàn tay vàng
+- Ràng buộc cứng của nhân vật chính
+- Độc điểm toàn cục
 
 #### `base_context`
 
-保存基础表检索结果：
+Lưu kết quả tìm kiếm bảng cơ bản:
 
-- `命名规则`
-- `人设与关系`
-- `金手指与设定`
-- 可选 `写作技法`
+- `Quy-tắc-đặt-tên`
+- `Nhân-vật-và-quan-hệ`
+- `Bàn-tay-vàng-và-thiết-lập`
+- Tùy chọn `Kỹ-thuật-viết`
 
 #### `dynamic_context`
 
-保存动态表检索结果：
+Lưu kết quả tìm kiếm bảng động:
 
-- `桥段套路`
-- `爽点与节奏`
-- `场景写法`
+- `Môtíp-tình-tiết`
+- `Điểm-sảng-và-nhịp-truyện`
+- `Cách-viết-cảnh`
 
 #### `anti_patterns`
 
-统一格式：
+Định dạng thống nhất:
 
 ```json
 [
   {
-    "source_table": "爽点与节奏",
+    "source_table": "Điểm-sảng-và-nhịp-truyện",
     "source_id": "PA-054",
-    "text": "质疑太弱没有压迫"
+    "text": "sự nghi ngờ quá yếu, không tạo được áp lực"
   }
 ]
 ```
 
 #### `override_policy`
 
-显式写出：
+Viết ra tường minh:
 
 - `locked`
 - `append_only`
@@ -483,33 +483,33 @@ python story_system.py "规则动物园" --format json
 
 #### `source_trace`
 
-记录本次命中的来源：
+Ghi nguồn trúng của lần này:
 
-- 表名
-- 编号
-- 摘要
-- 指令
+- Tên bảng
+- Mã số
+- Tóm tắt
+- Chỉ dẫn
 
-这部分主要用于调试和回溯。
+Phần này chủ yếu dùng để gỡ lỗi và truy vết.
 
 ---
 
-## 9. Markdown Formatter 规范
+## 9. Quy chuẩn Markdown Formatter
 
-### 9.1 输出目标
+### 9.1 Mục tiêu đầu ra
 
-Markdown 不是原始数据，而是人类和 agent 的可读视图。
+Markdown không phải dữ liệu gốc, mà là góc nhìn dễ đọc cho người và agent.
 
-它必须做到：
+Nó bắt buộc đạt:
 
-1. 有明显层次
-2. 一眼能看见全局基调
-3. 一眼能看见本章覆盖项
-4. 一眼能看见绝对毒点
+1. Có tầng lớp rõ rệt
+2. Nhìn một lần thấy tông toàn cục
+3. Nhìn một lần thấy mục ghi đè của chương này
+4. Nhìn một lần thấy độc điểm tuyệt đối
 
-### 9.2 建议结构
+### 9.2 Cấu trúc đề nghị
 
-建议 Markdown 输出结构：
+Cấu trúc đầu ra Markdown đề nghị:
 
 ```markdown
 # Story System
@@ -529,72 +529,72 @@ Markdown 不是原始数据，而是人类和 agent 的可读视图。
 ## Source Trace
 ```
 
-### 9.3 Anti-Patterns 章节要求
+### 9.3 Yêu cầu của mục Anti-Patterns
 
-必须保留一个显著章节：
-
-```markdown
-## Anti-Patterns（绝对毒点，切勿触碰）
-```
-
-展示规则：
-
-- 每条红线单独成条
-- 用反引号包裹短句
-- 标明来源表与编号
-
-例如：
+Bắt buộc giữ một mục nổi bật:
 
 ```markdown
-- `严禁配角连续抢戏超过 300 字`（来源：GR-003）
-- `打脸节奏不能缺最后一拍补刀`（来源：PA-054）
+## Anti-Patterns (độc điểm tuyệt đối, cấm chạm)
 ```
 
-### 9.4 JSON 与 Markdown 的关系
+Quy tắc trình bày:
 
-规则必须明确：
+- Mỗi lằn ranh đỏ thành một mục riêng
+- Dùng dấu huyền ngược bọc câu ngắn
+- Ghi rõ bảng nguồn và mã số
 
-- JSON 是真实源数据
-- Markdown 是 JSON 的投影视图
-- 任何覆盖合并逻辑以 JSON 为准，不以 Markdown 反向解析为准
+Ví dụ:
+
+```markdown
+- `Nghiêm cấm vai phụ cướp diễn liên tục quá 300 chữ` (nguồn: GR-003)
+- `Nhịp tát mặt không được thiếu nhát bồi cuối cùng` (nguồn: PA-054)
+```
+
+### 9.4 Quan hệ giữa JSON và Markdown
+
+Quy tắc phải rõ:
+
+- JSON là dữ liệu nguồn thật
+- Markdown là góc nhìn chiếu từ JSON
+- Mọi logic gộp ghi đè lấy JSON làm chuẩn, không lấy việc phân tích ngược Markdown làm chuẩn
 
 ---
 
-## 10. 持久化架构：.story-system
+## 10. Kiến trúc lưu bền: .story-system
 
-### 10.1 目录结构
+### 10.1 Cấu trúc thư mục
 
-这里必须遵守项目现有运行时目录术语，而不是使用当前源码仓库目录做推断：
+Ở đây phải tuân theo thuật ngữ thư mục lúc chạy hiện có của dự án, không suy đoán từ thư mục repo mã nguồn hiện tại:
 
 1. `CLAUDE_PLUGIN_ROOT`
-   - 插件安装目录
-   - 存放 `skills / scripts / references`
-   - 不写入书项目数据
+   - Thư mục cài plugin
+   - Chứa `skills / scripts / references`
+   - Không ghi dữ liệu dự án truyện
 2. `WORKSPACE_ROOT`
-   - Claude 工作区根目录
-   - 通过 `.claude/.webnovel-current-project` 指针解析当前书项目
+   - Thư mục gốc workspace của Claude
+   - Phân giải dự án truyện hiện tại qua con trỏ `.claude/.webnovel-current-project`
 3. `PROJECT_ROOT`
-   - 真实书项目根目录
-   - 定义为：包含 `.webnovel/state.json` 的目录
+   - Thư mục gốc dự án truyện thật
+   - Định nghĩa là: thư mục chứa `.webnovel/state.json`
 
-因此 `.story-system/` 的默认落盘位置必须是：
+Vì vậy vị trí ghi đĩa mặc định của `.story-system/` phải là:
 
 - `PROJECT_ROOT/.story-system/`
 
-而不是：
+chứ không phải:
 
-- 当前源码仓库目录
+- Thư mục repo mã nguồn hiện tại
 - `CLAUDE_PLUGIN_ROOT`
 - `WORKSPACE_ROOT`
 
-建议目录：
+Thư mục đề nghị:
 
 ```text
 PROJECT_ROOT/
   .webnovel/
-  正文/
-  大纲/
-  设定集/
+  Chính-văn/
+  Dàn-ý/
+  Thiết-lập/
   .story-system/
     MASTER_SETTING.md
     MASTER_SETTING.json
@@ -605,274 +605,274 @@ PROJECT_ROOT/
       chapter_015.json
 ```
 
-运行时约束补充：
+Bổ sung ràng buộc lúc chạy:
 
-1. skills 默认从 `WORKSPACE_ROOT` 出发
-2. 统一经 `webnovel.py --project-root "${WORKSPACE_ROOT}" where` 解析到真实 `PROJECT_ROOT`
-3. `story_system` 若进入主链，应只认解析后的 `PROJECT_ROOT`
-4. `--story-root` 只作为开发期 override，不应成为 skills 的默认输入
+1. skills mặc định xuất phát từ `WORKSPACE_ROOT`
+2. Thống nhất qua `webnovel.py --project-root "${WORKSPACE_ROOT}" where` phân giải ra `PROJECT_ROOT` thật
+3. `story_system` nếu vào mạch chính thì chỉ công nhận `PROJECT_ROOT` sau phân giải
+4. `--story-root` chỉ là override lúc phát triển, không được thành đầu vào mặc định của skills
 
-### 10.2 MASTER 的职责
+### 10.2 Trách nhiệm của MASTER
 
-`MASTER_SETTING.*` 负责保存：
+`MASTER_SETTING.*` phụ trách lưu:
 
-- 题材主路由
-- 全局调性
-- 主角硬约束
-- 金手指硬约束
-- 世界级约束
-- 长线节奏策略
-- 全局 anti-patterns
+- Định tuyến thể loại chính
+- Tông truyện toàn cục
+- Ràng buộc cứng của nhân vật chính
+- Ràng buộc cứng của bàn tay vàng
+- Ràng buộc cấp thế giới
+- Chiến lược nhịp đường dài
+- anti-patterns toàn cục
 
-### 10.3 Chapter 的职责
+### 10.3 Trách nhiệm của Chapter
 
-`chapters/chapter_xxx.*` 负责保存：
+`chapters/chapter_xxx.*` phụ trách lưu:
 
-- 本章桥段
-- 本章场景
-- 本章局部节奏
-- 本章局部额外毒点
-- 本章特殊强调项
+- Môtíp của chương này
+- Cảnh của chương này
+- Nhịp cục bộ của chương này
+- Độc điểm bổ sung cục bộ của chương này
+- Mục nhấn mạnh đặc biệt của chương này
 
-### 10.4 覆盖分类
+### 10.4 Phân loại ghi đè
 
 #### 10.4.1 `locked`
 
-以下内容只能从 Master 读取，chapter 不允许覆盖：
+Các nội dung sau chỉ được đọc từ Master, chapter không được ghi đè:
 
-- 主路由题材
-- 核心调性
-- 主角底层人设
-- 金手指硬限制
-- 世界规则闭环
-- 全局 anti-patterns
+- Thể loại định tuyến chính
+- Tông truyện cốt lõi
+- Thiết lập nền của nhân vật chính
+- Giới hạn cứng của bàn tay vàng
+- Vòng khép kín của quy tắc thế giới
+- anti-patterns toàn cục
 
 #### 10.4.2 `append_only`
 
-以下内容 chapter 只能补充，不可删除 master 已有内容：
+Các nội dung sau chapter chỉ được bổ sung, không được xóa nội dung master đã có:
 
-- 命名语系
-- 长线伏笔
-- 长线关系提醒
-- 全局禁区补充
-- 重要 source trace
+- Hệ đặt tên
+- Phục bút đường dài
+- Nhắc nhở quan hệ đường dài
+- Bổ sung vùng cấm toàn cục
+- source trace quan trọng
 
-合并方式：
+Cách gộp:
 
-- 并集
-- 去重
+- Lấy hợp
+- Khử trùng
 
 #### 10.4.3 `override_allowed`
 
-以下内容 chapter 可覆盖 master 默认值：
+Các nội dung sau chapter được ghi đè giá trị mặc định của master:
 
-- 本章桥段
-- 本章场景
-- 本章节奏目标
-- 本章局部情绪侧重
-- 本章输出重点
+- Môtíp của chương này
+- Cảnh của chương này
+- Mục tiêu nhịp của chương này
+- Trọng tâm cảm xúc cục bộ của chương này
+- Trọng điểm đầu ra của chương này
 
-### 10.5 Anti-Patterns 合并规则
+### 10.5 Quy tắc gộp Anti-Patterns
 
-最终写作时生效的红线为：
+Lằn ranh đỏ có hiệu lực khi viết cuối cùng là:
 
 ```text
-生效红线 = Master 全局红线 ∪ Chapter 局部红线
+Lằn ranh đỏ có hiệu lực = lằn ranh đỏ toàn cục của Master ∪ lằn ranh đỏ cục bộ của Chapter
 ```
 
-注意：
+Lưu ý:
 
-- Chapter 可以加新红线
-- Chapter 不能移除 Master 红线
+- Chapter được thêm lằn ranh đỏ mới
+- Chapter không được gỡ lằn ranh đỏ của Master
 
-### 10.6 文件更新策略
+### 10.6 Chiến lược cập nhật tệp
 
-为避免覆盖人工修改，本轮建议采用以下策略：
+Để tránh ghi đè phần người sửa tay, lượt này đề nghị chiến lược sau:
 
-1. JSON 文件由脚本完全管理
-2. Markdown 文件可带人工备注区
-3. 脚本只更新带 marker 的自动生成区块
+1. Tệp JSON do script quản lý hoàn toàn
+2. Tệp Markdown có thể kèm vùng ghi chú thủ công
+3. Script chỉ cập nhật khối tự sinh có marker
 
-建议 marker：
+marker đề nghị:
 
 ```markdown
 <!-- STORY-SYSTEM:BEGIN -->
-... 自动生成内容 ...
+... nội dung tự sinh ...
 <!-- STORY-SYSTEM:END -->
 ```
 
-marker 外的手写内容，脚本不得改动。
+Nội dung viết tay ngoài marker thì script không được đụng.
 
 ---
 
-## 11. Prompt / Skill 集成契约
+## 11. Hợp đồng tích hợp Prompt / Skill
 
-### 11.1 本轮只定义契约，不假定具体挂点
+### 11.1 Lượt này chỉ định nghĩa hợp đồng, không giả định điểm móc cụ thể
 
-当前仓库中未直接暴露可改的 `webnovel-plan` / `webnovel-write` 的 `SKILL.md` 文件落点。
+Repo hiện tại chưa phơi bày trực tiếp vị trí tệp `SKILL.md` sửa được của `webnovel-plan` / `webnovel-write`.
 
-因此本 spec 不假定：
+Vì vậy spec này không giả định:
 
-- prompt 一定在本仓库
-- skill 一定在本仓库
-- 运行时一定从哪个路径自动读取
+- prompt chắc chắn ở repo này
+- skill chắc chắn ở repo này
+- Runtime chắc chắn tự đọc từ đường dẫn nào
 
-本轮只定义**接入契约**。
+Lượt này chỉ định nghĩa **hợp đồng tích hợp**.
 
-### 11.2 标准读取逻辑
+### 11.2 Logic đọc tiêu chuẩn
 
-未来接入层必须满足：
+Tầng tích hợp tương lai bắt buộc thỏa:
 
-1. 如果存在 `chapters/[当前章节].json`，优先读取它。
-2. 对于 `override_allowed` 字段，chapter 优先。
-3. 对于 `append_only` 字段，chapter 与 master 合并。
-4. 对于 `locked` 字段，只能读取 master。
-5. 最终始终附带全局与局部合并后的 `Anti-Patterns`。
+1. Nếu có `chapters/[chương hiện tại].json` thì ưu tiên đọc nó.
+2. Với trường `override_allowed`, chapter ưu tiên.
+3. Với trường `append_only`, gộp chapter và master.
+4. Với trường `locked`, chỉ được đọc master.
+5. Cuối cùng luôn kèm `Anti-Patterns` đã gộp toàn cục và cục bộ.
 
-### 11.3 标准提示词片段
+### 11.3 Đoạn prompt tiêu chuẩn
 
-接入层建议使用如下约束：
+Tầng tích hợp đề nghị dùng ràng buộc sau:
 
 ```markdown
-【核心状态读取逻辑】
-1. 若存在 `.story-system/chapters/[当前章节].json`，先读 chapter。
-2. `override_allowed` 字段以 chapter 为准。
-3. `append_only` 字段按并集合并。
-4. `locked` 字段只能服从 `.story-system/MASTER_SETTING.json`。
-5. `Anti-Patterns` 为全局与局部的并集，任何一条都不可违反。
+[Logic đọc trạng thái cốt lõi]
+1. Nếu có `.story-system/chapters/[chương hiện tại].json` thì đọc chapter trước.
+2. Trường `override_allowed` lấy chapter làm chuẩn.
+3. Trường `append_only` gộp theo phép hợp.
+4. Trường `locked` chỉ được phục tùng `.story-system/MASTER_SETTING.json`.
+5. `Anti-Patterns` là hợp của toàn cục và cục bộ, không được vi phạm mục nào.
 ```
 
 ---
 
-## 12. 实施阶段
+## 12. Các giai đoạn thực hiện
 
-### Phase 1：数据层
+### Phase 1: tầng dữ liệu
 
-交付：
+Sản phẩm giao:
 
-1. 新增 `题材与调性推理.csv`
-2. 为 `桥段套路.csv` 新增 `忌讳写法`
-3. 更新 `references/csv/README.md`
+1. Thêm `Suy-luận-thể-loại-và-tông-truyện.csv`
+2. Thêm `Cách viết cần tránh` cho `Môtíp-tình-tiết.csv`
+3. Cập nhật `references/csv/README.md`
 
-本阶段不要求批量改写既有表内容。
+Giai đoạn này không đòi viết lại hàng loạt nội dung bảng đã có.
 
-### Phase 2：聚合脚本
+### Phase 2: script tổng hợp
 
-交付：
+Sản phẩm giao:
 
-1. 新增 `story_system.py`
-2. 保持 `reference_search.py` 不改职责
-3. 实现 `StorySystemDict`
-4. 实现 Markdown / JSON 输出
+1. Thêm `story_system.py`
+2. Giữ nguyên trách nhiệm của `reference_search.py`
+3. Hiện thực `StorySystemDict`
+4. Hiện thực đầu ra Markdown / JSON
 
-### Phase 3：持久化
+### Phase 3: lưu bền
 
-交付：
+Sản phẩm giao:
 
-1. `.story-system/` 自动创建
-2. `MASTER_SETTING.*` 持久化
-3. `chapter_xxx.*` 持久化
-4. marker 区块更新逻辑
+1. Tự tạo `.story-system/`
+2. Lưu bền `MASTER_SETTING.*`
+3. Lưu bền `chapter_xxx.*`
+4. Logic cập nhật khối marker
 
-### Phase 4：接入层
+### Phase 4: tầng tích hợp
 
-交付：
+Sản phẩm giao:
 
-1. 定位真实的 skill / prompt 挂点
-2. 按本 spec 的读取优先级接入
-3. 验证 chapter override 能正确覆盖局部字段
-
----
-
-## 13. 测试策略
-
-### 13.1 测试原则
-
-本项目不需要把每个知识点都写成测试。
-
-本轮测试只保护系统契约，不保护内容细节。
-
-### 13.2 必要测试
-
-至少新增以下轻量测试：
-
-1. **题材路由测试**
-   - 输入明确题材时能命中 `题材与调性推理.csv`
-   - 输入模糊 query 时能走 fallback
-
-2. **聚合结构测试**
-   - `StorySystemDict` 顶层字段完整
-   - 基础表与动态表结果落在正确 section
-
-3. **anti-pattern 聚合测试**
-   - 不同表的误区字段能被统一提取
-   - Master 与 Chapter 的红线会做并集
-
-4. **覆盖规则测试**
-   - `locked` 不会被 chapter 覆盖
-   - `append_only` 正确并集
-   - `override_allowed` chapter 优先
-
-5. **持久化测试**
-   - `--persist` 会写出 md + json
-   - marker 外的人工内容不会被覆盖
-
-6. **底层搜索回归**
-   - 现有 `reference_search.py` 测试继续通过
-
-### 13.3 不要求的测试
-
-本轮不要求：
-
-1. 每条 CSV 知识点逐条断言
-2. Markdown 渲染的视觉细节快照测试
-3. 复杂端到端 agent 测试
+1. Định vị điểm móc skill / prompt thật
+2. Tích hợp theo thứ tự ưu tiên đọc của spec này
+3. Kiểm chứng chapter override ghi đè đúng trường cục bộ
 
 ---
 
-## 14. 风险与约束
+## 13. Chiến lược test
 
-### 14.1 最大风险
+### 13.1 Nguyên tắc test
 
-最大风险不是代码复杂度，而是职责混淆。
+Dự án này không cần viết mỗi điểm tri thức thành một test.
 
-必须避免：
+Test ở lượt này chỉ bảo vệ hợp đồng hệ thống, không bảo vệ chi tiết nội dung.
 
-1. 把 `reference_search.py` 改坏
-2. 把 Markdown 当源数据
-3. 让 Chapter 冲掉 Master 硬限制
-4. 把 `反套路变种` 错当成毒点字段
+### 13.2 Các test cần thiết
 
-### 14.2 数据录入约束
+Ít nhất thêm các test nhẹ sau:
 
-本轮仍遵守当前 CSV 原则：
+1. **Test định tuyến thể loại**
+   - Nhập thể loại rõ ràng thì trúng `Suy-luận-thể-loại-và-tông-truyện.csv`
+   - Nhập query mơ hồ thì đi được fallback
 
-- 新内容以人工整理为主
-- 不做 md 全量自动迁移
-- 不要求一次性补全所有题材
+2. **Test cấu trúc tổng hợp**
+   - Trường cấp cao nhất của `StorySystemDict` đầy đủ
+   - Kết quả bảng cơ bản và bảng động rơi đúng section
 
-### 14.3 上线顺序约束
+3. **Test tổng hợp anti-pattern**
+   - Trường lỗi thường gặp của các bảng khác nhau được trích thống nhất
+   - Lằn ranh đỏ của Master và Chapter được lấy hợp
 
-正确上线顺序必须是：
+4. **Test quy tắc ghi đè**
+   - `locked` không bị chapter ghi đè
+   - `append_only` lấy hợp đúng
+   - `override_allowed` ưu tiên chapter
 
-1. 先补路由表
-2. 再写聚合器
-3. 再做持久化
-4. 最后才接入 prompt / skill
+5. **Test lưu bền**
+   - `--persist` ghi ra md + json
+   - Nội dung viết tay ngoài marker không bị ghi đè
 
-不能跳过中间层，直接让 prompt 去拼 CSV 检索结果。
+6. **Hồi quy tìm kiếm tầng dưới**
+   - Các test `reference_search.py` hiện có tiếp tục đạt
+
+### 13.3 Các test không đòi hỏi
+
+Lượt này không đòi:
+
+1. Khẳng định từng điểm tri thức CSV
+2. Test ảnh chụp chi tiết thị giác của Markdown kết xuất
+3. Test agent đầu cuối phức tạp
 
 ---
 
-## 15. 最终结论
+## 14. Rủi ro và ràng buộc
 
-本轮架构升级的核心不是“把检索做得更大”，而是：
+### 14.1 Rủi ro lớn nhất
 
-1. **保留现有检索 primitive 的稳定性**
-2. **新增一层 Story System 聚合器**
-3. **把全局约束与局部覆盖持久化**
-4. **让大模型服从结构化系统，而不是每次重新理解散乱结果**
+Rủi ro lớn nhất không phải độ phức tạp của mã, mà là lẫn lộn trách nhiệm.
 
-最终目标不是“搜索更花”，而是：
+Bắt buộc tránh:
 
-**开书有 Master，写章有 Override，任何时刻都有可追溯、可持久、可服从的系统级上下文。**
+1. Sửa hỏng `reference_search.py`
+2. Coi Markdown là dữ liệu nguồn
+3. Để Chapter cuốn trôi giới hạn cứng của Master
+4. Lấy nhầm `Biến thể phá sáo lộ` làm trường độc điểm
+
+### 14.2 Ràng buộc nhập dữ liệu
+
+Lượt này vẫn theo nguyên tắc CSV hiện tại:
+
+- Nội dung mới chủ yếu do người sắp xếp
+- Không tự động chuyển toàn bộ md
+- Không đòi bổ sung đủ mọi thể loại một lần
+
+### 14.3 Ràng buộc thứ tự lên sóng
+
+Thứ tự lên sóng đúng phải là:
+
+1. Bổ sung bảng định tuyến trước
+2. Rồi viết bộ tổng hợp
+3. Rồi làm lưu bền
+4. Cuối cùng mới tích hợp vào prompt / skill
+
+Không được nhảy qua tầng giữa, để prompt tự ráp kết quả tìm kiếm CSV.
+
+---
+
+## 15. Kết luận cuối cùng
+
+Cốt lõi của lần nâng cấp kiến trúc này không phải "làm tìm kiếm to hơn", mà là:
+
+1. **Giữ độ ổn định của primitive tìm kiếm hiện có**
+2. **Thêm một tầng tổng hợp Story System**
+3. **Lưu bền ràng buộc toàn cục và ghi đè cục bộ**
+4. **Để LLM phục tùng hệ thống có cấu trúc, thay vì mỗi lần hiểu lại kết quả rời rạc**
+
+Mục tiêu cuối cùng không phải "tìm kiếm hoa mỹ hơn", mà là:
+
+**Mở truyện có Master, viết chương có Override, lúc nào cũng có ngữ cảnh cấp hệ thống truy vết được, lưu bền được, phục tùng được.**

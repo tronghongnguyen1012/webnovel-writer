@@ -14,17 +14,17 @@ export default function Pager({
     return (
         <div className="pager">
             <button className="page-btn" type="button" onClick={onPrevious} disabled={page <= 1}>
-                ← 前 {stepLabel}
+                ← {stepLabel} trước
             </button>
             <span className="page-info">
-                第 {currentStart}-{currentEnd} 章 · 第 {page}/{totalPages} 页
+                Chương {currentStart}-{currentEnd} · Trang {page}/{totalPages}
             </span>
             <div className="pager-actions">
                 <button className="page-btn" type="button" onClick={onNext} disabled={page >= totalPages}>
-                    下一页 →
+                    Trang sau →
                 </button>
                 <button className="page-btn" type="button" onClick={onLatest} disabled={page >= totalPages}>
-                    跳到最新 →
+                    Tới mới nhất →
                 </button>
             </div>
         </div>

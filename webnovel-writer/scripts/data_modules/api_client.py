@@ -1,21 +1,21 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Data Modules - API 客户端 (v5.4，v5.0 OpenAI 兼容接口沿用)
+Data Modules - máy khách API (v5.4, giữ giao diện tương thích OpenAI từ v5.0)
 
-支持两种 API 类型：
-1. openai: OpenAI 兼容的 /v1/embeddings 和 /v1/rerank 接口
-   - 适用于: OpenAI, Jina, Cohere, vLLM, Ollama 等
-2. modal: Modal 自定义接口格式
-   - 适用于: 自部署的 Modal 服务
+Hỗ trợ hai loại API:
+1. openai: giao diện /v1/embeddings và /v1/rerank tương thích OpenAI
+   - Dùng cho: OpenAI, Jina, Cohere, vLLM, Ollama, v.v.
+2. modal: định dạng giao diện riêng của Modal
+   - Dùng cho: dịch vụ Modal tự triển khai
 
-配置示例 (config.py):
+Ví dụ cấu hình (config.py):
     embed_api_type = "openai"
     embed_base_url = "https://api.openai.com/v1"
     embed_model = "text-embedding-3-small"
     embed_api_key = "<your-embed-api-key>"
 
-    rerank_api_type = "openai"  # Jina/Cohere 也使用此类型
+    rerank_api_type = "openai"  # Jina/Cohere cũng dùng loại này
     rerank_base_url = "https://api.jina.ai/v1"
     rerank_model = "jina-reranker-v2-base-multilingual"
     rerank_api_key = "<your-rerank-api-key>"
@@ -33,7 +33,7 @@ from .config import get_config
 
 @dataclass
 class APIStats:
-    """API 调用统计"""
+    """Thống kê gọi API"""
     total_calls: int = 0
     total_time: float = 0.0
     errors: int = 0
@@ -41,9 +41,9 @@ class APIStats:
 
 class EmbeddingAPIClient:
     """
-    通用 Embedding API 客户端
+    Máy khách Embedding API dùng chung
 
-    支持 OpenAI 兼容接口 (/v1/embeddings) 和 Modal 自定义接口
+    Hỗ trợ giao diện tương thích OpenAI (/v1/embeddings) và giao diện riêng của Modal
     """
 
     def __init__(self, config=None):
@@ -66,28 +66,28 @@ class EmbeddingAPIClient:
             await self._session.close()
 
     def _build_headers(self) -> Dict[str, str]:
-        """构建请求头"""
+        """Dựng header của yêu cầu"""
         headers = {"Content-Type": "application/json"}
         if self.config.embed_api_key:
             headers["Authorization"] = f"Bearer {self.config.embed_api_key}"
         return headers
 
     def _build_url(self) -> str:
-        """构建请求 URL"""
+        """Dựng URL của yêu cầu"""
         base_url = self.config.embed_base_url.rstrip("/")
         if self.config.embed_api_type == "openai":
-            # OpenAI 兼容: /v1/embeddings
+            # Tương thích OpenAI: /v1/embeddings
             if not base_url.endswith("/embeddings"):
                 if base_url.endswith("/v1"):
                     return f"{base_url}/embeddings"
                 return f"{base_url}/v1/embeddings"
             return base_url
         else:
-            # Modal 自定义接口: 直接使用配置的 URL
+            # Giao diện riêng của Modal: dùng thẳng URL đã cấu hình
             return base_url
 
     def _build_payload(self, texts: List[str]) -> Dict[str, Any]:
-        """构建请求体"""
+        """Dựng thân yêu cầu"""
         if self.config.embed_api_type == "openai":
             return {
                 "input": texts,
@@ -95,33 +95,33 @@ class EmbeddingAPIClient:
                 "encoding_format": "float"
             }
         else:
-            # Modal 格式
+            # Định dạng Modal
             return {
                 "input": texts,
                 "model": self.config.embed_model
             }
 
     def _parse_response(self, data: Dict[str, Any]) -> Optional[List[List[float]]]:
-        """解析响应"""
+        """Phân tích phản hồi"""
         if self.config.embed_api_type == "openai":
-            # OpenAI 格式: {"data": [{"embedding": [...], "index": 0}, ...]}
+            # Định dạng OpenAI: {"data": [{"embedding": [...], "index": 0}, ...]}
             if "data" in data:
-                # 按 index 排序，确保顺序正确
+                # Sắp theo index để bảo đảm đúng thứ tự
                 sorted_data = sorted(data["data"], key=lambda x: x.get("index", 0))
                 return [item["embedding"] for item in sorted_data]
             return None
         else:
-            # Modal 格式: {"data": [{"embedding": [...]}, ...]}
+            # Định dạng Modal: {"data": [{"embedding": [...]}, ...]}
             if "data" in data:
                 return [item["embedding"] for item in data["data"]]
             return None
 
     async def embed(self, texts: List[str]) -> Optional[List[List[float]]]:
-        """调用 Embedding 服务（带重试机制）"""
+        """Gọi dịch vụ Embedding (có cơ chế thử lại)"""
         if not texts:
             return []
 
-        # 某些 embedding 端点（如 Gemini）拒绝空字符串，用单空格占位保持索引对齐
+        # Một số endpoint embedding (như Gemini) từ chối chuỗi rỗng, nên giữ chỗ bằng một dấu cách để chỉ số không lệch
         texts = [t if t else " " for t in texts]
 
         timeout = self.config.cold_start_timeout if not self._warmed_up else self.config.normal_timeout
@@ -157,9 +157,9 @@ class EmbeddingAPIClient:
                                 self.last_error_message = ""
                                 return embeddings
 
-                        # 可重试的状态码: 429 (限流), 500, 502, 503, 504
+                        # Các mã trạng thái có thể thử lại: 429 (giới hạn tốc độ), 500, 502, 503, 504
                         if resp.status in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
-                            delay = base_delay * (2 ** attempt)  # 指数退避
+                            delay = base_delay * (2 ** attempt)  # Lùi thời gian theo cấp số nhân
                             print(f"[WARN] Embed {resp.status}, retrying in {delay:.1f}s ({attempt + 1}/{max_retries})")
                             await asyncio.sleep(delay)
                             continue
@@ -201,14 +201,14 @@ class EmbeddingAPIClient:
         self, texts: List[str], *, skip_failures: bool = True
     ) -> List[Optional[List[float]]]:
         """
-        分批 Embedding
+        Embedding theo lô
 
         Args:
-            texts: 要嵌入的文本列表
-            skip_failures: True 时失败的文本返回 None；False 时任一失败则整体返回空列表
+            texts: danh sách văn bản cần nhúng
+            skip_failures: True thì văn bản lỗi trả về None; False thì chỉ cần một lỗi là trả về danh sách rỗng
 
         Returns:
-            与 texts 等长的列表，成功的位置是向量，失败的位置是 None
+            Danh sách dài bằng texts, vị trí thành công là vector, vị trí lỗi là None
         """
         if not texts:
             return []
@@ -234,16 +234,16 @@ class EmbeddingAPIClient:
         return all_embeddings[:len(texts)]
 
     async def warmup(self):
-        """预热服务"""
+        """Làm nóng dịch vụ"""
         await self.embed(["test"])
         self._warmed_up = True
 
 
 class RerankAPIClient:
     """
-    通用 Rerank API 客户端
+    Máy khách Rerank API dùng chung
 
-    支持 OpenAI 兼容接口 (Jina/Cohere 格式) 和 Modal 自定义接口
+    Hỗ trợ giao diện tương thích OpenAI (định dạng Jina/Cohere) và giao diện riêng của Modal
     """
 
     def __init__(self, config=None):
@@ -264,19 +264,19 @@ class RerankAPIClient:
             await self._session.close()
 
     def _build_headers(self) -> Dict[str, str]:
-        """构建请求头"""
+        """Dựng header của yêu cầu"""
         headers = {"Content-Type": "application/json"}
         if self.config.rerank_api_key:
             headers["Authorization"] = f"Bearer {self.config.rerank_api_key}"
         return headers
 
     def _is_dashscope_url(self, base_url: Optional[str] = None) -> bool:
-        """判断当前 Rerank 配置是否指向 DashScope。"""
+        """Xét cấu hình Rerank hiện tại có trỏ tới DashScope không."""
         url = base_url if base_url is not None else self.config.rerank_base_url
         return "dashscope" in str(url or "").lower()
 
     def _is_dashscope_native_rerank_model(self) -> bool:
-        """DashScope 原生 rerank 接口使用 input/parameters 请求结构。"""
+        """Giao diện rerank gốc của DashScope dùng cấu trúc yêu cầu input/parameters."""
         model = str(self.config.rerank_model or "").lower()
         return model in {"qwen3-vl-rerank", "gte-rerank-v2"}
 
@@ -288,7 +288,7 @@ class RerankAPIClient:
         )
 
     def _dashscope_endpoint_root(self, base_url: str) -> str:
-        """从已配置的 DashScope base URL 中剥离已知 rerank 路径。"""
+        """Tách phần đường dẫn rerank đã biết khỏi base URL DashScope đã cấu hình."""
         base_url_lower = base_url.lower()
         known_suffixes = [
             "/api/v1/services/rerank/text-rerank/text-rerank",
@@ -317,23 +317,23 @@ class RerankAPIClient:
         return f"{root_url}/compatible-api/v1/reranks"
 
     def _build_url(self) -> str:
-        """构建请求 URL"""
+        """Dựng URL của yêu cầu"""
         base_url = self.config.rerank_base_url.rstrip("/")
         if self.config.rerank_api_type == "openai":
             if self._is_dashscope_url(base_url):
                 return self._build_dashscope_url(base_url)
-            # Jina/Cohere 兼容: /v1/rerank
+            # Tương thích Jina/Cohere: /v1/rerank
             if not base_url.endswith("/rerank"):
                 if base_url.endswith("/v1"):
                     return f"{base_url}/rerank"
                 return f"{base_url}/v1/rerank"
             return base_url
         else:
-            # Modal 自定义接口
+            # Giao diện riêng của Modal
             return base_url
 
     def _build_payload(self, query: str, documents: List[str], top_n: Optional[int]) -> Dict[str, Any]:
-        """构建请求体"""
+        """Dựng thân yêu cầu"""
         if self.config.rerank_api_type == "openai":
             if self._is_dashscope_native_rerank():
                 parameters: Dict[str, Any] = {"return_documents": True}
@@ -359,7 +359,7 @@ class RerankAPIClient:
                     "parameters": parameters,
                 }
 
-            # Jina/Cohere 格式
+            # Định dạng Jina/Cohere
             payload: Dict[str, Any] = {
                 "query": query,
                 "documents": documents,
@@ -369,22 +369,22 @@ class RerankAPIClient:
                 payload["top_n"] = top_n
             return payload
         else:
-            # Modal 格式
+            # Định dạng Modal
             payload = {"query": query, "documents": documents}
             if top_n:
                 payload["top_n"] = top_n
             return payload
 
     def _parse_response(self, data: Dict[str, Any]) -> List[Dict[str, Any]]:
-        """解析响应"""
+        """Phân tích phản hồi"""
         if self.config.rerank_api_type == "openai":
             if self._is_dashscope_native_rerank():
-                # DashScope 原生格式: {"output": {"results": [...]}}
+                # Định dạng gốc của DashScope: {"output": {"results": [...]}}
                 return data.get("output", {}).get("results", [])
-            # Jina/Cohere 格式: {"results": [{"index": 0, "relevance_score": 0.9}, ...]}
+            # Định dạng Jina/Cohere: {"results": [{"index": 0, "relevance_score": 0.9}, ...]}
             return data.get("results", [])
         else:
-            # Modal 格式: {"results": [...]}
+            # Định dạng Modal: {"results": [...]}
             return data.get("results", [])
 
     async def rerank(
@@ -393,7 +393,7 @@ class RerankAPIClient:
         documents: List[str],
         top_n: Optional[int] = None
     ) -> Optional[List[Dict[str, Any]]]:
-        """调用 Rerank 服务（带重试机制）"""
+        """Gọi dịch vụ Rerank (có cơ chế thử lại)"""
         if not documents:
             return []
 
@@ -426,7 +426,7 @@ class RerankAPIClient:
 
                             return self._parse_response(data)
 
-                        # 可重试的状态码
+                        # Các mã trạng thái có thể thử lại
                         if resp.status in (429, 500, 502, 503, 504) and attempt < max_retries - 1:
                             delay = base_delay * (2 ** attempt)
                             print(f"[WARN] Rerank {resp.status}, retrying in {delay:.1f}s ({attempt + 1}/{max_retries})")
@@ -461,16 +461,16 @@ class RerankAPIClient:
             return None
 
     async def warmup(self):
-        """预热服务"""
+        """Làm nóng dịch vụ"""
         await self.rerank("test", ["doc1", "doc2"])
         self._warmed_up = True
 
 
 class ModalAPIClient:
     """
-    统一 API 客户端 (兼容旧接口)
+    Máy khách API hợp nhất (tương thích giao diện cũ)
 
-    整合 Embedding + Rerank 客户端，保持向后兼容
+    Gộp máy khách Embedding + Rerank, giữ tương thích ngược
     """
 
     def __init__(self, config=None):
@@ -478,7 +478,7 @@ class ModalAPIClient:
         self._embed_client = EmbeddingAPIClient(self.config)
         self._rerank_client = RerankAPIClient(self.config)
 
-        # 兼容旧代码的信号量
+        # Semaphore tương thích mã cũ
         self.sem_embed = self._embed_client.sem
         self.sem_rerank = self._rerank_client.sem
 
@@ -493,17 +493,17 @@ class ModalAPIClient:
         }
 
     async def _get_session(self) -> aiohttp.ClientSession:
-        # 复用 embed client 的 session
+        # Dùng lại session của embed client
         return await self._embed_client._get_session()
 
     async def close(self):
         await self._embed_client.close()
         await self._rerank_client.close()
 
-    # ==================== 预热 ====================
+    # ==================== Làm nóng ====================
 
     async def warmup(self):
-        """预热 Embedding 和 Rerank 服务"""
+        """Làm nóng dịch vụ Embedding và Rerank"""
         print("[WARMUP] Warming up Embed + Rerank...")
         start = time.time()
 
@@ -529,13 +529,13 @@ class ModalAPIClient:
     # ==================== Embedding API ====================
 
     async def embed(self, texts: List[str]) -> Optional[List[List[float]]]:
-        """调用 Embedding 服务"""
+        """Gọi dịch vụ Embedding"""
         return await self._embed_client.embed(texts)
 
     async def embed_batch(
         self, texts: List[str], *, skip_failures: bool = True
     ) -> List[Optional[List[float]]]:
-        """分批 Embedding"""
+        """Embedding theo lô"""
         return await self._embed_client.embed_batch(texts, skip_failures=skip_failures)
 
     # ==================== Rerank API ====================
@@ -546,10 +546,10 @@ class ModalAPIClient:
         documents: List[str],
         top_n: Optional[int] = None
     ) -> Optional[List[Dict[str, Any]]]:
-        """调用 Rerank 服务"""
+        """Gọi dịch vụ Rerank"""
         return await self._rerank_client.rerank(query, documents, top_n)
 
-    # ==================== 统计 ====================
+    # ==================== Thống kê ====================
 
     def print_stats(self):
         print("\n[API STATS]")
@@ -562,7 +562,7 @@ class ModalAPIClient:
                       f"{stats.errors} errors")
 
 
-# 全局客户端
+# Máy khách toàn cục
 _client: Optional[ModalAPIClient] = None
 
 

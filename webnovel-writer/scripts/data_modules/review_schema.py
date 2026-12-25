@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-审查结果 schema（v6）。
+Schema kết quả thẩm định (v6).
 
-替代原 checker-output-schema.md 的评分制，改为结构化问题清单。
+Thay cho cách chấm điểm của checker-output-schema.md cũ, chuyển sang danh sách vấn đề có cấu trúc.
 """
 from __future__ import annotations
 

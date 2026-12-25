@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Reference CSV 检索工具。
+Công cụ tra cứu CSV tham khảo.
 
-在 references/csv/ 目录下的 CSV 文件中执行 BM25 关键词搜索，
-支持按技能、题材过滤，返回 JSON 格式结果。
+Tìm kiếm từ khóa BM25 trong các tệp CSV ở thư mục references/csv/,
+hỗ trợ lọc theo skill và thể loại, trả về kết quả dạng JSON.
 
-用法:
-    python reference_search.py --skill write --query "角色命名" --genre 玄幻
-    python reference_search.py --skill write --table 命名规则 --query "战斗描写" --max-results 3
+Cách dùng:
+    python reference_search.py --skill write --query "đặt tên nhân vật" --genre "Huyền huyễn"
+    python reference_search.py --skill write --table Quy-tắc-đặt-tên --query "miêu tả chiến đấu" --max-results 3
 """
 from __future__ import annotations
 
@@ -18,10 +18,11 @@ import json
 import math
 import re
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from genre_taxonomy import GENRE_CANONICAL, resolve_canonical_genre
+from genre_taxonomy import GENRE_ALL, GENRE_CANONICAL, resolve_canonical_genre
 
 
 # ---------------------------------------------------------------------------
@@ -59,7 +60,7 @@ def load_tables(csv_dir: Path, table: Optional[str] = None) -> Dict[str, List[Di
 # Filtering
 # ---------------------------------------------------------------------------
 
-_MULTI_VALUE_SPLIT_RE = re.compile(r"[|,，、；;]+")
+_MULTI_VALUE_SPLIT_RE = re.compile(r"[|,;]+")
 _INTERNAL_TABLE_ROLES = {"route", "reasoning"}
 
 
@@ -75,20 +76,20 @@ def _split_multi_value(cell: Any) -> List[str]:
 
 
 def _skill_matches(row: Dict[str, str], skill: str) -> bool:
-    """Return True if *skill* appears in the pipe-separated ``适用技能`` column."""
-    return skill in _split_multi_value(row.get("适用技能", ""))
+    """Trả về True nếu *skill* có trong cột ``Skill áp dụng`` (ngăn cách bằng dấu gạch đứng)."""
+    return skill in _split_multi_value(row.get("Skill áp dụng", ""))
 
 
 def _genre_matches(row: Dict[str, str], genre: Optional[str]) -> bool:
-    """Return True if *genre* is None, or matches ``适用题材`` (``全部`` always matches).
+    """Trả về True nếu *genre* là None, hoặc khớp ``Thể loại áp dụng`` (``Tất cả`` thì luôn khớp).
 
     Both the input *genre* and the cell values are resolved to canonical form
     before comparison, so platform tags and legacy values work transparently.
     """
     if genre is None:
         return True
-    cell = row.get("适用题材", "")
-    if cell.strip() == "全部":
+    cell = row.get("Thể loại áp dụng", "")
+    if cell.strip() == GENRE_ALL:
         return True
     requested_genres = [
         resolved
@@ -129,96 +130,96 @@ def resolve_genre(genre: Optional[str]) -> Optional[str]:
 # ---------------------------------------------------------------------------
 
 CSV_CONFIG: Dict[str, Dict[str, Any]] = {
-    "命名规则": {
-        "file": "命名规则.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "命名对象", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Quy-tắc-đặt-tên": {
+        "file": "Quy-tắc-đặt-tên.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Đối tượng đặt tên", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "contract_inject": "MASTER_SETTING.base_context",
         "prefix": "NR",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "场景写法": {
-        "file": "场景写法.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "模式名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Cách-viết-cảnh": {
+        "file": "Cách-viết-cảnh.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên mô thức", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "contract_inject": "CHAPTER_BRIEF.dynamic_context",
         "prefix": "SP",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "写作技法": {
-        "file": "写作技法.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "技法名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Kỹ-thuật-viết": {
+        "file": "Kỹ-thuật-viết.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên kỹ thuật", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "contract_inject": "CHAPTER_BRIEF.dynamic_context",
         "prefix": "WT",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "桥段套路": {
-        "file": "桥段套路.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "桥段名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Môtíp-tình-tiết": {
+        "file": "Môtíp-tình-tiết.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên tình tiết", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "dynamic",
         "contract_inject": "CHAPTER_BRIEF.dynamic_context",
         "prefix": "TR",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "爽点与节奏": {
-        "file": "爽点与节奏.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "节奏类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Điểm-sảng-và-nhịp-truyện": {
+        "file": "Điểm-sảng-và-nhịp-truyện.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại nhịp", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "dynamic",
         "contract_inject": "CHAPTER_BRIEF.dynamic_context",
         "prefix": "PA",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "人设与关系": {
-        "file": "人设与关系.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "人设类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Nhân-vật-và-quan-hệ": {
+        "file": "Nhân-vật-và-quan-hệ.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại nhân vật", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "contract_inject": "MASTER_SETTING.base_context",
         "prefix": "CH",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "金手指与设定": {
-        "file": "金手指与设定.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "设定类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Bàn-tay-vàng-và-thiết-lập": {
+        "file": "Bàn-tay-vàng-và-thiết-lập.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại thiết lập", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "contract_inject": "MASTER_SETTING.base_context",
         "prefix": "SY",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "题材与调性推理": {
-        "file": "题材与调性推理.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "题材别名": 3},
-        "output_cols": ["编号", "题材/流派", "canonical_genre", "核心调性", "推荐基础检索表", "推荐动态检索表"],
-        "poison_col": "毒点",
+    "Suy-luận-thể-loại-và-tông-truyện": {
+        "file": "Suy-luận-thể-loại-và-tông-truyện.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tên gọi khác": 3},
+        "output_cols": ["Mã số", "Thể loại/Dòng truyện", "canonical_genre", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
+        "poison_col": "Độc điểm",
         "role": "route",
         "contract_inject": "MASTER_SETTING.route",
         "prefix": "GR",
-        "required_cols": ["编号", "适用技能", "题材/流派", "canonical_genre", "核心调性", "推荐基础检索表", "推荐动态检索表"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Thể loại/Dòng truyện", "canonical_genre", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
     },
-    "裁决规则": {
-        "file": "裁决规则.csv",
-        "search_cols": {"题材": 4},
-        "output_cols": ["题材", "风格优先级", "爽点优先级", "节奏默认策略",
-                        "毒点权重", "冲突裁决", "contract注入层", "反模式"],
+    "Quy-tắc-phán-quyết": {
+        "file": "Quy-tắc-phán-quyết.csv",
+        "search_cols": {"Thể loại": 4},
+        "output_cols": ["Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng", "Chiến lược nhịp mặc định",
+                        "Trọng số độc điểm", "Phân xử xung đột", "Tầng chèn contract", "Anti-pattern"],
         "poison_col": "",
         "role": "reasoning",
         "contract_inject": "CHAPTER_BRIEF.writing_guidance",
         "prefix": "RS",
-        "required_cols": ["编号", "题材", "风格优先级", "爽点优先级", "节奏默认策略", "冲突裁决"],
+        "required_cols": ["Mã số", "Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng", "Chiến lược nhịp mặc định", "Phân xử xung đột"],
     },
 }
 
@@ -226,29 +227,42 @@ CSV_CONFIG: Dict[str, Dict[str, Any]] = {
 # BM25-lite scoring
 # ---------------------------------------------------------------------------
 
-_TOKEN_SPLIT_RE = re.compile(r"[\s|,，、/；;：:（）()【】\[\]<>《》""\"'''!?！？。…]+")
+_PHRASE_SPLIT_RE = re.compile(r"[|,/;:()\[\]<>\"“”!?.…\n]+")
+_WORD_RE = re.compile(r"[^\W_]+")
 _DEFAULT_SEARCH_WEIGHTS = {
-    "意图与同义词": 4,
-    "关键词": 3,
-    "核心摘要": 2,
-    "详细展开": 1,
+    "Ý định và từ đồng nghĩa": 4,
+    "Từ khóa": 3,
+    "Tóm tắt cốt lõi": 2,
+    "Triển khai chi tiết": 1,
 }
 
 
 def _tokenize(text: str) -> List[str]:
-    """Split text into reusable search terms without requiring a segmenter."""
+    """Tách văn bản thành từ đơn và cặp từ liền nhau.
+
+    Phần lớn từ tiếng Việt gồm hai âm tiết ("đặt tên", "chiến đấu"), nên cặp từ giúp xếp đúng dòng
+    cần tìm lên trước thay vì khớp rời rạc từng âm tiết. Cặp từ không vượt qua dấu câu.
+    """
     if not text:
         return []
+    normalized = unicodedata.normalize("NFC", text).lower()
     tokens: List[str] = []
-    for part in _TOKEN_SPLIT_RE.split(text):
-        token = part.strip()
-        if not token:
-            continue
-        # 过滤 don't -> t 这类单字符英文噪声，避免触发子串兜底误召回。
-        if len(token) == 1 and token.isascii():
-            continue
-        tokens.append(token)
+    for phrase in _PHRASE_SPLIT_RE.split(normalized):
+        # Bỏ ký tự ASCII đơn lẻ (don't -> t) để không khớp nhầm.
+        words = [word for word in _WORD_RE.findall(phrase) if len(word) > 1 or not word.isascii()]
+        tokens.extend(words)
+        tokens.extend(f"{left} {right}" for left, right in zip(words, words[1:]))
     return tokens
+
+
+def extract_search_terms(text: str) -> List[str]:
+    """Lấy các cụm từ đáng để so khớp: cặp từ liền nhau, hoặc từ đơn khi cụm chỉ có một từ."""
+    terms: List[str] = []
+    for phrase in _PHRASE_SPLIT_RE.split(unicodedata.normalize("NFC", str(text or "")).lower()):
+        words = [word for word in _WORD_RE.findall(phrase) if len(word) > 1 or not word.isascii()]
+        candidates = [f"{left} {right}" for left, right in zip(words, words[1:])] or words
+        terms.extend(term for term in candidates if term not in terms)
+    return terms
 
 
 def _build_doc_terms(row: Dict[str, str], search_weights: Optional[Dict[str, int]] = None) -> List[str]:
@@ -281,12 +295,6 @@ def _bm25_score(query_terms: List[str], doc_terms: List[str],
     for qt in query_terms:
         tf = tf_map.get(qt, 0)
         if tf == 0:
-            # Also check substring match (important for Chinese compound words)
-            for dt in tf_map:
-                if qt in dt or dt in qt:
-                    tf = max(tf, 1)
-                    break
-        if tf == 0:
             continue
         idf = idf_map.get(qt, 1.0) if idf_map else 1.0
         numerator = tf * (k1 + 1)
@@ -300,14 +308,10 @@ def _compute_idf(query_terms: List[str], all_docs: List[List[str]]) -> Dict[str,
     n = len(all_docs)
     if n == 0:
         return {}
+    doc_sets = [set(doc) for doc in all_docs]
     idf: Dict[str, float] = {}
     for qt in query_terms:
-        df = 0
-        for doc in all_docs:
-            for dt in doc:
-                if qt in dt or dt in qt:
-                    df += 1
-                    break
+        df = sum(1 for doc in doc_sets if qt in doc)
         # BM25 IDF: log((N - df + 0.5) / (df + 0.5) + 1)
         idf[qt] = math.log((n - df + 0.5) / (df + 0.5) + 1)
     return idf
@@ -319,23 +323,23 @@ def _compute_idf(query_terms: List[str], all_docs: List[List[str]]) -> Dict[str,
 
 # Hardcoded fallback columns when no CSV_CONFIG entry exists.
 _FALLBACK_CONTENT_COLUMNS = [
-    "技法名称", "桥段名称", "人设类型", "节奏类型", "设定类型",
-    "规则", "说明", "模式名称",
-    "常见误区", "前置铺垫", "核心爽点", "转折设计",
-    "核心动机", "行为逻辑", "互动模式", "忌讳写法",
-    "情绪调动手法", "常见崩盘误区",
-    "数值控制边界", "与剧情交互方式",
-    "正例", "示例片段",
-    "反例", "反面写法",
-    "命名对象", "场景类型", "技法类型", "适用场景",
+    "Tên kỹ thuật", "Tên tình tiết", "Loại nhân vật", "Loại nhịp", "Loại thiết lập",
+    "Quy tắc", "Giải thích", "Tên mô thức",
+    "Sai lầm thường gặp", "Dọn đường", "Điểm sảng cốt lõi", "Thiết kế bước ngoặt",
+    "Động cơ cốt lõi", "Logic hành vi", "Mô thức tương tác", "Cách viết cần tránh",
+    "Cách khơi gợi cảm xúc", "Lỗi vỡ nhịp thường gặp",
+    "Ranh giới kiểm soát chỉ số", "Cách tương tác với cốt truyện",
+    "Ví dụ đúng", "Đoạn ví dụ",
+    "Ví dụ sai", "Cách viết sai",
+    "Đối tượng đặt tên", "Loại cảnh", "Loại kỹ thuật", "Cảnh áp dụng",
 ]
 
-_SUMMARY_SKIP_COLS = {"编号", "大模型指令", "详细展开", "核心摘要"}
+_SUMMARY_SKIP_COLS = {"Mã số", "Chỉ dẫn cho LLM", "Triển khai chi tiết", "Tóm tắt cốt lõi"}
 
 
 def _build_summary(row: Dict[str, str], table_name: Optional[str] = None) -> str:
     """Merge key content columns into a single summary string."""
-    core_summary = row.get("核心摘要", "").strip()
+    core_summary = row.get("Tóm tắt cốt lõi", "").strip()
     if core_summary:
         return core_summary
 
@@ -352,8 +356,8 @@ def _build_summary(row: Dict[str, str], table_name: Optional[str] = None) -> str
         if val:
             parts.append(val)
     if parts:
-        return "；".join(parts)
-    return row.get("详细展开", "").strip()
+        return "; ".join(parts)
+    return row.get("Triển khai chi tiết", "").strip()
 
 
 # ---------------------------------------------------------------------------
@@ -442,13 +446,13 @@ def search(
     results: List[Dict[str, Any]] = []
     for _score, tbl_name, row in top:
         results.append({
-            "编号": row.get("编号", ""),
-            "表": tbl_name,
-            "分类": row.get("分类", ""),
-            "层级": row.get("层级", ""),
-            "适用题材": row.get("适用题材", ""),
-            "内容摘要": _build_summary(row, table_name=tbl_name),
-            "大模型指令": row.get("大模型指令", "").strip(),
+            "Mã số": row.get("Mã số", ""),
+            "Bảng": tbl_name,
+            "Phân loại": row.get("Phân loại", ""),
+            "Tầng": row.get("Tầng", ""),
+            "Thể loại áp dụng": row.get("Thể loại áp dụng", ""),
+            "Tóm tắt nội dung": _build_summary(row, table_name=tbl_name),
+            "Chỉ dẫn cho LLM": row.get("Chỉ dẫn cho LLM", "").strip(),
         })
 
     return {
@@ -475,14 +479,14 @@ def _default_csv_dir() -> Path:
 
 def main(argv: Optional[List[str]] = None) -> None:
     parser = argparse.ArgumentParser(
-        description="BM25 keyword search over reference CSV files",
+        description="Tìm kiếm từ khóa BM25 trên các tệp CSV tham chiếu",
     )
-    parser.add_argument("--skill", required=True, help="Filter by 适用技能 column")
-    parser.add_argument("--table", default=None, help="Target specific CSV file name (without .csv)")
-    parser.add_argument("--query", required=True, help="BM25 search keywords")
-    parser.add_argument("--genre", default=None, help="Filter by 适用题材 column")
-    parser.add_argument("--max-results", type=int, default=5, help="Max results (default 5)")
-    parser.add_argument("--csv-dir", default=None, help="Override CSV directory path")
+    parser.add_argument("--skill", required=True, help="Lọc theo cột Skill áp dụng")
+    parser.add_argument("--table", default=None, help="Tên tệp CSV mục tiêu (không gồm .csv)")
+    parser.add_argument("--query", required=True, help="Từ khóa tìm kiếm BM25")
+    parser.add_argument("--genre", default=None, help="Lọc theo cột Thể loại áp dụng")
+    parser.add_argument("--max-results", type=int, default=5, help="Số kết quả tối đa (mặc định 5)")
+    parser.add_argument("--csv-dir", default=None, help="Ghi đè đường dẫn thư mục CSV")
 
     args = parser.parse_args(argv)
     csv_dir = Path(args.csv_dir) if args.csv_dir else _default_csv_dir()

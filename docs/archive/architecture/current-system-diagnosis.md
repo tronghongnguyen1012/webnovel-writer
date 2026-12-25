@@ -1,74 +1,74 @@
-# 当前系统架构诊断报告 (Current System Diagnosis)
+# Báo cáo chẩn đoán kiến trúc hệ thống hiện tại (Current System Diagnosis)
 
-> **文档状态**: 诊断报告 (未引入 Story Intelligence System Spec 前)
-> **诊断前提**: 假设大语言模型（如 Opus 4.6）的指令遵循能力完美，能够完美解析并执行所有 Bash 命令和格式要求。
-> **核心结论**: 系统的痛点不在于模型写不好或执行失误，而在于**系统提供给模型的信息结构、校验时机和数据流转机制存在根本性硬伤**。系统试图用一套松散的管道脚本（Pipeline）去管理极其复杂的网文世界状态机（State Machine），最终不可避免地导致长篇连载走向崩盘。
-> 同时需要补一层更准确的校准：当前系统并不是完全没有结构化能力，而是**已经具备多个半成品中枢，但仍缺少统一故事合同（SSOT）与统一章节提交主链**。
-
----
-
-## 一、 核心架构与真理源缺陷 (Architecture & Single Source of Truth)
-
-### 1. 多头真理（Multiple Sources of Truth）导致的认知撕裂
-
-* **现象**：系统的设定散落在 `state.json`（动态状态）、`genre-profiles.md`（静态调性）、`index.db`（碎片化实体）和 `memory`（长期事实）中。虽然 `context_manager`、`genre_*` 已经在尝试聚合这些信息，但它们本质上仍是运行时装配器和局部中枢，而不是统一的单一真理源（SSOT）。
-* **危害**：当剧情发生合理反转或设定升级时，系统无法做到全局同步。模型会同时接到冲突的指令（例如 md 要求主角废柴隐忍，而 state 显示已经天下无敌）。极度聪明的模型为了兼顾双方，反而会写出精神分裂般的割裂剧情。
-
-### 2. 设定演进账本仅有雏形，尚未覆盖核心世界设定（Override Ledger Gap）
-
-* **现象**：网文的核心规则是会随着剧情推进被打破的（如主角打破了某项世界限制）。当前系统已在 v5.3 引入了 `override_contracts` 表（见 `index_debt_mixin.py`），具备完整的 CRUD 操作（含 `constraint_type`、`rationale_type`、`rationale_text`、`payback_plan`、`due_chapter`、`status`）。但该机制目前**仅服务于追读力债务系统的软建议违背记录**，尚未扩展为核心世界设定（力量体系、角色命运、世界规则）的演进账本。对于这些核心设定的修改，系统本质上仍只有静默覆盖（Overwrite）或局部投影更新。
-* **危害**：没有机制明确告诉 AI 注意，卷五已经合法推翻了卷一的隐忍设定，现在的最高准则是无敌爽文。系统把所有的旧规则和新状态一锅端地喂给 AI，造成严重的上下文污染和逻辑死锁。Override Contract 的基础设施已经存在，但其应用范围的局限性使得它无法解决这个核心问题。
+> **Trạng thái tài liệu**: báo cáo chẩn đoán (trước khi đưa vào Story Intelligence System Spec)
+> **Tiền đề chẩn đoán**: giả định mô hình ngôn ngữ lớn (như Opus 4.6) có khả năng tuân thủ chỉ thị hoàn hảo, phân tích và thực thi trọn vẹn mọi lệnh Bash cùng yêu cầu định dạng.
+> **Kết luận cốt lõi**: điểm đau của hệ thống không nằm ở chỗ model viết không hay hay thực thi sai, mà ở chỗ **cấu trúc thông tin, thời điểm kiểm tra và cơ chế luân chuyển dữ liệu mà hệ thống cung cấp cho model có thương tích cứng từ gốc**. Hệ thống cố dùng một bộ script dây chuyền (Pipeline) lỏng lẻo để quản lý máy trạng thái (State Machine) cực kỳ phức tạp của thế giới truyện mạng, cuối cùng không tránh khỏi việc khiến truyện dài kỳ sụp đổ.
+> Đồng thời cần thêm một lớp hiệu chỉnh chính xác hơn: hệ thống hiện tại không hoàn toàn thiếu năng lực cấu trúc hóa, mà **đã có nhiều trung tâm bán thành phẩm, nhưng vẫn thiếu hợp đồng truyện thống nhất (SSOT) và mạch chính nộp chương thống nhất**.
 
 ---
 
-## 二、 上下文装配与知识供给痛点 (Context & Knowledge Assembly)
+## I. Khiếm khuyết về kiến trúc cốt lõi và nguồn chân lý (Architecture & Single Source of Truth)
 
-### 3. 机械截断导致的信息黑洞（The Blind Spot of Context Truncation）
+### 1. Nhiều nguồn chân lý (Multiple Sources of Truth) gây xé rách nhận thức
 
-* **现象**：`context_manager.py` 确实已经在做上下文聚合，且 `context_ranker.py` 已经对 alerts 等信息做了优先级排序与筛选（说明系统并非完全无脑塞上下文）。但最终输出仍采用按权重（`TEMPLATE_WEIGHTS`）和字数预算，强行截断字符串（`_compact_json_text`）的方式来组装上下文。
-* **危害**：模型再聪明，也无法遵守它没看到的规则。关键毒点、核心力量限制或重要伏笔，极容易因为刚好超出字符串预算而被底层脚本静默丢弃。导致模型不得不靠幻觉（Hallucination）填补空白，引发设定崩塌。问题不在“没有聚合”，而在于**聚合后的输入仍可能被预算逻辑打成信息黑洞**。
+* **Hiện tượng**: thiết lập của hệ thống nằm rải rác trong `state.json` (trạng thái động), `genre-profiles.md` (tông truyện tĩnh), `index.db` (thực thể phân mảnh) và `memory` (dữ kiện dài hạn). Dù `context_manager`, `genre_*` đã cố tổng hợp các thông tin này, về bản chất chúng vẫn là bộ lắp ráp lúc chạy và trung tâm cục bộ, không phải nguồn chân lý duy nhất (SSOT).
+* **Tác hại**: khi cốt truyện đảo chiều hợp lý hoặc thiết lập được nâng cấp, hệ thống không đồng bộ toàn cục được. Model nhận cùng lúc các chỉ thị xung đột (ví dụ md đòi nhân vật chính phế vật nhẫn nhịn, còn state cho thấy đã thiên hạ vô địch). Model càng thông minh càng cố chiều cả hai bên, thành ra viết ra cốt truyện xé rách như tâm thần phân liệt.
 
-### 4. 知识延迟绑定（Late-Binding）与泛化割裂
+### 2. Sổ cái tiến hóa thiết lập mới chỉ có phôi thai, chưa phủ thiết lập thế giới cốt lõi (Override Ledger Gap)
 
-* **现象**：系统并不只是中途临时查 CSV，它其实已经有 `md 必读 + CSV 检索 + genre_profile` 的双轨资料体系。但在写作中，系统仍要求大模型在具体阶段按需调用 `reference_search.py` 查通用条目（如如何写战斗）。
-* **危害**：查出来的大多是通用网文技巧，而不是本书专属设定。系统缺乏一个前置的聚合层把通用套路和本书主角特质、题材调性、系统边界揉合在一起，导致写出的剧情虽然套路标准，但千篇一律，缺乏本书的灵魂与特色。
-
----
-
-## 三、 流程编排与校验机制漏洞 (Workflow & Verification)
-
-### 5. 事后验尸而非事前避坑的防线设计
-
-* **现象**：系统高度依赖 Step 3 的 Reviewer Agent 去审查**已经写完的正文**，发现 Blocking 毒点后再打回 Step 4（润色）修复。
-* **危害**：防线设得太晚。如果模型在起草时犯了方向性或结构性错误（如写死了不该死的核心角色，或触碰了严重毒点），依靠润色（改表达不改事实）是根本救不回来的。这会导致无解的死循环，或只能产出打补丁式的劣质文本。
-
-### 6. 缺乏大纲履约的强制校验（No Fulfillment Verification）
-
-* **现象**：系统已经能读取 `chapter outline`、`plot_structure`、`mandatory_nodes`、`prohibitions` 这类计划信息，但在写后提交阶段，只会提取记录实际写了什么（What is），不会严谨地进行结构化 Diff，对比大纲要求写什么（What was planned vs. achieved，如 CBN/CEN 节点）。
-* **危害**：如果模型因为篇幅原因漏写了一个关键的暗杀伏笔，系统只会完美地提取已写的内容，而不会报错大纲要求未履约。这会悄无声息地引发后续章节大纲的连锁崩盘。
+* **Hiện tượng**: quy tắc cốt lõi của truyện mạng sẽ bị phá vỡ theo tiến triển cốt truyện (như nhân vật chính phá một giới hạn của thế giới). Hệ thống hiện tại đã đưa vào bảng `override_contracts` ở v5.3 (xem `index_debt_mixin.py`), có đủ thao tác CRUD (gồm `constraint_type`, `rationale_type`, `rationale_text`, `payback_plan`, `due_chapter`, `status`). Nhưng cơ chế này hiện **chỉ phục vụ việc ghi nhận vi phạm đề nghị mềm của hệ thống nợ sức hút đọc tiếp**, chưa mở rộng thành sổ cái tiến hóa của thiết lập thế giới cốt lõi (hệ thống sức mạnh, số phận nhân vật, quy tắc thế giới). Với việc sửa các thiết lập cốt lõi này, hệ thống về bản chất vẫn chỉ có ghi đè im lặng (Overwrite) hoặc cập nhật projection cục bộ.
+* **Tác hại**: không có cơ chế nào nói rõ với AI rằng "chú ý, quyển năm đã hợp pháp lật đổ thiết lập nhẫn nhịn của quyển một, chuẩn tối cao bây giờ là truyện sảng vô địch". Hệ thống dồn toàn bộ quy tắc cũ và trạng thái mới vào một nồi cho AI, gây ô nhiễm ngữ cảnh và khóa chết logic nghiêm trọng. Hạ tầng Override Contract đã có, nhưng phạm vi áp dụng hẹp khiến nó không giải được vấn đề cốt lõi này.
 
 ---
 
-## 四、 数据回写与后置处理隐患 (Data Write-back & Disambiguation)
+## II. Điểm đau về lắp ráp ngữ cảnh và cung cấp tri thức (Context & Knowledge Assembly)
 
-### 7. 事务割裂与幽灵状态（Fragmented DB Transactions）
+### 3. Hố đen thông tin do cắt cơ học (The Blind Spot of Context Truncation)
 
-* **现象**：Step 5 要求将结果分别写入 `state.json`、`index.db`、`summaries` 和 `memory` 四个不同的地方。需要校准的是：当前 `state_manager` 对自身写盘已经有局部原子写和 pending 快照保护，但这仍然不是跨存储的章节级事务一致性（ACID）。此外，`StateManager` 内部还维护了 `state.json` + SQLite（`index.db`）的**双写同步逻辑**（`_sync_to_sqlite`、`_sync_pending_patches_to_sqlite`），包含 pending 快照恢复机制，这在单个模块内部就已经引入了额外的一致性复杂度。
-* **危害**：风险存在于两个层面。**内层**：`StateManager` 的 JSON + SQLite 双写如果部分失败，虽然有快照恢复，但恢复逻辑本身也可能在极端情况下不完整。**外层**：四个存储的跨库写操作一旦中途发生中断，仍然会导致 DB 记录角色已死，而 `state.json` 里角色还活着，或摘要和长期记忆没有同步更新。这种幽灵状态会在生成下一章时把模型彻底搞疯。
+* **Hiện tượng**: `context_manager.py` đúng là đang tổng hợp ngữ cảnh, và `context_ranker.py` đã sắp ưu tiên, lọc alerts và các thông tin khác (tức hệ thống không hoàn toàn nhồi ngữ cảnh vô tội vạ). Nhưng đầu ra cuối cùng vẫn lắp ngữ cảnh bằng cách cắt cứng chuỗi (`_compact_json_text`) theo trọng số (`TEMPLATE_WEIGHTS`) và ngân sách số chữ.
+* **Tác hại**: model thông minh tới đâu cũng không tuân thủ được quy tắc nó không nhìn thấy. Độc điểm then chốt, giới hạn sức mạnh cốt lõi hay phục bút quan trọng rất dễ bị script tầng dưới âm thầm vứt đi chỉ vì vừa quá ngân sách chuỗi. Model đành lấp chỗ trống bằng ảo giác (Hallucination), khiến thiết lập sụp đổ. Vấn đề không phải "không tổng hợp", mà là **đầu vào sau khi tổng hợp vẫn có thể bị logic ngân sách biến thành hố đen thông tin**.
 
-### 8. 幻觉错误被后置消歧放大为索引污染风险（Index Pollution via Disambiguation）
+### 4. Ràng buộc tri thức muộn (Late-Binding) và sự đứt gãy do khái quát hóa
 
-* **现象**：如果在 Step 2 模型产生了幻觉，把主角林辰错写成了张辰，后置消歧未必会直接报错打回。需要校准的是：当前系统对消歧有置信度分层，不是无脑把所有错误都写死；但它确实存在一个风险窗口，**一旦错误命中“可采用”区间，后置消歧就可能把错误实体归并写入后续索引链路。**
-* **危害**：这意味着纯粹的写作幻觉，不一定会被当场拦截，反而可能以“低置信但被采用”的形式被沉淀为别名、出场记录、关系记录或状态更新。长期来看，这仍会污染数据库，使后续消歧越来越乱。
+* **Hiện tượng**: hệ thống không chỉ tra CSV tạm giữa chừng, thật ra nó đã có hệ tư liệu song song `md bắt buộc đọc + tìm kiếm CSV + genre_profile`. Nhưng trong lúc viết, hệ thống vẫn đòi model gọi `reference_search.py` theo nhu cầu ở từng giai đoạn để tra các mục chung (như cách viết chiến đấu).
+* **Tác hại**: thứ tra ra phần lớn là kỹ thuật truyện mạng chung chung, không phải thiết lập riêng của truyện này. Hệ thống thiếu một tầng tổng hợp đi trước để nhào trộn khuôn mẫu chung với đặc điểm nhân vật chính, tông thể loại, ranh giới hệ thống của truyện, nên cốt truyện viết ra tuy đúng khuôn nhưng nghìn bài một điệu, thiếu linh hồn và nét riêng.
 
-### 9. 消歧警告的向后传染（Context Leaking）
+---
 
-* **现象**：如果 Step 5 发现模棱两可的名字且无法自动消歧，会将其记入 `state.json` 的 `disambiguation_pending`，高于阈值但仍不稳的则进入 `disambiguation_warnings`，并在写**下一章**时通过上下文装配链被继续读取。
-* **危害**：上一章的消歧烂账，变成了下一章起草时的噪音。这极大地分散了模型写新剧情的注意力，甚至诱导模型在新章节中强行加戏去解释上一章的名字问题，破坏行文流畅度。
+## III. Lỗ hổng trong điều phối quy trình và cơ chế kiểm tra (Workflow & Verification)
 
-### 10. 状态投影主导，语义事件只有痕迹没有主链（State Overwrite vs. Delta Events）
+### 5. Thiết kế phòng tuyến kiểu khám nghiệm sau khi chết thay vì tránh hố từ trước
 
-* **现象**：Data Agent 和数据链并不是完全没有 Delta 事件，实际上已经存在：
+* **Hiện tượng**: hệ thống lệ thuộc nặng vào Reviewer Agent ở Step 3 để thẩm định **chính văn đã viết xong**, phát hiện độc điểm Blocking rồi mới trả về Step 4 (trau chuốt) để sửa.
+* **Tác hại**: phòng tuyến đặt quá muộn. Nếu lúc phác thảo model mắc lỗi về hướng hay cấu trúc (như viết chết nhân vật cốt lõi không nên chết, hoặc chạm độc điểm nghiêm trọng), thì dựa vào trau chuốt (đổi cách diễn đạt, không đổi dữ kiện) là không cứu nổi. Điều này dẫn tới vòng lặp chết không lời giải, hoặc chỉ tạo ra văn bản vá víu kém chất lượng.
+
+### 6. Thiếu kiểm tra cưỡng chế việc thực hiện dàn ý (No Fulfillment Verification)
+
+* **Hiện tượng**: hệ thống đã đọc được các thông tin kế hoạch như `chapter outline`, `plot_structure`, `mandatory_nodes`, `prohibitions`, nhưng ở giai đoạn nộp sau khi viết thì chỉ trích ghi thực tế đã viết gì (What is), không làm Diff có cấu trúc một cách nghiêm ngặt để so với dàn ý đòi viết gì (What was planned vs. achieved, như nút CBN/CEN).
+* **Tác hại**: nếu model vì dung lượng mà viết sót một phục bút ám sát then chốt, hệ thống chỉ trích hoàn hảo phần đã viết mà không báo lỗi dàn ý chưa được thực hiện. Điều này âm thầm kéo theo sụp đổ dây chuyền của dàn ý các chương sau.
+
+---
+
+## IV. Hiểm họa trong ghi ngược dữ liệu và hậu xử lý (Data Write-back & Disambiguation)
+
+### 7. Giao dịch đứt đoạn và trạng thái ma (Fragmented DB Transactions)
+
+* **Hiện tượng**: Step 5 đòi ghi kết quả lần lượt vào bốn nơi khác nhau: `state.json`, `index.db`, `summaries` và `memory`. Cần hiệu chỉnh: `state_manager` hiện đã có ghi nguyên tử cục bộ và bảo vệ bằng ảnh chụp pending cho phần của mình, nhưng đó vẫn không phải tính nhất quán giao dịch cấp chương xuyên kho (ACID). Ngoài ra, bên trong `StateManager` còn duy trì **logic đồng bộ ghi đôi** `state.json` + SQLite (`index.db`) (`_sync_to_sqlite`, `_sync_pending_patches_to_sqlite`), gồm cơ chế khôi phục từ ảnh chụp pending, tức ngay trong một module đã thêm độ phức tạp về nhất quán.
+* **Tác hại**: rủi ro nằm ở hai tầng. **Tầng trong**: ghi đôi JSON + SQLite của `StateManager` nếu lỗi một phần, dù có khôi phục từ ảnh chụp, bản thân logic khôi phục cũng có thể không trọn vẹn trong tình huống cực đoan. **Tầng ngoài**: thao tác ghi xuyên bốn kho hễ bị ngắt giữa chừng thì vẫn dẫn tới DB ghi nhân vật đã chết mà trong `state.json` còn sống, hoặc tóm tắt và trí nhớ dài hạn không cập nhật đồng bộ. Trạng thái ma này sẽ khiến model phát điên khi sinh chương sau.
+
+### 8. Lỗi ảo giác bị việc khử nhập nhằng ở hậu kỳ khuếch đại thành rủi ro làm bẩn chỉ mục (Index Pollution via Disambiguation)
+
+* **Hiện tượng**: nếu ở Step 2 model sinh ảo giác, viết nhầm nhân vật chính Lâm Thần thành Trương Thần, việc khử nhập nhằng ở hậu kỳ chưa chắc báo lỗi trả về ngay. Cần hiệu chỉnh: hệ thống hiện có phân tầng độ tin cậy khi khử nhập nhằng, không phải cứ lỗi nào cũng chốt cứng; nhưng đúng là tồn tại một cửa sổ rủi ro, **hễ lỗi rơi vào khoảng "chấp nhận được", việc khử nhập nhằng ở hậu kỳ có thể gộp thực thể sai rồi ghi vào chuỗi chỉ mục về sau.**
+* **Tác hại**: nghĩa là một ảo giác viết thuần túy không hẳn bị chặn tại chỗ, trái lại có thể lắng xuống thành biệt danh, bản ghi xuất hiện, bản ghi quan hệ hoặc cập nhật trạng thái dưới dạng "độ tin cậy thấp nhưng vẫn được dùng". Về lâu dài nó vẫn làm bẩn cơ sở dữ liệu, khiến việc khử nhập nhằng về sau càng lúc càng loạn.
+
+### 9. Cảnh báo khử nhập nhằng lây sang chương sau (Context Leaking)
+
+* **Hiện tượng**: nếu Step 5 gặp tên mơ hồ không tự khử nhập nhằng được, nó ghi vào `disambiguation_pending` của `state.json`; cao hơn ngưỡng nhưng vẫn chưa ổn thì vào `disambiguation_warnings`, và tiếp tục bị đọc qua chuỗi lắp ráp ngữ cảnh khi viết **chương sau**.
+* **Tác hại**: món nợ khử nhập nhằng của chương trước thành tiếng ồn khi phác thảo chương sau. Nó làm phân tán nặng sự chú ý của model dành cho cốt truyện mới, thậm chí xui model thêm cảnh gượng ép trong chương mới để giải thích vấn đề tên của chương trước, phá hỏng độ trôi chảy.
+
+### 10. Projection trạng thái làm chủ, sự kiện ngữ nghĩa chỉ có dấu vết chứ không có mạch chính (State Overwrite vs. Delta Events)
+
+* **Hiện tượng**: Data Agent và chuỗi dữ liệu không hoàn toàn thiếu sự kiện Delta, thực tế đã có:
   - `state_changes`
   - `relationship_events`
   - `timeline_events`
@@ -76,32 +76,32 @@
   - `open_loops`
   - `reader_promises`
 
-  其中关系事件层面，代码里已经有比 `relationships_new` 更完整的 `relationship_events` 表，具备较强的结构化能力；但这些事件整体仍分散在 `state`、`index`、`memory` 等不同层里，没有统一的 canonical event log。系统主链仍然更偏向“状态投影更新”，而不是“事件驱动更新”。
-* **危害**：结果就是系统能记录“已经变成金丹”，却很难以统一方式表达“如何突破、消耗了什么资源、引发了什么异象、这次突破应如何修改上层世界规则”。这使得系统无法自动感知并触发设定升级或力量体系阈值扩展，模型仍然需要像瞎子摸象一样去猜目前的战力天花板。
+  Trong đó ở mặt sự kiện quan hệ, trong mã đã có bảng `relationship_events` đầy đủ hơn `relationships_new`, năng lực cấu trúc hóa khá mạnh; nhưng tổng thể các sự kiện này vẫn phân tán ở các tầng khác nhau như `state`, `index`, `memory`, không có canonical event log thống nhất. Mạch chính của hệ thống vẫn nghiêng về "cập nhật projection trạng thái" chứ không phải "cập nhật theo sự kiện".
+* **Tác hại**: kết quả là hệ thống ghi được "đã thành Kim Đan", nhưng rất khó diễn đạt thống nhất "đột phá thế nào, tiêu hao tài nguyên gì, gây dị tượng gì, lần đột phá này nên sửa quy tắc thế giới tầng trên ra sao". Vì vậy hệ thống không tự nhận biết và kích hoạt được việc nâng cấp thiết lập hay mở rộng ngưỡng hệ thống sức mạnh, model vẫn phải đoán trần chiến lực hiện tại như thầy bói xem voi.
 
 ---
 
-## 总结
+## Tổng kết
 
-在没有引入 `Story Intelligence System Spec` 的前置契约约束之前，系统并不是完全靠大模型“裸奔”，而是已经靠多个半成品中枢在**缝缝补补**：
+Trước khi có ràng buộc hợp đồng đi trước của `Story Intelligence System Spec`, hệ thống không hoàn toàn "chạy trần" nhờ model lớn, mà đã dựa vào nhiều trung tâm bán thành phẩm để **chắp vá**:
 
-- `context_manager` + `context_ranker` 在做上下文聚合与优先级排序
-- `genre_*` 在做题材归一化与画像构建
-- `state_manager` 在做结构化状态回写（含 JSON + SQLite 双写同步）
-- `memory writer / orchestrator` 在做长期事实沉淀
-- `override_contracts` 在做追读力债务的违背记录（Override Ledger 雏形）
+- `context_manager` + `context_ranker` lo tổng hợp ngữ cảnh và sắp ưu tiên
+- `genre_*` lo chuẩn hóa thể loại và dựng chân dung
+- `state_manager` lo ghi ngược trạng thái có cấu trúc (gồm đồng bộ ghi đôi JSON + SQLite)
+- `memory writer / orchestrator` lo lắng đọng dữ kiện dài hạn
+- `override_contracts` lo ghi nhận vi phạm nợ sức hút đọc tiếp (phôi thai của Override Ledger)
 
-但这些能力还没有被收束成一个统一的故事事实系统。
+Nhưng các năng lực này chưa được gom thành một hệ dữ kiện truyện thống nhất.
 
-因此，当前系统最根本的问题不是“模型不够强”，而是：
+Vì vậy, vấn đề căn bản nhất của hệ thống hiện tại không phải "model chưa đủ mạnh", mà là:
 
-**系统已经有多个局部结构层（包括 Override Contract 雏形和 Delta 事件底座），但还没有统一故事合同（Story Contract）、统一章节提交主链（Commit Chain）和覆盖全局世界设定的统一演进账本（Override Ledger）。**
+**Hệ thống đã có nhiều tầng cấu trúc cục bộ (gồm phôi thai Override Contract và nền sự kiện Delta), nhưng chưa có hợp đồng truyện thống nhất (Story Contract), mạch chính nộp chương thống nhất (Commit Chain) và sổ cái tiến hóa thống nhất phủ toàn bộ thiết lập thế giới (Override Ledger).**
 
-这也正是新架构的核心价值所在：
+Đây chính là giá trị cốt lõi của kiến trúc mới:
 
-- 生成强约束的 `Master / Volume / Chapter` JSON 合同
-- 建立显式的 Override 账本
-- 事前给足绝对红线、系统边界和消歧域
-- 把 `state / index / summary / memory / RAG` 从“散落真理源”降级为“合同提交后的投影层”
+- Sinh hợp đồng JSON `Master / Volume / Chapter` có ràng buộc mạnh
+- Lập sổ cái Override tường minh
+- Cho đủ lằn ranh đỏ tuyệt đối, ranh giới hệ thống và miền khử nhập nhằng từ trước
+- Hạ `state / index / summary / memory / RAG` từ "nguồn chân lý rải rác" xuống "tầng projection sau khi nộp hợp đồng"
 
-只有提供完美、无歧义、可追溯且前后一致的输入，大模型才能持续、稳定地输出高质量的长篇连载。
+Chỉ khi cung cấp đầu vào hoàn hảo, không nhập nhằng, truy được nguồn và nhất quán trước sau, model lớn mới tạo ra truyện dài kỳ chất lượng cao một cách liên tục và ổn định.

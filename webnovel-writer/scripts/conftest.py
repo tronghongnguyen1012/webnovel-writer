@@ -72,13 +72,36 @@ def _safe_sqlite_connect(*args, **kwargs):
     return conn
 
 
+def _install_isolated_claude_home() -> None:
+    """Không để test đọc hoặc ghi `~/.claude` thật (con trỏ dự án, registry, .env chứa API key)."""
+    home = _tmp_root() / "claude-home"
+    home.mkdir(parents=True, exist_ok=True)
+    os.environ.pop("WEBNOVEL_CLAUDE_HOME", None)
+    os.environ["CLAUDE_HOME"] = str(home)
+
+
 def _install_safe_sqlite() -> None:
     sqlite3.connect = _safe_sqlite_connect
 
 
 def pytest_configure(config: pytest.Config) -> None:
     _install_safe_tempfile()
+    _install_isolated_claude_home()
     _install_safe_sqlite()
+
+
+@pytest.fixture(autouse=True)
+def _never_write_pointer_to_real_home(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Repo nằm dưới thư mục người dùng nên phép dò `.claude/` đi ngược lên sẽ chạm `~/.claude` thật."""
+    import project_locator
+
+    original = project_locator._find_workspace_root_with_claude
+
+    def find(start: Path) -> Path | None:
+        found = original(start)
+        return None if found == Path.home() else found
+
+    monkeypatch.setattr(project_locator, "_find_workspace_root_with_claude", find)
 
 
 @pytest.fixture
@@ -94,4 +117,5 @@ def tmp_path(request: pytest.FixtureRequest) -> Path:
 
 
 _install_safe_tempfile()
+_install_isolated_claude_home()
 _install_safe_sqlite()

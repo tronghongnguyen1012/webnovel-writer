@@ -1,298 +1,298 @@
-# 灵感收集整理参考指南
+# Hướng dẫn thu thập và sắp xếp cảm hứng
 
-## 核心定位
+## Định vị cốt lõi
 
-将零散想法转化为可执行的创作方向，通过系统化方法提炼、标注和组合灵感。
-
----
-
-## 1. 灵感分类体系
-
-### 1.1 灵感类型识别
-
-| 类型 | 特征 | 示例 |
-|------|------|------|
-| **题材灵感** | 故事背景与世界类型 | 都市重生、星际争霸、古代宫斗 |
-| **人设灵感** | 角色特质与身份 | 冷酷杀手、天真学霸、腹黑总裁 |
-| **世界观灵感** | 设定规则与体系 | 修仙体系、未来科技、平行世界 |
-| **情节钩子** | 吸引读者的剧情点 | 身份互换、时间循环、真相反转 |
-| **金手指灵感** | 主角特殊优势 | 系统签到、重生记忆、异能觉醒 |
-| **情绪体验灵感** | 想传达的情感 | 热血燃情、甜蜜治愈、紧张刺激 |
-
-### 1.2 创意成熟度分级
-
-- **基础层**：仅有概念，缺少具体设定
-- **发展层**：有初步人设或世界观框架
-- **成熟层**：具备完整故事结构和主线设计
+Biến những ý tưởng rời rạc thành định hướng sáng tác khả thi thông qua phương pháp chắt lọc, gắn nhãn và kết hợp cảm hứng một cách có hệ thống.
 
 ---
 
-## 2. 单一灵感深度挖掘
+## 1. Hệ thống phân loại cảm hứng
 
-### 2.1 核心概念提取
+### 1.1 Nhận diện các loại cảm hứng
 
-**公式**："如果 [设定/事件]，会怎样？"
+| Loại | Đặc trưng | Ví dụ |
+|---|---|---|
+| **Cảm hứng thể loại** | Bối cảnh câu chuyện và kiểu thế giới | Đô thị trọng sinh, tinh tế tranh bá, cung đấu cổ đại |
+| **Cảm hứng nhân vật** | Đặc chất và thân phận nhân vật | Sát thủ lạnh lùng, học bá ngây thơ, tổng tài phúc hắc |
+| **Cảm hứng thế giới quan** | Hệ thống quy tắc và thiết lập | Hệ thống tu tiên, công nghệ tương lai, thế giới song song |
+| **Móc câu tình tiết** | Điểm cốt truyện hút độc giả | Hoán đổi thân phận, vòng lặp thời gian, đảo chiều chân tướng |
+| **Cảm hứng bàn tay vàng** | Lợi thế đặc biệt của nhân vật chính | Hệ thống điểm danh, ký ức trọng sinh, thức tỉnh dị năng |
+| **Cảm hứng trải nghiệm cảm xúc** | Cảm xúc muốn truyền tải | Nhiệt huyết sục sôi, ngọt ngào chữa lành, căng thẳng nghẹt thở |
 
-示例：
-- "如果主角可以看到别人的死亡倒计时，会怎样？"
-- "如果所有人都失去了昨天的记忆，会怎样？"
+### 1.2 Phân cấp độ chín của ý tưởng
 
-### 2.2 五维潜力评估（1-5分制）
-
-| 维度 | 评估要点 | 1分 | 5分 |
-|------|---------|-----|-----|
-| **原创性** | 市场同质化程度 | 烂大街套路 | 独一无二 |
-| **市场潜力** | 读者群体规模 | 小众冷门 | 大众热门 |
-| **扩展性** | 能否支撑长篇（30万字+） | 难以展开 | 故事空间大 |
-| **创作难度** | 设定/情节复杂度 | 极难驾驭 | 易于实现 |
-| **个人匹配** | 知识储备/兴趣/资源 | 完全陌生 | 驾轻就熟 |
-
-**总分参考**：
-- 20-25分：高潜力，优先开发
-- 15-19分：中等潜力，需打磨
-- <15分：暂时搁置或重组
-
-### 2.3 风险识别清单
-
-常见创作风险：
-- ❌ 设定过于复杂，易崩盘
-- ❌ 节奏难以把控（过快/过慢）
-- ❌ 同质化竞争激烈
-- ❌ 需要专业知识但储备不足
-- ❌ 爽点设计单一，后期乏力
+- **Tầng nền tảng**: Mới chỉ có khái niệm sơ khai, chưa có thiết lập cụ thể.
+- **Tầng phát triển**: Đã có khung nhân vật hoặc khung thế giới quan bước đầu.
+- **Tầng trưởng thành**: Đã có cấu trúc câu chuyện hoàn chỉnh và thiết kế tuyến chính.
 
 ---
 
-## 3. 灵感标签化系统
+## 2. Đào sâu một cảm hứng đơn lẻ
 
-### 3.1 标签命名规范
+### 2.1 Trích xuất khái niệm cốt lõi
 
-**格式**：`[主类别]-[子类别]` 或 `[核心元素]-[变体]`
+**Công thức**: "Nếu [thiết lập / sự kiện] xảy ra, chuyện gì sẽ tiếp diễn?"
 
-示例：
-```
-都市-重生
-系统-签到流
-反派-洗白
-群像-多视角
-悬念-规则怪谈
-玄幻-修仙
-科幻-星际
-```
+Ví dụ:
+- "Nếu nhân vật chính có thể nhìn thấy đồng hồ đếm ngược cái chết của người khác, chuyện gì sẽ xảy ra?"
+- "Nếu toàn bộ nhân loại đều mất sạch ký ức của ngày hôm qua, chuyện gì sẽ xảy ra?"
 
-### 3.2 标签组合策略
+### 2.2 Đánh giá tiềm năng 5 chiều (thang điểm 1–5)
 
-**单标签**：明确题材定位
-```
-玄幻
-```
+| Chiều đánh giá | Trọng tâm xét duyệt | 1 điểm | 5 điểm |
+|---|---|---|---|
+| **Tính nguyên bản** | Mức độ trùng lặp trên thị trường | Môtíp mòn nhẵn quá cũ | Độc nhất vô nhị |
+| **Tiềm năng thị trường** | Quy mô nhóm độc giả | Quá ngách, kén người đọc | Đại chúng, rất hút người đọc |
+| **Khả năng mở rộng** | Có đủ sức gánh truyện dài (30 vạn chữ+) không | Rất khó triển khai dài | Không gian cốt truyện rộng mở |
+| **Độ khó sáng tác** | Độ phức tạp của thiết lập / tình tiết | Cực kỳ khó cầm lái | Dễ triển khai chắc tay |
+| **Độ khớp cá nhân** | Vốn kiến thức / sở thích / tư liệu sẵn có | Hoàn toàn xa lạ | Rất quen tay, đúng sở trường |
 
-**双标签**：题材 + 卖点
-```
-都市-重生
-玄幻-系统
-```
+**Tham chiếu tổng điểm**:
+- 20–25 điểm: Tiềm năng cao, ưu tiên phát triển ngay.
+- 15–19 điểm: Tiềm năng trung bình, cần mài giũa thêm.
+- <15 điểm: Tạm gác lại hoặc tái cấu trúc.
 
-**三标签+**：题材 + 卖点 + 特色
-```
-都市-重生-复仇
-玄幻-系统-群像
-科幻-星际-权谋
-```
+### 2.3 Danh sách nhận diện rủi ro
+
+Các rủi ro sáng tác thường gặp:
+- ❌ Thiết lập quá phức tạp, rất dễ gãy logic về sau.
+- ❌ Nhịp độ khó kiểm soát (quá nhanh hoặc quá chậm).
+- ❌ Cạnh tranh đồng chất hóa quá khốc liệt.
+- ❌ Đòi hỏi kiến thức chuyên môn sâu nhưng bạn chưa tích lũy đủ.
+- ❌ Thiết kế điểm sảng đơn điệu, càng viết về sau càng đuối lực.
 
 ---
 
-## 4. 创意组合创新法
+## 3. Hệ thống gắn nhãn cảm hứng
 
-### 4.1 A+B 双元素组合
+### 3.1 Quy chuẩn đặt nhãn
 
-**公式**：不同灵感的核心元素叠加
+**Định dạng**: `[Nhóm chính]-[Nhóm phụ]` hoặc `[Yếu tố cốt lõi]-[Biến thể]`
 
-示例：
-- `都市重生 + 系统签到` → 重生都市签到流
-- `悬疑推理 + 规则怪谈` → 规则解谜流
-- `古代宫斗 + 现代记忆` → 穿越宫斗文
-
-**评估标准**：
-- ✅ 化学反应：两元素结合后产生新的吸引力
-- ✅ 可行性：组合后设定逻辑自洽
-- ❌ 冲突：元素相互矛盾，难以融合
-
-### 4.2 A+B+C 三元素组合
-
-**公式**：题材 + 卖点 + 人设特色
-
-示例：
-```
-都市 + 重生 + 反派洗白
-= 重生成反派的都市文，通过洗白实现逆袭
-
-玄幻 + 系统 + 群像多视角
-= 多主角都有系统，相互博弈的玄幻文
-
-科幻 + 时间循环 + 推理解谜
-= 困在时间循环中破解真相的科幻悬疑
+Ví dụ:
+```text
+Đô thị-Trọng sinh
+Hệ thống-Dòng điểm danh
+Phản diện-Tẩy trắng
+Quần tượng-Đa góc nhìn
+Huyền nghi-Quy tắc quái đàm
+Huyền huyễn-Tu tiên
+Khoa huyễn-Tinh tế
 ```
 
-**警告**：避免要素过多导致主线混乱、节奏失控。
+### 3.2 Chiến lược phối hợp nhãn
 
-### 4.3 微创新与变体
-
-**方法**：对既有灵感进行"换X"操作
-
-- **换视角**：反派视角、配角视角、多视角
-- **换载体**：书变游戏、梦境变现实
-- **换时代**：现代背景变古代、未来变过去
-- **换能力**：主角弱化、敌人强化、规则改变
-
----
-
-## 5. 创意地图可视化
-
-### 5.1 四维分类法
-
-**按题材分类**：
-```
-玄幻类：
-  - INSP-001：修仙体系创新
-  - INSP-005：异世大陆争霸
-
-都市类：
-  - INSP-002：重生复仇
-  - INSP-008：商战权谋
+**Nhãn đơn**: Xác định ranh giới thể loại
+```text
+Huyền huyễn
 ```
 
-**按创新度分类**：
-```
-传统型（稳妥但竞争大）：
-  - INSP-001：经典修仙升级
-
-微创新（风险适中）：
-  - INSP-003：修仙 + 现代科技
-
-颠覆型（高风险高回报）：
-  - INSP-007：无修炼的修仙世界
+**Nhãn đôi**: Thể loại + Điểm bán
+```text
+Đô thị-Trọng sinh
+Huyền huyễn-Hệ thống
 ```
 
-**按成熟度分类**：
-```
-概念级（只有想法）：
-  - INSP-004：时间倒流的世界
-
-雏形级（有初步设定）：
-  - INSP-006：主角可以复制他人能力
-
-完整级（有完整故事框架）：
-  - INSP-002：重生复仇文，3卷大纲已完成
-```
-
-**按优先级分类**：
-```
-高潜力（立即开发）：
-  - INSP-002：市场潜力5分，个人匹配5分
-
-中等潜力（需打磨）：
-  - INSP-005：原创性高但难度大
-
-低优先级（暂时搁置）：
-  - INSP-009：市场过于小众
-```
-
-### 5.2 缺口分析
-
-**检查清单**：
-- [ ] 是否只有题材没有卖点？
-- [ ] 是否只有设定没有冲突？
-- [ ] 是否缺少金手指系统？
-- [ ] 是否缺少明确的读者爽点？
-- [ ] 是否缺少主角成长路线？
-
-**建议**：发现缺口后，通过「创意组合」或「微创新」补齐。
-
----
-
-## 6. Top 推荐筛选法
-
-### 6.1 筛选标准
-
-综合评分公式：
-```
-总分 = 原创性×2 + 市场潜力×3 + 扩展性×2 + 个人匹配×2 - 创作难度×1
-```
-
-**权重说明**：
-- 市场潜力最重要（×3）
-- 原创性、扩展性、个人匹配同等重要（×2）
-- 创作难度作为负面因子（-×1）
-
-### 6.2 推荐理由模板
-
-```
-【推荐 #1】INSP-002 - 都市重生复仇
-优先级：1（最高）
-理由：市场潜力高（大众题材）+ 创新度适中（反派洗白新颖）+
-     创作难度可控（都市背景易驾驭）+ 个人匹配度高（熟悉都市生活）
-下一步：进入「市场定位分析」阶段，明确目标读者与平台策略
+**Ba nhãn trở lên**: Thể loại + Điểm bán + Điểm nhấn riêng
+```text
+Đô thị-Trọng sinh-Báo thù
+Huyền huyễn-Hệ thống-Quần tượng
+Khoa huyễn-Tinh tế-Quyền mưu
 ```
 
 ---
 
-## 7. 实战工作流程
+## 4. Phương pháp sáng tạo bằng kết hợp ý tưởng
 
-### 阶段一：灵感捕捉（1-3天）
+### 4.1 Kết hợp 2 yếu tố A+B
 
-1. **广泛收集**：记录所有想法，不做评判
-2. **初步分类**：按灵感类型归档
-3. **快速标注**：为每条灵感打上初步标签
+**Công thức**: Chồng ghép yếu tố cốt lõi của các cảm hứng khác nhau
 
-### 阶段二：深度挖掘（3-5天）
+Ví dụ:
+- `Đô thị trọng sinh + Hệ thống điểm danh` → Dòng đô thị trọng sinh điểm danh
+- `Huyền nghi suy luận + Quy tắc quái đàm` → Dòng giải mã quy tắc
+- `Cung đấu cổ đại + Ký ức hiện đại` → Truyện xuyên không cung đấu
 
-1. **逐条评估**：使用五维评估法打分
-2. **识别风险**：列出潜在创作难点
-3. **补充信息**：丰富灵感的背景与细节
+**Tiêu chuẩn đánh giá**:
+- ✅ Phản ứng hóa học: Hai yếu tố kết hợp xong đẻ ra sức hút mới mẻ.
+- ✅ Tính khả thi: Sau khi ghép, logic thiết lập vẫn tự nhất quán.
+- ❌ Xung đột: Hai yếu tố triệt tiêu nhau, không thể dung hợp.
 
-### 阶段三：组合创新（2-3天）
+### 4.2 Kết hợp 3 yếu tố A+B+C
 
-1. **尝试A+B组合**：寻找化学反应
-2. **探索A+B+C**：构建差异化优势
-3. **微创新变体**：从不同角度重塑灵感
+**Công thức**: Thể loại + Điểm bán + Đặc trưng nhân vật
 
-### 阶段四：可视化整理（1-2天）
+Ví dụ:
+```text
+Đô thị + Trọng sinh + Phản diện tẩy trắng
+= Truyện đô thị trọng sinh thành nhân vật phản diện, nghịch tập bằng cách tẩy trắng
 
-1. **建立创意地图**：四维分类法整理
-2. **缺口分析**：识别短板并补强
-3. **Top筛选**：选出3-5个最值得开发的创意
+Huyền huyễn + Hệ thống + Quần tượng đa góc nhìn
+= Truyện huyền huyễn nhiều nhân vật chính đều có hệ thống, đấu trí lẫn nhau
 
----
+Khoa huyễn + Vòng lặp thời gian + Suy luận giải mã
+= Truyện khoa huyễn huyền nghi mắc kẹt trong vòng lặp thời gian để tìm chân tướng
+```
 
-## 8. 常见问题与解决方案
+**Cảnh báo**: Tránh nhồi quá nhiều yếu tố khiến tuyến chính rối tung và mất kiểm soát nhịp độ.
 
-### Q1: 灵感太多，不知道选哪个？
+### 4.3 Vi sáng tạo và biến thể
 
-**A**: 使用「综合评分公式」量化评估，优先开发高分项。
+**Phương pháp**: Thực hiện thao tác "đổi X" trên cảm hứng có sẵn
 
-### Q2: 灵感感觉很好，但无法扩展？
-
-**A**: 检查「扩展性」维度，尝试A+B组合引入新元素。
-
-### Q3: 同质化严重，如何创新？
-
-**A**: 使用「微创新法」（换视角/换载体/换时代），在熟悉框架上做变体。
-
-### Q4: 灵感只有概念，缺少具体设定？
-
-**A**: 进入下一步「市场定位分析」或「核心卖点定位」，通过目标读者反推设定需求。
+- **Đổi góc nhìn**: Góc nhìn phản diện, góc nhìn nhân vật phụ, đa góc nhìn.
+- **Đổi vật mang**: Sách biến thành game, giấc mơ biến thành hiện thực.
+- **Đổi thời đại**: Bối cảnh hiện đại chuyển sang cổ đại, tương lai chuyển về quá khứ.
+- **Đổi năng lực**: Làm yếu nhân vật chính đi, tăng cường kẻ địch lên, thay đổi quy tắc vận hành.
 
 ---
 
-## 9. 关联参考文档
+## 5. Trực quan hóa bản đồ ý tưởng
 
-本文档是「创意阶段」的第一步，完成后可参考：
+### 5.1 Phương pháp phân loại 4 chiều
 
-- **下一步**：`market-positioning.md`（市场定位分析）
-- **平行参考**：`creative-combination.md`（更深入的组合方法论）
-- **后续步骤**：`selling-points.md`（从灵感中提炼核心卖点）
+**Phân loại theo thể loại**:
+```text
+Nhóm Huyền huyễn:
+  - INSP-001: Đổi mới hệ thống tu tiên
+  - INSP-005: Tranh bá dị giới đại lục
+
+Nhóm Đô thị:
+  - INSP-002: Trọng sinh báo thù
+  - INSP-008: Thương chiến quyền mưu
+```
+
+**Phân loại theo mức độ sáng tạo**:
+```text
+Dạng truyền thống (an toàn nhưng cạnh tranh cao):
+  - INSP-001: Tu tiên thăng cấp kinh điển
+
+Dạng vi sáng tạo (rủi ro vừa phải):
+  - INSP-003: Tu tiên + Công nghệ hiện đại
+
+Dạng lật đổ (rủi ro cao, lợi nhuận cao):
+  - INSP-007: Thế giới tu tiên không có tu luyện
+```
+
+**Phân loại theo độ chín**:
+```text
+Mức ý niệm (mới chỉ là ý tưởng):
+  - INSP-004: Thế giới có dòng thời gian chảy ngược
+
+Mức sơ hình (đã có thiết lập bước đầu):
+  - INSP-006: Nhân vật chính có thể sao chép năng lực người khác
+
+Mức hoàn chỉnh (đã có khung truyện đầy đủ):
+  - INSP-002: Truyện trọng sinh báo thù, đã xong dàn ý 3 quyển
+```
+
+**Phân loại theo mức độ ưu tiên**:
+```text
+Tiềm năng cao (phát triển ngay):
+  - INSP-002: Tiềm năng thị trường 5 điểm, độ khớp cá nhân 5 điểm
+
+Tiềm năng trung bình (cần mài giũa):
+  - INSP-005: Tính nguyên bản cao nhưng độ khó viết lớn
+
+Ưu tiên thấp (tạm gác lại):
+  - INSP-009: Thị trường quá hẹp, quá kén độc giả
+```
+
+### 5.2 Phân tích khoảng trống (lỗ hổng)
+
+**Danh sách kiểm tra**:
+- [ ] Có phải mới chỉ có thể loại chứ chưa có điểm bán?
+- [ ] Có phải mới chỉ có thiết lập chứ chưa có xung đột?
+- [ ] Có đang thiếu hệ thống bàn tay vàng không?
+- [ ] Có đang thiếu điểm sảng rõ ràng cho độc giả không?
+- [ ] Có đang thiếu lộ trình trưởng thành cho nhân vật chính không?
+
+**Gợi ý**: Sau khi phát hiện khoảng trống, hãy lấp đầy bằng phương pháp "Kết hợp ý tưởng" hoặc "Vi sáng tạo".
 
 ---
 
-**使用建议**：将灵感整理视为持续迭代的过程，定期回顾和更新创意地图，保持灵感池的活力与新鲜度。
+## 6. Phương pháp sàng lọc Top đề xuất
+
+### 6.1 Tiêu chuẩn sàng lọc
+
+Công thức tính điểm tổng hợp:
+```text
+Tổng điểm = Tính nguyên bản × 2 + Tiềm năng thị trường × 3 + Khả năng mở rộng × 2 + Độ khớp cá nhân × 2 - Độ khó sáng tác × 1
+```
+
+**Giải thích trọng số**:
+- Tiềm năng thị trường quan trọng nhất (`×3`).
+- Tính nguyên bản, khả năng mở rộng và độ khớp cá nhân quan trọng ngang nhau (`×2`).
+- Độ khó sáng tác đóng vai trò hệ số trừ (`-×1`).
+
+### 6.2 Mẫu lý do đề xuất
+
+```text
+[Đề xuất #1] INSP-002 - Đô thị trọng sinh báo thù
+Mức ưu tiên: 1 (Cao nhất)
+Lý do: Tiềm năng thị trường cao (thể loại đại chúng) + Mức đổi mới vừa phải (tẩy trắng phản diện mới mẻ) +
+       Độ khó sáng tác trong tầm kiểm soát (bối cảnh đô thị dễ viết) + Độ khớp cá nhân cao (quen thuộc đời sống đô thị)
+Bước tiếp theo: Sang giai đoạn "Phân tích định vị thị trường", chốt độc giả mục tiêu và chiến lược nền tảng
+```
+
+---
+
+## 7. Quy trình thực chiến
+
+### Giai đoạn 1: Bắt sóng cảm hứng (1–3 ngày)
+
+1. **Thu thập diện rộng**: Ghi lại mọi ý tưởng lóe lên, khoan vội phán xét.
+2. **Phân loại bước đầu**: Xếp vào kho theo từng loại cảm hứng.
+3. **Gắn nhãn nhanh**: Gắn nhãn sơ bộ cho từng cảm hứng.
+
+### Giai đoạn 2: Đào sâu (3–5 ngày)
+
+1. **Đánh giá từng mục**: Chấm điểm bằng thang đánh giá 5 chiều.
+2. **Nhận diện rủi ro**: Liệt kê các nút khó khi triển khai viết dài.
+3. **Bổ sung thông tin**: Làm dày bối cảnh và tiểu tiết cho cảm hứng.
+
+### Giai đoạn 3: Kết hợp sáng tạo (2–3 ngày)
+
+1. **Thử nghiệm ghép A+B**: Tìm kiếm phản ứng hóa học.
+2. **Khám phá A+B+C**: Dựng lợi thế khác biệt rõ rệt.
+3. **Biến thể vi sáng tạo**: Nhào nặn lại cảm hứng từ góc nhìn mới.
+
+### Giai đoạn 4: Hệ thống hóa trực quan (1–2 ngày)
+
+1. **Lập bản đồ ý tưởng**: Sắp xếp theo phương pháp phân loại 4 chiều.
+2. **Phân tích khoảng trống**: Tìm ra điểm yếu của ý tưởng để vá ngay.
+3. **Chọn lọc Top**: Chốt 3–5 ý tưởng đáng phát triển nhất.
+
+---
+
+## 8. Câu hỏi thường gặp và giải pháp
+
+### Q1: Quá nhiều cảm hứng, không biết nên chọn cái nào?
+
+**A**: Dùng "Công thức tính điểm tổng hợp" để chấm định lượng, ưu tiên phát triển ý tưởng có điểm cao nhất.
+
+### Q2: Cảm hứng rất hay nhưng không biết mở rộng thành truyện dài thế nào?
+
+**A**: Kiểm tra lại chiều "Khả năng mở rộng", thử dùng công thức A+B để đưa thêm yếu tố mới vào.
+
+### Q3: Đề tài trùng lặp quá nặng, làm sao tạo nét mới?
+
+**A**: Dùng "Phương pháp vi sáng tạo" (đổi góc nhìn / đổi vật mang / đổi thời đại) để biến tấu ngay trên cái khung quen thuộc.
+
+### Q4: Cảm hứng mới chỉ dừng ở ý niệm, thiếu thiết lập cụ thể?
+
+**A**: Chuyển ngay sang bước "Phân tích định vị thị trường" hoặc "Định vị điểm bán cốt lõi" để suy ngược lại nhu cầu thiết lập từ đối tượng độc giả mục tiêu.
+
+---
+
+## 9. Tài liệu tham khảo liên quan
+
+Đây là bước đầu tiên của "Giai đoạn ý tưởng"; sau khi hoàn thành có thể tham khảo tiếp:
+
+- **Bước tiếp theo**: `market-positioning.md` (Phân tích định vị thị trường)
+- **Tham khảo song song**: `creative-combination.md` (Phương pháp luận kết hợp chuyên sâu)
+- **Bước kế tiếp**: `selling-points.md` (Chắt lọc điểm bán cốt lõi từ cảm hứng)
+
+---
+
+**Khuyến nghị sử dụng**: Hãy xem việc sắp xếp cảm hứng là một quy trình lặp liên tục; định kỳ xem lại và cập nhật bản đồ ý tưởng để giữ cho kho cảm hứng luôn tươi mới và giàu sức sống.

@@ -1,27 +1,27 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-migrate_state_to_sqlite.py - 数据迁移脚本 (v5.4)
+migrate_state_to_sqlite.py - script chuyển dữ liệu (v5.4)
 
-将 state.json 中的大数据迁移到 SQLite (index.db):
-- entities_v3 → entities 表
-- alias_index → aliases 表
-- state_changes → state_changes 表
-- structured_relationships → relationships 表
+Chuyển dữ liệu lớn trong state.json sang SQLite (index.db):
+- entities_v3 → bảng entities
+- alias_index → bảng aliases
+- state_changes → bảng state_changes
+- structured_relationships → bảng relationships
 
-迁移后 state.json 只保留精简数据 (< 5KB):
+Sau khi chuyển, state.json chỉ giữ dữ liệu gọn (< 5KB):
 - progress
 - protagonist_state
 - strand_tracker
 - disambiguation_warnings/pending
 - project_info
-- world_settings (骨架)
+- world_settings (khung)
 - plot_threads
-- relationships (简化版)
+- relationships (bản rút gọn)
 - review_checkpoints
 
-用法:
-    python -m data_modules.migrate_state_to_sqlite --project-root "D:/wk/斗破苍穹"
+Cách dùng:
+    python -m data_modules.migrate_state_to_sqlite --project-root "D:/wk/Đấu Phá Thương Khung"
     python -m data_modules.migrate_state_to_sqlite --project-root "." --dry-run
     python -m data_modules.migrate_state_to_sqlite --project-root "." --backup
 """
@@ -44,15 +44,15 @@ def migrate_state_to_sqlite(
     verbose: bool = True
 ) -> Dict[str, int]:
     """
-    执行迁移
+    Thực hiện chuyển dữ liệu
 
-    参数:
-    - config: 配置对象
-    - dry_run: 只分析不实际写入
-    - backup: 迁移前备份 state.json
-    - verbose: 打印详细日志
+    Tham số:
+    - config: đối tượng cấu hình
+    - dry_run: chỉ phân tích, không ghi thật
+    - backup: sao lưu state.json trước khi chuyển
+    - verbose: in nhật ký chi tiết
 
-    返回: 迁移统计
+    Trả về: thống kê việc chuyển
     """
     stats = {
         "entities": 0,
@@ -63,11 +63,11 @@ def migrate_state_to_sqlite(
         "errors": 0
     }
 
-    # 读取 state.json
+    # Đọc state.json
     state_file = config.state_file
     if not state_file.exists():
         if verbose:
-            print(f"❌ state.json 不存在: {state_file}")
+            print(f"❌ state.json không tồn tại: {state_file}")
         return stats
 
     with open(state_file, 'r', encoding='utf-8') as f:
@@ -75,22 +75,22 @@ def migrate_state_to_sqlite(
 
     if verbose:
         file_size = state_file.stat().st_size / 1024
-        print(f"📄 读取 state.json ({file_size:.1f} KB)")
+        print(f"📄 Đang đọc state.json ({file_size:.1f} KB)")
 
-    # 备份
+    # Sao lưu
     if backup and not dry_run:
         backup_file = state_file.with_suffix(f".json.backup-{datetime.now().strftime('%Y%m%d_%H%M%S')}")
         shutil.copy(state_file, backup_file)
         if verbose:
-            print(f"💾 已备份到: {backup_file}")
+            print(f"💾 Đã sao lưu tới: {backup_file}")
 
-    # 初始化 SQLStateManager
+    # Khởi tạo SQLStateManager
     sql_manager = SQLStateManager(config)
 
-    # 1. 迁移 entities_v3
+    # 1. Chuyển entities_v3
     entities_v3 = state.get("entities_v3", {})
     if verbose:
-        print(f"\n🔄 迁移 entities_v3...")
+        print("\n🔄 Đang di trú entities_v3...")
 
     for entity_type, entities in entities_v3.items():
         if not isinstance(entities, dict):
@@ -106,10 +106,10 @@ def migrate_state_to_sqlite(
                     id=entity_id,
                     type=entity_type,
                     name=entity_data.get("canonical_name", entity_data.get("name", entity_id)),
-                    tier=entity_data.get("tier", "装饰"),
+                    tier=entity_data.get("tier", "trang trí"),
                     desc=entity_data.get("desc", ""),
                     current=entity_data.get("current", {}),
-                    aliases=[],  # 别名单独处理
+                    aliases=[],  # Biệt danh xử lý riêng
                     first_appearance=entity_data.get("first_appearance", 0),
                     last_appearance=entity_data.get("last_appearance", 0),
                     is_protagonist=entity_data.get("is_protagonist", False)
@@ -120,20 +120,20 @@ def migrate_state_to_sqlite(
                 stats["entities"] += 1
 
                 if verbose and stats["entities"] % 50 == 0:
-                    print(f"  已迁移 {stats['entities']} 个实体...")
+                    print(f"  Đã di trú {stats['entities']} thực thể...")
 
             except Exception as e:
                 stats["errors"] += 1
                 if verbose:
-                    print(f"  ⚠️ 实体迁移失败 {entity_id}: {e}")
+                    print(f"  ⚠️ Di trú thực thể thất bại {entity_id}: {e}")
 
     if verbose:
-        print(f"  ✅ 实体: {stats['entities']} 个")
+        print(f"  ✅ Thực thể: {stats['entities']}")
 
-    # 2. 迁移 alias_index
+    # 2. Chuyển alias_index
     alias_index = state.get("alias_index", {})
     if verbose:
-        print(f"\n🔄 迁移 alias_index...")
+        print("\n🔄 Đang di trú alias_index...")
 
     for alias, entries in alias_index.items():
         if not isinstance(entries, list):
@@ -158,15 +158,15 @@ def migrate_state_to_sqlite(
             except Exception as e:
                 stats["errors"] += 1
                 if verbose:
-                    print(f"  ⚠️ 别名迁移失败 {alias}: {e}")
+                    print(f"  ⚠️ Di trú bí danh thất bại {alias}: {e}")
 
     if verbose:
-        print(f"  ✅ 别名: {stats['aliases']} 个")
+        print(f"  ✅ Bí danh: {stats['aliases']}")
 
-    # 3. 迁移 state_changes
+    # 3. Chuyển state_changes
     state_changes = state.get("state_changes", [])
     if verbose:
-        print(f"\n🔄 迁移 state_changes...")
+        print("\n🔄 Đang di trú state_changes...")
 
     for change in state_changes:
         if not isinstance(change, dict):
@@ -193,15 +193,15 @@ def migrate_state_to_sqlite(
         except Exception as e:
             stats["errors"] += 1
             if verbose:
-                print(f"  ⚠️ 状态变化迁移失败: {e}")
+                print(f"  ⚠️ Di trú biến đổi trạng thái thất bại: {e}")
 
     if verbose:
-        print(f"  ✅ 状态变化: {stats['state_changes']} 条")
+        print(f"  ✅ Biến đổi trạng thái: {stats['state_changes']}")
 
-    # 4. 迁移 structured_relationships
+    # 4. Chuyển structured_relationships
     relationships = state.get("structured_relationships", [])
     if verbose:
-        print(f"\n🔄 迁移 structured_relationships...")
+        print("\n🔄 Đang di trú structured_relationships...")
 
     for rel in relationships:
         if not isinstance(rel, dict):
@@ -219,7 +219,7 @@ def migrate_state_to_sqlite(
                 sql_manager.upsert_relationship(
                     from_entity=from_entity,
                     to_entity=to_entity,
-                    type=rel.get("type", "相识"),
+                    type=rel.get("type", "quen biết"),
                     description=rel.get("description", ""),
                     chapter=rel.get("chapter", 0)
                 )
@@ -228,20 +228,20 @@ def migrate_state_to_sqlite(
         except Exception as e:
             stats["errors"] += 1
             if verbose:
-                print(f"  ⚠️ 关系迁移失败: {e}")
+                print(f"  ⚠️ Di trú quan hệ thất bại: {e}")
 
     if verbose:
-        print(f"  ✅ 关系: {stats['relationships']} 条")
+        print(f"  ✅ Quan hệ: {stats['relationships']}")
 
-    # 5. 精简 state.json（移除已迁移字段）
+    # 5. Rút gọn state.json (bỏ các trường đã chuyển)
     if stats["errors"]:
         if verbose:
-            print("\n⚠️ 存在迁移错误，已保留原字段")
+            print("\n⚠️ Có lỗi di trú, đã giữ lại các trường gốc")
     elif not dry_run:
         if verbose:
-            print(f"\n🔄 精简 state.json...")
+            print("\n🔄 Đang tinh gọn state.json...")
 
-        # 保留字段
+        # Các trường giữ lại
         slim_state = {
             "project_info": state.get("project_info", {}),
             "progress": state.get("progress", {}),
@@ -250,10 +250,10 @@ def migrate_state_to_sqlite(
             "world_settings": _slim_world_settings(state.get("world_settings", {})),
             "plot_threads": state.get("plot_threads", {}),
             "relationships": _slim_relationships(state.get("relationships", {})),
-            "review_checkpoints": state.get("review_checkpoints", [])[-10:],  # 只保留最近10个
+            "review_checkpoints": state.get("review_checkpoints", [])[-10:],  # Chỉ giữ 10 mục gần nhất
             "disambiguation_warnings": state.get("disambiguation_warnings", [])[-20:],
             "disambiguation_pending": state.get("disambiguation_pending", [])[-10:],
-            # v5.1 引入标记
+            # Dấu có từ v5.1
             "_migrated_to_sqlite": True,
             "_migration_timestamp": datetime.now().isoformat()
         }
@@ -262,66 +262,66 @@ def migrate_state_to_sqlite(
 
         new_size = state_file.stat().st_size / 1024
         if verbose:
-            print(f"  ✅ 精简后: {new_size:.1f} KB")
+            print(f"  ✅ Sau tinh gọn: {new_size:.1f} KB")
 
-    # 打印统计
+    # In thống kê
     if verbose:
-        print(f"\n" + "=" * 50)
-        print(f"📊 迁移统计:")
-        print(f"  实体: {stats['entities']}")
-        print(f"  别名: {stats['aliases']}")
-        print(f"  状态变化: {stats['state_changes']}")
-        print(f"  关系: {stats['relationships']}")
-        print(f"  跳过: {stats['skipped']}")
-        print(f"  错误: {stats['errors']}")
+        print("\n" + "=" * 50)
+        print("📊 Thống kê di trú:")
+        print(f"  Thực thể: {stats['entities']}")
+        print(f"  Bí danh: {stats['aliases']}")
+        print(f"  Biến đổi trạng thái: {stats['state_changes']}")
+        print(f"  Quan hệ: {stats['relationships']}")
+        print(f"  Bỏ qua: {stats['skipped']}")
+        print(f"  Lỗi: {stats['errors']}")
         if dry_run:
-            print(f"\n⚠️ 这是 dry-run 模式，实际未写入任何数据")
+            print("\n⚠️ Đây là chế độ dry-run, thực tế chưa ghi dữ liệu nào")
 
     return stats
 
 
 def _slim_world_settings(world_settings: Dict) -> Dict:
-    """精简 world_settings，只保留骨架"""
+    """Rút gọn world_settings, chỉ giữ khung"""
     if not isinstance(world_settings, dict):
         return {}
 
     slim = {}
 
-    # power_system: 只保留等级名称
+    # power_system: chỉ giữ tên cấp bậc
     power_system = world_settings.get("power_system", [])
     if isinstance(power_system, list):
         slim["power_system"] = [
             p.get("name") if isinstance(p, dict) else p
-            for p in power_system[:20]  # 最多20个等级
+            for p in power_system[:20]  # Tối đa 20 cấp bậc
         ]
 
-    # factions: 只保留名称和简述
+    # factions: chỉ giữ tên và mô tả ngắn
     factions = world_settings.get("factions", [])
     if isinstance(factions, list):
         slim["factions"] = [
             {"name": f.get("name"), "type": f.get("type")}
             if isinstance(f, dict) else f
-            for f in factions[:30]  # 最多30个势力
+            for f in factions[:30]  # Tối đa 30 thế lực
         ]
 
-    # locations: 只保留名称
+    # locations: chỉ giữ tên
     locations = world_settings.get("locations", [])
     if isinstance(locations, list):
         slim["locations"] = [
             loc.get("name") if isinstance(loc, dict) else loc
-            for loc in locations[:50]  # 最多50个地点
+            for loc in locations[:50]  # Tối đa 50 địa điểm
         ]
 
     return slim
 
 
 def _slim_relationships(relationships: Dict) -> Dict:
-    """精简 relationships，只保留核心关系"""
+    """Rút gọn relationships, chỉ giữ quan hệ cốt lõi"""
     if not isinstance(relationships, dict):
         return {}
 
-    # 只保留 relationships 字典本身，不做额外精简
-    # 因为这个字段本身应该比较小
+    # Chỉ giữ chính từ điển relationships, không rút gọn thêm
+    # Vì bản thân trường này vốn đã nhỏ
     return relationships
 
 
@@ -330,16 +330,16 @@ def main():
     from .cli_output import print_success, print_error
     from .index_manager import IndexManager
 
-    parser = argparse.ArgumentParser(description="迁移 state.json 到 SQLite (v5.4)")
-    parser.add_argument("--project-root", type=str, required=True, help="项目根目录")
-    parser.add_argument("--dry-run", action="store_true", help="只分析不实际写入")
-    parser.add_argument("--backup", action="store_true", default=True, help="迁移前备份")
-    parser.add_argument("--no-backup", action="store_true", help="不备份")
-    parser.add_argument("--quiet", action="store_true", help="安静模式")
+    parser = argparse.ArgumentParser(description="Di trú state.json sang SQLite (v5.4)")
+    parser.add_argument("--project-root", type=str, required=True, help="Thư mục gốc dự án")
+    parser.add_argument("--dry-run", action="store_true", help="Chỉ phân tích, không ghi thực tế")
+    parser.add_argument("--backup", action="store_true", default=True, help="Sao lưu trước khi di trú")
+    parser.add_argument("--no-backup", action="store_true", help="Không sao lưu")
+    parser.add_argument("--quiet", action="store_true", help="Chế độ im lặng")
 
     args = parser.parse_args()
 
-    # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+    # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
     from project_locator import resolve_project_root
 
     resolved_root = resolve_project_root(args.project_root)
@@ -356,7 +356,7 @@ def main():
             verbose=False,
         )
     except Exception as exc:
-        print_error("MIGRATE_FAILED", str(exc), suggestion="检查 state.json 与 index.db 权限")
+        print_error("MIGRATE_FAILED", str(exc), suggestion="Kiểm tra quyền truy cập state.json và index.db")
         try:
             logger.log_tool_call(tool_name, False, error_code="MIGRATE_FAILED", error_message=str(exc))
         except Exception:
@@ -364,9 +364,9 @@ def main():
         raise SystemExit(1)
 
     if stats.get("errors", 0) > 0:
-        print_error("MIGRATE_ERRORS", "迁移出现错误", details=stats)
+        print_error("MIGRATE_ERRORS", "Quá trình di trú phát sinh lỗi", details=stats)
         try:
-            logger.log_tool_call(tool_name, False, error_code="MIGRATE_ERRORS", error_message="迁移出现错误")
+            logger.log_tool_call(tool_name, False, error_code="MIGRATE_ERRORS", error_message="Quá trình di trú phát sinh lỗi")
         except Exception:
             pass
         raise SystemExit(1)

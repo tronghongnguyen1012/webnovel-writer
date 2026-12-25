@@ -1,351 +1,352 @@
 ---
 name: polish-guide
-purpose: 章节生成后的润色阶段加载，基于审查报告修复问题 + 强化网文口感
+purpose: Tải ở giai đoạn trau chuốt sau khi sinh chương nhằm sửa lỗi theo báo cáo thẩm định và tăng chất lượng hành văn truyện mạng
 ---
 
 <context>
-此文件用于 Step 4 润色阶段，目标是“修问题”而非“重写剧情”。
+Tệp này dùng cho giai đoạn trau chuốt ở Step 4, mục tiêu là "sửa vấn đề" chứ không phải "viết lại cốt truyện".
 
-输入来自两部分：
-1. 章节正文（Step 2 输出）
-2. 审查报告（Step 3 聚合结果）
+Đầu vào đến từ hai nguồn:
+1. Chính văn chương truyện (đầu ra Step 2)
+2. Báo cáo thẩm định (kết quả tổng hợp Step 3)
 
-职责定义：
-- Step 4 同时负责风格适配（消除模板腔、说明腔、机械腔）和问题修复
-- 包括审查问题修复、Anti-AI 终检、毒点规避
+Định nghĩa trách nhiệm:
+- Step 4 đồng thời phụ trách điều chỉnh văn phong (xóa giọng khuôn mẫu, giọng thuyết minh, giọng máy móc) và sửa lỗi
+- Bao gồm sửa vấn đề từ khâu thẩm định, kiểm tra cuối Anti-AI, và né tránh độc điểm
 </context>
 
 <instructions>
 
-## 1. 输入契约
+## 1. Hợp đồng đầu vào
 
 ```json
 {
-  "chapter_file": "正文/第0123章-章节标题.md",
+  "chapter_file": "Chính-văn/Chương-0123-Tiêu đề chương.md",
   "issues": [
-    {"severity": "critical", "category": "setting", "location": "第6段", "description": "境界越权", "evidence": "当前斗者使用斗师技能", "fix_hint": "改为当前境界可用技能", "blocking": true},
-    {"severity": "high", "category": "character", "location": "第9段", "description": "角色口吻偏离", "evidence": "萧炎使用书面语", "fix_hint": "改为符合角色性格的口语"}
+    {"severity": "critical", "category": "setting", "location": "Đoạn 6", "description": "Vượt cấp cảnh giới", "evidence": "Đấu Giả hiện tại lại dùng kỹ năng cấp Đấu Sư", "fix_hint": "Đổi thành kỹ năng hợp lệ ở cảnh giới hiện tại", "blocking": true},
+    {"severity": "high", "category": "character", "location": "Đoạn 9", "description": "Lệch giọng điệu nhân vật", "evidence": "Tiêu Viêm dùng văn phong quá sách vở", "fix_hint": "Đổi sang khẩu ngữ đúng tính cách nhân vật"}
   ],
-  "summary": "1个阻断，1个高优"
+  "summary": "1 lỗi gây chặn (blocking), 1 lỗi ưu tiên cao"
 }
 ```
 
-`chapter_file` 必须是当前章节的实际文件路径；若项目尚未迁移到带标题文件名，也可传 `正文/第0123章.md`。issue 格式参见 `review-schema.md`。
+`chapter_file` bắt buộc phải là đường dẫn tệp thực tế của chương hiện tại trong `Chính-văn/` (thư mục chính văn); nếu dự án chưa chuyển sang tên tệp có kèm tiêu đề thì cũng có thể truyền `Chính-văn/Chương-0123.md`. Định dạng issue xem tại `review-schema.md`.
 
-## 2. 执行顺序（必须按序）
+## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)
 
-1. 修复审查报告中的问题（先 `critical/high`）
-2. 校验网文化 Hard/Soft/Style 规则
-3. 执行 Phase 1 Anti-AI 终检并改写
-4. 执行 No-Poison 毒点规避检查
-5. 输出润色结果与 deviation（若有）
+1. Sửa các vấn đề trong báo cáo thẩm định (ưu tiên `critical/high` trước)
+2. Kiểm chứng các quy tắc truyện mạng `Hard/Soft/Style`
+3. Thực hiện kiểm tra cuối Phase 1 Anti-AI và viết lại các đoạn dính lỗi
+4. Thực hiện kiểm tra né tránh độc điểm `No-Poison`
+5. Xuất kết quả trau chuốt và `deviation` (nếu có)
 
-## 2A. Anti-AI 检测细则（对应执行顺序第 3 步）
+## 2A. Chi tiết kiểm tra Anti-AI (tương ứng bước 3 trong thứ tự thực hiện)
 
-> 词频统计**仅作为提醒**，不再作为硬性门槛。若明显超标，需修复并简要说明。  
-> 说明：即使词频仅作提醒，若最终文本仍有明显 AI 模板痕迹，`anti_ai_force_check` 仍应判定为 `fail`。
-> 本节为执行摘要；完整 7 层规则与高频词库见下方「Phase 1 增补」章节，两节配套执行。
+> Thống kê tần suất từ **chỉ đóng vai trò nhắc nhở**, không còn là ngưỡng chặn cứng. Tuy nhiên nếu vượt mức quá rõ rệt, bạn vẫn cần sửa và giải thích ngắn gọn.
+> Lưu ý: Dù tần suất từ chỉ để nhắc nhở, nhưng nếu văn bản cuối vẫn còn dấu vết khuôn mẫu AI rõ ràng thì `anti_ai_force_check` vẫn phải đánh giá là `fail`.
+> Mục này là bản tóm tắt thực thi; toàn bộ quy tắc 7 tầng và kho từ vựng tần suất cao nằm ở mục "Phase 1 bổ sung" bên dưới, hai phần này phối hợp thực thi cùng nhau.
 
-### 常见AI痕迹
+### Dấu vết AI thường gặp
 
-| 特征 | 表现 |
-|------|------|
-| 句式规整 | 句子长度相近，结构相似 |
-| 模式化词汇 | 首先、其次、最后、值得注意的是 |
-| 过度连接 | 大量使用然而、因此、此外 |
-| 情感平淡 | 缺乏个性化情绪表达 |
-| 信息过密 | 每句都有信息，缺少留白 |
-
-### 高频词提醒清单
-
-| 类型 | 关键词 |
-|------|--------|
-| 总结词 | 综合 / 总之 / 由此可见 / 总而言之 |
-| 列举结构 | 首先 / 其次 / 最后 / 第一 / 第二 / 第三 |
-| 学术词 | 而言 / 某种程度上 / 本质上 |
-| 因果连词 | 因为 / 所以 / 由于 / 因此 |
-
----
-
-## 自然化程度标准（建议）
-
-| 指标 | 不达标 | 达标 |
-|-----|-------|------|
-| 停顿词 | < 0.5次/500字 | 1-2次/500字 |
-| 不确定表达 | 0次 | >= 2次/章 |
-| 短句占比 | < 20% | 30-50% |
-| 口语词 | 0次/1000字 | >= 2次/1000字 |
-
-> **提示**：自然化不是越多越好，超量会显得刻意。
-
-### 强制执行协议（新增）
-
-- 必须完整执行本节“7层规则 + 高频词库 + 终检清单”，禁止裁剪为“建议项”。
-- 必须按全文逐段检查执行，禁止抽样检查。
-- Step 4 完成后必须输出 `anti_ai_force_check: pass/fail`。
-- 若结果为 `fail`，必须继续留在 Step 4 重写，不得进入 Step 5。
-- 若命中高风险表达但因剧情必要保留，必须写入 `deviation`（位置 + 原因 + 代价）。
-
-### 全文检查范围（必查）
-
-- 全文章节逐段检查
-- 全部对白逐轮检查
-- 章首/章中/章末都必须通过 Anti-AI 规则
-- 任何命中项都必须改写或记录 deviation
-
----
-
-## Phase 1 增补：Anti-AI 规范（7层，原版）
-
-> 目标：降低模板腔、说明腔、机械腔。  
-> 原则：优先“可读性与人物真实”，不是机械替换每个词。
-
-### 第1层：高风险词汇（200+词库，首批）
-
-#### A. 总结归纳词（22）
-
-综合、总之、总而言之、由此可见、可以看出、不难发现、归根结底、说到底、总体来看、从这个角度看、换句话说、简而言之、概括来说、可以说、由此得出、结论是、最终可知、总的来说、总括起来、整体而言、总体上、综上。
-
-#### B. 枚举模板词（24）
-
-首先、其次、再次、最后、第一、第二、第三、其一、其二、其三、一方面、另一方面、再者、此外、另外、同时、接着、然后、随后、紧接着、最后一步、下一步、第一点、第二点。
-
-#### C. 书面学术腔（24）
-
-某种程度上、本质上、意义上、维度上、层面上、在于、体现为、构成了、形成了、实现了、完成了、进行了、展开了、推动了、促进了、提供了、具备了、拥有了、达成了、呈现出、表现出、反映出、蕴含着、折射出。
-
-#### D. 逻辑连接滥用词（22）
-
-因此、因而、所以、由于、然而、不过、但是、与此同时、同样地、对应地、相应地、进一步、更进一步、从而、进而、于是、结果是、于是乎、故而、由此、相较之下、反过来说。
-
-#### E. 情绪直述词（22）
-
-非常愤怒、非常开心、非常难过、心中五味杂陈、百感交集、情绪复杂、内心震撼、不由得感慨、感到无奈、感到痛苦、感到欣慰、感到恐惧、深受触动、心潮起伏、心情沉重、心情复杂、心里一暖、心里一沉、心中一紧、不禁一愣、不由一怔、内心一震。
-
-#### F. 动作套话（22）
-
-皱起眉头、叹了口气、深吸一口气、缓缓开口、沉声说道、淡淡说道、冷冷说道、轻声说道、嘴角上扬、嘴角抽了抽、眼神一凝、目光一闪、身形一滞、脚步一顿、浑身一震、心头一跳、不由后退半步、猛地转身、抬手一挥、缓缓点头、轻轻摇头、下意识后退。
-
-#### G. 环境套话（22）
-
-空气仿佛凝固、气氛骤然紧张、气压陡然下降、夜色如墨、月色如水、寒风刺骨、四周一片寂静、死一般的寂静、时间仿佛静止、空间仿佛扭曲、房间里弥漫着、唯一的光源、摇摇欲坠、压抑得让人喘不过气、沉默像潮水、空气中充满了、一切都显得、世界仿佛、就在这一刻、忽然之间、刹那间、顷刻之间。
-
-#### H. 叙事填充词（22）
-
-事实上、实际上、某种意义上、严格来说、客观而言、主观上、一般来说、通常情况下、在这种情况下、在这个时候、在此基础上、在这个意义上、从某种角度、对于他来说、对她而言、这意味着、这说明、这代表着、这并不奇怪、并非偶然、不可否认、毋庸置疑。
-
-#### I. 抽象空泛词（22）
-
-命运、成长、蜕变、升华、价值、意义、抉择、坚持、信念、初心、希望、绝望、勇气、正义、邪恶、真实、虚伪、复杂、深刻、宏大、渺小、沉重。
-
-#### J. 机械开场/收尾词（24）
-
-故事要从、让我们把视线、镜头转到、与此同时在另一边、回到现在、再说回、这一切都要从、他并不知道、命运的齿轮开始转动、新的篇章开始了、未完待续、故事才刚刚开始、真正的考验还在后面、一场风暴即将来临、更大的阴谋正在酝酿、这只是开始、答案尚未揭晓、未来会怎样、谁也不知道、他深知、她明白、可他不知道的是、可她不知道的是、然而一切才刚开始。
-
-#### K. 神态模板词（15）
-
-眸中闪过、眼底掠过、瞳孔微缩、嘴角微微上扬、嘴角勾起一抹弧度、眉头微蹙、眉心微皱、面色微变、神色一凝、目光微闪、眼神微动、唇角微翘、脸色微沉、面色如常、不露声色。
-
-> 特征：AI 对所有角色使用同一套神态描写模板。替代方向——给每个角色设计专属微动作（如咬笔帽=焦虑，拧手表=不耐烦）。
-
-#### L. 万能副词（10）
-
-缓缓、淡淡、微微、轻轻、静静、默默、悄悄、慢慢、渐渐、暗暗。
-
-> 特征：AI 几乎在所有动作前加这些副词，形成"副词+动词"固定模式（缓缓开口、淡淡说道、微微点头、轻轻叹息）。替代方向——删掉副词，用前置动作或结果暗示速度/力度。
-
-#### M. 内心活动套话（10）
-
-心中暗道、心中一凛、心中暗自思量、心下了然、心中不由得、心底涌起一股、心中升起一丝、暗自盘算、暗自揣测、心中有了计较。
-
-> 替代方向——删掉"心中暗道"，直接写内心句或用外化行为代替（攥紧拳头=决心，无意识摸下巴=思考）。
-
-#### N. 转折/递进模板（9）
-
-话虽如此、就在此刻、然而下一刻、正当……之际、殊不知、可惜的是、然而就在这时、就在众人以为……的时候、更令人惊讶的是。
-
-> 特征：AI 用这些固定套路制造"转折感"，实际效果是读者一看到这些词就知道后面要反转，悬念全无。
-
-### 第2层：句式规则（反模板）
-
-- 禁止”首先/其次/最后”三段式说明写法。
-- 禁止连续三句”主语 + 谓语 + 宾语”同构句。
-- 禁止”他认为自己需要做三件事：一、二、三”清单化叙事。
-- 每 3-5 段至少出现一次句长变化（短句打断/插入动作/对话反问）。
-- 禁止”起因→经过→结果→感悟”四段闭环——删掉感悟句，留未解决的余味。
-- 禁止”他感到X，同时又有些Y，内心深处还有一丝Z”情绪三连——情绪用行为展示，不堆标签。
-- 禁止每段/每节都以总结句收尾（”由此可见””他终于明白了”）——用动作或对话结尾。
-- 禁止同一冲突在同段内解决（先抑后扬标准弧）——至少跨一个场景或段落。
-- 禁止同一信息用不同句式重复说 2-3 遍（同义反复）——说一遍，说准。
-- 禁止连续使用”更重要的是””更令人惊讶的是””最让他在意的是”递进模板。
-
-### 第3层：形容词与副词限制
-
-- 连续两个以上形容词修饰同一名词，默认重写。
-- 每 300 字中“很/非常/极其/格外/十分”总数建议不超过 4。
-- 优先“动作 + 结果 + 代价”，弱化“抽象评价词”。
-
-### 第4层：四字套语/成语限用
-
-- 禁止高频空转四字词密集堆叠（如“心潮澎湃、百感交集、五味杂陈”连用）。
-- 每 500 字四字套语建议不超过 3 个，且不得连续出现。
-- 若使用成语，必须承担叙事功能（推进信息/冲突/角色态度）。
-
-### 第5层：对话去AI化
-
-- 禁止”说明书式对话”（完整解释背景、逻辑过满）。
-- 对话必须有意图（试探/回避/施压/诱导/防御）。
-- 允许真实口语停顿、打断、反问，避免全员”标准书面语”。
-- 禁止严格轮流发言——允许打断、沉默、一方连续说两句。
-- 禁止对白后紧跟叙述者解释（”他这么说是因为……”）——让读者自己理解。
-- “XX说道””XX淡淡道”等万能 said tag 占比不超过 30%——优先用前置动作替代（”他把筷子一搁——'不去。'”）。
-- 对话要有潜台词和言行不一——角色不会把真实想法全盘托出。
-
-### 第6层：段落结构
-
-- 单句成段建议占比 25%-45%（冲突章节可提高）。
-- 段落长度建议 20-100 字，避免连续大段说明。
-- 场景切换优先用动作/声音/位置变化，不用“第一幕/第二幕”标签。
-
-### 第7层：标点节奏
-
-- 禁止连续使用 `......` 或 `！！！`。
-- 省略号、感叹号每段最多 1 次（特殊情绪爆点除外）。
-- 长句中逗号超过 4 个时，优先拆句。
-
-### Anti-AI 改写算法（执行动作）
-
-1. 抽象情绪句 → `生理反应 + 当下意图 + 下一动作`
-2. 结论句 → `事实细节 + 代价/风险 + 决策`
-3. 连续说明句（>=3）→ 改成”对白/动作/反问”混排
-4. 连续同构句（>=3）→ 至少打断 1 句为短句或插入动作锚点
-5. 对话整段解释背景 → 改为”带意图的对抗式对白”
-6. 情绪标签（”他感到X”）→ 生理反应 + 微动作 + 环境映射（如”他的手在发抖，茶水洒了半桌”）
-7. 情绪即时切换 → 加过渡（残留、回味、犹豫——“他压下怒意，但声音还是哑了”）
-8. 千人一面反应 → 按角色性格定制反应（老练的人克制、年轻人冲动、谨慎的人后退观察）
-
-### 通过阈值（手工判定）
-
-- 全文不得保留未处理的三段式枚举模板句。
-- 全文命中的高风险表达均已改写或记录 deviation。
-- 至少完成 3 处“抽象句→行为句”改写（全文范围内统计）。
-- 章末存在可感知的下一步压力或未闭合问题。
-- 若仍保留高风险表达，需在 deviation 说明保留理由。
-
-### Phase 1 终检（原版保留）
-
-- [ ] 高风险词汇已做全文检查与必要替换。
-- [ ] 未出现三段式说明句（首先/其次/最后）。
-- [ ] 对话存在真实冲突意图，不是信息宣讲。
-- [ ] No-Poison 毒点红线检查见第 5 节（本清单仅覆盖 Anti-AI）。
-- [ ] 修改后未破坏“设定即物理 / 大纲即法律”。
-
-## 3. 审查问题修复优先级
-
-| 严重度 | 处理规则 |
+| Đặc trưng | Biểu hiện |
 |---|---|
-| critical | 必须修复；无法修复必须记录 deviation 与原因 |
-| high | 必须优先处理；无法修复记录 deviation |
-| medium | 视篇幅和收益处理 |
-| low | 可择优处理 |
+| Câu văn quá ngay ngắn | Độ dài các câu xấp xỉ nhau, cấu trúc lặp đi lặp lại |
+| Từ ngữ khuôn mẫu | Trước tiên, thứ hai, cuối cùng, đáng chú ý là |
+| Liên kết quá đà | Dùng dày đặc tuy nhiên, do đó, ngoài ra |
+| Cảm xúc nhạt nhòa | Thiếu biểu đạt cảm xúc mang cá tính riêng |
+| Thông tin dày đặc | Câu nào cũng nhồi thông tin, thiếu khoảng lặng (lưu bạch) |
 
-类型对应修复动作：
-- `OOC`：恢复角色话术、风险偏好、决策边界
-- `POWER_CONFLICT`：能力回落到合法境界，或补出“获得路径+代价”
-- `TIMELINE_ISSUE`：补足时间流逝锚点
-- `LOCATION_ERROR`：补移动过程与空间锚点
-- `PACING_IMBALANCE`：增加缺失的推进事件或删冗余说明段
-- `CONTINUITY_BREAK`：补衔接句与过渡动作
+### Danh sách nhắc từ tần suất cao
 
-## 4. 网文化分层规则
+| Loại | Từ khóa |
+|---|---|
+| Từ tổng kết | tổng hợp lại / nói tóm lại / qua đó có thể thấy / tựu trung |
+| Cấu trúc liệt kê | trước tiên / thứ hai / cuối cùng / thứ nhất / thứ hai là / thứ ba |
+| Từ mang giọng học thuật | xét về mặt / ở một mức độ nào đó / về bản chất |
+| Liên từ nhân quả | bởi vì / cho nên / do đó / vì vậy |
 
-### Hard（必须满足）
+---
 
-1. 本章至少有 1 个明确推进点（信息/行动/关系/局势至少一项）。
-2. 关键对话可判定意图（试探/施压/回避/诱导至少一种）。
-3. 抽象判断句改为“动作/反应/代价”表达。
+## Tiêu chuẩn mức độ tự nhiên (khuyến nghị)
 
-### Soft（建议满足）
+| Chỉ số | Chưa đạt | Đạt |
+|---|---|---|
+| Từ đệm ngắt nhịp | < 0.5 lần / 500 chữ | 1–2 lần / 500 chữ |
+| Diễn đạt bất định / ngập ngừng | 0 lần | >= 2 lần / chương |
+| Tỷ lệ câu ngắn | < 20% | 30–50% |
+| Từ khẩu ngữ | 0 lần / 1000 chữ | >= 2 lần / 1000 chữ |
 
-1. 章首建议在前 200-400 字进入冲突/风险/强情绪。
-2. 章节中段有节奏脉冲（参考 800-1400 字一波，短章至少一次）。
-3. 后段或章末保留未闭合问题或下一步期待锚点。
+> **Gợi ý**: Tự nhiên không có nghĩa là nhồi càng nhiều càng tốt, lạm dụng quá đà sẽ hóa gượng gạo.
 
-### Style（按章型择优）
+### Giao thức cưỡng chế thực thi (bổ sung)
 
-1. 避免连续大段纯解释，优先“信息+动作/反应”交替。
-2. 允许平缓收尾，但不能机械截断。
+- Phải thực hiện trọn vẹn "Quy tắc 7 tầng + Kho từ tần suất cao + Danh sách kiểm tra cuối" của mục này, nghiêm cấm cắt giảm thành "mục tham khảo".
+- Phải kiểm tra tuần tự từng đoạn trên toàn bộ chương, nghiêm cấm kiểm tra lấy mẫu ngẫu nhiên.
+- Sau khi hoàn tất Step 4, bắt buộc phải xuất `anti_ai_force_check: pass/fail`.
+- Nếu kết quả là `fail`, bắt buộc phải ở lại Step 4 để viết lại, tuyệt đối không được sang Step 5.
+- Nếu chạm phải diễn đạt rủi ro cao nhưng bắt buộc phải giữ lại vì nhu cầu cốt truyện, phải ghi rõ vào `deviation` (vị trí + nguyên nhân + cái giá).
 
-## 5. No-Poison 毒点规避（5类）
+### Phạm vi kiểm tra toàn văn (bắt buộc rà soát)
 
-1. 降智推进：角色忽略常识仅为推进剧情服务。
-2. 强行误会：可一句话说清却长期拖延。
-3. 圣母无代价：无边界原谅高风险对象。
-4. 工具人配角：只在功能节点出现，没有独立动机。
-5. 双标裁决：同类行为评价标准不一致且无叙事解释。
+- Rà soát từng đoạn toàn bộ chương truyện
+- Rà soát từng lượt toàn bộ lời thoại
+- Đầu chương / giữa chương / cuối chương đều phải vượt qua quy tắc Anti-AI
+- Bất kỳ mục nào dính lỗi đều phải viết lại hoặc ghi nhận `deviation`
 
-命中任一毒点时，必须补“动机/阻力/代价”中的至少两项。
+---
 
-## 6. 润色红线（不可突破）
+## Phase 1 bổ sung: Quy chuẩn Anti-AI (7 tầng, nguyên bản)
 
-- 不改剧情走向（大纲即法律）
-- 不改设定物理边界（设定即物理）
-- 不删除关键伏笔
-- 不强行改写角色关系基线
+> Mục tiêu: Giảm giọng khuôn mẫu, giọng thuyết minh, giọng máy móc.
+> Nguyên tắc: Ưu tiên "độ mượt khi đọc và tính chân thực của nhân vật", không thay thế máy móc từng chữ một.
 
-## 7. 输出格式（润色完成后）
+### Tầng 1: Từ vựng rủi ro cao (kho 200+ từ, đợt đầu)
 
-必须输出：
-1. 润色后的章节正文
-2. 修复摘要（结构如下）
+#### A. Từ ngữ tổng kết quy nạp (22)
+
+Tổng hợp lại, nói tóm lại, tựu trung, qua đó có thể thấy, có thể nhận ra, không khó để phát hiện, suy cho cùng, xét đến cùng, nhìn chung, từ góc độ này mà xét, nói cách khác, ngắn gọn lại, khái quát mà nói, có thể nói, từ đó suy ra, kết luận là, cuối cùng có thể thấy, nói chung là, tóm gọn lại, xét trên tổng thể, về cơ bản mà nói, tóm lại.
+
+#### B. Từ mẫu liệt kê (24)
+
+Trước tiên, thứ hai, kế tiếp, cuối cùng, thứ nhất, thứ hai là, thứ ba, một là, hai là, ba là, một mặt, mặt khác, thêm nữa, ngoài ra, bên cạnh đó, đồng thời, tiếp theo, sau đó, ngay sau đó, kế đến, bước cuối cùng, bước tiếp theo, điểm thứ nhất, điểm thứ hai.
+
+#### C. Giọng viết học thuật / công văn (24)
+
+Ở một mức độ nào đó, về bản chất, xét về ý nghĩa, trên phương diện, ở tầng lớp, nằm ở chỗ, thể hiện ở, cấu thành nên, hình thành nên, thực hiện được, hoàn thành, tiến hành, triển khai, thúc đẩy, xúc tiến, cung cấp, trang bị, sở hữu, đạt được, phơi bày ra, biểu lộ ra, phản ánh, hàm chứa, khúc xạ.
+
+#### D. Liên từ logic lạm dụng (22)
+
+Vì vậy, do đó, cho nên, bởi vì, tuy nhiên, thế nhưng, nhưng mà, song song đó, tương tự như vậy, tương ứng với, theo đó, tiến thêm một bước, hơn thế nữa, từ đó dẫn đến, kéo theo đó, thế là, kết quả là, do vậy, bởi thế, từ đây, so với điều đó, nói ngược lại.
+
+#### E. Từ gọi thẳng cảm xúc (22)
+
+Vô cùng phẫn nộ, vô cùng vui sướng, vô cùng đau buồn, trong lòng trăm mối cảm xúc ngổn ngang, trăm cảm xúc đan xen, tâm trạng phức tạp, nội tâm chấn động, không khỏi cảm khái, cảm thấy bất lực, cảm thấy đau đớn, cảm thấy an ủi, cảm thấy sợ hãi, vô cùng xúc động, lòng dạ xốn xang, tâm trạng nặng nề, lòng rối như tơ vò, trong lòng ấm áp, lòng chợt chùng xuống, tim thắt lại, không khỏi sững sờ, bất giác ngẩn người, nội tâm rung chuyển.
+
+#### F. Cụm hành động sáo rỗng (22)
+
+Cau mày, thở dài một hơi, hít sâu một hơi, chậm rãi mở lời, trầm giọng nói, nhàn nhạt lên tiếng, lạnh lùng nói, khẽ nói, khóe môi nhếch lên, khóe miệng giật giật, ánh mắt ngưng lại, tia nhìn lóe lên, thân hình khựng lại, bước chân dừng hẳn, toàn thân chấn động, tim đập hụt một nhịp, bất giác lùi nửa bước, xoay người mạnh mẽ, vung tay lên, khẽ gật đầu, khẽ lắc đầu, vô thức lùi lại.
+
+#### G. Cụm miêu tả môi trường sáo rỗng (22)
+
+Không khí như đông cứng lại, bầu không khí đột ngột căng thẳng, áp suất tụt giảm đột ngột, màn đêm đen như mực, ánh trăng như nước, gió lạnh thấu xương, bốn bề tĩnh lặng, tĩnh lặng như tờ, thời gian như ngừng trôi, không gian như vặn vẹo, trong phòng tràn ngập, nguồn sáng duy nhất, lung lay sắp đổ, ngột ngạt đến mức không thở nổi, sự im lặng như thủy triều, trong không khí đầy ắp, mọi thứ đều có vẻ, thế giới dường như, ngay trong khoảnh khắc này, bỗng nhiên, trong chớp mắt, chỉ trong tích tắc.
+
+#### H. Từ đệm tự sự sáo rỗng (22)
+
+Trên thực tế, thực tế là, theo một nghĩa nào đó, nói một cách nghiêm khắc, xét một cách khách quan, về mặt chủ quan, thông thường mà nói, trong tình huống bình thường, trong hoàn cảnh này, vào thời điểm này, trên cơ sở đó, theo nghĩa này, từ một góc độ nào đó, đối với hắn mà nói, đối với nàng mà nói, điều này có nghĩa là, điều này chứng tỏ, điều này đại diện cho, điều này không có gì lạ, không phải ngẫu nhiên, không thể phủ nhận, không còn nghi ngờ gì nữa.
+
+#### I. Từ trừu tượng sáo rỗng (22)
+
+Vận mệnh, trưởng thành, lột xác, thăng hoa, giá trị, ý nghĩa, lựa chọn, kiên trì, niềm tin, tâm nguyện ban đầu, hy vọng, tuyệt vọng, dũng khí, chính nghĩa, tà ác, chân thực, giả dối, phức tạp, sâu sắc, vĩ đại, nhỏ bé, nặng nề.
+
+#### J. Câu mở đầu / kết thúc máy móc (24)
+
+Câu chuyện bắt đầu từ, hãy cùng hướng ánh nhìn về, ống kính chuyển sang, cùng lúc đó ở một bên khác, quay trở lại hiện tại, nói tiếp về, tất cả đều bắt nguồn từ, hắn không hề hay biết, bánh xe vận mệnh bắt đầu xoay chuyển, chương mới đã mở ra, còn tiếp, câu chuyện chỉ mới bắt đầu, thử thách thật sự vẫn còn ở phía sau, một cơn bão sắp ập tới, âm mưu lớn hơn đang âm thầm ủ mưu, đây chỉ là khởi đầu, đáp án vẫn chưa được hé lộ, tương lai sẽ ra sao, chẳng ai biết được, hắn hiểu rõ, nàng minh bạch, nhưng điều hắn không biết là, nhưng điều nàng không ngờ tới là, thế nhưng mọi chuyện mới chỉ bắt đầu.
+
+#### K. Cụm miêu tả thần thái khuôn mẫu (15)
+
+Trong mắt lóe lên, đáy mắt thoáng qua, đồng tử co rút nhẹ, khóe môi hơi nhếch lên, khóe miệng vẽ thành một đường cong, chân mày khẽ nhíu, giữa hai hàng lông mày cau nhẹ, sắc mặt hơi biến đổi, thần sắc ngưng trọng, ánh mắt khẽ lóe, ánh nhìn lay động, khóe môi khẽ cong, sắc mặt trầm xuống, nét mặt như thường, không lộ thanh sắc.
+
+> Đặc trưng: AI dùng chung một bộ mẫu tả thần thái cho mọi nhân vật. Hướng thay thế — thiết kế tiểu tiết động tác riêng cho từng nhân vật (ví dụ: cắn nắp bút = lo âu, xoay đồng hồ = mất kiên nhẫn).
+
+#### L. Phó từ vạn năng (10)
+
+Chậm rãi, nhàn nhạt, hơi hơi, khẽ khàng, lặng lẽ, âm thầm, lén lút, từ từ, dần dần, ngấm ngầm.
+
+> Đặc trưng: AI hầu như gắn những phó từ này trước mọi động tác, tạo thành mẫu cố định "phó từ + động từ" (chậm rãi mở lời, nhàn nhạt nói, khẽ gật đầu, nhẹ nhàng thở dài). Hướng thay thế — xóa bỏ phó từ, dùng động tác dẫn trước hoặc kết quả để gợi tốc độ/lực độ.
+
+#### M. Cụm nội tâm sáo rỗng (10)
+
+Thầm nghĩ trong lòng, trong lòng giật mình, âm thầm suy tính, trong lòng đã rõ, trong lòng bất giác, đáy lòng dâng lên một luồng, trong tim dấy lên một tia, âm thầm tính toán, âm thầm phỏng đoán, trong lòng đã có tính toán.
+
+> Hướng thay thế — xóa bỏ "thầm nghĩ trong lòng", viết thẳng câu suy nghĩ nội tâm hoặc thay bằng hành vi bộc lộ ra ngoài (siết chặt nắm tay = quyết tâm, vô thức sờ cằm = suy tư).
+
+#### N. Mẫu chuyển ý / tăng tiến (9)
+
+Nói vậy chứ, ngay lúc này, thế nhưng ngay khoảnh khắc tiếp theo, đúng vào lúc..., nào ngờ đâu, đáng tiếc là, thế nhưng ngay lúc ấy, ngay khi mọi người tưởng rằng..., điều đáng kinh ngạc hơn nữa là.
+
+> Đặc trưng: AI dùng các sáo ngữ cố định này để tạo "cảm giác đảo chiều", nhưng thực tế độc giả vừa nhìn thấy đã đoán ngay phía sau sắp lật kèo, mất sạch hồi hộp.
+
+### Tầng 2: Quy tắc cấu trúc câu (chống khuôn mẫu)
+
+- Cấm lối thuyết minh ba đoạn "trước tiên / thứ hai / cuối cùng".
+- Cấm ba câu liên tiếp cùng cấu trúc "chủ ngữ + vị ngữ + tân ngữ".
+- Cấm lối kể liệt kê kiểu "hắn nghĩ mình cần làm ba việc: một, hai, ba".
+- Mỗi 3–5 đoạn phải có ít nhất một lần biến đổi độ dài câu (ngắt bằng câu ngắn / chèn hành động / câu thoại hỏi ngược).
+- Cấm vòng khép kín 4 nhịp "nguyên nhân → diễn biến → kết quả → chiêm nghiệm" — xóa bỏ câu chiêm nghiệm, chừa lại dư vị chưa giải quyết.
+- Cấm chuỗi cảm xúc 3 nhịp "hắn cảm thấy X, đồng thời lại hơi Y, tận sâu trong lòng còn có một tia Z" — dùng hành vi để phô bày cảm xúc, không chất đống nhãn dán.
+- Cấm kết thúc mọi đoạn/mọi tiết bằng câu tổng kết ("qua đó có thể thấy", "cuối cùng hắn cũng hiểu ra") — hãy kết bằng hành động hoặc lời thoại.
+- Cấm giải quyết trọn vẹn một xung đột ngay trong cùng một đoạn (vòng cung đè nén trước bùng nổ sau tiêu chuẩn) — tối thiểu phải kéo qua một cảnh hoặc một đoạn khác.
+- Cấm lặp lại cùng một thông tin bằng 2–3 kiểu câu khác nhau (lặp nghĩa vô ích) — nói một lần, nói cho trúng.
+- Cấm dùng liên tiếp các mẫu tăng tiến "điều quan trọng hơn là", "điều đáng kinh ngạc hơn là", "điều khiến hắn bận tâm nhất là".
+
+### Tầng 3: Giới hạn tính từ và phó từ
+
+- Có từ hai tính từ trở lên liên tiếp bổ nghĩa cho cùng một danh từ thì mặc định viết lại.
+- Trong mỗi 300 chữ, tổng số các từ mức độ "rất / vô cùng / cực kỳ / hết sức / mười phần" khuyến nghị không quá 4 lần.
+- Ưu tiên "hành động + kết quả + cái giá", làm mờ các "từ đánh giá trừu tượng".
+
+### Tầng 4: Hạn chế thành ngữ / cụm bốn chữ sáo rỗng
+
+- Cấm xếp chồng dày đặc các cụm bốn chữ Hán Việt sáo rỗng (như liên tiếp dùng "tâm triều bành trướng, trăm cảm xúc đan xen, ngũ vị tạp trần").
+- Trong mỗi 500 chữ, các cụm thành ngữ / sáo ngữ bốn chữ khuyến nghị không quá 3 lần và không được xuất hiện liền kề nhau.
+- Nếu dùng thành ngữ, bắt buộc phải gánh chức năng tự sự (đẩy thông tin / xung đột / thái độ nhân vật).
+
+### Tầng 5: Khử AI trong đối thoại
+
+- Cấm "đối thoại kiểu sách hướng dẫn" (giải thích trọn vẹn bối cảnh, logic tròn trịa quá mức).
+- Đối thoại bắt buộc phải có ý đồ (thăm dò / né tránh / gây áp lực / dẫn dụ / phòng ngự).
+- Cho phép ngập ngừng khẩu ngữ tự nhiên, ngắt lời, hỏi vặn lại, tránh tình trạng cả dàn nhân vật đều nói thứ "văn viết chuẩn mực".
+- Cấm luân phiên phát biểu máy móc — cho phép cắt ngang, im lặng, hoặc một bên nói liền hai câu.
+- Cấm ngay sau câu thoại lại dính lời giải thích của người kể chuyện ("hắn nói vậy là vì...") — hãy để độc giả tự hiểu.
+- Tỷ lệ cụm dẫn thoại (said tag) khuôn mẫu như "X nói", "X nhàn nhạt đáp" không được vượt quá 30% — ưu tiên thay bằng hành động dẫn trước ("Hắn đặt đũa xuống bàn — \"Không đi.\"").
+- Đối thoại phải có ẩn ý (lời ngầm) và sự bất nhất giữa lời nói với hành động — nhân vật không bao giờ trải hết ruột gan ra ngoài.
+
+### Tầng 6: Cấu trúc đoạn văn
+
+- Đoạn chỉ gồm một câu đơn khuyến nghị chiếm tỷ lệ 25%–45% (chương xung đột có thể tăng cao hơn).
+- Độ dài đoạn khuyến nghị 20–100 chữ, tránh các đoạn giải thích lớn kéo dài liên tiếp.
+- Chuyển cảnh ưu tiên dùng biến đổi hành động / âm thanh / vị trí, tuyệt đối không dán nhãn "Màn một / Màn hai".
+
+### Tầng 7: Nhịp dấu câu
+
+- Dùng đúng dấu câu tiếng Việt (ngoặc kép `"..."`, hai chấm `:`, phẩy `,`), nghiêm cấm để sót dấu câu toàn chiều rộng kiểu Trung (`，`, `。`, `：`, `「」`, `……`).
+- Cấm lạm dụng chuỗi dấu kéo dài như `......`, `...!!!` hoặc `!!`.
+- Dấu ba chấm (`...`) và dấu chấm than (`!`) mỗi đoạn tối đa 1 lần (trừ điểm bùng nổ cảm xúc đặc biệt).
+- Câu dài có quá 4 dấu phẩy thì ưu tiên tách câu.
+
+### Thuật toán viết lại Anti-AI (hành động thực thi)
+
+1. Câu cảm xúc trừu tượng → `phản ứng sinh lý + ý đồ hiện tại + hành động kế tiếp`
+2. Câu kết luận → `chi tiết sự thật + cái giá / rủi ro + quyết định`
+3. Chuỗi câu thuyết minh liên tiếp (>=3) → đổi thành đan xen "thoại / hành động / câu hỏi vặn"
+4. Chuỗi câu đồng cấu trúc liên tiếp (>=3) → ít nhất phải ngắt 1 câu thành câu ngắn hoặc chèn neo hành động
+5. Cả đoạn thoại giải thích bối cảnh → đổi thành "đối thoại mang ý đồ đối đầu"
+6. Nhãn cảm xúc ("hắn cảm thấy X") → phản ứng sinh lý + tiểu tiết hành vi + phản chiếu môi trường (ví dụ: "Tay hắn run lên bần bật, nước trà sánh ra ướt nửa mặt bàn.")
+7. Chuyển đổi cảm xúc tức thì → thêm đoạn chuyển (dư âm, ngẫm lại, do dự — "Hắn nén cơn giận xuống, nhưng giọng nói vẫn khàn đi mất nửa nhịp.")
+8. Phản ứng ngàn người như một → thiết kế phản ứng riêng theo tính cách nhân vật (người lão luyện kiềm chế, người trẻ bốc đồng, người cẩn trọng lùi lại quan sát)
+
+### Ngưỡng đạt (phán đoán thủ công)
+
+- Toàn văn không được sót câu mẫu liệt kê ba đoạn chưa xử lý.
+- Toàn bộ các diễn đạt rủi ro cao bị trúng đều đã được viết lại hoặc ghi nhận `deviation`.
+- Hoàn thành tối thiểu 3 chỗ viết lại theo hướng "câu trừu tượng → câu hành vi" (tính trên phạm vi toàn văn).
+- Cuối chương có áp lực bước tiếp theo hoặc câu hỏi mở có thể cảm nhận rõ ràng.
+- Nếu vẫn giữ lại diễn đạt rủi ro cao, phải giải thích lý do giữ lại trong `deviation`.
+
+### Kiểm tra cuối Phase 1 (giữ nguyên bản)
+
+- [ ] Đã kiểm tra toàn văn từ vựng rủi ro cao và thay thế những chỗ cần thiết.
+- [ ] Không xuất hiện câu thuyết minh ba đoạn (trước tiên / thứ hai / cuối cùng).
+- [ ] Đối thoại có ý đồ xung đột thật sự, không phải bài giảng truyền đạt thông tin.
+- [ ] Kiểm tra lằn ranh đỏ độc điểm `No-Poison` theo mục 5 (danh sách này chỉ phủ phần Anti-AI).
+- [ ] Sau khi chỉnh sửa không phá vỡ nguyên tắc "thiết lập là vật lý / dàn ý là pháp luật".
+
+## 3. Thứ tự ưu tiên sửa vấn đề thẩm định
+
+| Mức độ nghiêm trọng | Quy tắc xử lý |
+|---|---|
+| `critical` | Bắt buộc sửa; nếu không thể sửa phải ghi `deviation` kèm nguyên nhân |
+| `high` | Bắt buộc ưu tiên xử lý; nếu không thể sửa phải ghi `deviation` |
+| `medium` | Xử lý tùy dung lượng và lợi ích mang lại |
+| `low` | Có thể chọn lọc xử lý để tối ưu thêm |
+
+Hành động sửa tương ứng theo từng loại:
+- `OOC`: Khôi phục khẩu khí, khẩu vị rủi ro và ranh giới ra quyết định của nhân vật
+- `POWER_CONFLICT`: Hạ năng lực về đúng cảnh giới hợp pháp, hoặc bổ sung "con đường đạt được + cái giá"
+- `TIMELINE_ISSUE`: Bổ sung neo trôi thời gian
+- `LOCATION_ERROR`: Bổ sung quá trình di chuyển và neo không gian
+- `PACING_IMBALANCE`: Bổ sung sự kiện đẩy tiến bị thiếu hoặc cắt bỏ đoạn thuyết minh dư thừa
+- `CONTINUITY_BREAK`: Bổ sung câu nối và hành động chuyển tiếp
+
+## 4. Quy tắc phân tầng truyện mạng
+
+### Hard (bắt buộc đáp ứng)
+
+1. Chương này có tối thiểu 1 điểm đẩy tiến rõ rệt (ít nhất một trong các mặt: thông tin / hành động / quan hệ / cục diện).
+2. Đối thoại then chốt xác định được ý đồ (ít nhất một trong các kiểu: thăm dò / gây áp lực / né tránh / dẫn dụ).
+3. Câu phán đoán trừu tượng được chuyển sang diễn đạt bằng "hành động / phản ứng / cái giá".
+
+### Soft (khuyến nghị đáp ứng)
+
+1. Đầu chương khuyến nghị vào xung đột / rủi ro / cảm xúc mạnh trong 200–400 chữ đầu tiên.
+2. Giữa chương có xung nhịp (tham khảo 800–1400 chữ một nhịp; chương ngắn tối thiểu một lần).
+3. Nửa sau hoặc cuối chương giữ lại câu hỏi mở hoặc neo kỳ vọng bước tiếp theo.
+
+### Style (chọn lọc tối ưu theo loại chương)
+
+1. Tránh để đoạn giải thích thuần túy kéo dài liên tục, ưu tiên xen kẽ "thông tin + hành động/phản ứng".
+2. Cho phép kết chương êm dịu, nhưng không được cắt ngang máy móc.
+
+## 5. Né tránh độc điểm No-Poison (5 loại)
+
+1. Đẩy tiến hạ trí tuệ: Nhân vật bỏ qua lẽ thường chỉ để phục vụ cho cốt truyện đi tiếp.
+2. Hiểu lầm gượng ép: Chuyện nói một câu là rõ lại kéo dài lê thê.
+3. Thánh mẫu không cái giá: Tha thứ vô điều kiện cho đối tượng rủi ro cao.
+4. Nhân vật phụ công cụ: Chỉ xuất hiện ở các nút chức năng, không có động cơ độc lập.
+5. Phán xét tiêu chuẩn kép: Cùng một hành vi nhưng tiêu chuẩn đánh giá bất nhất mà không có lời giải thích tự sự.
+
+Khi chạm phải bất kỳ độc điểm nào, bắt buộc phải bổ sung ít nhất hai trong ba yếu tố "động cơ / trở lực / cái giá".
+
+## 6. Lằn ranh đỏ khi trau chuốt (không được vượt qua)
+
+- Không đổi chiều hướng cốt truyện (dàn ý là pháp luật)
+- Không đổi ranh giới vật lý của bộ thiết lập (thiết lập là vật lý)
+- Không xóa phục bút then chốt
+- Không cưỡng ép viết lại đường nền quan hệ nhân vật
+
+## 7. Định dạng đầu ra (sau khi trau chuốt xong)
+
+Bắt buộc xuất ra:
+1. Chính văn chương truyện sau khi đã trau chuốt
+2. Tóm tắt chỉnh sửa (cấu trúc như sau)
 
 ```text
-[润色报告]
-- 严重问题已修复: N 处
-- 高优先级已修复: N 处
-- 中低优先级已修复: N 处
-- Anti-AI 改写: N 处
+[Báo cáo trau chuốt]
+- Vấn đề nghiêm trọng đã sửa: N chỗ
+- Vấn đề ưu tiên cao đã sửa: N chỗ
+- Vấn đề trung bình/thấp đã sửa: N chỗ
+- Viết lại Anti-AI: N chỗ
 - anti_ai_force_check: pass/fail
-- 毒点风险: pass/fail
-- 偏离记录:
-  - {位置}: {原因}
+- Rủi ro độc điểm: pass/fail
+- Nhật ký sai lệch (deviation):
+  - {vị trí}: {nguyên nhân}
 ```
 
-若 `critical` 未清零，必须显式标注“未通过”，并返回 Step 4 继续修复。
+Nếu `critical` chưa về 0, bắt buộc phải đánh dấu rõ "Chưa đạt" và quay lại Step 4 để tiếp tục sửa.
 
 </instructions>
 
 <examples>
 
 <example>
-<input>AI风格：首先，他要拿到证据；其次，他要稳住队友；最后，他再公开反击。</input>
-<output>他先把证据攥在手里，转身去找队友。人得先稳住，反击才能一刀见血。</output>
+<input>Phong cách AI: Trước tiên, hắn phải lấy được bằng chứng; thứ hai, hắn phải giữ ổn định đồng đội; cuối cùng, hắn mới công khai phản kích.</input>
+<output>Hắn nhét chặt tập bằng chứng vào lòng bàn tay, quay người đi tìm đồng đội. Phải giữ yên được nội bộ trước, cú phản kích mới có thể một đao thấy máu.</output>
 </example>
 
 <example>
-<input>AI风格：他非常愤怒，内心五味杂陈。</input>
-<output>他指节捏得发白，喉咙里压着一口气。再等一秒，他就会动手。</output>
+<input>Phong cách AI: Hắn vô cùng phẫn nộ, trong lòng trăm mối cảm xúc ngổn ngang.</input>
+<output>Các đốt ngón tay hắn siết chặt đến trắng bệch, cổ họng nghẹn cứng một hơi thở nặng nề. Chỉ cần chậm thêm một giây nữa, hắn sẽ lập tức ra tay.</output>
 </example>
 
 </examples>
 
 <errors>
-❌ 跳过 critical/high 直接做文风微调
-✅ 先清问题，再做风格
+❌ Bỏ qua `critical/high` mà nhảy thẳng sang chỉnh nhẹ văn phong
+✅ Xử lý sạch lỗi trước, rồi mới điều chỉnh phong cách
 
-❌ 只替换高风险词，不改句群结构
-✅ 按“抽象句→行为句”重写句群
+❌ Chỉ thay mỗi từ vựng rủi ro cao mà không sửa cấu trúc cụm câu
+✅ Viết lại cụm câu theo hướng "câu trừu tượng → câu hành vi"
 
-❌ 为去 AI 味而改动剧情事实
-✅ 只改表达，不改事件结果
+❌ Đổi cả sự thật cốt truyện chỉ để xóa dấu vết AI
+✅ Chỉ sửa cách diễn đạt, tuyệt đối không sửa kết quả sự kiện
 </errors>
 
 <checklist>
-- [ ] `critical` 已修复或记录 deviation
-- [ ] `high` 已修复或记录 deviation
-- [ ] Hard 规则全部通过
-- [ ] Phase 1 Anti-AI 全文检查已通过
+- [ ] Đã sửa `critical` hoặc ghi nhận `deviation`
+- [ ] Đã sửa `high` hoặc ghi nhận `deviation`
+- [ ] Đã vượt qua toàn bộ quy tắc `Hard`
+- [ ] Đã vượt qua kiểm tra toàn văn Phase 1 Anti-AI
 - [ ] `anti_ai_force_check=pass`
-- [ ] No-Poison 五类毒点已检查
-- [ ] 未触碰润色红线
+- [ ] Đã kiểm tra 5 loại độc điểm `No-Poison`
+- [ ] Không chạm vào lằn ranh đỏ khi trau chuốt
 </checklist>

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-长期记忆编排器。
+Bộ điều phối trí nhớ dài hạn.
 """
 from __future__ import annotations
 
@@ -75,7 +75,7 @@ class MemoryOrchestrator:
             "working_memory": working_items,
             "episodic_memory": episodic_items,
             "semantic_memory": semantic_payload,
-            # long_term_facts 保持对外 contract：仅包含可直接注入的长期语义事实。
+            # long_term_facts giữ nguyên contract với bên ngoài: chỉ gồm dữ kiện ngữ nghĩa dài hạn có thể chèn trực tiếp.
             "long_term_facts": semantic_payload,
             "active_constraints": active_constraints,
             "recent_changes": list(recent_changes),
@@ -130,7 +130,7 @@ class MemoryOrchestrator:
             return json.loads(path.read_text(encoding="utf-8"))
         except Exception as exc:
             import sys
-            print(f"⚠️ state.json 读取失败: {exc}", file=sys.stderr)
+            print(f"⚠️ Đọc state.json thất bại: {exc}", file=sys.stderr)
             return {}
 
     def _load_recent_summaries(self, chapter: int, window: int) -> List[Dict[str, Any]]:

@@ -1,277 +1,277 @@
-# 冲突设计指南 (Conflict Design)
+# Hướng dẫn thiết kế xung đột (Conflict Design)
 
-> **核心原则**: 没有冲突就没有故事。冲突是剧情的引擎，是爽点的源泉。
-
----
-
-## 1. 冲突的三大层次
-
-### 层次 1: 外部冲突（人 vs 人/势力/环境）
-**定义**: 主角与外界的对抗
-**类型**:
-- **个人恩怨**: 主角 vs 叶良辰（情敌/仇人）
-- **势力对抗**: 天剑宗 vs 血神教
-- **环境挑战**: 渡劫/兽潮/天灾
-
-### 层次 2: 内部冲突（人 vs 自我）
-**定义**: 主角内心的挣扎
-**类型**:
-- **道德困境**: 为了救妹妹，要不要屠城？
-- **身份认同**: 我是正道弟子，还是魔道传人？
-- **欲望冲突**: 追求力量 vs 守护爱人
-
-### 层次 3: 理念冲突（价值观 vs 价值观）
-**定义**: 不同世界观的碰撞
-**类型**:
-- **正邪之争**: 正道的虚伪 vs 魔道的真实
-- **天道之辩**: 顺天而为 vs 逆天改命
-- **弱肉强食 vs 守护弱者**
+> **Nguyên tắc cốt lõi**: Không có xung đột thì không có câu chuyện. Xung đột là động cơ của cốt truyện, là nguồn gốc sinh ra điểm sảng.
 
 ---
 
-## 2. 冲突强度分级
+## 1. Ba tầng xung đột lớn
 
-### S级冲突（生死之战）
-**特征**: 不死不休，双方至少有一方会消失
-**触发条件**:
-- 杀父之仇/夺妻之恨
-- 灭门灭宗
-- 世界存亡
+### Tầng 1: Xung đột bên ngoài (Người vs Người / Thế lực / Môi trường)
+**Định nghĩa**: Cuộc đối đầu giữa nhân vật chính và thế giới bên ngoài
+**Phân loại**:
+- **Ân oán cá nhân**: Nhân vật chính vs Diệp Lương Thần (tình địch / kẻ thù)
+- **Đối đầu thế lực**: Thiên Kiếm Tông vs Huyết Thần Giáo
+- **Thử thách môi trường**: Độ kiếp / thú triều / thiên tai
 
-**示例**:
+### Tầng 2: Xung đột nội tâm (Người vs Chính mình)
+**Định nghĩa**: Cuộc giằng xé trong nội tâm nhân vật chính
+**Phân loại**:
+- **Thế lưỡng nan đạo đức**: Để cứu em gái, có nên đồ sát cả tòa thành không?
+- **Bản sắc thân phận**: Ta là đệ tử chính đạo, hay là truyền nhân ma đạo?
+- **Xung đột khát vọng**: Theo đuổi sức mạnh vs bảo vệ người yêu
+
+### Tầng 3: Xung đột lý niệm (Hệ giá trị vs Hệ giá trị)
+**Định nghĩa**: Sự va chạm giữa các thế giới quan khác nhau
+**Phân loại**:
+- **Tranh chấp chính tà**: Sự giả dối của chính đạo vs sự chân thực của ma đạo
+- **Biện luận thiên đạo**: Thuận theo ý trời vs nghịch thiên cải mệnh
+- **Cá lớn nuốt cá bé vs bảo vệ kẻ yếu**
+
+---
+
+## 2. Phân cấp cường độ xung đột
+
+### Xung đột cấp S (Trận chiến sinh tử)
+**Đặc trưng**: Không đội trời chung, một trong hai bên bắt buộc phải bị xóa sổ
+**Điều kiện kích hoạt**:
+- Mối thù giết cha / cướp vợ
+- Diệt môn diệt tông
+- Tồn vong của thế giới
+
+**Ví dụ**:
 ```markdown
-主角 vs 血神教主（最终BOSS）
-- 仇恨: 血神教杀了主角全家、掳走妹妹
-- 目标: 彻底消灭血神教
-- 结果: 必须有一方死亡
+Nhân vật chính vs Giáo chủ Huyết Thần Giáo (BOSS cuối)
+- Mối thù: Huyết Thần Giáo giết sạch cả nhà nhân vật chính, bắt cóc em gái
+- Mục tiêu: Tiêu diệt tận gốc Huyết Thần Giáo
+- Kết quả: Bắt buộc phải có một bên bỏ mạng
 ```
 
-### A级冲突（重大利益）
-**特征**: 涉及核心利益，但可以妥协
-**触发条件**:
-- 争夺圣地传承
-- 宗门继承人之争
-- 秘境夺宝
+### Xung đột cấp A (Lợi ích trọng đại)
+**Đặc trưng**: Liên quan đến lợi ích cốt lõi, nhưng vẫn có thể thỏa hiệp
+**Điều kiện kích hoạt**:
+- Tranh đoạt truyền thừa Thánh Địa
+- Cuộc đua người thừa kế tông môn
+- Đoạt bảo trong bí cảnh
 
-**示例**:
+**Ví dụ**:
 ```markdown
-主角 vs 同门师兄（争夺亲传弟子名额）
-- 冲突: 只有一个名额
-- 结果: 可以通过比试决出胜负，败者不一定死
+Nhân vật chính vs Sư huynh đồng môn (tranh suất đệ tử thân truyền)
+- Xung đột: Chỉ có duy nhất một suất
+- Kết quả: Có thể phân thắng bại qua tỷ thí, kẻ thua chưa chắc phải chết
 ```
 
-### B级冲突（面子/地位）
-**特征**: 争的是一口气，可以和解
-**触发条件**:
-- 被嘲讽/挑衅
-- 争风吃醋
-- 排名竞争
+### Xung đột cấp B (Thể diện / Địa vị)
+**Đặc trưng**: Tranh nhau một hơi thở tự tôn, có thể hòa giải
+**Điều kiện kích hoạt**:
+- Bị chế nhạo / khiêu khích
+- Ghen tuông tranh giành tình cảm
+- Cạnh tranh thứ hạng
 
-**示例**:
+**Ví dụ**:
 ```markdown
-主角 vs 龙套（被嘲讽"你也配？"）
-- 冲突: 维护尊严
-- 结果: 打一顿/打脸即可，不必杀人
+Nhân vật chính vs Nhân vật qua đường (bị mỉa mai "Ngươi cũng xứng sao?")
+- Xung đột: Bảo vệ tôn nghiêm
+- Kết quả: Đánh cho một trận / tát mặt là đủ, không cần giết người
 ```
 
-### C级冲突（日常摩擦）
-**特征**: 小打小闹，调节气氛
-**触发条件**:
-- 抢座位
-- 口角
-- 误会
+### Xung đột cấp C (Va chạm thường nhật)
+**Đặc trưng**: Đụng độ lặt vặt, dùng để điều tiết không khí
+**Điều kiện kích hoạt**:
+- Tranh chỗ ngồi
+- Cãi vã nhỏ
+- Hiểu lầm
 
-**示例**:
+**Ví dụ**:
 ```markdown
-主角 vs 路人（食堂排队插队）
-- 冲突: 小矛盾
-- 结果: 吵两句，或者用实力小小震慑
+Nhân vật chính vs Người qua đường (chen hàng ở nhà ăn)
+- Xung đột: Mâu thuẫn nhỏ
+- Kết quả: Lời qua tiếng lại vài câu, hoặc tỏa nhẹ khí thế để răn đe
 ```
 
 ---
 
-## 3. 冲突升级机制
+## 3. Cơ chế leo thang xung đột
 
-### 升级公式
-```
-小冲突 → 误会加深 → 利益纠葛 → 不死不休
+### Công thức leo thang
+```text
+Xung đột nhỏ → Hiểu lầm sâu thêm → Ràng buộc lợi ích → Không đội trời chung
 ```
 
-### 升级案例
+### Ví dụ leo thang thực tế
 ```markdown
-阶段1（C级）: 主角和叶良辰在酒楼发生口角
-阶段2（B级）: 叶良辰因面子受损，派人暗杀主角（失败）
-阶段3（A级）: 主角反杀叶家护卫，叶家派长老追杀
-阶段4（S级）: 主角灭了叶家分支，叶家族长亲自出手
+Giai đoạn 1 (Cấp C): Nhân vật chính và Diệp Lương Thần cãi nhau ở tửu lâu
+Giai đoạn 2 (Cấp B): Diệp Lương Thần mất mặt, sai người ám sát nhân vật chính (thất bại)
+Giai đoạn 3 (Cấp A): Nhân vật chính phản sát hộ vệ Diệp gia, Diệp gia phái trưởng lão truy sát
+Giai đoạn 4 (Cấp S): Nhân vật chính diệt sạch phân nhánh Diệp gia, gia chủ Diệp gia đích thân ra tay
 ```
 
-**作用**: 通过逐步升级，让冲突更合理，避免"一言不合就生死大战"的突兀感。
+**Tác dụng**: Leo thang từng nấc giúp xung đột hợp lý tự nhiên, tránh cảm giác gượng ép kiểu "chưa nói quá ba câu đã đánh sống đánh chết".
 
 ---
 
-## 4. 冲突设计模板
+## 4. Mẫu thiết kế xung đột
 
-### 模板 A: 对立冲突（主角 vs 单一敌人）
+### Mẫu A: Xung đột đối lập (Nhân vật chính vs Một kẻ địch đơn lẻ)
 ```markdown
-## 冲突卡：主角 vs 叶良辰
-**起因**: 叶良辰退婚羞辱主角
-**发展**:
-  - 第10章: 叶良辰在宗门嘲讽主角
-  - 第30章: 宗门大比，主角击败叶良辰
-  - 第50章: 叶良辰请出家族长老报复
-**高潮**: 第80章，主角血洗叶家
-**结局**: 叶良辰死亡，冲突彻底解决
-**遗留**: 叶家背后的靠山（圣地）对主角产生敌意
+## Thẻ xung đột: Nhân vật chính vs Diệp Lương Thần
+**Nguyên nhân**: Diệp Lương Thần tới từ hôn, làm nhục nhân vật chính
+**Diễn biến**:
+  - Chương 10: Diệp Lương Thần chế nhạo nhân vật chính trong tông môn
+  - Chương 30: Đại hội tông môn, nhân vật chính đánh bại Diệp Lương Thần
+  - Chương 50: Diệp Lương Thần mời trưởng lão gia tộc ra mặt báo thù
+**Cao trào**: Chương 80, nhân vật chính nhuộm máu Diệp gia
+**Kết cục**: Diệp Lương Thần bỏ mạng, xung đột khép lại hoàn toàn
+**Hệ lụy còn lại**: Thế lực chống lưng sau lưng Diệp gia (Thánh Địa) sinh lòng thù địch với nhân vật chính
 ```
 
-### 模板 B: 三方冲突（主角 vs 敌人A + 敌人B）
+### Mẫu B: Xung đột ba bên (Nhân vật chính vs Kẻ địch A + Kẻ địch B)
 ```markdown
-## 冲突卡：正邪魔三方混战
-**正道**: 天剑宗（主角所在）
-**邪道**: 血神教
-**魔道**: 万毒窟
+## Thẻ xung đột: Hỗn chiến ba phe Chính - Tà - Ma
+**Chính đạo**: Thiên Kiếm Tông (nơi nhân vật chính trực thuộc)
+**Tà đạo**: Huyết Thần Giáo
+**Ma đạo**: Vạn Độc Quật
 
-**导火索**: 秘境开启，三方都想独吞
-**发展**:
-  - 第100章: 三方在秘境入口对峙
-  - 第110章: 进入秘境后，正道内部分裂（有人想和邪道联手）
-  - 第120章: 魔道偷袭邪道，主角趁乱夺宝
-**高潮**: 第130章，主角在三方混战中黄雀在后
-**结局**: 三方两败俱伤，主角得利
+**Ngòi nổ**: Bí cảnh mở ra, cả ba phe đều muốn nuốt trọn một mình
+**Diễn biến**:
+  - Chương 100: Ba phe đối đầu căng thẳng ngay cửa vào bí cảnh
+  - Chương 110: Sau khi vào bí cảnh, chính đạo chia rẽ nội bộ (có kẻ muốn bắt tay với tà đạo)
+  - Chương 120: Ma đạo đánh lén tà đạo, nhân vật chính thừa loạn đoạt bảo
+**Cao trào**: Chương 130, nhân vật chính làm ngư ông đắc lợi giữa cuộc hỗn chiến ba phe
+**Kết cục**: Ba phe lưỡng bại câu thương, nhân vật chính hốt trọn lợi ích
 ```
 
-### 模板 C: 内部冲突（主角 vs 所在势力）
+### Mẫu C: Xung đột nội bộ (Nhân vật chính vs Thế lực chủ quản)
 ```markdown
-## 冲突卡：主角 vs 宗门长老派
-**背景**: 宗门内部分为宗主一脉和长老一脉
-**起因**: 主角因实力太强，威胁到长老一脉的利益
-**发展**:
-  - 第200章: 长老派暗中打压主角
-  - 第210章: 主角被陷害，差点被逐出宗门
-  - 第220章: 主角找到证据，反击长老派
-**高潮**: 第230章，宗门大会，主角揭露长老派勾结外敌
-**结局**: 长老派被清洗，主角成为宗门核心人物
+## Thẻ xung đột: Nhân vật chính vs Phe trưởng lão tông môn
+**Bối cảnh**: Nội bộ tông môn chia thành hai nhánh: nhánh tông chủ và nhánh trưởng lão
+**Nguyên nhân**: Thực lực nhân vật chính tăng quá nhanh, đe dọa lợi ích của phe trưởng lão
+**Diễn biến**:
+  - Chương 200: Phe trưởng lão ngầm chèn ép nhân vật chính
+  - Chương 210: Nhân vật chính bị hãm hại, suýt bị trục xuất khỏi tông môn
+  - Chương 220: Nhân vật chính tìm được bằng chứng, phản công phe trưởng lão
+**Cao trào**: Chương 230, đại hội tông môn, nhân vật chính vạch trần phe trưởng lão cấu kết ngoại địch
+**Kết cục**: Phe trưởng lão bị thanh trừng, nhân vật chính trở thành nhân vật cốt lõi của tông môn
 ```
 
 ---
 
-## 5. 冲突的节奏控制
+## 5. Kiểm soát nhịp độ xung đột
 
-### 冲突密度
-- **最低标准**: 每10章至少有1个B级或以上冲突
-- **理想状态**: 每5章1个小冲突 + 每20章1个大冲突
-- **禁忌**: 连续30章没有明显冲突（剧情会显得拖沓）
+### Mật độ xung đột
+- **Tiêu chuẩn tối thiểu**: Mỗi 10 chương tối thiểu có 1 xung đột cấp B trở lên
+- **Trạng thái lý tưởng**: Mỗi 5 chương có 1 xung đột nhỏ + mỗi 20 chương có 1 xung đột lớn
+- **Điều kiêng kỵ**: 30 chương liên tiếp không có xung đột rõ rệt (cốt truyện sẽ trở nên lê thê)
 
-### 冲突与爽点的配合
+### Phối hợp giữa xung đột và điểm sảng
+```text
+Dựng xung đột (đè nén) → Nhân vật chính phản kích (sảng) → Xung đột leo thang (đè nén tiếp) → Nhân vật chính nghiền ép (đại sảng)
 ```
-冲突建立（压抑） → 主角反击（爽） → 冲突升级（再压抑） → 主角碾压（大爽）
-```
 
-**示例**:
+**Ví dụ**:
 ```markdown
-第40章: 叶良辰嘲讽主角（压抑）
-第41章: 主角展示实力，小小打脸（小爽）
-第42章: 叶良辰请出家族长老（压抑升级）
-第45章: 主角击杀长老，血洗叶家（大爽）
+Chương 40: Diệp Lương Thần chế nhạo nhân vật chính (đè nén)
+Chương 41: Nhân vật chính lộ thực lực, tát mặt nhẹ (tiểu sảng)
+Chương 42: Diệp Lương Thần gọi trưởng lão gia tộc tới (đè nén leo thang)
+Chương 45: Nhân vật chính chém trưởng lão, san bằng Diệp gia (đại sảng)
 ```
 
 ---
 
-## 6. 避免无意义冲突
+## 6. Tránh xung đột vô nghĩa
 
-### 无意义冲突的特征
-1. **无缘无故**: 两人完全没有交集，突然就打起来了
-2. **重复冲突**: 主角已经打脸过叶良辰三次了，还在打第四次
-3. **无后果冲突**: 打完了，双方都没有损失，也没有收获
+### Đặc trưng của xung đột vô nghĩa
+1. **Vô duyên vô cớ**: Hai người chẳng có bất kỳ giao điểm nào, đụng mặt phát lao vào đánh nhau luôn
+2. **Xung đột lặp lại**: Nhân vật chính đã tát mặt Diệp Lương Thần ba lần rồi, vẫn lôi ra tát lần thứ tư
+3. **Xung đột không hậu quả**: Đánh xong xuôi, cả hai bên chẳng mất gì cũng chẳng được gì
 
-### 如何让冲突有意义？
-- **必须有起因**: 利益冲突/价值观冲突/误会/仇恨
-- **必须有后果**: 胜者获得好处（经验/宝物/名声），败者付出代价（死亡/失去地位）
-- **必须推动剧情**: 通过这次冲突，主角变强了/认识新人了/获得新线索了
+### Làm sao để xung đột có ý nghĩa?
+- **Phải có nguyên nhân**: Tranh chấp lợi ích / va chạm hệ giá trị / hiểu lầm / cừu hận
+- **Phải có hậu quả**: Kẻ thắng thu lợi (kinh nghiệm / bảo vật / danh tiếng), kẻ thua trả giá (bỏ mạng / mất địa vị)
+- **Phải đẩy tiến cốt truyện**: Qua trận xung đột này, nhân vật chính mạnh lên / quen người mới / lấy được manh mối mới
 
 ---
 
-## 7. 多线冲突交织
+## 7. Đan xen xung đột đa tuyến
 
-### 为什么要多线？
-- 避免单一冲突线太单调
-- 制造复杂性，增加可读性
-- 给配角发挥空间
+### Tại sao cần nhiều tuyến?
+- Tránh để một tuyến xung đột duy nhất bị đơn điệu
+- Tạo độ phức tạp, tăng sức hấp dẫn khi đọc
+- Cho các nhân vật phụ có đất diễn
 
-### 多线冲突示例
+### Ví dụ xung đột đa tuyến
 ```markdown
-## 第一卷同时进行的三条冲突线
-**主线**: 主角 vs 叶良辰（个人恩怨）
-**副线A**: 天剑宗 vs 血神教（势力对抗，背景板）
-**副线B**: 主角 vs 宗门考核（环境挑战）
+## Ba tuyến xung đột chạy song song trong Quyển 1
+**Tuyến chính**: Nhân vật chính vs Diệp Lương Thần (ân oán cá nhân)
+**Tuyến phụ A**: Thiên Kiếm Tông vs Huyết Thần Giáo (đối đầu thế lực, phông nền lớn)
+**Tuyến phụ B**: Nhân vật chính vs Kỳ khảo hạch tông môn (thử thách môi trường)
 
-## 交织点
-第30章: 宗门大比（主线 + 副线B）
-第50章: 血神教突袭宗门，主角趁乱击杀叶良辰（三线汇聚）
+## Điểm giao nhau
+Chương 30: Đại hội tông môn (Tuyến chính + Tuyến phụ B)
+Chương 50: Huyết Thần Giáo tập kích tông môn, nhân vật chính thừa loạn giết Diệp Lương Thần (ba tuyến hội tụ)
 ```
 
 ---
 
-## 8. 冲突解决方式
+## 8. Bốn cách giải quyết xung đột
 
-### 方式 1: 武力碾压（70%）
-**适用**: 大部分网文
-**流程**: 主角实力强→直接碾压敌人→爽
-**示例**: "一剑斩金丹！全场震惊！"
+### Cách 1: Dùng vũ lực nghiền ép (70%)
+**Áp dụng**: Phần lớn truyện mạng
+**Quy trình**: Thực lực nhân vật chính mạnh → nghiền nát trực diện kẻ địch → sảng
+**Ví dụ**: "Một kiếm chém Kim Đan! Cả trường chấn động!"
 
-### 方式 2: 智谋取胜（20%）
-**适用**: 主角暂时打不过敌人
-**流程**: 用计谋/阵法/毒药削弱敌人→再出手
-**示例**: "主角提前在秘境布下陷阱，引诱敌人进入，借秘境机关杀敌"
+### Cách 2: Thắng bằng mưu trí (20%)
+**Áp dụng**: Khi nhân vật chính tạm thời chưa đánh lại kẻ địch
+**Quy trình**: Dùng mưu kế / trận pháp / độc dược làm suy yếu kẻ địch → rồi mới ra tay
+**Ví dụ**: "Nhân vật chính đặt bẫy trước trong bí cảnh, dụ kẻ địch chui đầu vào rọ, mượn cơ quan bí cảnh để giết địch"
 
-### 方式 3: 和解/妥协（5%）
-**适用**: 非生死冲突
-**流程**: 双方找到共同利益点→暂时联手
-**示例**: "正邪两道虽然对立，但兽潮来袭，只能联手御敌"
+### Cách 3: Hòa giải / Thỏa hiệp (5%)
+**Áp dụng**: Xung đột không phải mức sinh tử
+**Quy trình**: Hai bên tìm thấy điểm chung về lợi ích → tạm thời bắt tay
+**Ví dụ**: "Chính tà tuy đối lập, nhưng thú triều ập tới nên buộc phải liên thủ chống địch"
 
-### 方式 4: 暂时搁置（5%）
-**适用**: 为后续剧情埋伏笔
-**流程**: 外力介入（强者出现/时间到/秘境关闭）→冲突中断
-**示例**: "就在两人生死相搏之际，宗主现身：'住手！'"
-
----
-
-## 9. 冲突设计自检清单
-
-每次设计冲突时，检查以下项目：
-- [ ] **起因明确**: 为什么打？（不能"看你不爽"这种弱智理由）
-- [ ] **实力对比**: 敌人是否比主角强？（如果太弱，没有张力）
-- [ ] **利益相关**: 冲突是否涉及核心利益？（面子不如宝物吸引人）
-- [ ] **升级合理**: 冲突是否有逐步升级的过程？（不要一上来就生死大战）
-- [ ] **有后续影响**: 冲突结束后，是否有遗留问题？（埋伏笔）
-- [ ] **符合人设**: 主角/反派的行为是否符合其性格？
+### Cách 4: Tạm gác lại (5%)
+**Áp dụng**: Cắm phục bút cho cốt truyện về sau
+**Quy trình**: Ngoại lực can thiệp (cường giả xuất hiện / hết giờ / bí cảnh đóng lại) → xung đột bị ngắt ngang
+**Ví dụ**: "Đúng lúc hai người đang liều mạng sống mái, Tông chủ hiện thân: \"Dừng tay!\""
 
 ---
 
-## 🛠️ 冲突库（常用模板）
+## 9. Danh sách tự kiểm tra thiết kế xung đột
 
-### 冲突类型速查表
-| 冲突类型 | 起因 | 强度 | 解决方式 | 爽点 |
-|---------|------|------|---------|------|
-| 退婚打脸 | 被看不起 | A级 | 武力碾压 | 打脸前未婚妻 |
-| 秘境夺宝 | 资源争夺 | S级 | 智谋+武力 | 获得神器 |
-| 宗门内斗 | 权力斗争 | A级 | 站队+清洗 | 地位提升 |
-| 兽潮来袭 | 环境危机 | S级 | 联手御敌 | 立功+突破 |
-| 正邪大战 | 理念冲突 | S级 | 武力决战 | 击败魔头 |
-| 被陷害 | 误会/小人 | B级 | 找证据反击 | 揭穿真相 |
-
-使用此表格，可以快速选择合适的冲突类型，并确保每种冲突都有明确的解决方式和爽点。
+Mỗi lần thiết kế xung đột, hãy kiểm tra các mục sau:
+- [ ] **Nguyên nhân rõ ràng**: Tại sao lại đánh nhau? (Tuyệt đối không dùng lý do hạ trí tuệ kiểu "nhìn ngứa mắt")
+- [ ] **Tương quan thực lực**: Kẻ địch có mạnh hơn nhân vật chính không? (Nếu quá yếu sẽ mất sạch lực căng)
+- [ ] **Gắn với lợi ích**: Xung đột có đụng tới lợi ích cốt lõi không? (Tranh thể diện không hút độc giả bằng tranh bảo vật)
+- [ ] **Leo thang hợp lý**: Xung đột có quá trình nâng cấp từng bước không? (Đừng mới gặp đã đánh sinh tử ngay)
+- [ ] **Có hệ lụy nối tiếp**: Sau khi xung đột kết thúc, có để lại vấn đề tồn đọng nào không? (Cắm phục bút)
+- [ ] **Khớp thiết lập nhân vật**: Hành vi của nhân vật chính / phản diện có đúng với tính cách đã định không?
 
 ---
 
-## 附录：冲突设计案例分析
+## 🛠️ Kho xung đột (mẫu hay dùng)
 
-### 案例：《斗破苍穹》的冲突设计
-**核心冲突**: 萧炎 vs 纳兰嫣然（三年之约）
-**冲突升级**:
-1. 退婚（C级→B级冲突）
-2. 三年之约（A级冲突）
-3. 云岚宗干涉（升级为S级，变成萧炎 vs 云岚宗）
-4. 最终决战（灭云岚宗）
+### Bảng tra nhanh các loại xung đột
+| Loại xung đột | Nguyên nhân | Cường độ | Cách giải quyết | Điểm sảng |
+|---|---|---|---|---|
+| Từ hôn tát mặt | Bị coi thường | Cấp A | Nghiền ép bằng vũ lực | Tát mặt vị hôn thê cũ |
+| Đoạt bảo bí cảnh | Tranh tài nguyên | Cấp S | Mưu trí + vũ lực | Đoạt được thần khí |
+| Nội đấu tông môn | Tranh quyền đoạt lợi | Cấp A | Chọn phe + thanh trừng | Thăng tiến địa vị |
+| Thú triều ập tới | Nguy cơ môi trường | Cấp S | Liên thủ chống địch | Lập công + đột phá |
+| Đại chiến chính tà | Xung đột lý niệm | Cấp S | Quyết chiến bằng vũ lực | Đánh bại ma đầu |
+| Bị hãm hại | Hiểu lầm / tiểu nhân | Cấp B | Tìm chứng cứ phản kích | Vạch trần chân tướng |
 
-**优点**: 冲突升级自然，从个人恩怨上升到势力对抗，层层递进。
+Dùng bảng này giúp bạn chọn nhanh loại xung đột phù hợp, đồng thời bảo đảm mỗi xung đột đều có hướng giải quyết và điểm sảng rõ ràng.
+
+---
+
+## Phụ lục: Phân tích tình huống thiết kế xung đột
+
+### Tình huống mẫu: Thiết kế xung đột trong *Đấu Phá Thương Khung*
+**Xung đột cốt lõi**: Tiêu Viêm vs Nạp Lan Yên Nhiên (Lời hẹn ba năm)
+**Leo thang xung đột**:
+1. Từ hôn (xung đột cấp C → cấp B)
+2. Lời hẹn ba năm (xung đột cấp A)
+3. Vân Lam Tông can thiệp (nâng cấp thành cấp S, biến thành Tiêu Viêm vs Vân Lam Tông)
+4. Quyết chiến cuối cùng (diệt Vân Lam Tông)
+
+**Ưu điểm**: Xung đột leo thang cực kỳ tự nhiên, từ ân oán cá nhân nâng dần lên đối đầu thế lực, từng tầng đẩy lên đầy thuyết phục.

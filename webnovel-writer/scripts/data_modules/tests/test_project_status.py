@@ -30,10 +30,10 @@ def test_project_status_json_shape(tmp_path):
     report = build_project_status(tmp_path)
 
     assert report["schema_version"] == SCHEMA_VERSION
-    assert report["project"] == "测试书"
+    assert report["project"] == "Sách thử nghiệm"
     assert report["phase"] == "chapter_contract_ready"
     assert report["target_chapter"] == 1
-    assert report["next_action"] == "run /webnovel-write 1"
+    assert report["next_action"] == "Chạy /webnovel-write 1"
 
 
 def test_project_status_summary_is_short_and_machine_source_is_json(tmp_path):

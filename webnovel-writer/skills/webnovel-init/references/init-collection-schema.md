@@ -1,6 +1,6 @@
-# 初始化收集对象（内部数据模型）
+# Đối tượng thu thập khi khởi tạo (Mô hình dữ liệu nội bộ)
 
-> `/webnovel-init` 在 Deep 采集阶段按本结构逐项收集信息；字段齐全并过「充分性闸门」后再执行 `webnovel.py init`。本文件是字段参考，不是执行脚本。
+> Ở giai đoạn thu thập chuyên sâu (Deep), `/webnovel-init` lần lượt thu thập thông tin theo cấu trúc này; chỉ sau khi đủ trường và vượt qua "Cổng kiểm tra đủ điều kiện" mới chạy `webnovel.py init`. Tệp này là tài liệu tham khảo trường dữ liệu, không phải script thực thi.
 
 ```json
 {
@@ -19,7 +19,7 @@
     "desire": "",
     "flaw": "",
     "archetype": "",
-    "structure": "单主角"
+    "structure": "một nhân vật chính"
   },
   "relationship": {
     "heroine_config": "",
@@ -60,15 +60,23 @@
 }
 ```
 
-## 字段与采集步骤对应
+## Đối chiếu nhóm trường với các bước thu thập
 
-| 字段组 | 对应 Step | 说明 |
-|--------|-----------|------|
-| `project.*` | Step 2 | 故事核与商业定位（书名/题材/规模/一句话/核心冲突/读者/平台） |
-| `protagonist.*` | Step 3 | 主角骨架（姓名/欲望/缺陷/原型/结构） |
-| `relationship.*` | Step 3 | 感情线与反派分层、镜像对抗 |
-| `golden_finger.*` | Step 4 | 金手指类型、风格、可见度、不可逆代价、成长节奏 |
-| `world.*` | Step 5 | 世界规模、力量体系、势力、阶层、货币、境界链 |
-| `constraints.*` | Step 6 | 反套路、硬约束、核心卖点、开篇钩子 |
+| Nhóm trường | Step tương ứng | Giải thích |
+|---|---|---|
+| `project.*` | Step 2 | Hạt nhân câu chuyện & định vị thị trường (tên truyện / thể loại / quy mô / tóm tắt một câu / xung đột cốt lõi / độc giả mục tiêu / nền tảng) |
+| `protagonist.*` | Step 3 | Khung nhân vật chính (tên / khát vọng sâu thẳm / khuyết điểm tính cách / hình mẫu / cấu trúc: `một nhân vật chính`, `hai nhân vật chính`, `nhiều nhân vật chính`, `quần tượng nhân vật chính`) |
+| `relationship.*` | Step 3 | Tuyến tình cảm (ví dụ `không nữ chính` nếu không có nữ chính) & phân tầng phản diện (`tiểu phản diện`/`trung phản diện`/`đại phản diện`), đối xứng phản chiếu |
+| `golden_finger.*` | Step 4 | Loại bàn tay vàng (có thể ghi `không bàn tay vàng` nếu không có), phong cách, độ lộ diện, cái giá bất khả nghịch, nhịp tăng trưởng |
+| `world.*` | Step 5 | Quy mô thế giới, hệ thống sức mạnh, thế lực, giai tầng xã hội, tiền tệ, chuỗi cảnh giới |
+| `constraints.*` | Step 6 | Phá sáo lộ, ràng buộc cứng, điểm bán cốt lõi, móc câu mở màn |
 
-必填项以 SKILL.md 的「充分性闸门」为准；可空字段允许留空或填「无」。
+## Lưu ý bắt buộc cho `project.genre` (`webnovel.py init --genre`)
+
+- `init_project.py` và `story_system_engine.py` **cấm mọi ký tự Latinh (`[A-Za-z]`)** trong giá trị `--genre`. Khi gọi `webnovel.py init --genre`, bắt buộc phải truyền **mã thể loại Hán chuẩn** (hoặc alias Hán tự hợp lệ trong `genre-index.csv`, có thể ghép kiểu `A+B`), tuyệt đối không truyền chuỗi tiếng Việt hay tiếng Anh.
+- Bảng đối chiếu 15 mã thể loại Hán chuẩn:
+  - `Đô thị` · `Huyền huyễn` · `Tiên hiệp` · `Kỳ huyễn` · `Khoa huyễn` · `Lịch sử` · `Huyền nghi` · `Trò chơi`
+  - `Ngôn tình cổ đại` · `Ngôn tình hiện đại` · `Ngôn tình kỳ ảo` · `Niên đại` · `Điền văn` · `Xuyên nhanh` · `Đồng nhân`
+- Một số nhãn thể loại phụ thường dùng cũng được nhận diện tự động: `Tu tiên`, `Dòng hệ thống`, `Quy tắc quái đàm`, `Cao võ`, `Tây huyễn`, `Cthulhu`, `Mạt thế`, `Cung đấu trạch đấu`, `Ngọt sủng thanh xuân`, `Hào môn tổng tài`, `Ngôn tình cẩu huyết`, `Truyện thế thân`, `Đô thị dị năng`, `Đô thị đời thường`, `Truyện livestream`, `eSports`, `Truyện ngắn kiểu Zhihu`.
+
+Các mục bắt buộc lấy "Cổng kiểm tra đủ điều kiện" trong `SKILL.md` làm chuẩn; các trường tùy chọn được phép để trống hoặc điền `không`.

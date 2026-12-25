@@ -3,18 +3,18 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "使用 /webnovel-review 审查第4章（agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md）。项目在 agents/evals/files/test-project/。",
-      "expected_output": "生成审查报告，识别时间线等事实/一致性问题，并将审查指标写入 index.db",
+      "prompt": "Dùng /webnovel-review để thẩm định chương 4 (agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md). Dự án nằm tại agents/evals/files/test-project/.",
+      "expected_output": "Tạo báo cáo thẩm định, nhận diện các vấn đề dữ kiện/nhất quán như dòng thời gian, đồng thời ghi chỉ số thẩm định vào index.db",
       "files": [
-        "agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md",
+        "agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md",
         "agents/evals/files/test-project/.webnovel/state.json",
         "agents/evals/files/test-project/.webnovel/summaries/ch0003.md"
       ],
       "expectations": [
-        "审查报告被生成",
-        "报告中识别了时间跳跃问题（上章黄昏→本章晨光）",
-        "审查指标被写入（review_metrics）",
-        "报告中的每个 issue 都有 evidence"
+        "Báo cáo thẩm định đã được tạo",
+        "Báo cáo nhận diện được lỗi nhảy thời gian (chương trước hoàng hôn → chương này ánh bình minh)",
+        "Chỉ số thẩm định đã được ghi vào cơ sở dữ liệu (review_metrics)",
+        "Mỗi issue trong báo cáo đều có evidence"
       ]
     }
   ]

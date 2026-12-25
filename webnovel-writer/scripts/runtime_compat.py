@@ -47,13 +47,13 @@ _WIN_WSL_MNT_DRIVE_RE = re.compile(r"^/mnt/(?P<drive>[a-zA-Z])/(?P<rest>.*)$")
 
 def normalize_windows_path(value: Union[str, Path]) -> Path:
     """
-    将 Windows 上常见的 POSIX 风格路径规范化为 Windows 盘符路径。
+    Chuẩn hóa đường dẫn kiểu POSIX hay gặp trên Windows thành đường dẫn có ký tự ổ đĩa.
 
-    典型来源：
+    Nguồn điển hình:
     - Git Bash / MSYS:  /d/desktop/...  => D:/desktop/...
     - WSL:             /mnt/d/desktop/... => D:/desktop/...
 
-    非 Windows 平台直接返回 Path(value)。
+    Nền tảng không phải Windows thì trả thẳng Path(value).
     """
     if sys.platform != "win32":
         return Path(value)

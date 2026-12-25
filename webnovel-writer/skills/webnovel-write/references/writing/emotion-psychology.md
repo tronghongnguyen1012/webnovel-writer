@@ -1,7 +1,7 @@
 ---
 name: emotion-psychology
-purpose: 情感与心理描写时按需加载
+purpose: Tải khi cần miêu tả cảm xúc và tâm lý
 ---
 
-本文件内容已迁移到 CSV `写作技法`，运行时通过 `reference_search.py --table 写作技法` 检索（情感/心理相关行如 WT-002/WT-006/WT-037/WT-050/WT-068）。
-此处不再维护正文（历史见 git）。
+Nội dung tệp này đã được chuyển sang bảng CSV `Kỹ-thuật-viết` (Kỹ pháp viết); khi chạy hãy tra cứu qua `reference_search.py --table Kỹ-thuật-viết` (các dòng liên quan đến cảm xúc/tâm lý như WT-002/WT-006/WT-037/WT-050/WT-068).
+Không còn duy trì chính văn ở đây nữa (xem lịch sử trong git).

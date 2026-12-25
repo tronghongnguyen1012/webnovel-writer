@@ -1,96 +1,96 @@
 ---
 name: common-mistakes
-purpose: 质量审查时快速自检，识别常见错误
+purpose: Tải để rà soát nhanh khi thẩm định chất lượng, nhận diện các lỗi thường gặp
 ---
 
 <context>
-此文件用于章节质量快速自检。Claude 已知一般写作错误，这里只列举网文创作特定的常见问题。
+Tệp này dùng để tự kiểm tra nhanh chất lượng chương truyện. Mô hình đã nắm sẵn các lỗi viết lách thông thường, nên ở đây chỉ liệt kê những lỗi đặc thù khi sáng tác truyện mạng.
 </context>
 
 <instructions>
 
-## 快速自检清单
+## Danh sách tự kiểm tra nhanh
 
-| 检查项 | 通过标准 | 违规后果 |
-|--------|----------|----------|
-| 战力合理 | 主角实力 ≤ state.json | 破坏战力体系 |
-| 爽点存在 | 至少 1 个爽点/章 | 读者流失 |
-| 实体识别 | 新实体可被 Data Agent 自动提取 | 设定混乱 |
-| 人物一致 | 对话/行为符合人设 | OOC 出戏 |
-| 节奏平衡 | 未连续 5+ 章同一 Strand | 审美疲劳 |
-| 伏笔追踪 | 伏笔可被识别并记录 | 遗忘伏笔 |
+| Hạng mục kiểm tra | Tiêu chuẩn đạt | Hậu quả nếu vi phạm |
+|---|---|---|
+| Chiến lực hợp lý | Thực lực nhân vật chính ≤ `state.json` | Phá vỡ hệ thống sức mạnh |
+| Có điểm sảng | Tối thiểu 1 điểm sảng/chương | Độc giả bỏ truyện |
+| Nhận diện thực thể | Thực thể mới có thể được Data Agent tự động trích xuất | Loạn bộ thiết lập |
+| Nhất quán nhân vật | Đối thoại/hành vi khớp thiết lập nhân vật | OOC (lệch tính cách), tụt cảm xúc |
+| Cân bằng nhịp truyện | Không kéo dài liên tiếp 5+ chương cùng một Strand | Gây ngán, mệt mỏi khi đọc |
+| Theo dõi phục bút | Phục bút được nhận diện và ghi nhận đầy đủ | Bỏ quên phục bút |
 
 </instructions>
 
 <examples>
 
 <example>
-<input>错误：主角筑基 3 层，打败金丹期敌人</input>
+<input>Lỗi: Nhân vật chính Trúc Cơ tầng 3 lại đánh bại kẻ địch kỳ Kim Đan</input>
 <output>
-❌ **战力崩坏**
+❌ **Vỡ khung sức mạnh**
 
-✅ 修正：如必须越级战斗，需要：
-- 金手指/秘法加持
-- 对手受伤/被削弱
-- 环境优势/陷阱辅助
+✅ Cách sửa: Nếu bắt buộc phải vượt cấp chiến đấu, cần có:
+- Bàn tay vàng / bí pháp gia trì
+- Đối thủ đang bị thương / bị suy yếu
+- Lợi thế địa hình / cạm bẫy hỗ trợ
 </output>
 </example>
 
 <example>
-<input>错误：整章主角赶路，无冲突无爽点</input>
+<input>Lỗi: Cả chương nhân vật chính chỉ đi đường, không xung đột không điểm sảng</input>
 <output>
-❌ **爽点缺失**
+❌ **Thiếu điểm sảng**
 
-✅ 修正：赶路途中安排：
-- 遭遇事件（强盗/妖兽/奇遇）
-- 巧遇角色（伙伴/敌人/女主）
-- 发现隐藏地点/宝物
+✅ Cách sửa: Trên đường di chuyển hãy cài thêm:
+- Sự kiện bất ngờ (cướp bóc / yêu thú / kỳ ngộ)
+- Tình cờ gặp nhân vật (đồng đội / kẻ địch / nữ chính)
+- Phát hiện địa điểm ẩn / bảo vật
 </output>
 </example>
 
 <example>
-<input>错误：突然出现"紫霄宗"，设定集中无此势力</input>
+<input>Lỗi: Đột ngột xuất hiện "Tử Tiêu Tông", trong bộ thiết lập chưa hề có thế lực này</input>
 <output>
-❌ **擅自发明**
+❌ **Tự ý bịa thêm thiết lập**
 
-✅ 修正：
-- 确保新势力有明确名称和描写
-- Data Agent 会自动提取并询问是否加入设定集
+✅ Cách sửa:
+- Đảm bảo thế lực mới có tên gọi và miêu tả rõ ràng
+- Data Agent sẽ tự động trích xuất và hỏi có đưa vào bộ thiết lập hay không
 </output>
 </example>
 
 <example>
-<input>错误：主角性格"隐忍冷静"，突然暴怒失控</input>
+<input>Lỗi: Tính cách nhân vật chính "nhẫn nhịn điềm tĩnh", tự dưng nổi điên mất kiểm soát</input>
 <output>
-❌ **人物 OOC**
+❌ **Nhân vật OOC (lệch tính cách)**
 
-✅ 修正：
-- 参考角色卡性格
-- 如需转变须有铺垫（触及底线/重大刺激）
-- 标注性格变化原因
+✅ Cách sửa:
+- Đối chiếu tính cách trong hồ sơ nhân vật
+- Nếu cần chuyển biến tâm lý phải có dọn đường trước (chạm giới hạn hành vi / kích thích cực lớn)
+- Ghi rõ nguyên nhân thay đổi tính cách
 </output>
 </example>
 
 <example>
-<input>错误：反派台词全是"你这个蝼蚁！""不自量力！"</input>
+<input>Lỗi: Lời thoại phản diện toàn mấy câu khuôn mẫu như "Tên sâu kiến như ngươi!", "Không tự lượng sức!"</input>
 <output>
-❌ **对话脸谱化**
+❌ **Đối thoại khuôn mẫu (một màu)**
 
-✅ 修正：
-- C级反派可脸谱化
-- B级以上应有智商和个性
-- 嘲讽要自然且有信息量
+✅ Cách sửa:
+- Phản diện cấp C có thể hơi khuôn mẫu
+- Từ cấp B trở lên phải có đầu óc và cá tính riêng
+- Lời chế giễu cần tự nhiên và mang theo thông tin
 </output>
 </example>
 
 </examples>
 
 <errors>
-❌ 战力崩坏（越级秒杀无理由） → ✅ 检查 state.json，合理设定对手
-❌ 爽点缺失（整章无冲突） → ✅ 至少 1 个爽点，过渡章也要有
-❌ 擅自发明（新实体描写模糊） → ✅ 确保新实体有明确名称和描写
-❌ 人物 OOC（性格突变无铺垫） → ✅ 参考角色卡，有转变需铺垫
-❌ 节奏单调（连续 10 章纯战斗） → ✅ 检查 strand_tracker，切换 Strand
-❌ 伏笔遗忘（超 100 章未回收） → ✅ 核心伏笔 50 章内回收
-❌ 对话脸谱化（反派只会喊口号） → ✅ B级以上反派要有智商
+❌ Vỡ khung sức mạnh (vượt cấp giết gọn không lý do) → ✅ Kiểm tra `state.json`, thiết lập đối thủ hợp lý
+❌ Thiếu điểm sảng (cả chương không có xung đột) → ✅ Tối thiểu 1 điểm sảng; chương chuyển tiếp cũng phải có
+❌ Tự ý bịa thêm thiết lập (miêu tả thực thể mới mập mờ) → ✅ Đảm bảo thực thể mới có tên gọi và miêu tả rõ ràng
+❌ Nhân vật OOC (tính cách biến đổi đột ngột không lót nền) → ✅ Đối chiếu hồ sơ nhân vật, muốn chuyển biến phải dọn đường
+❌ Nhịp truyện đơn điệu (10 chương liên tiếp chỉ đánh đấm) → ✅ Kiểm tra `strand_tracker`, luân chuyển Strand
+❌ Quên phục bút (quá 100 chương chưa thu hồi) → ✅ Phục bút cốt lõi nên thu hồi trong vòng 50 chương
+❌ Đối thoại khuôn mẫu (phản diện chỉ biết hô khẩu hiệu) → ✅ Phản diện cấp B trở lên phải có mưu lược
 </errors>

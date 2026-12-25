@@ -1,165 +1,143 @@
-# 写作流程上下文减负重构 Plan
+# Kế hoạch tái cấu trúc giảm tải ngữ cảnh cho quy trình viết
 
-> 日期：2026-06-05
-> 状态：草案 v3
-> 范围：重构 `skills/`、`agents/` 与 `references/` 的提示词与读取方式，减少主 agent 不必要上下文，降低 token 消耗
-> 核心原则：先保住端到端流程，再压缩提示词；Skill 只写调度合同，Agent 自带专业流程，Runtime 负责硬校验
-> 裁剪总纲：所有保留 / 下沉 / 删除决策由第 4 节四条裁剪判据（职责、token、噪音、读取方式）推导，不靠逐条拍清单
-> v3 变更：① 新增第 4 节裁剪判据；② 第 5 节不可删清单收敛为跨层红线；③ 第 6 节纳入 references 与读取方式优化（以 reference-loading-map 为基线）；④ 第 12 节验收从文案级断言改为行为 / 契约级；⑤ 明确宿主固定为 Claude Code，工具能力以官方 docs + 本机 Claude Code 版本 + 插件注册名为准
-> 工具能力基线：本 plan 宿主固定为 Claude Code；默认使用本轮涉及的 Claude Code 内置工具（`Read` offset/limit、`Grep`、`Glob`、`Agent`、`Skill`、`AskUserQuestion`、`Write`、`Edit`、`WebSearch`、`WebFetch`）和跨平台 Bash；不建议使用 PowerShell；subagent / Skill 行为按官方 docs 固化，再复核本插件注册名
-
----
-
-## 0. 本版读法
-
-这份 plan 不是为了把所有文件压成某个固定格式，也不是为了让现有测试继续变绿。
-
-本轮真正要做的是：
-
-1. 先确认 init / plan / write / review / query / learn / dashboard / doctor 的完整业务链路（第 3 节）。
-2. 把跨层业务红线提成行为断言（第 5 节、第 12 节）。
-3. 按第 4 节四条裁剪判据精简 Skill、Agent、references，并为每个读取动作定下读取方式（第 4 节、第 6 节）。
-4. 用 runtime、prompt integrity、behavior eval 和 package validator 验收；验收对象是行为与契约，不是提示词文案（第 12 节）。
-
-两条立场必须贯穿全程：
-
-- **测试是探针，不是约束。** 瘦身会让一批文案级断言（`assert "字符串" in text`）变红，这些断言本身就是要清掉的噪音；它们保护的若是真红线，就改写成行为级断言并迁到生产方，而不是为了过测试保留废话。
-- **不能删除第 3 节的端到端流程。** 任何格式化、瘦身、下沉 reference、压缩 schema、改读取方式的动作，都不得删掉第 3 节的业务步骤。第 3 节是红线来源，第 4 节是裁剪依据，二者不冲突。
-- **工具能力以 Claude Code 为准，不臆造也不过度防御。** 本 plan 的执行宿主固定是 Claude Code；不得用临时聊天壳、其他 agent 环境或记忆里的旧工具名替代 Claude Code 官方定义。设计读取与调度时，默认使用 Claude Code 内置工具（`Read` offset/limit、`Grep`、`Glob`、`Agent`、`Skill`、`AskUserQuestion`、`Write`、`Edit`）和 Bash，不写死依赖宿主是否装了 `sed` / `jq`。PowerShell 不作为默认执行方式，避免引入 Windows-only 兼容问题；只有明确 Windows-only 兜底时才使用，并记录兼容风险。subagent / Skill 的已知行为按官方 docs 固化：subagent 不能 spawn subagent，`tools` 是 subagent allowlist，`skills` 字段可把完整 Skill 预加载进 subagent 上下文，Skill 的 `allowed-tools` 是预批准而不是限制。Phase 0 只复核当前 Claude Code 版本、当前插件的真实注册名、frontmatter 是否符合本机 plugin-dev、以及本仓库是否启用了相关工具。
+> Ngày: 2026-06-05
+> Trạng thái: bản nháp v3
+> Phạm vi: tái cấu trúc prompt và cách đọc của `skills/`, `agents/` và `references/`, giảm ngữ cảnh không cần thiết cho agent chính, hạ mức tiêu thụ token
+> Nguyên tắc cốt lõi: giữ được quy trình đầu cuối trước, rồi mới nén prompt; Skill chỉ viết hợp đồng điều phối, Agent tự mang quy trình chuyên môn, Runtime lo kiểm tra cứng
+> Cương lĩnh cắt giảm: mọi quyết định giữ / hạ xuống / xóa đều suy từ bốn tiêu chí cắt giảm ở mục 4 (trách nhiệm, token, nhiễu, cách đọc), không quyết theo danh sách từng dòng
+> Thay đổi ở v3: ① thêm mục 4 tiêu chí cắt giảm; ② danh sách không được xóa ở mục 5 thu về lằn ranh đỏ xuyên tầng; ③ mục 6 đưa thêm references và tối ưu cách đọc (lấy reference-loading-map làm mốc); ④ nghiệm thu ở mục 12 đổi từ khẳng định mức câu chữ sang mức hành vi / hợp đồng; ⑤ nêu rõ host cố định là Claude Code, năng lực công cụ lấy tài liệu chính thức + phiên bản Claude Code trên máy + tên plugin đăng ký làm chuẩn
+> Mốc năng lực công cụ: host của kế hoạch này cố định là Claude Code; mặc định dùng các công cụ có sẵn của Claude Code liên quan tới đợt này (`Read` offset/limit, `Grep`, `Glob`, `Agent`, `Skill`, `AskUserQuestion`, `Write`, `Edit`, `WebSearch`, `WebFetch`) và Bash đa nền tảng; không khuyến nghị dùng PowerShell; hành vi subagent / Skill cố định theo tài liệu chính thức, rồi rà lại tên đăng ký của plugin này
 
 ---
 
-## 1. 背景
+## 0. Cách đọc bản này
 
-当前 Webnovel Writer 已经不是单一提示词 Skill，而是一个有运行时主链的写作插件：
+Kế hoạch này không nhằm nén mọi tệp vào một định dạng cố định, cũng không nhằm giữ cho bộ test hiện tại tiếp tục xanh.
 
-- `project-status` 判断项目短状态。
-- `doctor` 做阶段感知体检。
-- `placeholder-scan` 捕捉占位符与未补齐内容。
-- `story-system` 生成 `.story-system/` 写前合同树。
-- `write-gate` 在写前、提交前、提交后做批量校验。
-- `context-agent` 负责写前上下文组装。
-- `reviewer` 负责结构化审查。
-- `review-pipeline` 生成报告、指标并落库。
-- `data-agent` 负责提取 commit artifacts。
-- `chapter-commit` 负责写后事实提交和 projection。
-- `projections retry` 负责失败投影补跑。
-- `backup` 负责按书项目根备份。
+Việc thật sự cần làm ở đợt này:
 
-问题不在于缺少上下文，而是：
+1. Xác nhận trước mạch nghiệp vụ đầy đủ của init / plan / write / review / query / learn / dashboard / doctor (mục 3).
+2. Đưa lằn ranh đỏ nghiệp vụ xuyên tầng thành khẳng định hành vi (mục 5, mục 12).
+3. Rút gọn Skill, Agent, references theo bốn tiêu chí ở mục 4, và định cách đọc cho từng thao tác đọc (mục 4, mục 6).
+4. Nghiệm thu bằng runtime, prompt integrity, behavior eval và package validator; đối tượng nghiệm thu là hành vi và hợp đồng, không phải câu chữ của prompt (mục 12).
 
-1. 主 agent 知道了太多 subagent 内部流程。
-2. Skill 文本混有调度、教程、schema、示例和失败规则。
-3. 有些信息应该由工具按需获取，却提前塞进主上下文。
-4. 同一批上下文在 Skill、Agent、runtime 之间重复出现。
-5. 长 schema 和长示例占用 token，但真正执行时只需要输入、输出、验收。
+Hai lập trường xuyên suốt:
 
-本轮重构要把写作流程从“主 agent 背完整教程”改成“主 agent 调度，subagent 专业执行，runtime 验收”。
+- **Test là đầu dò, không phải ràng buộc.** Rút gọn sẽ làm một loạt khẳng định mức câu chữ (`assert "chuỗi" in text`) đỏ, bản thân chúng chính là thứ nhiễu cần dọn; nếu chúng bảo vệ lằn ranh đỏ thật thì viết lại thành khẳng định mức hành vi và chuyển về bên sản xuất, chứ không giữ lời thừa để qua test.
+- **Không được xóa quy trình đầu cuối ở mục 3.** Mọi việc định dạng, rút gọn, hạ xuống reference, nén schema, đổi cách đọc đều không được làm mất bước nghiệp vụ ở mục 3. Mục 3 là nguồn của lằn ranh đỏ, mục 4 là căn cứ cắt giảm, hai mục không mâu thuẫn.
+- **Năng lực công cụ lấy Claude Code làm chuẩn, không bịa cũng không phòng thủ quá mức.** Host chạy kế hoạch này cố định là Claude Code; không lấy vỏ chat tạm, môi trường agent khác hay tên công cụ cũ trong trí nhớ thay cho định nghĩa chính thức của Claude Code. Khi thiết kế việc đọc và điều phối, mặc định dùng công cụ có sẵn của Claude Code (`Read` offset/limit, `Grep`, `Glob`, `Agent`, `Skill`, `AskUserQuestion`, `Write`, `Edit`) và Bash, không viết cứng phụ thuộc vào việc host có cài `sed` / `jq` không. PowerShell không phải cách chạy mặc định, để tránh vấn đề tương thích chỉ có trên Windows; chỉ dùng khi thật sự cần phương án dự phòng riêng cho Windows và phải ghi lại rủi ro tương thích. Hành vi đã biết của subagent / Skill cố định theo tài liệu chính thức: subagent không spawn được subagent, `tools` là allowlist của subagent, trường `skills` nạp trước toàn bộ Skill vào ngữ cảnh subagent, `allowed-tools` của Skill là phê duyệt trước chứ không phải giới hạn. Phase 0 chỉ rà lại phiên bản Claude Code hiện tại, tên đăng ký thật của plugin, frontmatter có đúng plugin-dev trên máy không, và repo này có bật các công cụ liên quan không.
 
 ---
 
-## 2. 一句话目标
+## 1. Bối cảnh
 
-> 主 agent 不传教程，只传任务；subagent 自带教程；runtime 负责验收；流程完整性由断言表兜底。
+Webnovel Writer hiện nay không còn là một Skill chỉ có prompt, mà là một plugin viết có mạch chính lúc chạy:
+
+- `project-status` xác định trạng thái ngắn của dự án.
+- `doctor` kiểm tra sức khỏe theo giai đoạn.
+- `placeholder-scan` bắt placeholder và nội dung chưa điền.
+- `story-system` tạo cây hợp đồng trước khi viết `.story-system/`.
+- `write-gate` kiểm tra theo lô trước khi viết, trước khi commit, sau khi commit.
+- `context-agent` lo dựng ngữ cảnh trước khi viết.
+- `reviewer` lo thẩm định có cấu trúc.
+- `review-pipeline` tạo báo cáo, chỉ số và ghi vào kho.
+- `data-agent` lo trích xuất commit artifacts.
+- `chapter-commit` lo nộp dữ kiện sau khi viết và projection.
+- `projections retry` lo chạy bù projection lỗi.
+- `backup` lo sao lưu theo thư mục gốc dự án truyện.
+
+Vấn đề không phải thiếu ngữ cảnh, mà là:
+
+1. Agent chính biết quá nhiều về quy trình bên trong subagent.
+2. Văn bản Skill trộn lẫn điều phối, hướng dẫn, schema, ví dụ và quy tắc khi lỗi.
+3. Có thông tin đáng ra để công cụ lấy khi cần, lại nhồi sớm vào ngữ cảnh chính.
+4. Cùng một mảng ngữ cảnh lặp lại giữa Skill, Agent và runtime.
+5. Schema dài và ví dụ dài chiếm token, mà lúc thực thi chỉ cần đầu vào, đầu ra và tiêu chuẩn nghiệm thu.
+
+Đợt tái cấu trúc này đổi quy trình viết từ "agent chính học thuộc cả bài hướng dẫn" thành "agent chính điều phối, subagent thực thi chuyên môn, runtime nghiệm thu".
 
 ---
 
-## 3. 端到端流程基准
+## 2. Mục tiêu trong một câu
 
-本节是重构的业务基准。后续任何压缩都必须先对照本节。
+> Agent chính không truyền bài hướng dẫn, chỉ truyền nhiệm vụ; subagent tự mang hướng dẫn; runtime lo nghiệm thu; bảng khẳng định chốt chặn tính trọn vẹn của quy trình.
 
-### 3.1 全局不可变式
+---
 
-所有 Skill / Agent 改写必须保留这些规则：
+## 3. Chuẩn quy trình đầu cuối
 
-- 现有项目类 Skill 必须先解析真实书项目根，不能在插件目录写项目文件。
-- `/webnovel-init` 在新项目尚未生成前不能用 `where` 把工作区解析成旧项目；必须用书名安全化得到目标目录。
-- `.story-system/` 是写前合同与写后 commit 的主链事实源。
-- `.webnovel/state.json` 是兼容投影 / read model，不重新变成写后事实真源。
-- 调用 `story-system` 时，章级 query 必须来自详细大纲中的真实本章目标，禁止传 `{章纲目标}`、`第N章章纲目标` 等占位文本。
-- 有具体章节写作 / 审查 / 合同刷新时，必须生成或确认 `.story-system/MASTER_SETTING.json`、`.story-system/volumes/`、`.story-system/chapters/`、`.story-system/reviews/`。
-- 写章主链必须保留 `write-gate --stage prewrite`、`precommit`、`postcommit` 三道 gate。
-- 必须用 `Agent` 工具显式调用 subagent，不得由主流程口头替代 `context-agent`、`reviewer`、`data-agent`、`deconstruction-agent` 的产物。
-- 失败只补跑失败步骤，不全量回退。
-- 能由 runtime 确定性校验的内容，提示词只保留最小说明和阻断边界。
-- reference 只按需读取；不要为了“结构好看”新增没有真实复用价值的 reference。
-- 每个文件产物必须有唯一写入者；提示词要明确“谁写入、谁只返回、谁只校验”。禁止同一产物由主流程和 subagent/runtime 重复写，也禁止大家都只口头产出没人落盘。
-- 每章 `chapter-commit` 前必须做一次项目根内 `git diff` 变更面校验，确认可见文本 / 文件路径变更只出现当前章节和本章流程应产生的文件；它是写入所有权 sanity check，不替代 `write-gate precommit`，也不能证明 SQLite / `.webnovel/` 内部语义正确。
+Mục này là chuẩn nghiệp vụ của đợt tái cấu trúc. Mọi lần nén về sau đều phải đối chiếu mục này trước.
 
-### 3.2 `/webnovel-init` 完整流程
+### 3.1 Bất biến toàn cục
 
-init 不是单纯采集器。精简时必须保留完整生成链：
+Mọi Skill / Agent khi viết lại phải giữ các quy tắc sau:
 
-1. 确认 `CLAUDE_PLUGIN_ROOT` 与 `${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py` 可用。
-2. 初始化前不使用 `where` 解析旧项目。
-3. 加载最小参考：数据流规范、题材套路库、题材画像；其他 reference 按需加载。
-4. 进入故事核采集前，询问灵感来源；参考书拆解是可选项，不默认执行。
-5. 用户提供参考文本路径或摘录时，必须调用 `webnovel-writer:deconstruction-agent`，不得由 init 主流程口头替代。
-6. `deconstruction-agent` 只返回 `init_reference_research`，不写任何文件，不创建 `.story-system`、`.webnovel`、`设定集`、`大纲`、`正文` 或 canon/read model。
-7. 拆书结果只消费可迁移模式和差异化要求；`quality.passed=false`、`confidence < 0.85` 或有 warnings 时，不能折叠进创意约束包，只能展示风险并让用户确认。
-8. Step 2-6 只能使用用户确认过、并已变形为本书差异化表达的模式。
-9. 采集故事核、角色、金手指、世界观、力量规则、创意约束包。
-10. 输出初始化摘要草案并等待用户明确确认。
-11. 用书名安全化生成 `PROJECT_SLUG` 和 `PROJECT_ROOT`，展示 `WORKSPACE_ROOT`、`PROJECT_SLUG`、`PROJECT_ROOT`，确认后再写文件。
-12. 运行 `webnovel.py init`。
-13. 写入 `.webnovel/idea_bank.json`，只写最终确认的创意约束。
-14. patch `大纲/总纲.md`，补齐故事一句话、核心主线 / 暗线、创意约束、反派分层、爽点里程碑。
-15. init 完成后立即生成 MASTER 合同：
+- Skill cho dự án đã có phải phân giải thư mục gốc dự án truyện thật trước, không được ghi tệp dự án trong thư mục plugin.
+- `/webnovel-init` khi dự án mới chưa tạo thì không được dùng `where` để phân giải không gian làm việc thành dự án cũ; phải lấy thư mục đích từ tên truyện đã làm sạch.
+- `.story-system/` là nguồn dữ kiện mạch chính của hợp đồng trước khi viết và commit sau khi viết.
+- `.webnovel/state.json` là projection tương thích / read model, không quay lại làm nguồn sự thật sau khi viết.
+- Khi gọi `story-system`, query cấp chương phải lấy từ mục tiêu thật của chương trong dàn ý chi tiết, cấm truyền văn bản giữ chỗ như `{Mục tiêu chương}`, `Chương N mục tiêu chương`.
+- Khi viết / thẩm định / làm mới hợp đồng cho chương cụ thể, phải tạo hoặc xác nhận `.story-system/MASTER_SETTING.json`, `.story-system/volumes/`, `.story-system/chapters/`, `.story-system/reviews/`.
+- Mạch viết chương phải giữ ba cửa `write-gate --stage prewrite`, `precommit`, `postcommit`.
+- Phải dùng công cụ `Agent` để gọi subagent một cách tường minh, quy trình chính không được nói miệng thay cho sản phẩm của `context-agent`, `reviewer`, `data-agent`, `deconstruction-agent`.
+- Lỗi thì chỉ chạy bù bước lỗi, không quay lui toàn bộ.
+- Nội dung nào runtime kiểm tra được một cách tất định thì prompt chỉ giữ lời giải thích tối thiểu và ranh giới chặn.
+- reference chỉ đọc khi cần; đừng thêm reference không có giá trị dùng lại thật chỉ để "cấu trúc đẹp".
+- Mỗi tệp sản phẩm phải có đúng một bên ghi; prompt phải nói rõ "ai ghi, ai chỉ trả về, ai chỉ kiểm tra". Cấm quy trình chính và subagent/runtime cùng ghi một sản phẩm, cũng cấm ai cũng chỉ nói miệng mà không ai ghi ra đĩa.
+- Trước mỗi lần `chapter-commit`, phải kiểm tra bề mặt thay đổi bằng `git diff` trong thư mục gốc dự án một lần, xác nhận thay đổi văn bản / đường dẫn tệp nhìn thấy được chỉ gồm chương hiện tại và tệp mà quy trình chương này phải tạo; đây là sanity check về quyền ghi, không thay cho `write-gate precommit`, cũng không chứng minh được ngữ nghĩa bên trong SQLite / `.webnovel/` là đúng.
+
+### 3.2 Quy trình đầy đủ của `/webnovel-init`
+
+init không chỉ là bộ thu thập. Khi rút gọn phải giữ nguyên cả chuỗi tạo dự án:
+
+1. Xác nhận `CLAUDE_PLUGIN_ROOT` và `${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py` dùng được.
+2. Trước khi khởi tạo, không dùng `where` để phân giải dự án cũ.
+3. Nạp tham khảo tối thiểu: quy chuẩn luồng dữ liệu, kho môtíp thể loại, hồ sơ thể loại; reference khác nạp khi cần.
+4. Trước khi thu thập phần cốt lõi câu chuyện, hỏi nguồn cảm hứng; phân tích sách tham khảo là mục tùy chọn, mặc định không chạy.
+5. Khi người dùng đưa đường dẫn văn bản hoặc trích đoạn tham khảo, phải gọi `webnovel-writer:deconstruction-agent`, quy trình init không được nói miệng thay.
+6. `deconstruction-agent` chỉ trả về `init_reference_research`, không ghi tệp nào, không tạo `.story-system`, `.webnovel`, `Thiết-lập`, `Dàn-ý`, `Chính-văn` hay canon/read model.
+7. Kết quả phân tích chỉ lấy mô thức chuyển giao được và yêu cầu khác biệt hóa; khi `quality.passed=false`, `confidence < 0.85` hoặc có warnings thì không được gộp vào gói ràng buộc sáng tạo, chỉ được nêu rủi ro và để người dùng xác nhận.
+8. Step 2-6 chỉ được dùng mô thức người dùng đã xác nhận và đã biến đổi thành cách thể hiện khác biệt của truyện này.
+9. Thu thập phần cốt lõi câu chuyện, nhân vật, bàn tay vàng, thế giới quan, quy tắc sức mạnh, gói ràng buộc sáng tạo.
+10. In bản nháp tóm tắt khởi tạo và chờ người dùng xác nhận rõ ràng.
+11. Dùng tên truyện đã làm sạch để tạo `PROJECT_SLUG` và `PROJECT_ROOT`, hiện `WORKSPACE_ROOT`, `PROJECT_SLUG`, `PROJECT_ROOT`, xác nhận rồi mới ghi tệp.
+12. Chạy `webnovel.py init`.
+13. Ghi `.webnovel/idea_bank.json`, chỉ ghi ràng buộc sáng tạo đã chốt cuối cùng.
+14. patch `Dàn-ý/Tổng-cương.md`, bổ sung câu chuyện trong một câu, tuyến chính / tuyến ngầm cốt lõi, ràng buộc sáng tạo, phân tầng phản diện, cột mốc điểm sảng.
+15. Xong init thì tạo ngay hợp đồng MASTER:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   story-system "${GENRE}" --genre "${GENRE}" --persist --format json
 ```
 
-此处不传 `--chapter`，只生成 `MASTER_SETTING.json` 和 `anti_patterns.json`。
+Ở đây không truyền `--chapter`, chỉ tạo `MASTER_SETTING.json` và `anti_patterns.json`.
 
-16. 验证 `state.json`、核心设定集、`大纲/总纲.md`、`idea_bank.json`、`.story-system/MASTER_SETTING.json`。
-17. 失败恢复只补缺失字段、重跑最小步骤，不全量重问。
+16. Kiểm chứng `state.json`, bộ thiết lập cốt lõi, `Dàn-ý/Tổng-cương.md`, `idea_bank.json`, `.story-system/MASTER_SETTING.json`.
+17. Khôi phục khi lỗi chỉ bổ sung trường thiếu, chạy lại bước nhỏ nhất, không hỏi lại từ đầu.
 
-### 3.3 `/webnovel-plan` 完整流程
+### 3.3 Quy trình đầy đủ của `/webnovel-plan`
 
-plan 不是只生成章纲。精简时必须保留规划到写作合同的桥：
+plan không chỉ tạo dàn ý chương. Khi rút gọn phải giữ cây cầu từ quy hoạch tới hợp đồng viết:
 
-1. 解析真实项目根，运行 `placeholder-scan`。
-2. 读取 `.webnovel/state.json` 的初始化配置快照获取 genre；后续写作真源仍是 `.story-system/`。
-3. 读取 `大纲/总纲.md`，确认卷名、章节范围、核心冲突、卷末高潮，不足则阻断。
-4. 跨卷规划时读取最近摘要、核心角色状态、核心关系、活跃伏笔。
-5. 补齐设定基线：世界观、力量体系、主角卡、反派设计；发现冲突先阻断。
-6. 选择目标卷并确认范围。
-7. 生成卷节拍表，必须有中段反转或明确无反转理由，危机链至少递增 3 次。
-8. 生成卷时间线表，必须明确时间体系、时间跨度、倒计时事件。
-9. 生成卷纲骨架，包含卷摘要、人物与反派层级、Strand、爽点、伏笔、约束触发。
-10. 批量生成章纲，默认 `10章/批`，复杂题材可降到 `8章/批`，不建议超过 `12章/批`。
-11. 每章必须包含目标、阻力、代价、时间锚点、章内跨度、与上章时间差、倒计时、爽点、Strand、反派层级、视角 / 主角、关键实体、本章变化、章末未闭合问题、钩子。
-12. 结构化节点必须保留：`CBN`、`CPNs`、`CEN`、`必须覆盖节点`、`本章禁区`。
-13. 新设定只增量写回现有设定集。
-14. 验证节拍表、时间线、详细大纲、时间字段、倒计时、BLOCKER、节点承接。
-15. 生成显式结构化写回文件 `大纲/第{volume_id}卷-总纲写回.json`。
-16. 调用 `master-outline-sync`，只允许更新 V+1 卷锚点与显式伏笔 / open loop，不从自由文本推断。
-17. 调用 `update-state -- --volume-planned ... --chapters-range ...`。
-18. 当本次规划已落到具体章节后，必须用真实章纲目标刷新 Story System runtime 合同：
-
-```bash
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
-  story-system "${CHAPTER_GOAL}" --genre "${GENRE}" --chapter {chapter_num} \
-  --persist --emit-runtime-contracts --format both
-```
-
-进入写章前不得保留当前章相关实体的 `[待...]`、`暂名`、`{占位}`。
-
-### 3.4 `/webnovel-write` 完整流程
-
-write 是本轮最重要的验收对象。精简时必须保留：
-
-#### 准备
-
-1. 设置 `WORKSPACE_ROOT`、`SCRIPTS_DIR`、`SKILL_ROOT`。
-2. 运行 `preflight`。
-3. 用 `where` 解析真实 `PROJECT_ROOT`。
-4. 运行 `placeholder-scan`。
-5. 从详细大纲解析真实 `CHAPTER_GOAL`。
-6. 从 `.webnovel/state.json` 的初始化配置快照读取 genre。
-7. 刷新章级 Story System runtime 合同：
+1. Phân giải thư mục gốc dự án thật, chạy `placeholder-scan`.
+2. Đọc bản chụp cấu hình khởi tạo trong `.webnovel/state.json` để lấy genre; nguồn sự thật khi viết về sau vẫn là `.story-system/`.
+3. Đọc `Dàn-ý/Tổng-cương.md`, xác nhận tên quyển, khoảng chương, xung đột cốt lõi, cao trào cuối quyển, thiếu thì chặn.
+4. Khi quy hoạch xuyên quyển, đọc tóm tắt gần nhất, trạng thái nhân vật cốt lõi, quan hệ cốt lõi, phục bút đang hoạt động.
+5. Bổ sung mốc nền thiết lập: thế giới quan, hệ thống sức mạnh, hồ sơ nhân vật chính, thiết kế phản diện; phát hiện xung đột thì chặn trước.
+6. Chọn quyển mục tiêu và xác nhận phạm vi.
+7. Tạo bảng tiết tấu quyển, phải có cú lật giữa chặng hoặc lý do rõ ràng vì sao không lật, chuỗi nguy cơ tăng dần ít nhất 3 lần.
+8. Tạo bảng dòng thời gian quyển, phải rõ hệ thời gian, khoảng thời gian, sự kiện đếm ngược.
+9. Tạo khung dàn ý quyển, gồm tóm tắt quyển, nhân vật và tầng phản diện, Strand, điểm sảng, phục bút, kích hoạt ràng buộc.
+10. Tạo dàn ý chương theo lô, mặc định `10 chương/lô`, thể loại phức tạp có thể giảm còn `8 chương/lô`, không nên vượt `12 chương/lô`.
+11. Mỗi chương phải có mục tiêu, trở lực, cái giá, mốc thời gian, khoảng thời gian trong chương, chênh lệch thời gian với chương trước, đếm ngược, điểm sảng, Strand, tầng phản diện, góc nhìn / nhân vật chính, thực thể then chốt, biến đổi trong chương, câu hỏi mở cuối chương, móc câu.
+12. Nút có cấu trúc phải giữ: `CBN`, `CPNs`, `CEN`, `Nút bắt buộc phải chạm`, `Vùng cấm của chương`.
+13. Thiết lập mới chỉ ghi ngược phần tăng thêm vào bộ thiết lập hiện có.
+14. Kiểm chứng bảng tiết tấu, dòng thời gian, dàn ý chi tiết, trường thời gian, đếm ngược, BLOCKER, nối tiếp nút.
+15. Tạo tệp ghi ngược có cấu trúc tường minh `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json`.
+16. Gọi `master-outline-sync`, chỉ được cập nhật neo của quyển V+1 và phục bút / open loop tường minh, không suy từ văn bản tự do.
+17. Gọi `update-state -- --volume-planned ... --chapters-range ...`.
+18. Khi lần quy hoạch này đã xuống tới chương cụ thể, phải dùng mục tiêu dàn ý chương thật để làm mới hợp đồng runtime của Story System:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
@@ -167,82 +145,104 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   --persist --emit-runtime-contracts --format both
 ```
 
-8. 运行 prewrite gate：
+Trước khi vào viết chương, không được để sót `[Chờ...]`, `tên tạm`, `{giữ chỗ}` của thực thể liên quan chương hiện tại.
+
+### 3.4 Quy trình đầy đủ của `/webnovel-write`
+
+write là đối tượng nghiệm thu quan trọng nhất của đợt này. Khi rút gọn phải giữ:
+
+#### Chuẩn bị
+
+1. Đặt `WORKSPACE_ROOT`, `SCRIPTS_DIR`, `SKILL_ROOT`.
+2. Chạy `preflight`.
+3. Dùng `where` phân giải `PROJECT_ROOT` thật.
+4. Chạy `placeholder-scan`.
+5. Phân giải `CHAPTER_GOAL` thật từ dàn ý chi tiết.
+6. Đọc genre từ bản chụp cấu hình khởi tạo trong `.webnovel/state.json`.
+7. Làm mới hợp đồng runtime Story System cấp chương:
+
+```bash
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
+  story-system "${CHAPTER_GOAL}" --genre "${GENRE}" --chapter {chapter_num} \
+  --persist --emit-runtime-contracts --format both
+```
+
+8. Chạy cửa prewrite:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage prewrite --format json
 ```
 
-prewrite 必备：`MASTER_SETTING.json`、`volume_{NNN}.json`、`chapter_{NNN}.json`、`chapter_{NNN}.review.json`。
+prewrite cần có: `MASTER_SETTING.json`, `volume_{NNN}.json`, `chapter_{NNN}.json`, `chapter_{NNN}.review.json`.
 
-#### Step 1：写作任务书
+#### Step 1: Phiếu nhiệm vụ viết
 
-必须调用 `webnovel-writer:context-agent`。
+Phải gọi `webnovel-writer:context-agent`.
 
-输入只给必要参数：章节号、项目根、脚本目录、存储路径 / state 兼容读取路径、输出要求。
+Đầu vào chỉ đưa tham số cần thiết: số chương, thư mục gốc dự án, thư mục script, đường dẫn lưu trữ / đường đọc tương thích của state, yêu cầu đầu ra.
 
-输出必须是一份可独立支撑起草的五段写作任务书。上下文不足时返回 blocker，不让主流程自行补脑。
+Đầu ra phải là phiếu nhiệm vụ viết năm đoạn, tự nó đủ để phác thảo. Khi thiếu ngữ cảnh thì trả về blocker, không để quy trình chính tự bịa thêm.
 
-#### Step 2：起草正文
+#### Step 2: Phác thảo chính văn
 
-只根据任务书起草。不要重新加载长篇 core constraints 或 anti-AI guide。
+Chỉ phác thảo theo phiếu nhiệm vụ. Đừng nạp lại core constraints hay anti-AI guide dài dòng.
 
-有结构化节点时围绕 `CBN -> CPNs -> CEN` 展开。正文必须无占位符。
+Có nút có cấu trúc thì triển khai quanh `CBN -> CPNs -> CEN`. Chính văn không được còn placeholder.
 
-#### Step 3：审查
+#### Step 3: Thẩm định
 
-默认与 `--fast` 必须调用 `webnovel-writer:reviewer`，`--minimal` 可跳过。
+Chế độ mặc định và `--fast` bắt buộc gọi `webnovel-writer:reviewer`, `--minimal` được bỏ qua.
 
-默认写入权责：reviewer 只返回严格 JSON；主流程负责把返回值写入 `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`。如果未来改成 reviewer 直接落盘，必须给 reviewer frontmatter 增加 `Write`，并删除主流程写入动作，二者不能同时存在。
+Trách nhiệm ghi mặc định: reviewer chỉ trả về JSON nghiêm ngặt; quy trình chính ghi giá trị trả về vào `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`. Nếu sau này đổi sang reviewer tự ghi ra đĩa thì phải thêm `Write` vào frontmatter của reviewer và bỏ thao tác ghi của quy trình chính, hai cách không được cùng tồn tại.
 
-`review_results.json` 落盘后，必须调用：
+Sau khi `review_results.json` đã ghi ra đĩa, bắt buộc gọi:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" review-pipeline \
   --chapter {chapter_num} \
   --review-results "${PROJECT_ROOT}/.webnovel/tmp/review_results.json" \
   --metrics-out "${PROJECT_ROOT}/.webnovel/tmp/review_metrics.json" \
-  --report-file "审查报告/第{chapter_num}章审查报告.md" \
+  --report-file "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md" \
   --save-metrics
 ```
 
-写章主链中 reviewer 只调用一轮。`blocking=true` 的问题必须定点修复，或经用户裁决后才进入润色 / 提交。非 blocking issue 交给润色。
+Trong mạch viết chương, reviewer chỉ gọi một lượt. Vấn đề `blocking=true` phải sửa điểm, hoặc người dùng phân xử rồi mới sang trau chuốt / commit. Issue không blocking giao cho bước trau chuốt.
 
-#### Step 4：润色
+#### Step 4: Trau chuốt
 
-只改表达，不改事实。
+Chỉ sửa cách diễn đạt, không sửa dữ kiện.
 
-可保留现有 reference 加载，但不要让主 Skill 携带长教程：
+Có thể giữ việc nạp reference hiện có, nhưng đừng để Skill chính mang bài hướng dẫn dài:
 
 - `references/polish-guide.md`
 - `references/writing/typesetting.md`
 - `references/style-adapter.md`
 
-顺序：修复非 blocking issue -> 风格适配 -> 排版 -> Anti-AI 终检。
+Thứ tự: sửa issue không blocking -> thích ứng văn phong -> trình bày -> kiểm tra Anti-AI cuối.
 
-`anti_ai_force_check=fail` 时不进入提交。`--minimal` 仅排版。
+Khi `anti_ai_force_check=fail` thì không sang commit. `--minimal` chỉ làm trình bày.
 
-#### Step 5：提交
+#### Step 5: Commit
 
-必须调用 `webnovel-writer:data-agent` 生成三份 artifacts：
+Phải gọi `webnovel-writer:data-agent` để tạo ba artifacts:
 
 - `.webnovel/tmp/fulfillment_result.json`
 - `.webnovel/tmp/disambiguation_result.json`
 - `.webnovel/tmp/extraction_result.json`
 
-data-agent 是三份 tmp artifact 的唯一写入者。主流程只检查文件存在与 schema，不重写、不补写 artifact；若 artifact 不合格，定点要求 data-agent 重跑对应产物。
+data-agent là bên ghi duy nhất của ba tmp artifact. Quy trình chính chỉ kiểm tra tệp tồn tại và schema, không viết lại, không viết bù artifact; nếu artifact không đạt thì yêu cầu data-agent chạy lại đúng sản phẩm đó.
 
-data-agent 不直接写 state / index / summaries / memory / vectors，也不直接写 projection。
+data-agent không ghi thẳng state / index / summaries / memory / vectors, cũng không ghi thẳng projection.
 
-随后运行 precommit gate：
+Sau đó chạy cửa precommit:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage precommit --format json
 ```
 
-`write-gate precommit` 通过后，运行提交前 `git diff` 最终校验，确认写入范围正确：
+Khi `write-gate precommit` đạt, chạy kiểm tra cuối bằng `git diff` trước khi commit, xác nhận phạm vi ghi đúng:
 
 ```bash
 if git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
@@ -251,21 +251,21 @@ if git -C "${PROJECT_ROOT}" rev-parse --is-inside-work-tree >/dev/null 2>&1; the
 fi
 ```
 
-校验规则：
+Quy tắc kiểm tra:
 
-- `diff --name-status` 中不得出现插件目录、其他书项目、其他章节正文或不属于本章流程的手写状态文件。
-- `git diff` 只能检查 git 可见的文件路径和文本差异；如果 `.webnovel/` 被 `.gitignore` 忽略，或 `index.db` / `vectors.db` 是二进制数据库，`git diff` 不能看见其中的表级 / 行级变化。
-- `chapter-commit` 前不应出现由 projection 独占的写入，例如 summaries / memory / vectors；这些只能由 `chapter-commit` 或 `projections retry` 产生。该规则不能只靠 `git diff` 证明，必须结合 runtime gate / read-model 查询。
-- 若项目根不是 git worktree，明确记录“跳过 git diff 校验”，不得因此跳过 `write-gate precommit`。
-- 禁止在这里执行 `git add` / `git commit`；本步骤只读。
+- `diff --name-status` không được có thư mục plugin, dự án truyện khác, chính văn chương khác hay tệp trạng thái viết tay không thuộc quy trình chương này.
+- `git diff` chỉ kiểm tra được đường dẫn tệp và khác biệt văn bản mà git nhìn thấy; nếu `.webnovel/` bị `.gitignore` bỏ qua, hoặc `index.db` / `vectors.db` là cơ sở dữ liệu nhị phân, thì `git diff` không thấy được thay đổi cấp bảng / cấp dòng bên trong.
+- Trước `chapter-commit` không được có thao tác ghi thuộc độc quyền của projection, ví dụ summaries / memory / vectors; những thứ này chỉ do `chapter-commit` hoặc `projections retry` tạo ra. Quy tắc này không thể chỉ dựa vào `git diff` để chứng minh, phải kết hợp runtime gate / truy vấn read-model.
+- Nếu thư mục gốc dự án không phải git worktree, ghi rõ "bỏ qua kiểm tra git diff", không được vì thế mà bỏ `write-gate precommit`.
+- Cấm chạy `git add` / `git commit` ở đây; bước này chỉ đọc.
 
-数据库 / read-model 语义另走只读校验：
+Ngữ nghĩa cơ sở dữ liệu / read-model kiểm tra riêng bằng đường chỉ đọc:
 
-- `review-pipeline --save-metrics` 后，用 runtime 输出和只读查询确认 `review_metrics` 已写入目标章；不要用 `git diff` 判断 SQLite 内容。
-- `chapter-commit` 后，用 `write-gate postcommit` 的 `projection_status` 验证 state / index / summary / memory / vector 全部 `done` 或 `skipped`。
-- 需要查 SQLite 时优先用现有 runtime 查询命令；runtime 暂无命令时，可用 Python `sqlite3` 做只读查询，但不能把查询脚本变成写入路径。
+- Sau `review-pipeline --save-metrics`, dùng đầu ra runtime và truy vấn chỉ đọc để xác nhận `review_metrics` đã ghi cho chương mục tiêu; đừng dùng `git diff` để đánh giá nội dung SQLite.
+- Sau `chapter-commit`, dùng `projection_status` của `write-gate postcommit` để kiểm chứng state / index / summary / memory / vector đều `done` hoặc `skipped`.
+- Khi cần tra SQLite, ưu tiên lệnh truy vấn runtime hiện có; runtime chưa có lệnh thì dùng `sqlite3` của Python để truy vấn chỉ đọc, nhưng không được biến script truy vấn thành đường ghi.
 
-再运行 `chapter-commit`：
+Rồi chạy `chapter-commit`:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" chapter-commit \
@@ -276,27 +276,27 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" cha
   --extraction-result "${PROJECT_ROOT}/.webnovel/tmp/extraction_result.json"
 ```
 
-自动判定：`blocking_count > 0`、`missed_nodes` 非空或 `pending` 非空 -> rejected，否则 accepted。
+Tự phán định: `blocking_count > 0`, `missed_nodes` khác rỗng hoặc `pending` khác rỗng -> rejected, ngược lại accepted.
 
-#### Step 6：提交后验证与备份
+#### Step 6: Kiểm chứng sau commit và sao lưu
 
-必须运行 postcommit gate：
+Phải chạy cửa postcommit:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   write-gate --chapter {chapter_num} --stage postcommit --format json
 ```
 
-projection_status 五项 `state/index/summary/memory/vector` 必须全部 `done` 或 `skipped`。
+Năm mục `state/index/summary/memory/vector` của projection_status phải đều `done` hoặc `skipped`.
 
-projection 失败只补跑：
+projection lỗi thì chỉ chạy bù:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   projections retry --chapter {chapter_num} --format json
 ```
 
-最后备份必须以解析后的 `PROJECT_ROOT` 为准：
+Sao lưu cuối cùng phải theo `PROJECT_ROOT` đã phân giải:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" backup \
@@ -304,151 +304,151 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" bac
   --chapter-title "{title}"
 ```
 
-禁止从工作区父目录执行裸 `git add .`。
+Cấm chạy `git add .` trần từ thư mục cha của không gian làm việc.
 
-### 3.5 `/webnovel-review` 完整流程
+### 3.5 Quy trình đầy đủ của `/webnovel-review`
 
-独立 review Skill 可以比写章 Step 3 更完整，但不能伪造 reviewer 结果：
+Skill review độc lập có thể đầy đủ hơn Step 3 của viết chương, nhưng không được làm giả kết quả reviewer:
 
-1. 解析真实项目根。
-2. 如目标章缺少 runtime 合同，先用真实 `CHAPTER_GOAL` 刷新 `story-system --emit-runtime-contracts`。
-3. 读取必要 reference：core constraints、review schema；其他按 issue 需要读取。
-4. 加载 `.webnovel/state.json` 兼容投影和待审正文。
-5. 调用 `webnovel-writer:reviewer` 返回严格 JSON，并由主流程写入 `.webnovel/tmp/review_results.json`。
-6. 调用 `review-pipeline --save-metrics` 生成报告与 metrics 并写入 `review_metrics`。
-7. 调用 `update-state -- --add-review ...` 写兼容审查记录。
-8. 存在 `blocking=true` 时，询问用户立即修复或稍后处理。
+1. Phân giải thư mục gốc dự án thật.
+2. Nếu chương mục tiêu thiếu hợp đồng runtime, dùng `CHAPTER_GOAL` thật làm mới `story-system --emit-runtime-contracts` trước.
+3. Đọc reference cần thiết: core constraints, review schema; còn lại đọc theo issue.
+4. Nạp projection tương thích `.webnovel/state.json` và chính văn chờ thẩm định.
+5. Gọi `webnovel-writer:reviewer` trả về JSON nghiêm ngặt, quy trình chính ghi vào `.webnovel/tmp/review_results.json`.
+6. Gọi `review-pipeline --save-metrics` để tạo báo cáo và metrics, ghi vào `review_metrics`.
+7. Gọi `update-state -- --add-review ...` để ghi bản ghi thẩm định tương thích.
+8. Khi có `blocking=true`, hỏi người dùng sửa ngay hay để sau.
 
-### 3.6 查询、学习、面板、体检完整流程
+### 3.6 Quy trình đầy đủ của truy vấn, học, bảng điều khiển, kiểm tra sức khỏe
 
 `webnovel-query`：
 
-- 只读。
-- 先解析项目根。
-- 先识别查询类型，再用最窄工具。
-- 数据源优先级固定：`.story-system` 写前合同 -> latest accepted `CHAPTER_COMMIT` -> `memory-contract` -> `.webnovel/state.json` / `index.db` fallback。
-- 时序查询优先用 `knowledge query-entity-state` / `knowledge query-relationships`。
-- 降级到 legacy fallback 时必须明说。
+- Chỉ đọc.
+- Phân giải thư mục gốc dự án trước.
+- Nhận diện loại truy vấn trước, rồi dùng công cụ hẹp nhất.
+- Thứ tự ưu tiên nguồn dữ liệu cố định: hợp đồng trước khi viết `.story-system` -> latest accepted `CHAPTER_COMMIT` -> `memory-contract` -> fallback `.webnovel/state.json` / `index.db`.
+- Truy vấn theo thời điểm ưu tiên `knowledge query-entity-state` / `knowledge query-relationships`.
+- Khi hạ xuống legacy fallback phải nói rõ.
 
 `webnovel-learn`：
 
-- 解析项目根。
-- 读取 state 获取当前章节号，失败可用 `source_chapter: null`。
-- 必须调用 `project-memory add-pattern`，不得手写 JSON。
+- Phân giải thư mục gốc dự án.
+- Đọc state để lấy số chương hiện tại, lỗi thì dùng `source_chapter: null`.
+- Phải gọi `project-memory add-pattern`, không được viết tay JSON.
 
 `webnovel-dashboard`：
 
-- 只读。
-- 解析 dashboard 模块与项目根。
-- 前端 dist 缺失时提示，不写项目文件。
-- 面板必须暴露 Story Runtime 主链状态，例如 `/api/story-runtime/health`。
+- Chỉ đọc.
+- Phân giải module dashboard và thư mục gốc dự án.
+- Thiếu frontend dist thì nhắc, không ghi tệp dự án.
+- Bảng điều khiển phải phơi bày trạng thái mạch chính Story Runtime, ví dụ `/api/story-runtime/health`.
 
 `webnovel-doctor`：
 
-- 只读诊断，不修复、不安装依赖、不启动 dashboard。
-- 先 `project-status --format summary`，再 `doctor --format text`。
-- 缺失项按 runtime 推导的阶段解释，不把 init 项目误判成已写多章项目。
+- Chỉ chẩn đoán đọc, không sửa, không cài phụ thuộc, không khởi động dashboard.
+- Chạy `project-status --format summary` trước, rồi `doctor --format text`.
+- Mục thiếu được giải thích theo giai đoạn do runtime suy ra, không đánh nhầm dự án vừa init thành dự án đã viết nhiều chương.
 
 ---
 
-## 4. 裁剪判据与职责边界
+## 4. Tiêu chí cắt giảm và ranh giới trách nhiệm
 
-本节是后续所有 Phase 的总纲。每一处“保留 / 下沉 / 删除 / 怎么读”的决策都由下面四条判据推导，不靠在各 Phase 里逐条枚举“必须保留”。
+Mục này là cương lĩnh cho mọi Phase về sau. Mỗi quyết định "giữ / hạ xuống / xóa / đọc thế nào" đều suy từ bốn tiêu chí dưới đây, không liệt kê từng dòng "phải giữ" trong mỗi Phase.
 
-### 4.1 四条裁剪判据
+### 4.1 Bốn tiêu chí cắt giảm
 
-**判据一·职责（谁生产、谁消费，信息就归谁）**
+**Tiêu chí một · Trách nhiệm (ai sản xuất, ai tiêu dùng, thông tin thuộc về người đó)**
 
-- 主 agent 是调度者，只保留**契约的形状**：调哪个 subagent、得到哪几份产物、产物流向哪个 runtime 命令、什么情况算 blocker。
-- 字段级细则归生产方：artifact 字段名由 data-agent 生产、由 runtime validator 校验，归 `data-agent.md` 与 runtime，不进主 Skill。
-- 一段信息只该有一个真源；出现在第二处即为重复，删到只剩生产方。
+- Agent chính là người điều phối, chỉ giữ **hình dạng của hợp đồng**: gọi subagent nào, nhận mấy sản phẩm, sản phẩm chảy vào lệnh runtime nào, trường hợp nào tính là blocker.
+- Chi tiết cấp trường thuộc về bên sản xuất: tên trường artifact do data-agent sản xuất, do runtime validator kiểm tra, nên để ở `data-agent.md` và runtime, không đưa vào Skill chính.
+- Một mảng thông tin chỉ nên có một nguồn sự thật; xuất hiện ở chỗ thứ hai là trùng lặp, xóa tới khi chỉ còn bên sản xuất.
 
-**判据二·token（测主 agent 的常驻输入，不测文件行数）**
+**Tiêu chí hai · token (đo đầu vào thường trú của agent chính, không đo số dòng tệp)**
 
-- 优化对象是“主 agent 写一章实际加载的上下文 token”，不是文件有多长。
-- 只在某 subagent / 某 step 执行时才需要的内容，绝不进主 agent 常驻上下文。
-- 短文件全文读没问题，别为瘦而瘦；靶心是“`always` 全文读的大文件”（见第 6 节）。
+- Đối tượng tối ưu là "token ngữ cảnh mà agent chính thật sự nạp khi viết một chương", không phải tệp dài bao nhiêu.
+- Nội dung chỉ cần khi một subagent / một step nào đó chạy thì tuyệt đối không vào ngữ cảnh thường trú của agent chính.
+- Tệp ngắn đọc toàn văn không sao, đừng gầy vì muốn gầy; hồng tâm là "tệp lớn đọc toàn văn kiểu `always`" (xem mục 6).
 
-**判据三·噪音（只留指令与红线，删元叙述与叮嘱）**
+**Tiêu chí ba · Nhiễu (chỉ giữ chỉ thị và lằn ranh đỏ, xóa lời tự sự và dặn dò)**
 
-| 噪音类型 | 例子 | 处理 |
+| Loại nhiễu | Ví dụ | Xử lý |
 |---|---|---|
-| 重复 | schema 字段在 Skill / Agent 各写一遍 | 删一处，留生产方 |
-| 元叙述（教它怎么想） | reviewer 的“思维链（ReAct）：先读→对比→判断” | 删，不改变输出 |
-| 过度否定堆叠 | 一连串“不要…禁止…” | 区分红线与叮嘱：红线留，叮嘱删 |
-| 给错对象 | 主 agent 拿到只有 subagent 用的细则 | 按判据一迁走 |
-| 凑结构 | 为段落模板硬撑的空段 | 删，并松绑对应的结构型测试 |
+| Trùng lặp | Trường schema viết ở cả Skill lẫn Agent | Xóa một chỗ, giữ bên sản xuất |
+| Tự sự về cách nghĩ (dạy nó nghĩ thế nào) | "Chuỗi tư duy (ReAct): đọc trước → so sánh → phán đoán" của reviewer | Xóa, đầu ra không đổi |
+| Chồng quá nhiều phủ định | Một tràng "đừng… cấm…" | Phân biệt lằn ranh đỏ và lời dặn: giữ lằn ranh, xóa lời dặn |
+| Đưa nhầm đối tượng | Agent chính nhận chi tiết chỉ subagent mới dùng | Chuyển đi theo tiêu chí một |
+| Gượng cấu trúc | Mục rỗng cố giữ cho đủ khuôn mẫu | Xóa, và nới lỏng test kiểu cấu trúc tương ứng |
 
-**判据四·读取方式（该全文读的全文读，该部分读的按需读）**
+**Tiêu chí bốn · Cách đọc (đáng đọc toàn văn thì đọc toàn văn, đáng đọc một phần thì đọc khi cần)**
 
-每个“读文件”动作必须标注读取方式，不默认全文 `cat`：
+Mỗi thao tác "đọc tệp" phải ghi rõ cách đọc, không mặc định `cat` toàn văn:
 
-- **全文读**：短文件，且必须整体理解（schema、铁律、方法论总纲）。
-- **区段读**：只需某节时，用内置 `Grep` 的 content 输出定位标题锚点行号，再用 `Read` 的 offset/limit 取片段——两者都是 Claude Code 内置工具，平台无关、不赌宿主是否装 `sed` / `jq`；提示词已点到节名的直接给锚点。
-- **检索读**：结构化数据（CSV / JSON）优先用本项目 runtime 工具（`reference_search.py`、`knowledge query-*`、专用 schema/validator）；runtime 无对应命令需临时按字段取时，优先用 Bash，绝不默认 `cat` 整表；PowerShell 仅作 Windows-only 兜底。
-- **不读**：内容已迁走或不再被消费的文件，清理（见第 6 节）。
+- **Đọc toàn văn**: tệp ngắn và phải hiểu tổng thể (schema, luật thép, cương lĩnh phương pháp).
+- **Đọc theo vùng**: khi chỉ cần một mục, dùng đầu ra content của `Grep` có sẵn để tìm số dòng neo tiêu đề, rồi dùng offset/limit của `Read` lấy đoạn — cả hai là công cụ có sẵn của Claude Code, không phụ thuộc nền tảng, không trông vào việc host có cài `sed` / `jq` không; prompt đã chỉ tên mục thì đưa thẳng neo.
+- **Đọc bằng tìm kiếm**: dữ liệu có cấu trúc (CSV / JSON) ưu tiên công cụ runtime của dự án (`reference_search.py`, `knowledge query-*`, schema/validator chuyên biệt); khi runtime không có lệnh tương ứng mà cần lấy tạm theo trường thì ưu tiên Bash, tuyệt đối không mặc định `cat` cả bảng; PowerShell chỉ là dự phòng riêng cho Windows.
+- **Không đọc**: tệp có nội dung đã chuyển đi hoặc không còn ai tiêu dùng, dọn đi (xem mục 6).
 
-### 4.2 职责边界
+### 4.2 Ranh giới trách nhiệm
 
-| 层 | 保留什么 | 不做什么 |
+| Tầng | Giữ gì | Không làm gì |
 |---|---|---|
-| Skill | 项目根保护、调度顺序、runtime 命令、Agent 输入契约形状、成功标准、失败恢复 | 不讲 subagent 内部教程，不复制长 schema，不吞掉 runtime gate |
-| Agent | 专业流程、最小必要规则、输出合同、边界 | 不依赖 `agents/references/*`，不写主链投影，不替 runtime commit |
-| Runtime | schema、gate、commit、projection、backup、状态推进 | 不承载 LLM 写作判断 |
-| Skill references | 长示例、详细采集字段、章节节点细则、润色清单 | 不作为 subagent 的隐藏说明书；不被无差别全文加载 |
+| Skill | Bảo vệ thư mục gốc dự án, thứ tự điều phối, lệnh runtime, hình dạng hợp đồng đầu vào của Agent, tiêu chuẩn thành công, khôi phục khi lỗi | Không giảng bài nội bộ của subagent, không chép schema dài, không nuốt mất runtime gate |
+| Agent | Quy trình chuyên môn, quy tắc tối thiểu cần thiết, hợp đồng đầu ra, ranh giới | Không phụ thuộc `agents/references/*`, không ghi projection của mạch chính, không commit thay runtime |
+| Runtime | schema, gate, commit, projection, backup, đẩy trạng thái | Không gánh phán đoán viết của LLM |
+| Skill references | Ví dụ dài, trường thu thập chi tiết, quy tắc nút chương, danh mục trau chuốt | Không làm sổ tay ẩn của subagent; không bị nạp toàn văn vô điều kiện |
 
-### 4.3 Agent 单文件约束
+### 4.3 Ràng buộc Agent một tệp
 
-本项目默认不新增 `agents/references/*`，避免把 subagent 的说明书拆成不可见碎片。Agent 需要的专业规则（含其产物的完整 schema）必须压缩后保留在单文件内——这正是判据一“字段细则归生产方”的落点。
+Dự án này mặc định không thêm `agents/references/*`, tránh xé sổ tay của subagent thành mảnh vụn không nhìn thấy. Quy tắc chuyên môn mà Agent cần (gồm schema đầy đủ của sản phẩm nó tạo) phải nén lại và giữ trong một tệp — đây chính là chỗ đặt chân của tiêu chí một "chi tiết trường thuộc về bên sản xuất".
 
-Claude Code 官方能力允许 subagent 通过 `skills` 字段预加载 Skills；如果 `Skill` 工具留在 subagent 可用工具集中，subagent 也可以在执行中调用未预加载的 project / user / plugin Skills。但本轮不把这作为默认方案：
+Claude Code chính thức cho phép subagent nạp trước Skills qua trường `skills`; nếu công cụ `Skill` còn trong bộ công cụ của subagent, nó cũng có thể gọi các project / user / plugin Skills chưa nạp trước trong lúc chạy. Nhưng đợt này không lấy đó làm phương án mặc định:
 
-- 预加载 Skill 会把完整 Skill 内容注入 subagent 上下文，可能抵消本轮上下文减负收益。
-- `skills` 是预加载上下文；`tools: Skill` 是允许运行期调用 Skill，二者不是一回事。
-- subagent 不能再 spawn 其他 subagents；多 agent 串联必须由主流程调度。
-- `Agent` 与 `AskUserQuestion` 不可作为 subagent 可用工具设计；需要用户裁决时回到主流程。
-- 若未来确实需要 subagent 使用某个 Skill，必须在 Phase 0 记录：是通过 `skills` 预加载，还是通过 `tools: Skill` 运行期调用；为什么不能内联进 Agent；增加多少上下文；是否仍低于 token 预算。
+- Nạp trước Skill sẽ đưa toàn bộ nội dung Skill vào ngữ cảnh subagent, có thể triệt tiêu lợi ích giảm tải của đợt này.
+- `skills` là ngữ cảnh nạp trước; `tools: Skill` là cho phép gọi Skill lúc chạy, hai việc khác nhau.
+- subagent không spawn được subagents khác; nối nhiều agent phải do quy trình chính điều phối.
+- Không thiết kế `Agent` và `AskUserQuestion` làm công cụ của subagent; cần người dùng phân xử thì quay về quy trình chính.
+- Nếu sau này thật sự cần subagent dùng một Skill nào đó, phải ghi lại ở Phase 0: nạp trước qua `skills` hay gọi lúc chạy qua `tools: Skill`; vì sao không gộp vào Agent được; tăng bao nhiêu ngữ cảnh; có còn dưới ngân sách token không.
 
-### 4.4 Claude Code 工具调用最佳实践
+### 4.4 Thực hành tốt nhất khi gọi công cụ Claude Code
 
-本节用于约束后续 `SKILL.md` / `agents/*.md` 的工具写法。原则：frontmatter 写官方工具名与权限规则；正文用自然语言指派工具任务；不要在提示词里伪造不稳定的内部函数 API。
+Mục này ràng buộc cách viết công cụ trong `SKILL.md` / `agents/*.md` về sau. Nguyên tắc: frontmatter viết tên công cụ chính thức và quy tắc quyền; nội dung giao việc cho công cụ bằng ngôn ngữ tự nhiên; đừng dựng giả API hàm nội bộ không ổn định trong prompt.
 
-#### 4.4.1 frontmatter 写法
+#### 4.4.1 Cách viết frontmatter
 
-Skill 的 `allowed-tools` 是预批准规则，不是工具限制。未列出的工具仍可被调用，只是继续受权限设置控制。
+`allowed-tools` của Skill là quy tắc phê duyệt trước, không phải giới hạn công cụ. Công cụ không liệt kê vẫn gọi được, chỉ là tiếp tục chịu cài đặt quyền.
 
 ```yaml
 allowed-tools: Read, Grep, Glob, Bash, Agent, AskUserQuestion
 ```
 
-需要缩窄权限时，用官方 permission rule 格式，并先确认实际注册名：
+Khi cần thu hẹp quyền, dùng định dạng permission rule chính thức, và xác nhận tên đăng ký thật trước:
 
 ```yaml
 allowed-tools: Read, Grep, Glob, Bash(python -X utf8 *), Agent
 ```
 
-不要在未核实前写猜测式规则，例如 `Agent(webnovel-writer:context-agent)`。plugin scoped agent 的真实注册名必须在 Phase 0 复核。
+Đừng viết quy tắc kiểu đoán mò khi chưa xác minh, ví dụ `Agent(webnovel-writer:context-agent)`. Tên đăng ký thật của plugin scoped agent phải rà lại ở Phase 0.
 
-Agent 的 `tools` 是 allowlist；省略时继承主会话工具，不适合作为生产 agent 默认。生产 agent 按职责列最小工具集，而不是套一份固定模板：
+`tools` của Agent là allowlist; bỏ trống thì kế thừa công cụ của phiên chính, không hợp làm mặc định cho agent sản xuất. Agent sản xuất liệt kê bộ công cụ tối thiểu theo trách nhiệm, chứ không dùng một mẫu cố định:
 
 ```yaml
-# 只读 research，或只返回 JSON、由主流程落盘的 review
+# research chỉ đọc, hoặc review chỉ trả JSON để quy trình chính ghi ra đĩa
 tools: Read, Grep, Glob, Bash
 
-# 需要把 tmp JSON artifact 或 reviewer raw JSON 落盘时
+# khi cần ghi tmp JSON artifact hoặc reviewer raw JSON ra đĩa
 tools: Read, Grep, Bash, Write
 ```
 
-如果 agent 要预加载 Skill，用 `skills:` 字段；不要把 `Skill` 当成“预加载 reference”写进 `tools`。只有确实要让 subagent 在运行时调用其他 Skills，才把 `Skill` 留在 `tools` 中，并记录原因：
+Nếu agent cần nạp trước Skill thì dùng trường `skills:`; đừng coi `Skill` như "nạp trước reference" mà viết vào `tools`. Chỉ khi thật sự muốn subagent gọi Skills khác lúc chạy mới giữ `Skill` trong `tools`, và ghi lại lý do:
 
 ```yaml
 skills:
   - api-conventions
 ```
 
-#### 4.4.2 正文中的 Agent 调用写法
+#### 4.4.2 Cách viết lời gọi Agent trong nội dung
 
-不要写成伪函数：
+Đừng viết thành hàm giả:
 
 ```text
 Agent(
@@ -457,7 +457,7 @@ Agent(
 )
 ```
 
-推荐写成任务指令：
+Nên viết thành chỉ thị nhiệm vụ:
 
 ```text
 Use the Agent tool to run `webnovel-writer:context-agent`.
@@ -470,179 +470,179 @@ Task:
 - If context is insufficient, return a blocker.
 ```
 
-这样保留了“必须使用 Agent 工具”的红线，但不把 Claude Code 内部 tool-call schema 写死进 Skill 文本。
+Như vậy vẫn giữ lằn ranh đỏ "bắt buộc dùng công cụ Agent", mà không viết cứng tool-call schema nội bộ của Claude Code vào văn bản Skill.
 
-#### 4.4.3 工具使用表
+#### 4.4.3 Bảng dùng công cụ
 
-| 工具 | 默认用途 | 最佳实践 |
+| Công cụ | Công dụng mặc định | Thực hành tốt nhất |
 |---|---|---|
-| `Read` | 读取文件正文 | 传绝对路径；长文件优先 offset/limit 区段读；先用 `Grep` 定位锚点；不要让主流程全文读大 reference |
-| `Grep` | 搜索文本和定位标题锚点 | 用 content 输出拿文件路径与行号；用 glob/type 缩小范围；不要把 `Grep -n` 当作工具 API |
-| `Glob` | 找文件 | 用窄 pattern；结果过多时继续收窄；不要用 shell 枚举替代简单文件发现 |
-| `Bash` | 运行跨平台 shell 命令和 runtime 脚本 | 每次调用是独立进程，环境变量不会跨调用保留；一组依赖同一环境变量的命令放在同一次调用里，或每次重新解析变量；优先调用 `webnovel.py` 等 runtime，不用临时脚本替代已有命令 |
-| `PowerShell` | Windows-only 兜底 | 不作为默认流程；不在插件 Skill / hook 中主动写 `shell: powershell`；只在 Bash / 内置工具无法满足且任务明确 Windows-only 时使用，并记录兼容风险 |
-| `Agent` | 调用 subagent | 主流程调度 subagent；正文使用 “Use the Agent tool to run ... / Task ...” 写法；subagent 只返回最终结果，主流程不能依赖其中间 tool 输出 |
-| `Skill` | 调用可复用 Skill | 主会话可按需调用；subagent 预加载用 `skills`，运行期调用才需要 `tools: Skill`；避免为了让 subagent 看到长参考而滥用预加载；`allowed-tools` 中的 `Skill(...)` 是 permission rule，不是正文调用模板 |
-| `AskUserQuestion` | 用户裁决与关键分歧确认 | 只在阻断、剧情裁决、初始化确认等需要用户选择时使用；不放进 subagent 设计 |
-| `Write` / `Edit` | LLM 直接写文件 | 优先让 runtime 写结构化状态和 projection；确需 LLM 写 markdown 时，先明确目标文件与最小修改范围；若提示词要求 subagent 保存 tmp JSON，frontmatter 必须给 `Write`，否则改成“subagent 返回 JSON，由主流程写入” |
-| `WebSearch` / `WebFetch` | 外部信息检索 | 只在用户要求市场趋势、平台风向或时间敏感资料时使用；先 search 后 fetch 确定来源；不得把未经用户确认的外部信息写入 canon |
+| `Read` | Đọc nội dung tệp | Truyền đường dẫn tuyệt đối; tệp dài ưu tiên đọc theo vùng bằng offset/limit; dùng `Grep` định vị neo trước; đừng để quy trình chính đọc toàn văn reference lớn |
+| `Grep` | Tìm văn bản và định vị neo tiêu đề | Dùng đầu ra content để lấy đường dẫn tệp và số dòng; dùng glob/type thu hẹp phạm vi; đừng coi `Grep -n` là API công cụ |
+| `Glob` | Tìm tệp | Dùng pattern hẹp; quá nhiều kết quả thì thu hẹp tiếp; đừng dùng shell liệt kê thay cho việc tìm tệp đơn giản |
+| `Bash` | Chạy lệnh shell đa nền tảng và script runtime | Mỗi lần gọi là một tiến trình riêng, biến môi trường không giữ qua các lần gọi; nhóm lệnh phụ thuộc cùng biến môi trường đặt chung một lần gọi, hoặc mỗi lần phân giải lại biến; ưu tiên gọi runtime như `webnovel.py`, không dùng script tạm thay lệnh đã có |
+| `PowerShell` | Dự phòng riêng cho Windows | Không phải quy trình mặc định; không chủ động viết `shell: powershell` trong Skill / hook của plugin; chỉ dùng khi Bash / công cụ có sẵn không đáp ứng được và nhiệm vụ rõ ràng chỉ dành cho Windows, kèm ghi rủi ro tương thích |
+| `Agent` | Gọi subagent | Quy trình chính điều phối subagent; nội dung dùng cách viết "Use the Agent tool to run ... / Task ..."; subagent chỉ trả kết quả cuối, quy trình chính không được dựa vào đầu ra công cụ trung gian của nó |
+| `Skill` | Gọi Skill dùng lại được | Phiên chính gọi khi cần; nạp trước cho subagent dùng `skills`, gọi lúc chạy mới cần `tools: Skill`; tránh lạm dụng nạp trước để subagent thấy tài liệu dài; `Skill(...)` trong `allowed-tools` là permission rule, không phải mẫu lời gọi trong nội dung |
+| `AskUserQuestion` | Người dùng phân xử và xác nhận bất đồng then chốt | Chỉ dùng khi cần người dùng chọn như bị chặn, phân xử cốt truyện, xác nhận khởi tạo; không đưa vào thiết kế subagent |
+| `Write` / `Edit` | LLM ghi tệp trực tiếp | Ưu tiên để runtime ghi trạng thái có cấu trúc và projection; khi thật sự cần LLM viết markdown, nêu rõ tệp đích và phạm vi sửa tối thiểu trước; nếu prompt yêu cầu subagent lưu tmp JSON thì frontmatter phải cấp `Write`, không thì đổi thành "subagent trả JSON, quy trình chính ghi" |
+| `WebSearch` / `WebFetch` | Tìm thông tin bên ngoài | Chỉ dùng khi người dùng hỏi xu hướng thị trường, hướng gió nền tảng hoặc tư liệu nhạy thời gian; search trước rồi fetch để xác định nguồn; không ghi thông tin bên ngoài chưa được người dùng xác nhận vào canon |
 
-### 4.5 写入所有权矩阵
+### 4.5 Ma trận quyền ghi
 
-本轮瘦身不能只写“产出某文件”，必须写清唯一写入者。默认矩阵如下；后续改任何 Skill / Agent 时必须同步检查这一表。
+Đợt rút gọn này không thể chỉ viết "tạo ra tệp nào đó", phải viết rõ bên ghi duy nhất. Ma trận mặc định như sau; về sau sửa bất kỳ Skill / Agent nào đều phải kiểm tra lại bảng này.
 
-| 产物 / 路径 | 唯一写入者 | 其他层职责 |
+| Sản phẩm / đường dẫn | Bên ghi duy nhất | Trách nhiệm tầng khác |
 |---|---|---|
-| 新项目目录、基础 `.webnovel/`、设定集骨架 | `webnovel.py init` | init Skill 只采集、确认、调用 runtime |
-| `.webnovel/idea_bank.json`、`大纲/总纲.md` 初始化补丁 | init 主流程 | deconstruction-agent 不写 canon；runtime 只校验 |
-| `.story-system/MASTER_SETTING.json`、卷 / 章 runtime contracts | `story-system --persist` | Skill / Agent 不手写合同 JSON |
-| `正文/第{chapter}章-*.md` | write 主流程 Step 2 / Step 4 | context-agent 只返回任务书；reviewer/data-agent 不改正文 |
-| `.webnovel/tmp/review_results.json` | 默认 write/review 主流程写入 reviewer 返回的 JSON | reviewer 只返回严格 JSON；若改成 reviewer 写入，必须给 `Write` 并删除主流程写入 |
-| `.webnovel/tmp/review_metrics.json`、审查报告、`review_metrics` 表 | `review-pipeline --save-metrics` | 主流程只调用；reviewer 不写 metrics / report |
-| `.webnovel/tmp/fulfillment_result.json`、`disambiguation_result.json`、`extraction_result.json` | data-agent | 主流程只检查存在与 schema；不重写 artifact |
-| accepted commit、projection、`.webnovel/state.json`、index、summaries、memory、vectors | `chapter-commit` / `projections retry` | data-agent 不直接写；主流程不手写 read-model |
-| 备份产物 | `backup --project-root "${PROJECT_ROOT}"` | 主流程只调用并检查结果 |
+| Thư mục dự án mới, `.webnovel/` cơ bản, khung bộ thiết lập | `webnovel.py init` | Skill init chỉ thu thập, xác nhận, gọi runtime |
+| `.webnovel/idea_bank.json`, bản vá khởi tạo của `Dàn-ý/Tổng-cương.md` | Quy trình chính init | deconstruction-agent không ghi canon; runtime chỉ kiểm tra |
+| `.story-system/MASTER_SETTING.json`, runtime contracts cấp quyển / chương | `story-system --persist` | Skill / Agent không viết tay JSON hợp đồng |
+| `Chính-văn/Chương-{chapter}-*.md` | Quy trình chính write Step 2 / Step 4 | context-agent chỉ trả phiếu nhiệm vụ; reviewer/data-agent không sửa chính văn |
+| `.webnovel/tmp/review_results.json` | Mặc định quy trình chính write/review ghi JSON do reviewer trả về | reviewer chỉ trả JSON nghiêm ngặt; nếu đổi sang reviewer ghi thì phải cấp `Write` và bỏ thao tác ghi của quy trình chính |
+| `.webnovel/tmp/review_metrics.json`, báo cáo thẩm định, bảng `review_metrics` | `review-pipeline --save-metrics` | Quy trình chính chỉ gọi; reviewer không ghi metrics / report |
+| `.webnovel/tmp/fulfillment_result.json`, `disambiguation_result.json`, `extraction_result.json` | data-agent | Quy trình chính chỉ kiểm tra tồn tại và schema; không viết lại artifact |
+| accepted commit, projection, `.webnovel/state.json`, index, summaries, memory, vectors | `chapter-commit` / `projections retry` | data-agent không ghi thẳng; quy trình chính không viết tay read-model |
+| Sản phẩm sao lưu | `backup --project-root "${PROJECT_ROOT}"` | Quy trình chính chỉ gọi và kiểm tra kết quả |
 
-验收口径：
+Quy ước nghiệm thu:
 
-- 每个产物必须能回答“谁写、谁不能写、失败谁补跑”。
-- 同一产物若出现两个写入者，删到只剩默认写入者。
-- 若某 agent 被要求写文件，frontmatter `tools` 必须包含 `Write`；否则该 agent 只能返回内容，由主流程写。
-- 每章 `chapter-commit` 前用 `git diff --name-status` 做 git 可见变更面最终校验，只读、不 stage、不 commit；数据库内部变化由 runtime / SQLite 只读查询确认。
+- Mỗi sản phẩm phải trả lời được "ai ghi, ai không được ghi, lỗi thì ai chạy bù".
+- Cùng một sản phẩm mà có hai bên ghi thì xóa tới khi chỉ còn bên ghi mặc định.
+- Nếu một agent được yêu cầu ghi tệp, `tools` trong frontmatter phải có `Write`; không thì agent đó chỉ được trả nội dung, quy trình chính ghi.
+- Trước mỗi lần `chapter-commit`, dùng `git diff --name-status` kiểm tra cuối bề mặt thay đổi git nhìn thấy, chỉ đọc, không stage, không commit; thay đổi bên trong cơ sở dữ liệu xác nhận bằng runtime / truy vấn SQLite chỉ đọc.
 
 ---
 
-## 5. 不可删红线与可下沉内容
+## 5. Lằn ranh đỏ không được xóa và nội dung có thể hạ xuống
 
-本节不再逐条枚举字段级“必须保留”。字段、示例、采集细则的去留交给第 4 节判据；本节只钉两件事：可下沉对象的范围，和**绝不可删的跨层红线**。
+Mục này không liệt kê từng trường "phải giữ" nữa. Việc giữ hay bỏ trường, ví dụ, chi tiết thu thập giao cho tiêu chí ở mục 4; mục này chỉ chốt hai việc: phạm vi đối tượng có thể hạ xuống, và **lằn ranh đỏ xuyên tầng tuyệt đối không được xóa**.
 
-### 5.1 可下沉 / 压缩 / 改按需读（示例，非穷举，按第 4 节判据裁）
+### 5.1 Có thể hạ xuống / nén / đổi sang đọc khi cần (ví dụ, không đầy đủ, cắt theo tiêu chí mục 4)
 
-- subagent 内部查询流程与推断说明。
-- reviewer 维度解释、元叙述（ReAct）与长示例。
-- data artifact 的完整 payload 细则（迁到 data-agent 单文件，不在主 Skill 重复）。
-- init 详细采集字段、题材列表、反套路库。
-- plan 的 CBN / CPN / CEN 详细规则与示例。
-- polish 长 checklist。
-- 第 6 节列出的 `always` 全文读大 reference（改区段读 / 检索读 / 条目化）。
+- Quy trình tra cứu và lời giải thích suy luận bên trong subagent.
+- Giải thích các chiều của reviewer, lời tự sự (ReAct) và ví dụ dài.
+- Chi tiết payload đầy đủ của data artifact (chuyển về tệp data-agent, không lặp trong Skill chính).
+- Trường thu thập chi tiết, danh sách thể loại, kho phản khuôn sáo của init.
+- Quy tắc chi tiết và ví dụ CBN / CPN / CEN của plan.
+- Checklist polish dài.
+- Các reference lớn đọc toàn văn kiểu `always` liệt kê ở mục 6 (đổi sang đọc theo vùng / đọc bằng tìm kiếm / tách thành mục).
 
-### 5.2 不可删的跨层红线（穷举，由第 12 节行为测试守护）
+### 5.2 Lằn ranh đỏ xuyên tầng không được xóa (liệt kê đầy đủ, do test hành vi ở mục 12 canh giữ)
 
-这些是跨 Skill / Agent / Runtime 的业务红线，任何瘦身都不得删，且必须有对应的行为 / 契约级断言（第 12 节）。按“能否在 Phase 0 瘦身前先变绿”分两类：
+Đây là lằn ranh đỏ nghiệp vụ xuyên Skill / Agent / Runtime, mọi đợt rút gọn đều không được xóa, và phải có khẳng định mức hành vi / hợp đồng tương ứng (mục 12). Chia hai loại theo việc "có làm xanh được trước khi rút gọn ở Phase 0 không":
 
-**A. 守护现状（行为已实现，Phase 0 补 / 强化断言即可变绿）**
+**A. Canh giữ hiện trạng (hành vi đã hiện thực, Phase 0 bổ sung / tăng cường khẳng định là xanh)**
 
-- 项目根保护、init 目录安全化、用户确认前不写 canon。
-- `placeholder-scan` 出现在 plan / write 关键节点。
-- 真实 `CHAPTER_GOAL` 解析，禁止占位 query。
-- `story-system --persist --emit-runtime-contracts` 的章级刷新。
-- `write-gate` prewrite / precommit / postcommit 三道 gate，顺序不可乱。
-- 必须用 `Agent` 工具显式调用 subagent，不得主流程口头替代。
-- reviewer 原始 JSON 经 `review-pipeline --save-metrics` 落库。
-- data-agent 产三份 artifacts；artifact 字段由 runtime validator 守，不靠主 Skill 文案。
-- `chapter-commit` 是唯一事实提交入口，驱动 projection。
-- postcommit projection 五项验证；失败只 `projections retry`，不回退写作步骤。
-- `backup --project-root "${PROJECT_ROOT}"`，禁止裸 `git add .`。
-- plan 的节拍表、时间线、章纲节点、设定写回、结构化总纲写回、状态更新。
+- Bảo vệ thư mục gốc dự án, làm sạch tên thư mục init, không ghi canon trước khi người dùng xác nhận.
+- `placeholder-scan` có mặt ở các nút then chốt của plan / write.
+- Phân giải `CHAPTER_GOAL` thật, cấm query giữ chỗ.
+- Làm mới cấp chương bằng `story-system --persist --emit-runtime-contracts`.
+- Ba cửa `write-gate` prewrite / precommit / postcommit, không được đảo thứ tự.
+- Phải dùng công cụ `Agent` gọi subagent tường minh, quy trình chính không được nói miệng thay.
+- JSON gốc của reviewer ghi vào kho qua `review-pipeline --save-metrics`.
+- data-agent tạo ba artifacts; trường của artifact do runtime validator canh, không dựa vào câu chữ Skill chính.
+- `chapter-commit` là cửa nộp dữ kiện duy nhất, dẫn động projection.
+- Kiểm chứng năm projection ở postcommit; lỗi chỉ `projections retry`, không quay lui bước viết.
+- `backup --project-root "${PROJECT_ROOT}"`, cấm `git add .` trần.
+- Bảng tiết tấu, dòng thời gian, nút dàn ý chương, ghi ngược thiết lập, ghi ngược tổng cương có cấu trúc, cập nhật trạng thái của plan.
 
-**B. 本轮新契约（当前无实现与断言，随对应 Phase 落地后才转绿；Phase 0 只写断言并标记待实现）**
+**B. Hợp đồng mới của đợt này (hiện chưa có hiện thực và khẳng định, xanh dần theo Phase tương ứng; Phase 0 chỉ viết khẳng định và đánh dấu chờ hiện thực)**
 
-- 写入所有权矩阵必须成立：reviewer 结果、data artifacts、review metrics、commit/projection/read-model 各有唯一写入者，不重复写、不漏写；含 agent `tools` 与落盘责任一致（reviewer 不授 `Write` 只返回 JSON、data-agent 授 `Write` 写三份 artifact）。（4.5 引入；随 Phase 1–3 对齐 prompt / frontmatter 后转绿）
-- 每章 `chapter-commit` 前必须执行只读 `git diff` 变更面校验；不得出现插件目录、其他章节、其他书项目或未授权状态文件变更；数据库内部变化另用 runtime / SQLite 只读查询确认。（write Skill 当前无此步；随 Phase 1 加入后转绿）
+- Ma trận quyền ghi phải đúng: kết quả reviewer, data artifacts, review metrics, commit/projection/read-model mỗi thứ có một bên ghi duy nhất, không ghi trùng, không bỏ sót; gồm cả việc `tools` của agent khớp với trách nhiệm ghi ra đĩa (reviewer không được cấp `Write`, chỉ trả JSON; data-agent được cấp `Write`, ghi ba artifact). (Đưa vào ở 4.5; xanh sau khi Phase 1–3 căn chỉnh prompt / frontmatter)
+- Trước mỗi lần `chapter-commit` phải chạy kiểm tra bề mặt thay đổi `git diff` chỉ đọc; không được có thay đổi ở thư mục plugin, chương khác, dự án truyện khác hay tệp trạng thái chưa được phép; thay đổi bên trong cơ sở dữ liệu xác nhận riêng bằng runtime / truy vấn SQLite chỉ đọc. (Skill write hiện chưa có bước này; xanh sau khi Phase 1 thêm vào)
 
-> 字段级条目（如 `planned_nodes` 等具体字段名）**不在本清单**——它们由判据一归到生产方 agent 与 runtime schema，由第 12 节契约级测试守护，不再作为主 Skill 的文案红线。
+> Các mục cấp trường (như tên trường cụ thể `planned_nodes`) **không nằm trong danh sách này** — tiêu chí một đưa chúng về agent sản xuất và runtime schema, do test mức hợp đồng ở mục 12 canh giữ, không còn là lằn ranh đỏ câu chữ của Skill chính.
 
 ---
 
-## 6. 修改范围
+## 6. Phạm vi sửa đổi
 
-### 6.1 重点文件
+### 6.1 Tệp trọng điểm
 
-| 类型 | 文件 |
+| Loại | Tệp |
 |---|---|
-| 写章 Skill | `webnovel-writer/skills/webnovel-write/SKILL.md` |
-| 写前 Agent | `webnovel-writer/agents/context-agent.md` |
-| 数据 Agent | `webnovel-writer/agents/data-agent.md` |
-| 审查 Agent | `webnovel-writer/agents/reviewer.md` |
-| 拆书 Agent | `webnovel-writer/agents/deconstruction-agent.md` |
-| 初始化 Skill | `webnovel-writer/skills/webnovel-init/SKILL.md` |
-| 规划 Skill | `webnovel-writer/skills/webnovel-plan/SKILL.md` |
-| 审查 Skill | `webnovel-writer/skills/webnovel-review/SKILL.md` |
-| 查询 Skill | `webnovel-writer/skills/webnovel-query/SKILL.md` |
-| 轻量 Skill | `webnovel-learn`、`webnovel-dashboard`、`webnovel-doctor` |
+| Skill viết chương | `webnovel-writer/skills/webnovel-write/SKILL.md` |
+| Agent trước khi viết | `webnovel-writer/agents/context-agent.md` |
+| Agent dữ liệu | `webnovel-writer/agents/data-agent.md` |
+| Agent thẩm định | `webnovel-writer/agents/reviewer.md` |
+| Agent phân tích sách | `webnovel-writer/agents/deconstruction-agent.md` |
+| Skill khởi tạo | `webnovel-writer/skills/webnovel-init/SKILL.md` |
+| Skill quy hoạch | `webnovel-writer/skills/webnovel-plan/SKILL.md` |
+| Skill thẩm định | `webnovel-writer/skills/webnovel-review/SKILL.md` |
+| Skill truy vấn | `webnovel-writer/skills/webnovel-query/SKILL.md` |
+| Skill gọn nhẹ | `webnovel-learn`, `webnovel-dashboard`, `webnovel-doctor` |
 
-### 6.2 references 与读取方式优化
+### 6.2 Tối ưu references và cách đọc
 
-references 是本轮被低估的 token 面：顶层 `references/` 加各 Skill 的 `references/` 合计 60+ 个文件。优化不靠新增，而靠三件事——以现有加载映射为基线、给每个读取动作定读取方式、清掉已迁走的死文件。
+references là mặt token bị đánh giá thấp ở đợt này: `references/` tầng trên cùng cộng với `references/` của từng Skill có hơn 60 tệp. Tối ưu không dựa vào thêm mới, mà dựa vào ba việc — lấy bản đồ nạp hiện có làm mốc, định cách đọc cho từng thao tác đọc, dọn tệp chết đã chuyển đi.
 
-#### 6.2.1 基线：reference-loading-map
+#### 6.2.1 Mốc: reference-loading-map
 
-`references/index/reference-loading-map.md` 已登记每个 Skill 每个 step 的实际 reference 消费，并已区分三类：
+`references/index/reference-loading-map.md` đã đăng ký reference thật sự được tiêu dùng ở mỗi step của mỗi Skill, và đã chia ba loại:
 
-- **直接 Read 的 md**（整文件加载）——问题集中在这里。
-- `reference_search.py` 检索 CSV（按 `--table --query --genre` 返回条目）——已是“按字段读”的范本。
-- `story-system` 间接消费 CSV——已是按需。
+- **md được Read trực tiếp** (nạp cả tệp) — vấn đề tập trung ở đây.
+- `reference_search.py` tìm trong CSV (trả mục theo `--table --query --genre`) — đã là hình mẫu "đọc theo trường".
+- `story-system` tiêu dùng CSV gián tiếp — đã theo nhu cầu.
 
-CSV 那条线已经做对了，本轮**不重做检索层**；只治“直接 Read 的 md 全文加载”，并把读取方式登记进 loading-map，使其从“读哪些文件”升级为“怎么读这些文件”。
+Tuyến CSV đã làm đúng, đợt này **không làm lại tầng tìm kiếm**; chỉ trị "md Read trực tiếp nạp toàn văn", và đăng ký cách đọc vào loading-map, nâng nó từ "đọc những tệp nào" thành "đọc những tệp này thế nào".
 
-#### 6.2.2 token 靶心：`always` 全文读的大 md（行数已实测、读取方式已核结构）
+#### 6.2.2 Hồng tâm token: các md lớn đọc toàn văn kiểu `always` (số dòng đã đo thật, cách đọc đã đối chiếu cấu trúc)
 
-以下是“直接 Read 且 always / 高频触发”的大文件，是 init / plan / write 每跑必吞的常驻成本。行数为逐行读取脚本实测，「读哪段」已逐个核过文件标题结构，可直接照做：
+Dưới đây là các tệp lớn "Read trực tiếp và always / kích hoạt thường xuyên", là chi phí thường trú mà init / plan / write lần chạy nào cũng phải nuốt. Số dòng đo bằng script đọc từng dòng, "đọc đoạn nào" đã đối chiếu với cấu trúc tiêu đề của từng tệp, có thể làm theo ngay:
 
-| 文件 | 行数 | 谁全文读 | 读哪段（而非全文） |
+| Tệp | Số dòng | Ai đọc toàn văn | Đọc đoạn nào (thay vì toàn văn) |
 |---|---|---|---|
-| `references/genre-profiles.md` | 696 | init + plan 双重 always | 当前 genre 的**单个** `### 2.x` 题材段（13 个题材各约 44 行，必要时加「一、字段说明」）；单本书只用 1 个题材 → 省约 90% |
-| `skills/webnovel-init/references/creativity/selling-points.md` | 687 | init Step5 always | 「## 9 核心卖点定位模板」做骨架，按需补「### 1.3 黄金公式」「## 7 实战检查清单」 |
-| `references/reading-power-taxonomy.md` | 361 | plan Step7 | 按需分析的类型段：「## 一 钩子类型」/「## 二 爽点模式」/「## 三 微兑现」 |
-| `skills/webnovel-plan/references/outlining/chapter-planning.md` | 322 | plan Step7 | 末尾「## 10 结构化节点规范（CBN/CPNs/CEN）」（+ 需模板时「## 7 章节规划模板」） |
-| `skills/webnovel-init/references/creativity/creativity-constraints.md` | 327 | init Step5 always | 展示评分只取「### 8.1 五维评分」（约 10 行）；创意采集读「一 Schema / 六 硬约束 / 八 评分」 |
-| `skills/webnovel-write/references/polish-guide.md` | 351 | write Step4 always | 按「## 2 执行顺序」走，「Phase 1 增补：Anti-AI 规范」词库段单独区段取；**不可条目化进 CSV（csv/README 硬边界）** |
-| `references/shared/cool-points-guide.md` | 313 | plan / review 触发 | 所需爽点维度段；题材适配取「## 九 题材适配」对应题材 |
+| `references/genre-profiles.md` | 696 | init + plan đều always | **Một** đoạn thể loại `### 2.x` của genre hiện tại (13 thể loại, mỗi thể loại khoảng 44 dòng, khi cần thì thêm "I. Giải thích các trường Profile"); một truyện chỉ dùng 1 thể loại → tiết kiệm khoảng 90% |
+| `skills/webnovel-init/references/creativity/selling-points.md` | 687 | init Step5 always | Lấy "## 9. Mẫu định vị điểm bán cốt lõi" làm khung, khi cần thì thêm "### 1.3 Công thức vàng cho điểm bán cốt lõi" và "## 7. Danh sách kiểm tra thực chiến" |
+| `references/reading-power-taxonomy.md` | 361 | plan Step7 | Đọc đoạn loại theo nhu cầu phân tích: "## I. Phân loại móc câu" / "## II. Mẫu điểm sảng" / "## III. Thỏa mãn tức thời / Vi trả thưởng" |
+| `skills/webnovel-plan/references/outlining/chapter-planning.md` | 322 | plan Step7 | "## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)" ở cuối tệp (+ "## 7. Mẫu lập kế hoạch chương" khi cần mẫu) |
+| `skills/webnovel-init/references/creativity/creativity-constraints.md` | 327 | init Step5 always | Hiện điểm số chỉ lấy "### 8.1 Chấm điểm 5 chiều" (khoảng 10 dòng); thu thập sáng tạo đọc "I Schema / VI Ràng buộc cứng / VIII Chấm điểm" |
+| `skills/webnovel-write/references/polish-guide.md` | 351 | write Step4 always | Theo "## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)", đoạn kho từ "Phase 1 bổ sung: Quy chuẩn Anti-AI" lấy theo vùng riêng; **không được tách thành mục đưa vào CSV (ranh giới cứng của csv/README)** |
+| `references/shared/cool-points-guide.md` | 313 | plan / review kích hoạt | Đoạn chiều điểm sảng cần dùng; thích ứng thể loại lấy thể loại tương ứng trong "## IX. Tương thích thể loại" |
 
-短文件（如 `references/shared/strand-weave-pattern.md` 111 行）维持全文读，不动。
+Tệp ngắn (như `references/shared/strand-weave-pattern.md` 111 dòng) vẫn đọc toàn văn, không động vào.
 
-> 区段读标准手法：先用内置 `Grep` 的 content 输出匹配 `^#{2,4} `，拿到标题锚点行号，再用 `Read` offset/limit 取目标段。上表锚点（含「8.1 五维评分」「结构化节点规范」）已核实真实存在，可直接定位。
-> 注：早先某次 shell 管道统计的行数系统性偏小，本表已改用逐行读取脚本实测；其余 references 入文档时同样以实测为准。
+> Thao tác chuẩn khi đọc theo vùng: dùng đầu ra content của `Grep` có sẵn khớp `^#{2,4} ` để lấy số dòng neo tiêu đề, rồi dùng `Read` offset/limit lấy đoạn đích. Các neo trong bảng trên (gồm "8.1 Chấm điểm 5 chiều", "Quy chuẩn nút cấu trúc") đã xác minh là có thật, định vị được ngay.
+> Lưu ý: số dòng thống kê bằng đường ống shell trước đó thấp hơn thực tế một cách hệ thống, bảng này đã đổi sang đo bằng script đọc từng dòng; các references khác khi đưa vào tài liệu cũng lấy số đo thật.
 
-#### 6.2.3 清理死 reference（处置前先核验 CSV 覆盖）
+#### 6.2.3 Dọn reference chết (trước khi xử lý phải xác minh CSV đã bao phủ)
 
-`reference-gap-register.md` 记录的 `skills/webnovel-write/references/writing/*.md → CSV` 迁移已部分完成：loading-map 的「当前非直接调用项」确认 `combat-scenes`、`dialogue-writing`、`emotion-psychology`、`scene-description`、`desire-description`、`genre-hook-payoff-library` 等已不再被直接 Read（由 CSV 承担触发），但文件仍在，合计约 1400 行死内容。处置步骤：
+Việc chuyển `skills/webnovel-write/references/writing/*.md → CSV` ghi trong `reference-gap-register.md` đã xong một phần: mục "Hiện không gọi trực tiếp" của loading-map xác nhận `combat-scenes`, `dialogue-writing`, `emotion-psychology`, `scene-description`, `desire-description`, `genre-hook-payoff-library`, v.v. không còn bị Read trực tiếp (CSV đảm nhận việc kích hoạt), nhưng tệp vẫn còn, tổng khoảng 1400 dòng nội dung chết. Các bước xử lý:
 
-1. 对每个候选 md，先核验 `场景写法.csv` / `写作技法.csv` 是否真覆盖其内容——不盲删。
-2. 已覆盖：删除，或保留为指向 CSV 的空壳。
-3. 未覆盖：先把缺口条目人工补进 CSV（遵循 `csv/README.md` 手动迁移规则），再处置 md。
+1. Với mỗi md ứng viên, xác minh trước xem `Cách-viết-cảnh.csv` / `Kỹ-thuật-viết.csv` có thật sự bao phủ nội dung không — không xóa mù.
+2. Đã bao phủ: xóa, hoặc giữ làm vỏ rỗng trỏ tới CSV.
+3. Chưa bao phủ: bổ sung thủ công mục còn thiếu vào CSV trước (theo quy tắc chuyển tay của `csv/README.md`), rồi mới xử lý md.
 
-#### 6.2.4 修正过时的“新增候选”
+#### 6.2.4 Sửa các "ứng viên thêm mới" đã lỗi thời
 
-v2 第 6.2 列的候选已与现状脱节，按现状重判：
+Các ứng viên liệt kê ở mục 6.2 của v2 đã lệch hiện trạng, đánh giá lại theo hiện trạng:
 
-| v2 候选 | 现状 | 处置 |
+| Ứng viên v2 | Hiện trạng | Xử lý |
 |---|---|---|
-| `blocking-override-guidelines.md` | 已存在并落位（gap-register 2026-04-16） | 删候选，改为“沿用现有” |
-| `chapter-node-rules.md` | 与现有 `skills/webnovel-plan/references/outlining/chapter-planning.md`「结构化节点规范」重复 | 不新建，对该节做区段读 |
-| `init-flow.md` | 与现有 `skills/webnovel-init/references/init-collection-schema.md` 重复 | 不新建，沿用并改区段读 |
-| `subagent-contracts.md` | 与判据一冲突（契约形状在主 Skill，schema 在生产方 agent） | 不新建 |
-| `polish-checklist.md` | 可作为 `polish-guide.md` 的短 checklist 摘要 | 本轮默认不新建；如确需生成，只做 Skill 内短清单或区段读索引，不迁入 CSV |
+| `blocking-override-guidelines.md` | Đã có và đặt đúng chỗ (gap-register 2026-04-16) | Bỏ ứng viên, đổi thành "dùng tiếp bản hiện có" |
+| `chapter-node-rules.md` | Trùng với "Quy chuẩn nút cấu trúc" của `skills/webnovel-plan/references/outlining/chapter-planning.md` hiện có | Không tạo mới, đọc theo vùng mục đó |
+| `init-flow.md` | Trùng với `skills/webnovel-init/references/init-collection-schema.md` hiện có | Không tạo mới, dùng tiếp và đổi sang đọc theo vùng |
+| `subagent-contracts.md` | Xung đột tiêu chí một (hình dạng hợp đồng ở Skill chính, schema ở agent sản xuất) | Không tạo mới |
+| `polish-checklist.md` | Có thể làm bản tóm tắt checklist ngắn của `polish-guide.md` | Đợt này mặc định không tạo; nếu thật sự cần thì chỉ làm danh mục ngắn trong Skill hoặc chỉ mục đọc theo vùng, không chuyển vào CSV |
 
-原则不变：不为“三段式结构”强行新增 reference；优先改读取方式与清死文件，而非加文件。
+Nguyên tắc không đổi: không gượng thêm reference vì "cấu trúc ba đoạn"; ưu tiên đổi cách đọc và dọn tệp chết, thay vì thêm tệp.
 
 ---
 
-## 7. Phase 0：基线统计、读取审计与红线测试
+## 7. Phase 0: Thống kê mốc nền, rà cách đọc và test lằn ranh đỏ
 
-### 7.1 目标
+### 7.1 Mục tiêu
 
-先确认哪些文本该保留、下沉、删除、改读取方式，并把跨层红线先补成行为测试，形成瘦身前的绿色基线。
+Xác nhận trước văn bản nào nên giữ, hạ xuống, xóa, đổi cách đọc, và đưa lằn ranh đỏ xuyên tầng thành test hành vi trước, tạo mốc nền xanh trước khi rút gọn.
 
-### 7.2 要做
+### 7.2 Việc cần làm
 
-1. 统计 8 个 Skill、4 个 Agent 与 references 的体量；references 直接用 reference-loading-map + 行数表（见第 6 节），不另起炉灶。
-2. 对每个文件按第 4 节判据标出归属：主 agent（契约形状）/ subagent / runtime / 下沉 references / 改读取方式 / 第 3 节红线。
-3. **token 基线（方向性参考，非硬考核）**：可选地估算 webnovel-write 主链一次 default 写章时“主 agent 实际加载的上下文”（主 Skill + 内联内容 + 全文读 reference）的近似 token，仅用于判断瘦身方向，不作为通过 / 失败门槛。
-4. **读取审计**：对照 loading-map「直接 Read 的 md」，逐条标 全文 / 区段 / 检索 / 不读（第 6.2.2 靶心优先）。
-5. **先补红线测试再瘦身（区分 5.2 的 A / B 两类）**：A 类（守护现状）中当前只有文案级断言或无断言的，补成行为 / 契约级断言（第 12 节）并在改动前先变绿；B 类（本轮新契约：写入所有权矩阵、agent `tools` 与落盘责任一致性、提交前 `git diff` 只读校验）当前无实现，Phase 0 只写好断言并显式标记为待实现（pytest `xfail` / `skip`，或 eval 中标注 pending），随对应 Phase 落地后转正，不要求 Phase 0 通过。
-6. **工具能力确认（固化官方结论 + 复核本插件）**：记录 Claude Code 版本、官方 docs URL / 日期、Claude Code 当前运行会话的工具摘要、插件实际注册的 agent / skill 名称。内置工具（`Read` offset/limit、`Grep`、`Glob`、`Agent`、`Skill`、`AskUserQuestion`、`Write`、`Edit`）和 Bash 按官方行为设计；PowerShell 不进入默认流程，只记录是否可用、是否启用 PowerShell tool、以及 Windows-only 兜底边界；把官方结论落盘：subagent 不能 spawn subagent，`Agent` / `AskUserQuestion` 不作为 subagent 工具设计，`tools` / `disallowedTools` 控制 subagent 工具边界，`skills` 字段可预加载完整 Skill，Skill 的 `allowed-tools` 是预批准而非限制；复核本插件实际注册名、frontmatter 与 `allowed-tools` 是否符合本机 plugin-dev。
-7. 跑基线验证：
+1. Thống kê khối lượng của 8 Skill, 4 Agent và references; references dùng thẳng reference-loading-map + bảng số dòng (xem mục 6), không làm lại từ đầu.
+2. Với mỗi tệp, đánh dấu nơi thuộc về theo tiêu chí mục 4: agent chính (hình dạng hợp đồng) / subagent / runtime / hạ xuống references / đổi cách đọc / lằn ranh đỏ mục 3.
+3. **Mốc token (tham khảo về hướng, không phải chỉ tiêu cứng)**: có thể ước lượng token gần đúng của "ngữ cảnh agent chính thật sự nạp" khi mạch chính webnovel-write viết một chương mặc định (Skill chính + nội dung nhúng + reference đọc toàn văn), chỉ để xét hướng rút gọn, không làm ngưỡng đạt / trượt.
+4. **Rà cách đọc**: đối chiếu mục "md được Read trực tiếp" của loading-map, đánh dấu từng mục toàn văn / theo vùng / tìm kiếm / không đọc (ưu tiên hồng tâm ở 6.2.2).
+5. **Bổ sung test lằn ranh đỏ trước rồi mới rút gọn (phân biệt loại A / B ở 5.2)**: loại A (canh giữ hiện trạng) hiện chỉ có khẳng định mức câu chữ hoặc chưa có khẳng định thì bổ sung thành khẳng định mức hành vi / hợp đồng (mục 12) và cho xanh trước khi sửa; loại B (hợp đồng mới của đợt này: ma trận quyền ghi, `tools` của agent khớp trách nhiệm ghi, kiểm tra `git diff` chỉ đọc trước khi commit) hiện chưa hiện thực, Phase 0 chỉ viết sẵn khẳng định và đánh dấu rõ là chờ hiện thực (pytest `xfail` / `skip`, hoặc ghi pending trong eval), chuyển thành chính thức khi Phase tương ứng hoàn thành, không yêu cầu Phase 0 đạt.
+6. **Xác nhận năng lực công cụ (cố định kết luận chính thức + rà lại plugin này)**: ghi lại phiên bản Claude Code, URL / ngày của tài liệu chính thức, tóm tắt công cụ của phiên Claude Code đang chạy, tên agent / skill plugin thật sự đăng ký. Công cụ có sẵn (`Read` offset/limit, `Grep`, `Glob`, `Agent`, `Skill`, `AskUserQuestion`, `Write`, `Edit`) và Bash thiết kế theo hành vi chính thức; PowerShell không vào quy trình mặc định, chỉ ghi có dùng được không, có bật PowerShell tool không, và ranh giới dự phòng riêng cho Windows; ghi kết luận chính thức ra đĩa: subagent không spawn được subagent, `Agent` / `AskUserQuestion` không thiết kế làm công cụ subagent, `tools` / `disallowedTools` khống chế ranh giới công cụ của subagent, trường `skills` nạp trước được toàn bộ Skill, `allowed-tools` của Skill là phê duyệt trước chứ không phải giới hạn; rà lại tên đăng ký thật, frontmatter và `allowed-tools` của plugin có đúng plugin-dev trên máy không.
+7. Chạy kiểm chứng mốc nền:
 
 ```bash
 python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py -q --no-cov
@@ -650,47 +650,47 @@ python -X utf8 webnovel-writer/scripts/run_behavior_evals.py --format json
 python -X utf8 webnovel-writer/scripts/validate_plugin_package.py --format json
 ```
 
-### 7.3 验收
+### 7.3 Nghiệm thu
 
-- 得到每个 Skill / Agent / reference 的“保留 / 下沉 / 删除 / 读取方式”清单，**落盘为可追踪文件**，不只是口头结论。
-- （可选）token 基线作为方向性参考已记录；token 不作硬考核指标，缺该数值不阻断验收。
-- 第 5.2 红线都有行为 / 契约级断言：A 类（守护现状）全部通过；B 类（本轮新契约）断言已写好并标记为待实现，不要求 Phase 0 通过。
-- 写入所有权矩阵落盘为可追踪文件；其强制断言归 5.2 B 类，Phase 0 写好待实现，随对应 Phase 落地后由 prompt integrity / behavior eval 检查通过。
-- 当前验证命令通过。
+- Có danh sách "giữ / hạ xuống / xóa / cách đọc" cho từng Skill / Agent / reference, **ghi ra đĩa thành tệp theo dõi được**, không chỉ là kết luận bằng miệng.
+- (Tùy chọn) Mốc token đã ghi làm tham khảo về hướng; token không phải chỉ tiêu cứng, thiếu số này không chặn nghiệm thu.
+- Lằn ranh đỏ ở 5.2 đều có khẳng định mức hành vi / hợp đồng: loại A (canh giữ hiện trạng) đạt hết; loại B (hợp đồng mới của đợt này) đã viết khẳng định và đánh dấu chờ hiện thực, không yêu cầu Phase 0 đạt.
+- Ma trận quyền ghi được ghi ra đĩa thành tệp theo dõi được; khẳng định bắt buộc của nó thuộc loại B ở 5.2, Phase 0 viết sẵn chờ hiện thực, khi Phase tương ứng hoàn thành thì prompt integrity / behavior eval kiểm tra đạt.
+- Các lệnh kiểm chứng hiện tại đạt.
 
 ---
 
-## 8. Phase 1：精简 `webnovel-write`
+## 8. Phase 1: Rút gọn `webnovel-write`
 
-### 8.1 目标
+### 8.1 Mục tiêu
 
-让写章 Skill 从“详细教程”变成“调度合同”，但保留完整写章主链。
+Để Skill viết chương đi từ "bài hướng dẫn chi tiết" thành "hợp đồng điều phối", nhưng giữ trọn mạch viết chương.
 
-### 8.2 必须保留
+### 8.2 Bắt buộc giữ
 
-- 模式：默认 / `--fast` / `--minimal`。
-- 准备：`preflight`、`where`、`placeholder-scan`、真实 `CHAPTER_GOAL`、`story-system` 合同刷新、`write-gate prewrite`。
-- 三个 Agent 调用：`context-agent`、`reviewer`、`data-agent`。
-- 起草只吃五段写作任务书。
-- reviewer 原始 JSON + `review-pipeline --save-metrics`。
-- blocking issue 只定点修复或用户裁决，不伪造通过。
-- 润色顺序和 anti-AI 终检。
-- data-agent 三份 artifacts。
+- Chế độ: mặc định / `--fast` / `--minimal`.
+- Chuẩn bị: `preflight`, `where`, `placeholder-scan`, `CHAPTER_GOAL` thật, làm mới hợp đồng `story-system`, `write-gate prewrite`.
+- Ba lời gọi Agent: `context-agent`, `reviewer`, `data-agent`.
+- Phác thảo chỉ ăn phiếu nhiệm vụ viết năm đoạn.
+- JSON gốc của reviewer + `review-pipeline --save-metrics`.
+- blocking issue chỉ sửa điểm hoặc người dùng phân xử, không giả là đã đạt.
+- Thứ tự trau chuốt và kiểm tra anti-AI cuối.
+- Ba artifacts của data-agent.
 - `write-gate precommit`。
 - `chapter-commit`。
 - `write-gate postcommit`。
 - `projections retry`。
 - `backup --project-root "${PROJECT_ROOT}"`。
-- 成功标准与失败恢复。
+- Tiêu chuẩn thành công và khôi phục khi lỗi.
 
-### 8.3 可压缩
+### 8.3 Có thể nén
 
-- context-agent 怎么查上下文。
-- reviewer 怎么逐维度审查。
-- data-agent 完整 payload schema。
-- 长润色教程和大段示例。
+- context-agent tra ngữ cảnh thế nào.
+- reviewer thẩm định từng chiều thế nào.
+- payload schema đầy đủ của data-agent.
+- Bài hướng dẫn trau chuốt dài và ví dụ lớn.
 
-### 8.4 Agent 调用目标形态
+### 8.4 Hình thái đích của lời gọi Agent
 
 context-agent：
 
@@ -702,9 +702,9 @@ Task:
 - project_root=${PROJECT_ROOT}
 - scripts_dir=${SCRIPTS_DIR}
 - storage_path=${PROJECT_ROOT}/.webnovel
-- state_file=${PROJECT_ROOT}/.webnovel/state.json（projection/read-model，仅兼容读取）
-- 先 research，再按 本章硬性约束 -> CBN/CPNs/CEN -> 本章禁区 -> 风格指引 -> dynamic_context 补充参考 的顺序输出五段写作任务书。
-- 上下文不足时返回 blocker。
+- state_file=${PROJECT_ROOT}/.webnovel/state.json (projection/read-model, chỉ đọc tương thích)
+- Research trước, rồi in phiếu nhiệm vụ viết năm đoạn theo thứ tự Ràng buộc cứng của chương -> CBN/CPNs/CEN -> Vùng cấm của chương -> Chỉ dẫn văn phong -> Tham khảo bổ sung dynamic_context.
+- Thiếu ngữ cảnh thì trả về blocker.
 ```
 
 reviewer：
@@ -719,7 +719,7 @@ Task:
 - scripts_dir=${SCRIPTS_DIR}
 - Return strict raw JSON only; do not write files.
 - Main flow writes the returned JSON to ${PROJECT_ROOT}/.webnovel/tmp/review_results.json.
-- 不评分，不口头总结。
+- Không chấm điểm, không tổng kết bằng miệng.
 ```
 
 data-agent：
@@ -733,269 +733,269 @@ Task:
 - project_root=${PROJECT_ROOT}
 - scripts_dir=${SCRIPTS_DIR}
 - output_dir=${PROJECT_ROOT}/.webnovel/tmp
-- 生成 fulfillment_result.json、disambiguation_result.json、extraction_result.json。
-- 不直接写 state/index/summaries/memory/vectors/projection。
+- Tạo fulfillment_result.json, disambiguation_result.json, extraction_result.json.
+- Không ghi thẳng state/index/summaries/memory/vectors/projection.
 ```
 
-落盘责任必须和 agent frontmatter 对齐：本 plan 默认 reviewer 不授予 `Write`，只返回 JSON，由主流程写 `review_results.json`；data-agent 授予 `Write`，直接写三份 artifact。若未来调整，必须同时改模板、frontmatter、prompt integrity，保证单产物单写入者。
+Trách nhiệm ghi ra đĩa phải khớp với frontmatter của agent: kế hoạch này mặc định reviewer không được cấp `Write`, chỉ trả JSON, quy trình chính ghi `review_results.json`; data-agent được cấp `Write`, ghi thẳng ba artifact. Nếu sau này điều chỉnh thì phải sửa đồng thời mẫu, frontmatter, prompt integrity, bảo đảm mỗi sản phẩm chỉ có một bên ghi.
 
-### 8.5 风险控制
+### 8.5 Kiểm soát rủi ro
 
-- `write-gate precommit` 与 `artifact_validator` 兜底 schema。
-- behavior eval 检查三道 gate、三类 artifacts、提交前 git diff 变更面校验、chapter-commit、postcommit、backup。
-- prompt integrity 检查禁止裸 `git add .`、禁止主流程口头替代 subagent、写入所有权矩阵与 agent `tools` 对齐。
+- `write-gate precommit` và `artifact_validator` chốt chặn schema.
+- behavior eval kiểm tra ba cửa, ba loại artifacts, kiểm tra bề mặt thay đổi git diff trước khi commit, chapter-commit, postcommit, backup.
+- prompt integrity kiểm tra cấm `git add .` trần, cấm quy trình chính nói miệng thay subagent, ma trận quyền ghi khớp `tools` của agent.
 
 ---
 
-## 9. Phase 2：精简 4 个 Agent
+## 9. Phase 2: Rút gọn 4 Agent
 
 ### 9.1 `context-agent`
 
-目标：成为上下文压缩器，输出稳定 `chapter_task_brief`。
+Mục tiêu: trở thành bộ nén ngữ cảnh, cho ra `chapter_task_brief` ổn định.
 
-必须保留：
+Bắt buộc giữ:
 
 - `memory-contract load-context`。
-- `query-entity`、`query-rules`、`get-timeline` 按需查询。
-- load-context 已包含内容不重复查。
-- `.story-system/` 合同优先，`state.json` 仅兼容读取。
-- `chapter_directive.goal` / 章纲真实目标优先，`dynamic_context` 只作写法参考。
-- 五段任务书：开篇委托、这章的故事、这章的人物、怎么写更顺、收在哪里。
-- 红线校验和上下文不足 blocker。
+- `query-entity`, `query-rules`, `get-timeline` tra khi cần.
+- Nội dung đã có trong load-context thì không tra lại.
+- Hợp đồng `.story-system/` ưu tiên, `state.json` chỉ đọc tương thích.
+- `chapter_directive.goal` / mục tiêu thật trong dàn ý chương ưu tiên, `dynamic_context` chỉ làm tham khảo cách viết.
+- Phiếu nhiệm vụ năm đoạn: lời ủy thác mở đầu, câu chuyện của chương này, nhân vật của chương này, viết sao cho thuận hơn, dừng ở đâu.
+- Kiểm tra lằn ranh đỏ và blocker khi thiếu ngữ cảnh.
 
-可以删除或压缩：
+Có thể xóa hoặc nén:
 
-- 长示例。
-- 过细推断说明。
-- 不必要术语解释。
+- Ví dụ dài.
+- Lời giải thích suy luận quá chi tiết.
+- Giải nghĩa thuật ngữ không cần thiết.
 
 ### 9.2 `data-agent`
 
-目标：只做事实提取和 artifacts 生成。
+Mục tiêu: chỉ trích xuất dữ kiện và tạo artifacts.
 
-必须保留：
+Bắt buộc giữ:
 
-- 读取正文、实体索引和别名。
-- 三份 artifact 文件名。
-- `fulfillment_result.json` 顶层 `planned_nodes`、`covered_nodes`、`missed_nodes`、`extra_nodes`。
-- `disambiguation_result.json` 顶层 `pending`。
-- `extraction_result.json` 顶层 `accepted_events`、`state_deltas`、`entity_deltas`、`entities_appeared`、`scenes`、`summary_text`。
-- `accepted_events` 子项最小字段：`event_id`、`chapter`、`event_type`、`subject`、`payload`。
-- `state_deltas` 字段命名：`field`、`old`、`new`。
-- `entity_deltas` 字段命名：`entity_type`。
-- 禁止直接写 state / index / summaries / memory / vectors / projection。
+- Đọc chính văn, chỉ mục thực thể và biệt danh.
+- Ba tên tệp artifact.
+- `planned_nodes`, `covered_nodes`, `missed_nodes`, `extra_nodes` ở tầng trên cùng của `fulfillment_result.json`.
+- `pending` ở tầng trên cùng của `disambiguation_result.json`.
+- `accepted_events`, `state_deltas`, `entity_deltas`, `entities_appeared`, `scenes`, `summary_text` ở tầng trên cùng của `extraction_result.json`.
+- Trường tối thiểu của mục con `accepted_events`: `event_id`, `chapter`, `event_type`, `subject`, `payload`.
+- Tên trường của `state_deltas`: `field`, `old`, `new`.
+- Tên trường của `entity_deltas`: `entity_type`.
+- Cấm ghi thẳng state / index / summaries / memory / vectors / projection.
 
-可以删除或压缩：
+Có thể xóa hoặc nén:
 
-- 各 event_type 完整 payload 长说明。
-- 长 JSON 示例。
-- 兼容旧字段名的详细解释。
+- Lời giải thích dài về payload đầy đủ của từng event_type.
+- Ví dụ JSON dài.
+- Giải thích chi tiết việc tương thích tên trường cũ.
 
 ### 9.3 `reviewer`
 
-目标：只做可验证事实审查。
+Mục tiêu: chỉ thẩm định dữ kiện kiểm chứng được.
 
-必须保留：
+Bắt buộc giữ:
 
-- 五个维度：setting、timeline、continuity、character、logic。
-- 每个维度都给 `dimension_results`，无问题也写 `pass`。
-- 每个 issue 有 evidence 和 fix_hint。
-- 不评分、不评价文笔、不建议新增剧情、不暴露未发生大纲。
-- 输出严格 JSON。
+- Năm chiều: setting, timeline, continuity, character, logic.
+- Chiều nào cũng có `dimension_results`, không có vấn đề cũng ghi `pass`.
+- Mỗi issue có evidence và fix_hint.
+- Không chấm điểm, không bình văn, không đề nghị thêm cốt truyện, không để lộ dàn ý chưa xảy ra.
+- Xuất JSON nghiêm ngặt.
 
-必须删除或改写：
+Bắt buộc xóa hoặc viết lại:
 
-- “思维链 / ReAct”类表述。
-- 过长审查教程。
+- Cách nói kiểu "chuỗi tư duy / ReAct".
+- Bài hướng dẫn thẩm định quá dài.
 
 ### 9.4 `deconstruction-agent`
 
-目标：拆参考书的可迁移模式，不污染新书 canon。
+Mục tiêu: tách mô thức chuyển giao được của sách tham khảo, không làm bẩn canon truyện mới.
 
-必须保留：
+Bắt buộc giữ:
 
-- quick / deep / auto 路由。
-- 只有书名/平台无文本时，不得凭记忆编造黄金三章、角色、设定、剧情。
-- 不写任何文件。
-- 不生成新书 canon。
-- 输出 `init_reference_research` JSON。
+- Định tuyến quick / deep / auto.
+- Khi chỉ có tên sách/nền tảng mà không có văn bản, không được dựa vào trí nhớ bịa ra ba chương vàng, nhân vật, thiết lập, cốt truyện.
+- Không ghi tệp nào.
+- Không tạo canon truyện mới.
+- Xuất JSON `init_reference_research`.
 - `quality`、`resume_state`、`do_not_copy`、`canon_contamination_warnings`。
-- 快速模式、深度模式、情节点、质量门控、抽象转化规则。
+- Chế độ nhanh, chế độ sâu, điểm cốt truyện, cửa chất lượng, quy tắc chuyển hóa trừu tượng.
 
-可以压缩：
+Có thể nén:
 
-- 长质量门控表。
-- 超长 schema 细节。
-- 深度拆解分阶段长说明。
+- Bảng cửa chất lượng dài.
+- Chi tiết schema quá dài.
+- Lời giải thích dài theo giai đoạn của phân tích sâu.
 
 ---
 
-## 10. Phase 3：精简 init / plan / review Skills
+## 10. Phase 3: Rút gọn Skills init / plan / review
 
 ### 10.1 `webnovel-init`
 
-Skill 可以更短，但必须保留第 3.2 节完整链。
+Skill có thể ngắn hơn, nhưng phải giữ trọn chuỗi ở mục 3.2.
 
-压缩方向：
+Hướng nén:
 
-- 详细采集字段保留在现有 `skills/webnovel-init/references/init-collection-schema.md`，对其做区段读；不新建 init-flow.md（见 6.2.4）。
-- 题材列表只保留 canonical 集合和少量示例。
-- CLI 参数长表可收缩为“参数来自采集对象”，但要保留执行 init 的事实。
-- 创意约束细则、反套路库、世界观设计指南按需读取。
+- Trường thu thập chi tiết giữ trong `skills/webnovel-init/references/init-collection-schema.md` hiện có, đọc theo vùng; không tạo init-flow.md (xem 6.2.4).
+- Danh sách thể loại chỉ giữ tập canonical và vài ví dụ.
+- Bảng tham số CLI dài có thể gọn lại thành "tham số lấy từ đối tượng thu thập", nhưng phải giữ việc có chạy init.
+- Quy tắc chi tiết ràng buộc sáng tạo, kho phản khuôn sáo, hướng dẫn thiết kế thế giới quan đọc khi cần.
 
-不可删：
+Không được xóa:
 
-- Step 1.5 灵感来源询问。
-- deconstruction-agent 调用边界。
-- 用户确认前不写 canon。
-- project root 安全化和确认。
+- Step 1.5 hỏi nguồn cảm hứng.
+- Ranh giới gọi deconstruction-agent.
+- Không ghi canon trước khi người dùng xác nhận.
+- Làm sạch và xác nhận project root.
 - `idea_bank.json`。
-- patch 总纲。
-- init 后 MASTER_SETTING 生成。
-- 验证与最小回滚。
+- patch tổng cương.
+- Tạo MASTER_SETTING sau init.
+- Kiểm chứng và quay lui tối thiểu.
 
 ### 10.2 `webnovel-plan`
 
-Skill 可以更短，但必须保留第 3.3 节完整链。
+Skill có thể ngắn hơn, nhưng phải giữ trọn chuỗi ở mục 3.3.
 
-压缩方向：
+Hướng nén:
 
-- CBN / CPN / CEN 细则保留在现有 `skills/webnovel-plan/references/outlining/chapter-planning.md`「结构化节点规范」，对该节做区段读；不新建 chapter-node-rules.md（见 6.2.4）。
-- 长 reference 表可改为“按阶段触发读取”。
-- 结构化节点示例下沉。
+- Quy tắc chi tiết CBN / CPN / CEN giữ ở "Quy chuẩn nút cấu trúc" của `skills/webnovel-plan/references/outlining/chapter-planning.md` hiện có, đọc theo vùng mục đó; không tạo chapter-node-rules.md (xem 6.2.4).
+- Bảng reference dài có thể đổi thành "đọc theo kích hoạt của giai đoạn".
+- Ví dụ nút có cấu trúc hạ xuống.
 
-不可删：
+Không được xóa:
 
 - placeholder-scan。
-- 跨卷状态读取。
-- 设定基线补齐。
-- 卷节拍表。
-- 卷时间线。
-- 卷纲。
-- 批量章纲。
-- 设定写回。
-- 显式 `大纲/第{volume_id}卷-总纲写回.json`。
+- Đọc trạng thái xuyên quyển.
+- Bổ sung mốc nền thiết lập.
+- Bảng tiết tấu quyển.
+- Dòng thời gian quyển.
+- Dàn ý quyển.
+- Dàn ý chương theo lô.
+- Ghi ngược thiết lập.
+- `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json` tường minh.
 - `master-outline-sync`。
 - `update-state`。
-- 真实 `CHAPTER_GOAL` 刷新 Story System 合同。
+- Làm mới hợp đồng Story System bằng `CHAPTER_GOAL` thật.
 
 ### 10.3 `webnovel-review`
 
-Skill 可以更短，但必须保留第 3.5 节完整链。
+Skill có thể ngắn hơn, nhưng phải giữ trọn chuỗi ở mục 3.5.
 
-压缩方向：
+Hướng nén:
 
-- reviewer 审查方法留给 reviewer。
-- 证据查询过程不在 Skill 展开。
+- Phương pháp thẩm định để cho reviewer.
+- Quá trình tra bằng chứng không trình bày trong Skill.
 
-不可删：
+Không được xóa:
 
-- 合同缺失时补 `story-system`。
-- reviewer Agent 调用。
+- Thiếu hợp đồng thì bổ sung `story-system`.
+- Lời gọi reviewer Agent.
 - `review-pipeline --save-metrics`。
 - `update-state --add-review`。
-- blocking 用户裁决。
+- Người dùng phân xử blocking.
 
 ---
 
-## 11. Phase 4：精简轻量 Skills
+## 11. Phase 4: Rút gọn các Skill nhẹ
 
 ### 11.1 `webnovel-query`
 
-目标：查询先分类，再用最窄工具。
+Mục tiêu: truy vấn thì phân loại trước, rồi dùng công cụ hẹp nhất.
 
-保留：
+Giữ:
 
-- 只读。
-- 项目根保护。
-- `.story-system` -> latest accepted commit -> memory-contract -> projection fallback 的优先级。
-- 降级说明。
+- Chỉ đọc.
+- Bảo vệ thư mục gốc dự án.
+- Thứ tự ưu tiên `.story-system` -> latest accepted commit -> memory-contract -> projection fallback.
+- Lời giải thích khi hạ cấp.
 
-优化：
+Tối ưu:
 
-- 不默认全量 `memory-contract load-context`；按查询类型调用最窄工具。
-- 角色状态用 `knowledge query-entity-state`。
-- 关系用 `knowledge query-relationships`。
-- 规则用 `memory-contract query-rules`。
-- 伏笔用 open-loop 查询。
+- Không mặc định chạy toàn bộ `memory-contract load-context`; gọi công cụ hẹp nhất theo loại truy vấn.
+- Trạng thái nhân vật dùng `knowledge query-entity-state`.
+- Quan hệ dùng `knowledge query-relationships`.
+- Quy tắc dùng `memory-contract query-rules`.
+- Phục bút dùng truy vấn open-loop.
 
 ### 11.2 `webnovel-learn`
 
-目标：保持极简。
+Mục tiêu: giữ tối giản.
 
-保留：
+Giữ:
 
-- 项目根保护。
-- 读当前章节号。
+- Bảo vệ thư mục gốc dự án.
+- Đọc số chương hiện tại.
 - `project-memory add-pattern`。
-- 不手写 JSON。
+- Không viết tay JSON.
 
 ### 11.3 `webnovel-dashboard`
 
-目标：保持只读面板。
+Mục tiêu: giữ là bảng chỉ đọc.
 
-保留：
+Giữ:
 
-- 只读边界。
+- Ranh giới chỉ đọc.
 - `story-runtime/health`。
-- 项目根解析。
-- 前端 dist 校验。
+- Phân giải thư mục gốc dự án.
+- Kiểm tra frontend dist.
 
-可调整：
+Có thể điều chỉnh:
 
-- 不默认安装依赖；缺依赖时提示命令。
-- 启动前可运行轻量检查。
+- Không mặc định cài phụ thuộc; thiếu thì nhắc lệnh.
+- Trước khi khởi động có thể chạy kiểm tra nhẹ.
 
 ### 11.4 `webnovel-doctor`
 
-目标：保持只读诊断。
+Mục tiêu: giữ là chẩn đoán chỉ đọc.
 
-保留：
+Giữ:
 
-- `project-status` 先行。
-- `doctor` 阶段感知检查。
-- 不修复、不安装、不启动 dashboard。
+- `project-status` chạy trước.
+- `doctor` kiểm tra theo giai đoạn.
+- Không sửa, không cài, không khởi động dashboard.
 
-可调整：
+Có thể điều chỉnh:
 
-- frontmatter description 改成简洁中文触发型描述。
+- description trong frontmatter đổi thành câu mô tả kích hoạt ngắn gọn.
 
 ---
 
-## 12. Phase 5：测试与行为验证
+## 12. Phase 5: Kiểm thử và kiểm chứng hành vi
 
-### 12.1 修改文件
+### 12.1 Tệp sửa đổi
 
 - `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 - `webnovel-writer/evals/fixtures/behavior/fast.json`
-- 新增行为 / 契约级断言；删除或迁移过时的文案级断言（见 12.2）。
+- Thêm khẳng định mức hành vi / hợp đồng; xóa hoặc chuyển khẳng định mức câu chữ lỗi thời (xem 12.2).
 
-### 12.2 验收原则：行为 / 契约级，不锚文案
+### 12.2 Nguyên tắc nghiệm thu: mức hành vi / hợp đồng, không neo câu chữ
 
-总原则：断言“做没做对”，不断言“文案里有没有某串字”。`fast.json` 的 `commit_projection_runtime`（真跑 commit → projection 并断言状态）是样板；`assert "字符串" in text` 是要逐步退役的形式。
+Nguyên tắc chung: khẳng định "làm có đúng không", không khẳng định "trong văn bản có chuỗi nào đó không". `commit_projection_runtime` của `fast.json` (chạy thật commit → projection và khẳng định trạng thái) là hình mẫu; `assert "chuỗi" in text` là hình thức cần cho nghỉ dần.
 
-#### 必保行为（用行为 / 契约断言守，不锚具体措辞）
+#### Hành vi bắt buộc giữ (canh bằng khẳng định hành vi / hợp đồng, không neo câu chữ cụ thể)
 
-- 写章主链：三道 gate（prewrite / precommit / postcommit）按序落地；reviewer 一轮；blocking 只定点修复或用户裁决；data-agent 三份 artifacts；`write-gate precommit` 后、`chapter-commit` 前执行只读 `git diff` 变更面校验；数据库 / `.webnovel/` read-model 的表级语义用 runtime / SQLite 只读查询确认；`chapter-commit` 提交并驱动 projection；postcommit 五项 projection 全 done/skipped；失败只 `projections retry`；`backup --project-root`。
-- artifact 契约：三份 artifact 字段由 runtime schema（`chapter_commit_schema` / `story_event_schema` / `schemas`）校验；**新增 precommit 负向用例**——缺 `missed_nodes` / `pending` / 关键字段时 precommit 必须拦截。这取代“主 Skill 文案里必须出现字段名”的检查。
-- 8 个 Skill 可发现、frontmatter 合法、description 可触发、中文优先。
-- 4 个 Agent 单文件、frontmatter 含 `name`/`description`/`model`/`color`、`tools` 最小集且与落盘责任匹配、不依赖 `agents/references/*`。
-- Agent 边界：data-agent 不直接写 projection；reviewer 只输出结构化 JSON 且覆盖 5 维；context-agent 输出五段任务书、用 `load-context`；deconstruction-agent 不写文件、产 `init_reference_research`、防 canon 污染、保留 Step 1.5 与确认门。
-- 写入所有权：`review_results.json`、三份 data artifacts、review metrics/report、state/index/summaries/memory/vector 都有唯一写入者；prompt 中不得同时要求两个层写同一文件，也不得只要求“生成”而不说明落盘方；对 SQLite / 二进制 read-model，验收看 runtime 查询结果，不看 `git diff` 内容。
-- plan 保留 `.story-system/` 主链与节拍表/时间线/章纲节点/总纲写回/状态更新；query / dashboard / doctor 只读不写项目文件。
+- Mạch viết chương: ba cửa (prewrite / precommit / postcommit) chạy đúng thứ tự; reviewer một lượt; blocking chỉ sửa điểm hoặc người dùng phân xử; ba artifacts của data-agent; sau `write-gate precommit` và trước `chapter-commit` chạy kiểm tra bề mặt thay đổi `git diff` chỉ đọc; ngữ nghĩa cấp bảng của cơ sở dữ liệu / read-model `.webnovel/` xác nhận bằng runtime / truy vấn SQLite chỉ đọc; `chapter-commit` nộp và dẫn động projection; năm projection ở postcommit đều done/skipped; lỗi chỉ `projections retry`; `backup --project-root`.
+- Hợp đồng artifact: trường của ba artifact do runtime schema (`chapter_commit_schema` / `story_event_schema` / `schemas`) kiểm tra; **thêm ca phủ định cho precommit** — thiếu `missed_nodes` / `pending` / trường then chốt thì precommit phải chặn. Cách này thay cho kiểm tra "Skill chính bắt buộc có tên trường trong câu chữ".
+- 8 Skill được phát hiện, frontmatter hợp lệ, description kích hoạt được, ưu tiên ngôn ngữ của tác giả.
+- 4 Agent một tệp, frontmatter có `name`/`description`/`model`/`color`, `tools` là bộ tối thiểu và khớp trách nhiệm ghi ra đĩa, không phụ thuộc `agents/references/*`.
+- Ranh giới Agent: data-agent không ghi thẳng projection; reviewer chỉ xuất JSON có cấu trúc và bao phủ 5 chiều; context-agent xuất phiếu nhiệm vụ năm đoạn, dùng `load-context`; deconstruction-agent không ghi tệp, tạo `init_reference_research`, chống làm bẩn canon, giữ Step 1.5 và cửa xác nhận.
+- Quyền ghi: `review_results.json`, ba data artifacts, review metrics/report, state/index/summaries/memory/vector đều có một bên ghi duy nhất; trong prompt không được cùng lúc yêu cầu hai tầng ghi một tệp, cũng không được chỉ yêu cầu "tạo ra" mà không nói bên nào ghi; với SQLite / read-model nhị phân, nghiệm thu nhìn kết quả truy vấn runtime, không nhìn nội dung `git diff`.
+- plan giữ mạch chính `.story-system/` và bảng tiết tấu/dòng thời gian/nút dàn ý chương/ghi ngược tổng cương/cập nhật trạng thái; query / dashboard / doctor chỉ đọc, không ghi tệp dự án.
 
-#### 该删 / 该迁 / 该松绑的现有断言
+#### Khẳng định hiện có cần xóa / chuyển / nới lỏng
 
-| 现有断言 | 问题 | 处置 |
+| Khẳng định hiện có | Vấn đề | Xử lý |
 |---|---|---|
-| `test_webnovel_write_data_agent_prompt_requires_extraction_schema` | 逐字要求主 Skill 写出 schema 字段名，与判据一冲突 | **删**；字段保障迁到 data-agent 单文件 + precommit 负向用例 |
-| `test_data_agent_is_described_as_extraction_only...` 的字段名清单 | 检查 data-agent.md 含字段名（文案级） | 保留并加强为 data-agent 单文件 schema 的契约校验 |
-| `test_agent_template_structure`（要求 1–8 连续编号段） | 强迫凑结构；删 reviewer 的 ReAct 节会误伤 | **松绑**：删 ReAct 后重排编号或下调段数要求，别为过测试留空段 |
-| 各 `assert "字符串" in SKILL.md` 措辞锚定项 | 锚文案、阻碍瘦身 | 改为行为 / 契约断言，或迁到生产方 |
+| `test_webnovel_write_data_agent_prompt_requires_extraction_schema` | Bắt Skill chính viết từng chữ tên trường schema, xung đột tiêu chí một | **Xóa**; bảo đảm trường chuyển về tệp data-agent + ca phủ định precommit |
+| Danh sách tên trường của `test_data_agent_is_described_as_extraction_only...` | Kiểm tra data-agent.md có tên trường (mức câu chữ) | Giữ và tăng cường thành kiểm tra hợp đồng schema của tệp data-agent |
+| `test_agent_template_structure` (đòi các mục đánh số liên tục 1–8) | Ép gượng cấu trúc; xóa mục ReAct của reviewer sẽ bị dính oan | **Nới lỏng**: sau khi xóa ReAct thì đánh số lại hoặc hạ yêu cầu số mục, đừng để mục rỗng chỉ để qua test |
+| Các mục neo câu chữ `assert "chuỗi" in SKILL.md` | Neo câu chữ, cản việc rút gọn | Đổi thành khẳng định hành vi / hợp đồng, hoặc chuyển về bên sản xuất |
 
-### 12.3 验证命令
+### 12.3 Lệnh kiểm chứng
 
-文档与提示词层：
+Tầng tài liệu và prompt:
 
 ```bash
 python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py -q --no-cov
@@ -1003,112 +1003,112 @@ python -X utf8 webnovel-writer/scripts/run_behavior_evals.py --format json
 python -X utf8 webnovel-writer/scripts/validate_plugin_package.py --format json
 ```
 
-稳妥回归：
+Hồi quy chắc chắn:
 
 ```bash
 python -m pytest webnovel-writer/scripts/data_modules/tests webnovel-writer/scripts/tests -q --no-cov
 ```
 
-### 12.4 验收标准
+### 12.4 Tiêu chuẩn nghiệm thu
 
-- 8 个 Skill 仍可发现；4 个 Agent frontmatter 合法。
-- 插件结构符合官方 `plugin-structure`；Skill / Agent 修改符合 `plugin-dev`。
-- behavior eval、package validator、prompt integrity 全过（在退役文案断言、补齐行为 / 契约断言之后）。
-- 第 5.2 跨层红线全部有行为 / 契约级断言守护。
-- 写入所有权矩阵通过检查：每个产物唯一写入者明确，agent `tools` 与写入责任一致，提交前 git diff 校验存在且只读；数据库语义校验通过 runtime / SQLite 只读查询覆盖。
-- token：写章主链“主 agent 写一章加载的上下文”方向上应较 Phase 0 下降；token 为方向性参考，不作硬性数值门槛，不因缺数值或降幅不足而判定验收失败。
-- 主 Skill 不再携带 subagent 长流程与 data schema；schema 真源唯一在生产方 agent + runtime。
-- references：第 6.2.2 靶心大文件已改按需读；死 reference 已核验并处置。
-- 第 3 节端到端流程未被瘦身删掉。
+- 8 Skill vẫn được phát hiện; frontmatter của 4 Agent hợp lệ.
+- Cấu trúc plugin đúng `plugin-structure` chính thức; sửa Skill / Agent đúng `plugin-dev`.
+- behavior eval, package validator, prompt integrity đều đạt (sau khi cho nghỉ khẳng định câu chữ và bổ sung khẳng định hành vi / hợp đồng).
+- Lằn ranh đỏ xuyên tầng ở 5.2 đều có khẳng định mức hành vi / hợp đồng canh giữ.
+- Ma trận quyền ghi qua kiểm tra: bên ghi duy nhất của từng sản phẩm rõ ràng, `tools` của agent khớp trách nhiệm ghi, có kiểm tra git diff trước khi commit và chỉ đọc; kiểm tra ngữ nghĩa cơ sở dữ liệu được bao phủ bằng runtime / truy vấn SQLite chỉ đọc.
+- token: "ngữ cảnh agent chính nạp khi viết một chương" của mạch viết chương phải giảm so với Phase 0 về hướng; token chỉ là tham khảo về hướng, không là ngưỡng số cứng, không vì thiếu số hay giảm chưa đủ mà đánh trượt nghiệm thu.
+- Skill chính không còn mang quy trình dài của subagent và data schema; nguồn sự thật duy nhất của schema nằm ở agent sản xuất + runtime.
+- references: các tệp lớn hồng tâm ở 6.2.2 đã đổi sang đọc khi cần; reference chết đã xác minh và xử lý.
+- Quy trình đầu cuối ở mục 3 không bị rút gọn làm mất.
 
 ---
 
-## 13. 官方 plugin-dev 约束
+## 13. Ràng buộc plugin-dev chính thức
 
-后续所有修改必须遵循本机官方插件指导：
+Mọi sửa đổi về sau phải theo chỉ dẫn plugin chính thức trên máy:
 
 ```text
 C:\Users\lcy\.claude\plugins\marketplaces\claude-plugins-official\plugins\plugin-dev
 ```
 
-落地规则：
+Quy tắc áp dụng:
 
-- 插件结构遵循 `plugin-structure`：`.claude-plugin/plugin.json` 位于插件根的 `.claude-plugin/`；`skills/`、`agents/`、`hooks/`、`scripts/` 保持插件根层级。
-- Skill 遵循 `skill-development`：每个 Skill 一个目录，必须有 `SKILL.md`；frontmatter 至少包含 `name` 和具体触发型 `description`；详细资料可以放入该 Skill 自己的 `references/`，按需读取。
-- Agent 遵循 `agent-development`：每个 Agent 是 `agents/*.md` 单文件；frontmatter 包含 `name`、`description`、`model`、`color`，`tools` 限定到最小必要集合。
-- 本项目的 4 个 Agent 由 Skill 显式调用，不依赖自动触发；Agent `description` 只需说明调用方、职责和交付产物。
-- Agent 不使用外部 reference 作为隐藏说明书。
-- Hook 相关修改继续遵循 `hook-development`：插件级 `hooks/hooks.json` 使用 wrapper 格式，命令路径使用 `${CLAUDE_PLUGIN_ROOT}`。
-- 每轮改完插件组件后，按 `plugin-validator` 思路校验 manifest、skills、agents、hooks、README、LICENSE、敏感信息和路径可移植性。
+- Cấu trúc plugin theo `plugin-structure`: `.claude-plugin/plugin.json` nằm ở `.claude-plugin/` của gốc plugin; `skills/`, `agents/`, `hooks/`, `scripts/` giữ ở tầng gốc plugin.
+- Skill theo `skill-development`: mỗi Skill một thư mục, phải có `SKILL.md`; frontmatter ít nhất gồm `name` và `description` kiểu kích hoạt cụ thể; tài liệu chi tiết có thể để trong `references/` của chính Skill đó, đọc khi cần.
+- Agent theo `agent-development`: mỗi Agent là một tệp `agents/*.md`; frontmatter gồm `name`, `description`, `model`, `color`, `tools` giới hạn ở tập tối thiểu cần thiết.
+- 4 Agent của dự án này do Skill gọi tường minh, không dựa vào tự kích hoạt; `description` của Agent chỉ cần nêu bên gọi, trách nhiệm và sản phẩm bàn giao.
+- Agent không dùng reference bên ngoài làm sổ tay ẩn.
+- Sửa đổi liên quan Hook tiếp tục theo `hook-development`: `hooks/hooks.json` cấp plugin dùng định dạng wrapper, đường dẫn lệnh dùng `${CLAUDE_PLUGIN_ROOT}`.
+- Sau mỗi lượt sửa thành phần plugin, kiểm tra manifest, skills, agents, hooks, README, LICENSE, thông tin nhạy cảm và tính di động của đường dẫn theo cách của `plugin-validator`.
 
 ---
 
-## 14. 风险与控制
+## 14. Rủi ro và kiểm soát
 
-| 风险 | 影响 | 控制 |
+| Rủi ro | Ảnh hưởng | Kiểm soát |
 |---|---|---|
-| 为了格式精简删掉真实流程 | 写作链断裂 | 第 3 节作为流程断言，prompt integrity / behavior eval 覆盖 |
-| 主 Skill 过度精简 | Agent 输入不足 | Skill 保留 Agent 最小输入合同 |
-| schema 压缩后 agent 漏字段 | commit 前失败 | `artifact_validator` 与 `write-gate precommit` 阻断 |
-| Agent 单文件过短 | 专业执行质量下降 | 单文件保留最小必要流程、边界和输出合同 |
-| subagent 落盘责任与 `tools` 不一致 | reviewer / data-agent 产物缺失，后续 runtime 找不到 tmp JSON | 要么给对应 agent `Write`，要么由主流程接收 JSON 后写文件；prompt integrity 检查两者一致 |
-| 产物重复写入或没人写入 | 结果互相覆盖，或后续 runtime 找不到文件 | 第 4.5 写入所有权矩阵；行为测试检查每个产物唯一写入者 |
-| `git diff` 校验误变成 git 提交流程 | 污染工作区或把无关文件 stage | 只允许 `git diff --name-status` / `git diff --check`；禁止 `git add` / `git commit` |
-| 误以为 `git diff` 能检查数据库内容 | SQLite / 向量库 / ignored `.webnovel/` 的内部错误漏检 | `git diff` 只查文件面；数据库与 read-model 必须由 runtime gate、projection_status、SQLite 只读查询验证 |
-| reference 下沉过多 | 执行时忘记读取 | reference 只给长细则，主流程保留触发条件 |
-| 区段读锚点漂移 | 读到错段或空内容 | reference 用稳定标题锚点；区段读失败时回退全文读并告警 |
-| 文案级断言阻碍瘦身 | 误把测试当约束 | 退役文案断言、改行为 / 契约级（第 12 节）；删 / 迁前确认非红线 |
-| query 默认少查导致答案不完整 | 查询质量下降 | 分类后按需补查，回答中说明降级 |
-| state.json 被误当事实源 | 写后事实漂移 | 明确 `.story-system` 与 accepted commit 优先级 |
-| init 拆书污染 canon | 新书设定侵权或撞梗 | deconstruction-agent 不写文件，init 用户确认后才写入差异化模式 |
+| Xóa quy trình thật chỉ để định dạng gọn | Đứt mạch viết | Mục 3 làm khẳng định quy trình, prompt integrity / behavior eval bao phủ |
+| Skill chính rút gọn quá mức | Agent thiếu đầu vào | Skill giữ hợp đồng đầu vào tối thiểu của Agent |
+| Nén schema xong agent sót trường | Lỗi trước khi commit | `artifact_validator` và `write-gate precommit` chặn |
+| Tệp Agent quá ngắn | Chất lượng thực thi chuyên môn giảm | Một tệp giữ quy trình tối thiểu cần thiết, ranh giới và hợp đồng đầu ra |
+| Trách nhiệm ghi ra đĩa của subagent không khớp `tools` | Thiếu sản phẩm reviewer / data-agent, runtime về sau không tìm thấy tmp JSON | Hoặc cấp `Write` cho agent tương ứng, hoặc quy trình chính nhận JSON rồi ghi tệp; prompt integrity kiểm tra hai bên khớp nhau |
+| Sản phẩm ghi trùng hoặc không ai ghi | Kết quả ghi đè nhau, hoặc runtime về sau không tìm thấy tệp | Ma trận quyền ghi ở 4.5; test hành vi kiểm tra bên ghi duy nhất của từng sản phẩm |
+| Kiểm tra `git diff` lỡ biến thành quy trình git commit | Làm bẩn không gian làm việc hoặc stage tệp không liên quan | Chỉ cho phép `git diff --name-status` / `git diff --check`; cấm `git add` / `git commit` |
+| Lầm tưởng `git diff` kiểm tra được nội dung cơ sở dữ liệu | Bỏ lọt lỗi bên trong SQLite / kho vector / `.webnovel/` bị ignore | `git diff` chỉ xem bề mặt tệp; cơ sở dữ liệu và read-model phải kiểm chứng bằng runtime gate, projection_status, truy vấn SQLite chỉ đọc |
+| Hạ quá nhiều xuống reference | Lúc chạy quên đọc | reference chỉ chứa quy tắc dài, quy trình chính giữ điều kiện kích hoạt |
+| Neo đọc theo vùng bị trôi | Đọc nhầm đoạn hoặc rỗng | reference dùng neo tiêu đề ổn định; đọc theo vùng thất bại thì lùi về đọc toàn văn và cảnh báo |
+| Khẳng định mức câu chữ cản việc rút gọn | Lầm test là ràng buộc | Cho nghỉ khẳng định câu chữ, đổi sang mức hành vi / hợp đồng (mục 12); trước khi xóa / chuyển phải xác nhận không phải lằn ranh đỏ |
+| query mặc định tra ít khiến câu trả lời thiếu | Chất lượng truy vấn giảm | Phân loại xong thì tra bù khi cần, câu trả lời có nói việc hạ cấp |
+| state.json bị lầm là nguồn dữ kiện | Dữ kiện sau khi viết trôi dạt | Nêu rõ thứ tự ưu tiên `.story-system` và accepted commit |
+| Phân tích sách ở init làm bẩn canon | Thiết lập truyện mới xâm phạm bản quyền hoặc trùng ý tưởng | deconstruction-agent không ghi tệp, init chỉ ghi mô thức khác biệt sau khi người dùng xác nhận |
 
 ---
 
-## 15. 推荐施工顺序
+## 15. Thứ tự thi công khuyến nghị
 
-1. Phase 0：基线统计、读取审计、token 基线，**先把第 5.2 A 类红线补成行为测试形成绿色基线（B 类新契约写好断言、标记待实现）**。
-2. `webnovel-write`：先保全写章主链，再瘦主 Skill；同步退役锚文案的 schema 断言。
-3. `context-agent`：稳定五段任务书和上下文压缩。
-4. `data-agent`：schema 作为单文件唯一真源，删长 payload 教程；加 precommit 负向用例。
-5. `reviewer` + `webnovel-review`：删 ReAct 元叙述并重排段号，统一结构化审查链。
-6. `webnovel-init` + `deconstruction-agent`：保留确认门和防 canon 污染。
-7. `webnovel-plan`：保留规划到合同的桥。
-8. references 与读取方式：按第 6.2 改靶心大文件读取方式、清死文件、登记进 loading-map。
+1. Phase 0: thống kê mốc nền, rà cách đọc, mốc token, **bổ sung lằn ranh đỏ loại A ở 5.2 thành test hành vi trước để có mốc nền xanh (hợp đồng mới loại B viết sẵn khẳng định, đánh dấu chờ hiện thực)**.
+2. `webnovel-write`: giữ trọn mạch viết chương trước, rồi mới làm gọn Skill chính; đồng thời cho nghỉ khẳng định schema neo câu chữ.
+3. `context-agent`: ổn định phiếu nhiệm vụ năm đoạn và việc nén ngữ cảnh.
+4. `data-agent`: schema nằm trong một tệp làm nguồn sự thật duy nhất, xóa bài hướng dẫn payload dài; thêm ca phủ định precommit.
+5. `reviewer` + `webnovel-review`: xóa lời tự sự ReAct và đánh số lại mục, thống nhất chuỗi thẩm định có cấu trúc.
+6. `webnovel-init` + `deconstruction-agent`: giữ cửa xác nhận và việc chống làm bẩn canon.
+7. `webnovel-plan`: giữ cây cầu từ quy hoạch tới hợp đồng.
+8. references và cách đọc: theo 6.2 đổi cách đọc tệp lớn hồng tâm, dọn tệp chết, đăng ký vào loading-map.
 9. `webnovel-query` / `webnovel-learn` / `webnovel-dashboard` / `webnovel-doctor`。
-10. 测试与 eval 收口。
+10. Chốt kiểm thử và eval.
 
-原因：
+Lý do:
 
-- 写章链路最吃 token，也最容易受上下文污染影响；`webnovel-write` 承载最多 subagent 内部细节，先改收益最大。
-- 先补红线行为测试、固定绿色基线，后续每个 Skill 才能放心瘦身且不误删红线。
-- reference 读取优化独立成步，因为它跨多个 Skill 且以 loading-map 为统一基线。
+- Mạch viết chương ngốn token nhất, cũng dễ bị ngữ cảnh làm nhiễu nhất; `webnovel-write` gánh nhiều chi tiết nội bộ của subagent nhất, sửa trước là lợi nhất.
+- Bổ sung test hành vi cho lằn ranh đỏ và cố định mốc nền xanh trước, về sau mỗi Skill mới yên tâm rút gọn mà không xóa nhầm lằn ranh đỏ.
+- Tối ưu việc đọc reference tách thành bước riêng, vì nó xuyên nhiều Skill và lấy loading-map làm mốc thống nhất.
 
 ---
 
-## 16. 最终效果
+## 16. Hiệu quả cuối cùng
 
-目标完成后，写章链路应该是：
+Khi đạt mục tiêu, mạch viết chương phải là:
 
 ```text
 preflight / where / placeholder-scan
   ↓
-解析真实 CHAPTER_GOAL
+Phân giải CHAPTER_GOAL thật
   ↓
-story-system 刷新 runtime contracts
+story-system làm mới runtime contracts
   ↓
 write-gate prewrite
   ↓
-context-agent 生成五段写作任务书
+context-agent tạo phiếu nhiệm vụ viết năm đoạn
   ↓
-主 agent 根据任务书起草
+agent chính phác thảo theo phiếu
   ↓
-reviewer 审查
+reviewer thẩm định
   ↓
-review-pipeline 落库
+review-pipeline ghi vào kho
   ↓
-主 agent 定点修复和润色
+agent chính sửa điểm và trau chuốt
   ↓
-data-agent 生成 artifacts
+data-agent tạo artifacts
   ↓
 write-gate precommit
   ↓
@@ -1116,17 +1116,17 @@ chapter-commit
   ↓
 write-gate postcommit
   ↓
-projection retry（仅失败时）
+projection retry (chỉ khi lỗi)
   ↓
 backup
 ```
 
-每一层只知道自己需要知道的东西：
+Mỗi tầng chỉ biết thứ mình cần biết:
 
-- 主 agent 知道调度和不可跳过的 runtime 命令。
-- context-agent 知道上下文压缩。
-- reviewer 知道审查。
-- data-agent 知道事实提取。
-- runtime 知道校验、提交、投影和状态推进。
+- Agent chính biết điều phối và các lệnh runtime không được bỏ qua.
+- context-agent biết nén ngữ cảnh.
+- reviewer biết thẩm định.
+- data-agent biết trích xuất dữ kiện.
+- runtime biết kiểm tra, commit, projection và đẩy trạng thái.
 
-这才是本轮上下文减负的核心：不是把文档变短，而是让每一段上下文只在正确的时刻出现。
+Đây mới là cốt lõi của việc giảm tải ngữ cảnh đợt này: không phải làm tài liệu ngắn đi, mà là để mỗi đoạn ngữ cảnh chỉ xuất hiện đúng lúc.

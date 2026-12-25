@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-网文项目初始化脚本
+Script khởi tạo dự án truyện mạng
 
-目标：
-- 生成可运行的项目结构（webnovel-project）
-- 创建/更新 .webnovel/state.json（初始化配置与兼容读模型）
-- 生成基础设定集与大纲模板文件（供 /webnovel-plan 与 /webnovel-write 使用）
+Mục tiêu:
+- Tạo cấu trúc dự án chạy được (webnovel-project)
+- Tạo/cập nhật .webnovel/state.json (cấu hình khởi tạo và mô hình đọc tương thích)
+- Tạo các tệp mẫu cơ bản của bộ thiết lập và dàn ý (cho /webnovel-plan và /webnovel-write dùng)
 
-说明：
-- 该脚本是命令 /webnovel-init 的“唯一允许的文件生成入口”（与命令文档保持一致）。
-- 生成的内容以“模板骨架”为主，便于 AI/作者后续补全；但保证所有关键文件存在。
+Ghi chú:
+- Script này là "cửa tạo tệp duy nhất được phép" của lệnh /webnovel-init (thống nhất với tài liệu của lệnh).
+- Nội dung sinh ra chủ yếu là "khung mẫu", để AI/tác giả bổ sung sau; nhưng bảo đảm có đủ mọi tệp then chốt.
 """
 
 from __future__ import annotations
@@ -27,26 +27,30 @@ from runtime_compat import enable_windows_utf8_stdio
 from typing import Any, Dict, List
 import re
 
-# 安全修复：导入安全工具函数
+# Sửa lỗi bảo mật: import các hàm tiện ích an toàn
 from security_utils import sanitize_commit_message, atomic_write_json, is_git_available
 from project_locator import write_current_project_pointer
-from genre_taxonomy import resolve_genre_input, resolve_template_stems
+from genre_taxonomy import (
+    find_profile_key,
+    resolve_genre_input,
+    resolve_template_stems,
+    split_genre_input,
+    template_label,
+)
 
 
-# Windows 编码兼容性修复
+# Sửa lỗi tương thích mã hóa trên Windows
 if sys.platform == "win32":
     enable_windows_utf8_stdio()
 
 
-_ASCII_LETTER_RE = re.compile(r"[A-Za-z]")
-
-
 def _validate_initial_genre_source(genre: str) -> str:
     normalized = str(genre or "").strip()
-    if _ASCII_LETTER_RE.search(normalized):
+    profile_key = find_profile_key(normalized)
+    if profile_key:
         raise SystemExit(
-            "题材必须使用中文名称，不能使用英文 profile key "
-            f"'{normalized}'。例如：规则怪谈、悬疑、玄幻。"
+            "Thể loại phải dùng tên tiếng Việt, không được dùng mã hồ sơ tiếng Anh "
+            f"'{profile_key}'. Ví dụ: Quy tắc quái đàm, Huyền nghi, Huyền huyễn."
         )
     return normalized
 
@@ -65,14 +69,8 @@ def _write_text_if_missing(path: Path, content: str) -> None:
 
 
 def _split_genre_keys(genre: str) -> list[str]:
-    raw = (genre or "").strip()
-    if not raw:
-        return []
-    # 支持复合题材：A+B / A+B / A、B / A与B
-    raw = re.sub(r"[＋/、]", "+", raw)
-    raw = raw.replace("与", "+")
-    parts = [p.strip() for p in raw.split("+") if p.strip()]
-    return parts or [raw]
+    # Hỗ trợ thể loại kết hợp: A+B / A, B / A và B
+    return split_genre_input(genre)
 
 
 def _normalize_genre_key(key: str) -> str:
@@ -89,10 +87,10 @@ def _apply_label_replacements(text: str, replacements: Dict[str, str]) -> str:
         for label, value in replacements.items():
             if not value:
                 continue
-            prefix = f"- {label}："
+            prefix = f"- {label}:"
             if stripped.startswith(prefix):
                 leading = line[: len(line) - len(stripped)]
-                lines[i] = f"{leading}{prefix}{value}"
+                lines[i] = f"{leading}{prefix} {value}"
     return "\n".join(lines)
 
 
@@ -106,18 +104,22 @@ def _parse_tier_map(raw: str) -> Dict[str, str]:
             continue
         if ":" in part:
             key, val = part.split(":", 1)
-            result[key.strip()] = val.strip()
+            result[key.strip().lower()] = val.strip()
     return result
 
 
 def _needs_protagonist_group(protagonist_structure: str) -> bool:
-    text = (protagonist_structure or "").strip()
-    return any(marker in text for marker in ("主角组", "双主角", "多主角", "群像主角"))
+    text = (protagonist_structure or "").strip().lower()
+    markers = (
+        "nhóm nhân vật chính", "hai nhân vật chính", "song nhân vật chính",
+        "nhiều nhân vật chính", "đa nhân vật chính", "quần tượng",
+    )
+    return any(marker in text for marker in markers)
 
 
 def _needs_heroine_card(heroine_config: str, heroine_names: str) -> bool:
     text = (heroine_config or "").strip().lower()
-    if text in {"无", "无女主", "none", "no heroine"}:
+    if text in {"không", "không có", "không nữ chính", "không có nữ chính", "none", "no heroine"}:
         return False
     return bool((heroine_names or "").strip() or text)
 
@@ -126,22 +128,22 @@ def _render_team_rows(names: List[str], roles: List[str]) -> List[str]:
     rows = []
     for idx, name in enumerate(names):
         role = roles[idx] if idx < len(roles) else ""
-        rows.append(f"| {name} | {role or '主线/副线'} | | | |")
+        rows.append(f"| {name} | {role or 'Tuyến chính/Tuyến phụ'} | | | |")
     return rows
 
 
 def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
-    """确保 state.json 具备 v5.1 架构所需的字段集合（v5.4 沿用）。
+    """Bảo đảm state.json có đủ tập trường mà kiến trúc v5.1 cần (giữ ở v5.4).
 
-    v5.1 变更:
-    - entities_v3 和 alias_index 已迁移到 index.db，不再存储在 state.json
-    - structured_relationships 已迁移到 index.db relationships 表
-    - state.json 保持精简 (< 5KB)
+    Thay đổi ở v5.1:
+    - entities_v3 và alias_index đã chuyển sang index.db, không còn lưu trong state.json
+    - structured_relationships đã chuyển sang bảng relationships của index.db
+    - state.json giữ gọn (< 5KB)
     """
     state.setdefault("project_info", {})
     state.setdefault("progress", {})
     state.setdefault("protagonist_state", {})
-    state.setdefault("relationships", {})  # update_state.py 需要此字段
+    state.setdefault("relationships", {})  # update_state.py cần trường này
     state.setdefault("disambiguation_warnings", [])
     state.setdefault("disambiguation_pending", [])
     state.setdefault("world_settings", {"power_system": [], "factions": [], "locations": []})
@@ -159,8 +161,8 @@ def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
             "history": [],
         },
     )
-    # v5.1: entities_v3, alias_index, structured_relationships 已迁移到 index.db
-    # 不再在 state.json 中初始化这些字段
+    # v5.1: entities_v3, alias_index, structured_relationships đã chuyển sang index.db
+    # Không còn khởi tạo các trường này trong state.json
 
     # progress schema evolution
     state["progress"].setdefault("current_chapter", 0)
@@ -184,11 +186,11 @@ def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
 def _build_master_outline(target_chapters: int, *, chapters_per_volume: int = 50) -> str:
     volumes = (target_chapters - 1) // chapters_per_volume + 1 if target_chapters > 0 else 1
     lines: list[str] = [
-        "# 总纲",
+        "# Tổng cương",
         "",
-        "> 本文件为“总纲骨架”，用于 /webnovel-plan 细化为卷大纲与章纲。",
+        "> Tệp này là \"khung tổng cương\", dùng cho /webnovel-plan triển khai thành dàn ý quyển và dàn ý chương.",
         "",
-        "## 卷结构",
+        "## Cấu trúc quyển",
         "",
     ]
 
@@ -197,12 +199,12 @@ def _build_master_outline(target_chapters: int, *, chapters_per_volume: int = 50
         end = min(v * chapters_per_volume, target_chapters)
         lines.extend(
             [
-                f"### 第{v}卷（第{start}-{end}章）",
-                "- 核心冲突：",
-                "- 关键爽点：",
-                "- 卷末高潮：",
-                "- 主要登场角色：",
-                "- 关键伏笔（埋/收）：",
+                f"### Quyển {v} (Chương {start}-{end})",
+                "- Xung đột cốt lõi:",
+                "- Điểm sảng then chốt:",
+                "- Cao trào cuối quyển:",
+                "- Nhân vật xuất hiện chính:",
+                "- Phục bút then chốt (cài/thu hồi):",
                 "",
             ]
         )
@@ -211,11 +213,11 @@ def _build_master_outline(target_chapters: int, *, chapters_per_volume: int = 50
 
 
 def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_per_volume: int = 50) -> str:
-    """在总纲模板的卷表中只注入首卷行（后续卷由规划完成后写回）。"""
+    """Chỉ chèn hàng của quyển đầu vào bảng quyển trong mẫu tổng cương (các quyển sau được ghi lại khi quy hoạch xong)."""
     lines = template_text.splitlines()
     header_idx = None
     for i, line in enumerate(lines):
-        if line.strip().startswith("| 卷号"):
+        if line.strip().startswith("| Số quyển"):
             header_idx = i
             break
     if header_idx is None:
@@ -223,9 +225,9 @@ def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_pe
 
     insert_idx = header_idx + 2 if header_idx + 1 < len(lines) else len(lines)
     end = min(chapters_per_volume, target_chapters) if target_chapters > 0 else chapters_per_volume
-    rows = [f"| 1 | | 第1-{end}章 | | |"]
+    rows = [f"| 1 | | Chương 1-{end} | | |"]
 
-    # 避免重复插入（若模板已有数据行）
+    # Tránh chèn trùng (nếu mẫu đã có hàng dữ liệu)
     existing = {line.strip() for line in lines}
     rows = [r for r in rows if r.strip() not in existing]
     return "\n".join(lines[:insert_idx] + rows + lines[insert_idx:])
@@ -271,26 +273,26 @@ def init_project(
 ) -> None:
     project_path = Path(project_dir).expanduser().resolve()
     if ".claude" in project_path.parts:
-        raise SystemExit("Refusing to initialize a project inside .claude. Choose a different directory.")
+        raise SystemExit("Từ chối khởi tạo dự án bên trong .claude. Hãy chọn thư mục khác.")
     genre = _validate_initial_genre_source(genre)
     genre_resolution = resolve_genre_input(genre)
     canonical_genre = genre_resolution.canonical_genre or genre
     project_path.mkdir(parents=True, exist_ok=True)
 
-    # 目录结构（同时兼容“卷目录”与后续扩展）
+    # Cấu trúc thư mục (tương thích cả "thư mục quyển" lẫn mở rộng về sau)
     directories = [
         ".webnovel/backups",
         ".webnovel/archive",
         ".webnovel/summaries",
-        "设定集",
-        "大纲",
-        "正文",
-        "审查报告",
+        "Thiết-lập",
+        "Dàn-ý",
+        "Chính-văn",
+        "Báo-cáo-thẩm-định",
     ]
     for dir_path in directories:
         (project_path / dir_path).mkdir(parents=True, exist_ok=True)
 
-    # state.json（创建或增量补齐）
+    # state.json (tạo mới hoặc bổ sung phần thiếu)
     state_path = project_path / ".webnovel" / "state.json"
     if state_path.exists():
         try:
@@ -299,7 +301,7 @@ def init_project(
             timestamp = datetime.now().strftime("%Y%m%d_%H%M%S_%f")
             corrupt_path = state_path.with_name(f"state.corrupt_{timestamp}.json")
             shutil.copy2(state_path, corrupt_path)
-            print(f"⚠️ 原 state.json 已损坏，已另存为 {corrupt_path} 供手工抢救")
+            print(f"⚠️ state.json gốc đã hỏng, đã lưu thành {corrupt_path} để xử lý khẩn cấp thủ công")
             state = {}
     else:
         state = {}
@@ -316,12 +318,12 @@ def init_project(
                 "route": genre_resolution.route_tags,
                 "trope": genre_resolution.trope_tags,
                 "format": genre_resolution.format_tags,
-                "templates": [Path(name).stem for name in genre_resolution.template_files],
+                "templates": [template_label(name) for name in genre_resolution.template_files],
             },
             "created_at": created_at,
             "target_words": int(target_words),
             "target_chapters": int(target_chapters),
-            # 下面字段属于“初始化元信息”，不影响运行时脚本
+            # Các trường dưới đây là "siêu thông tin khởi tạo", không ảnh hưởng script lúc chạy
             "golden_finger_name": golden_finger_name,
             "golden_finger_type": golden_finger_type,
             "golden_finger_style": golden_finger_style,
@@ -354,30 +356,30 @@ def init_project(
         state["protagonist_state"]["name"] = protagonist_name
 
     gf_type_norm = (golden_finger_type or "").strip()
-    if gf_type_norm in {"无", "无金手指", "none"}:
-        state["protagonist_state"]["golden_finger"]["name"] = "无金手指"
+    if gf_type_norm in {"không", "không có", "không bàn tay vàng", "không có bàn tay vàng", "none"}:
+        state["protagonist_state"]["golden_finger"]["name"] = "Không có bàn tay vàng"
         state["protagonist_state"]["golden_finger"]["level"] = 0
         state["protagonist_state"]["golden_finger"]["cooldown"] = 0
     elif golden_finger_name:
         state["protagonist_state"]["golden_finger"]["name"] = golden_finger_name
 
-    # 确保 golden_finger 字段存在且可编辑
+    # Bảo đảm trường golden_finger tồn tại và sửa được
     if not state["protagonist_state"]["golden_finger"].get("name"):
-        state["protagonist_state"]["golden_finger"]["name"] = "未命名金手指"
+        state["protagonist_state"]["golden_finger"]["name"] = "Bàn tay vàng chưa đặt tên"
 
     state["progress"]["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    # 使用原子化写入（初始化不需要备份旧文件）
+    # Dùng ghi nguyên tử (khởi tạo thì không cần sao lưu tệp cũ)
     atomic_write_json(state_path, state, use_lock=True, backup=False)
 
-    # 读取内置模板（可选）
+    # Đọc mẫu có sẵn (tùy chọn)
     script_dir = Path(__file__).resolve().parent
     templates_dir = script_dir.parent / "templates"
     output_templates_dir = templates_dir / "output"
     genre_key = (genre or "").strip()
     template_files = list(genre_resolution.template_files)
     if not template_files:
-        template_files = [f"{_normalize_genre_key(k)}.md" for k in _split_genre_keys(genre_key)]
+        template_files = [f"{_normalize_genre_key(k).replace(' ', '-')}.md" for k in _split_genre_keys(genre_key)]
     genre_templates = []
     seen = set()
     for template_file in template_files:
@@ -388,64 +390,64 @@ def init_project(
         if template_text:
             genre_templates.append(template_text.strip())
     genre_template = "\n\n---\n\n".join(genre_templates)
-    output_worldview = _read_text_if_exists(output_templates_dir / "设定集-世界观.md")
-    output_power = _read_text_if_exists(output_templates_dir / "设定集-力量体系.md")
-    output_protagonist = _read_text_if_exists(output_templates_dir / "设定集-主角卡.md")
-    output_heroine = _read_text_if_exists(output_templates_dir / "设定集-女主卡.md")
-    output_team = _read_text_if_exists(output_templates_dir / "设定集-主角组.md")
-    output_outline = _read_text_if_exists(output_templates_dir / "大纲-总纲.md")
-    output_antagonist = _read_text_if_exists(output_templates_dir / "设定集-反派设计.md")
+    output_worldview = _read_text_if_exists(output_templates_dir / "Thiết-lập-Thế-giới-quan.md")
+    output_power = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hệ-thống-sức-mạnh.md")
+    output_protagonist = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hồ-sơ-nhân-vật-chính.md")
+    output_heroine = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hồ-sơ-nữ-chính.md")
+    output_team = _read_text_if_exists(output_templates_dir / "Thiết-lập-Nhóm-nhân-vật-chính.md")
+    output_outline = _read_text_if_exists(output_templates_dir / "Dàn-ý-Tổng-cương.md")
+    output_antagonist = _read_text_if_exists(output_templates_dir / "Thiết-lập-Thiết-kế-phản-diện.md")
 
-    # 基础文件（只在缺失时生成，避免覆盖已有内容）
+    # Các tệp cơ bản (chỉ tạo khi thiếu, tránh ghi đè nội dung đã có)
     now = datetime.now().strftime("%Y-%m-%d")
 
     worldview_content = output_worldview.strip() if output_worldview else ""
     if not worldview_content:
         worldview_content = "\n".join(
             [
-                "# 世界观",
+                "# Thế giới quan",
                 "",
-                f"> 项目：{title}｜题材：{genre}｜创建：{now}",
+                f"> Dự án: {title} | Thể loại: {genre} | Ngày tạo: {now}",
                 "",
-                "## 一句话世界观",
-                "- （用一句话说明世界的核心规则与卖点）",
+                "## Thế giới quan trong một câu",
+                "- (Mô tả quy tắc cốt lõi và điểm thu hút của thế giới trong một câu)",
                 "",
-                "## 核心规则（设定即物理）",
-                "- 规则1：",
-                "- 规则2：",
-                "- 规则3：",
+                "## Quy tắc cốt lõi (Thiết lập là vật lý)",
+                "- Quy tắc 1:",
+                "- Quy tắc 2:",
+                "- Quy tắc 3:",
                 "",
-                "## 势力与地理（简版）",
-                "- 主要势力：",
-                "- 关键地点：",
+                "## Thế lực và Địa lý (Bản tóm lược)",
+                "- Thế lực chính:",
+                "- Địa điểm then chốt:",
                 "",
-                "## 参考题材模板（可删/可改）",
+                "## Mẫu thể loại tham khảo (có thể xóa/chỉnh sửa)",
                 "",
-                (genre_template.strip() + "\n") if genre_template else "（未找到对应题材模板，可自行补充）\n",
+                (genre_template.strip() + "\n") if genre_template else "(Không tìm thấy mẫu thể loại tương ứng, có thể tự bổ sung)\n",
             ]
         ).rstrip() + "\n"
     else:
         worldview_content = _apply_label_replacements(
             worldview_content,
             {
-                "大陆/位面数量": world_scale,
-                "核心势力": factions,
-                "社会阶层": social_class,
-                "资源分配规则": resource_distribution,
-                "宗门/组织层级": sect_hierarchy,
-                "货币体系": currency_system,
-                "兑换规则": currency_exchange,
+                "Số lượng đại lục/vị diện": world_scale,
+                "Thế lực cốt lõi": factions,
+                "Tầng lớp xã hội": social_class,
+                "Quy tắc phân phối tài nguyên": resource_distribution,
+                "Phân cấp tông môn/tổ chức": sect_hierarchy,
+                "Hệ thống tiền tệ": currency_system,
+                "Quy tắc quy đổi": currency_exchange,
             },
         )
         if genre_template:
             worldview_content = (
                 worldview_content.rstrip()
-                + "\n\n## 参考题材模板（可删/可改）\n\n"
+                + "\n\n## Mẫu thể loại tham khảo (có thể xóa/chỉnh sửa)\n\n"
                 + genre_template.strip()
                 + "\n"
             )
     _write_text_if_missing(
-        project_path / "设定集" / "世界观.md",
+        project_path / "Thiết-lập" / "Thế-giới-quan.md",
         worldview_content,
     )
 
@@ -453,21 +455,21 @@ def init_project(
     if not power_content:
         power_content = "\n".join(
             [
-                "# 力量体系",
+                "# Hệ thống sức mạnh",
                 "",
-                f"> 项目：{title}｜题材：{genre}｜创建：{now}",
+                f"> Dự án: {title} | Thể loại: {genre} | Ngày tạo: {now}",
                 "",
-                "## 等级/境界划分",
-                "- （列出从弱到强的等级，含突破条件与代价）",
+                "## Phân chia cấp bậc / cảnh giới",
+                "- (Liệt kê các cấp bậc từ yếu đến mạnh, kèm điều kiện đột phá và cái giá)",
                 "",
-                "## 技能/招式规则",
-                "- 获得方式：",
-                "- 成本与副作用：",
-                "- 进阶与组合：",
+                "## Quy tắc kỹ năng / chiêu thức",
+                "- Cách đạt được:",
+                "- Chi phí và tác dụng phụ:",
+                "- Thăng cấp và kết hợp:",
                 "",
-                "## 禁止事项（防崩坏）",
-                "- 未达等级不得使用高阶能力（设定即物理）",
-                "- 新增能力必须申报并入库（发明需申报）",
+                "## Điều cấm kỵ (chống vỡ thiết lập)",
+                "- Chưa đạt cấp bậc không được dùng năng lực bậc cao (thiết lập là vật lý)",
+                "- Năng lực mới thêm phải khai báo và nhập kho (phát minh phải khai báo)",
                 "",
             ]
         ).rstrip() + "\n"
@@ -475,13 +477,13 @@ def init_project(
         power_content = _apply_label_replacements(
             power_content,
             {
-                "体系类型": power_system_type,
-                "典型境界链（可选）": cultivation_chain,
-                "小境界划分": cultivation_subtiers,
+                "Loại hình hệ thống": power_system_type,
+                "Chuỗi cảnh giới điển hình (tùy chọn)": cultivation_chain,
+                "Phân chia tiểu cảnh giới": cultivation_subtiers,
             },
         )
     _write_text_if_missing(
-        project_path / "设定集" / "力量体系.md",
+        project_path / "Thiết-lập" / "Hệ-thống-sức-mạnh.md",
         power_content,
     )
 
@@ -489,25 +491,25 @@ def init_project(
     if not protagonist_content:
         protagonist_content = "\n".join(
             [
-                "# 主角卡",
+                "# Thẻ nhân vật chính",
                 "",
-                f"> 主角：{protagonist_name or '（待填写）'}｜项目：{title}｜创建：{now}",
+                f"> Nhân vật chính: {protagonist_name or '(chờ điền)'} | Dự án: {title} | Ngày tạo: {now}",
                 "",
-                "## 三要素",
-                f"- 欲望：{protagonist_desire or '（待填写）'}",
-                f"- 弱点：{protagonist_flaw or '（待填写）'}",
-                f"- 人设类型：{protagonist_archetype or '（待填写）'}",
+                "## Ba yếu tố cốt lõi",
+                f"- Khát vọng: {protagonist_desire or '(chờ điền)'}",
+                f"- Điểm yếu: {protagonist_flaw or '(chờ điền)'}",
+                f"- Hình mẫu nhân vật: {protagonist_archetype or '(chờ điền)'}",
                 "",
-                "## 初始状态（开局）",
-                "- 身份：",
-                "- 资源：",
-                "- 约束：",
+                "## Trạng thái ban đầu (Mở màn)",
+                "- Thân phận:",
+                "- Tài nguyên:",
+                "- Ràng buộc:",
                 "",
-                "## 金手指概览",
-                f"- 称呼：{golden_finger_name or '（待填写）'}",
-                f"- 类型：{golden_finger_type or '（待填写）'}",
-                f"- 风格：{golden_finger_style or '（待填写）'}",
-                "- 成长曲线：",
+                "## Tổng quan bàn tay vàng",
+                f"- Tên gọi: {golden_finger_name or '(chờ điền)'}",
+                f"- Loại hình: {golden_finger_type or '(chờ điền)'}",
+                f"- Phong cách: {golden_finger_style or '(chờ điền)'}",
+                "- Đường cong trưởng thành:",
                 "",
             ]
         ).rstrip() + "\n"
@@ -515,13 +517,13 @@ def init_project(
         protagonist_content = _apply_label_replacements(
             protagonist_content,
             {
-                "姓名": protagonist_name,
-                "真正渴望（可能不自知）": protagonist_desire,
-                "性格缺陷": protagonist_flaw,
+                "Họ tên": protagonist_name,
+                "Khát vọng thật sự (có thể không tự biết)": protagonist_desire,
+                "Khuyết điểm tính cách": protagonist_flaw,
             },
         )
     _write_text_if_missing(
-        project_path / "设定集" / "主角卡.md",
+        project_path / "Thiết-lập" / "Hồ-sơ-nhân-vật-chính.md",
         protagonist_content,
     )
 
@@ -530,11 +532,11 @@ def init_project(
         heroine_content = _apply_label_replacements(
             heroine_content,
             {
-                "姓名": heroine_names,
-                "与主角关系定位（对手/盟友/共谋/牵制）": heroine_role,
+                "Họ tên": heroine_names,
+                "Định vị quan hệ với nhân vật chính (đối thủ/đồng minh/đồng mưu/kìm chế)": heroine_role,
             },
         )
-        _write_text_if_missing(project_path / "设定集" / "女主卡.md", heroine_content)
+        _write_text_if_missing(project_path / "Thiết-lập" / "Hồ-sơ-nữ-chính.md", heroine_content)
 
     team_content = output_team.strip() if output_team else ""
     if team_content and _needs_protagonist_group(protagonist_structure):
@@ -546,16 +548,16 @@ def init_project(
             replaced = False
             out_lines: List[str] = []
             for line in lines:
-                if line.strip().startswith("| 主角A"):
+                if line.strip().startswith("| Nhân vật chính A"):
                     out_lines.extend(new_rows)
                     replaced = True
                     continue
-                if replaced and line.strip().startswith("| 主角"):
+                if replaced and line.strip().startswith("| Nhân vật chính"):
                     continue
                 out_lines.append(line)
             team_content = "\n".join(out_lines)
         _write_text_if_missing(
-            project_path / "设定集" / "主角组.md",
+            project_path / "Thiết-lập" / "Nhóm-nhân-vật-chính.md",
             team_content,
         )
 
@@ -563,15 +565,15 @@ def init_project(
     if not antagonist_content:
         antagonist_content = "\n".join(
             [
-                "# 反派设计",
+                "# Thiết kế phản diện",
                 "",
-                f"> 项目：{title}｜创建：{now}",
+                f"> Dự án: {title} | Ngày tạo: {now}",
                 "",
-                f"- 反派等级：{antagonist_level or '（待填写）'}",
-                "- 动机：",
-                "- 资源/势力：",
-                "- 与主角的镜像关系：",
-                "- 终局：",
+                f"- Cấp bậc phản diện: {antagonist_level or '(chờ điền)'}",
+                "- Động cơ:",
+                "- Tài nguyên / Thế lực:",
+                "- Quan hệ đối chiếu với nhân vật chính:",
+                "- Kết cục:",
                 "",
             ]
         ).rstrip() + "\n"
@@ -581,36 +583,39 @@ def init_project(
             lines = antagonist_content.splitlines()
             out_lines = []
             for line in lines:
-                if line.strip().startswith("| 小反派"):
-                    name = tier_map.get("小反派", "")
-                    out_lines.append(f"| 小反派 | {name} | 前期 | | |")
-                    continue
-                if line.strip().startswith("| 中反派"):
-                    name = tier_map.get("中反派", "")
-                    out_lines.append(f"| 中反派 | {name} | 中期 | | |")
-                    continue
-                if line.strip().startswith("| 大反派"):
-                    name = tier_map.get("大反派", "")
-                    out_lines.append(f"| 大反派 | {name} | 后期 | | |")
+                tier_label, stage = next(
+                    (
+                        (label, phase)
+                        for label, phase in (
+                            ("Tiểu phản diện", "Giai đoạn đầu"),
+                            ("Trung phản diện", "Giai đoạn giữa"),
+                            ("Đại phản diện", "Giai đoạn sau"),
+                        )
+                        if line.strip().startswith(f"| {label}")
+                    ),
+                    ("", ""),
+                )
+                if tier_label:
+                    out_lines.append(f"| {tier_label} | {tier_map.get(tier_label.lower(), '')} | {stage} | | |")
                     continue
                 out_lines.append(line)
             antagonist_content = "\n".join(out_lines)
-    _write_text_if_missing(project_path / "设定集" / "反派设计.md", antagonist_content)
+    _write_text_if_missing(project_path / "Thiết-lập" / "Thiết-kế-phản-diện.md", antagonist_content)
 
     outline_content = output_outline.strip() if output_outline else ""
     if outline_content:
         outline_content = _inject_volume_rows(outline_content, int(target_chapters)).rstrip() + "\n"
     else:
         outline_content = _build_master_outline(int(target_chapters))
-    _write_text_if_missing(project_path / "大纲" / "总纲.md", outline_content)
+    _write_text_if_missing(project_path / "Dàn-ý" / "Tổng-cương.md", outline_content)
 
-    # 生成环境变量模板（不写入真实密钥）
+    # Tạo mẫu biến môi trường (không ghi khóa thật)
     _write_text_if_missing(
         project_path / ".env.example",
         "\n".join(
             [
-                "# Webnovel Writer 配置示例（复制为 .env 后填写）",
-                "# 注意：请勿将包含真实 API_KEY 的 .env 提交到版本库。",
+                "# Mẫu cấu hình Webnovel Writer (sao chép thành .env rồi điền thông tin)",
+                "# Lưu ý: Tuyệt đối không commit tệp .env chứa API_KEY thật lên kho mã nguồn.",
                 "",
                 "# Embedding",
                 "EMBED_BASE_URL=https://api-inference.modelscope.cn/v1",
@@ -627,14 +632,14 @@ def init_project(
         + "\n",
     )
 
-    # Git 初始化（仅当项目目录内尚无 .git 且 Git 可用）
+    # Khởi tạo Git (chỉ khi trong thư mục dự án chưa có .git và máy có Git)
     git_dir = project_path / ".git"
     if not git_dir.exists():
         if not is_git_available():
-            print("\n⚠️  Git 不可用，跳过版本控制初始化")
-            print("💡 如需启用 Git 版本控制，请安装 Git: https://git-scm.com/")
+            print("\n⚠️  Git không khả dụng, bỏ qua khởi tạo kiểm soát phiên bản")
+            print("💡 Để bật kiểm soát phiên bản bằng Git, hãy cài đặt Git: https://git-scm.com/")
         else:
-            print("\nInitializing Git repository...")
+            print("\nĐang khởi tạo kho Git...")
             try:
                 subprocess.run(["git", "init"], cwd=project_path, check=True, capture_output=True, text=True)
 
@@ -670,79 +675,79 @@ __pycache__/
                     )
 
                 subprocess.run(["git", "add", "."], cwd=project_path, check=True, capture_output=True)
-                # 安全修复：清理 title 防止命令注入
+                # Sửa lỗi bảo mật: làm sạch title để chống chèn lệnh
                 safe_title = sanitize_commit_message(title)
                 subprocess.run(
-                    ["git", "commit", "-m", f"初始化网文项目：{safe_title}"],
+                    ["git", "commit", "-m", f"Khởi tạo dự án truyện mạng: {safe_title}"],
                     cwd=project_path,
                     check=True,
                     capture_output=True,
                 )
-                print("Git initialized.")
+                print("Đã khởi tạo Git.")
             except subprocess.CalledProcessError as e:
-                print(f"Git init failed (non-fatal): {e}")
+                print(f"Khởi tạo Git thất bại (không nghiêm trọng): {e}")
 
-    # 记录工作区默认项目指针（非阻断）
+    # Ghi con trỏ dự án mặc định của không gian làm việc (không chặn luồng)
     try:
         pointer_file = write_current_project_pointer(project_path)
         if pointer_file is not None:
-            print(f"Default project pointer updated: {pointer_file}")
+            print(f"Đã cập nhật con trỏ dự án mặc định: {pointer_file}")
     except Exception as e:
-        print(f"Default project pointer update failed (non-fatal): {e}")
+        print(f"Cập nhật con trỏ dự án mặc định thất bại (không nghiêm trọng): {e}")
 
-    print(f"\nProject initialized at: {project_path}")
-    print("Key files:")
+    print(f"\nĐã khởi tạo dự án tại: {project_path}")
+    print("Các tệp chính:")
     print(" - .webnovel/state.json")
-    print(" - 设定集/世界观.md")
-    print(" - 设定集/力量体系.md")
-    print(" - 设定集/主角卡.md")
-    print(" - 大纲/总纲.md")
+    print(" - Thiết-lập/Thế-giới-quan.md")
+    print(" - Thiết-lập/Hệ-thống-sức-mạnh.md")
+    print(" - Thiết-lập/Hồ-sơ-nhân-vật-chính.md")
+    print(" - Dàn-ý/Tổng-cương.md")
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="网文项目初始化脚本（生成项目结构 + state.json + 基础模板）")
-    parser.add_argument("project_dir", help="项目目录（建议 ./webnovel-project）")
-    parser.add_argument("title", help="小说标题")
+    parser = argparse.ArgumentParser(description="Script khởi tạo dự án truyện mạng (tạo cấu trúc dự án + state.json + mẫu cơ bản)")
+    parser.add_argument("project_dir", help="Thư mục dự án (khuyến nghị ./webnovel-project)")
+    parser.add_argument("title", help="Tên truyện")
     parser.add_argument(
         "genre",
-        help="题材类型（可用“+”组合，如：都市脑洞+规则怪谈；示例：修仙/系统流/都市异能/古言/现实题材）",
+        help="Thể loại, có thể ghép bằng '+' như 'Đô thị não động+Quy tắc quái đàm'; ví dụ: Tiên hiệp, Dòng hệ thống, Đô thị dị năng, Ngôn tình cổ đại, Đề tài hiện thực",
     )
 
-    parser.add_argument("--protagonist-name", default="", help="主角姓名")
-    parser.add_argument("--target-words", type=int, default=2_000_000, help="目标总字数（默认 2000000）")
-    parser.add_argument("--target-chapters", type=int, default=600, help="目标总章节数（默认 600）")
+    parser.add_argument("--protagonist-name", default="", help="Tên nhân vật chính")
+    parser.add_argument("--target-words", type=int, default=2_000_000, help="Tổng số chữ mục tiêu (mặc định 2000000)")
+    parser.add_argument("--target-chapters", type=int, default=600, help="Tổng số chương mục tiêu (mặc định 600)")
 
-    parser.add_argument("--golden-finger-name", default="", help="金手指称呼/系统名（建议读者可见的代号）")
-    parser.add_argument("--golden-finger-type", default="", help="金手指类型（如 系统流/鉴定流/签到流）")
-    parser.add_argument("--golden-finger-style", default="", help="金手指风格（如 冷漠工具型/毒舌吐槽型）")
-    parser.add_argument("--core-selling-points", default="", help="核心卖点（逗号分隔）")
-    parser.add_argument("--protagonist-structure", default="", help="主角结构（单主角/多主角）")
-    parser.add_argument("--heroine-config", default="", help="女主配置（无女主/单女主/多女主）")
-    parser.add_argument("--heroine-names", default="", help="女主姓名（多个用逗号分隔）")
-    parser.add_argument("--heroine-role", default="", help="女主定位（事业线/情感线/对抗线）")
-    parser.add_argument("--co-protagonists", default="", help="多主角姓名（逗号分隔）")
-    parser.add_argument("--co-protagonist-roles", default="", help="多主角定位（逗号分隔）")
-    parser.add_argument("--antagonist-tiers", default="", help="反派分层（如 小反派:张三;中反派:李四;大反派:王五）")
-    parser.add_argument("--world-scale", default="", help="世界规模")
-    parser.add_argument("--factions", default="", help="势力格局/核心势力")
-    parser.add_argument("--power-system-type", default="", help="力量体系类型")
-    parser.add_argument("--social-class", default="", help="社会阶层")
-    parser.add_argument("--resource-distribution", default="", help="资源分配")
-    parser.add_argument("--gf-visibility", default="", help="金手指可见度（明牌/半明牌/暗牌）")
-    parser.add_argument("--gf-irreversible-cost", default="", help="金手指不可逆代价")
-    parser.add_argument("--currency-system", default="", help="货币体系")
-    parser.add_argument("--currency-exchange", default="", help="货币兑换/面值规则")
-    parser.add_argument("--sect-hierarchy", default="", help="宗门/组织层级")
-    parser.add_argument("--cultivation-chain", default="", help="典型境界链")
-    parser.add_argument("--cultivation-subtiers", default="", help="小境界划分（初/中/后/巅 等）")
+    parser.add_argument("--golden-finger-name", default="", help="Tên gọi bàn tay vàng / tên hệ thống (khuyến nghị dùng tên hiển thị cho độc giả)")
+    parser.add_argument("--golden-finger-type", default="", help="Loại hình bàn tay vàng (ví dụ: hệ thống / giám định / điểm danh)")
+    parser.add_argument("--golden-finger-style", default="", help="Phong cách bàn tay vàng (ví dụ: công cụ lạnh lùng / mồm độc châm biếm)")
+    parser.add_argument("--core-selling-points", default="", help="Điểm bán cốt lõi (phân tách bằng dấu phẩy)")
+    parser.add_argument("--protagonist-structure", default="", help="Cấu trúc nhân vật chính (một nhân vật chính / nhiều nhân vật chính)")
+    parser.add_argument("--heroine-config", default="", help="Cấu hình nữ chính (không nữ chính / một nữ chính / nhiều nữ chính)")
+    parser.add_argument("--heroine-names", default="", help="Tên nữ chính (nhiều người phân tách bằng dấu phẩy)")
+    parser.add_argument("--heroine-role", default="", help="Định vị nữ chính (tuyến sự nghiệp / tuyến tình cảm / tuyến đối kháng)")
+    parser.add_argument("--co-protagonists", default="", help="Tên các nhân vật chính phụ (phân tách bằng dấu phẩy)")
+    parser.add_argument("--co-protagonist-roles", default="", help="Định vị các nhân vật chính phụ (phân tách bằng dấu phẩy)")
+    parser.add_argument("--antagonist-tiers", default="", help="Phân tầng phản diện (ví dụ: tiểu phản diện:Trương Tam;trung phản diện:Lý Tứ;đại phản diện:Vương Ngũ)")
+    parser.add_argument("--world-scale", default="", help="Quy mô thế giới")
+    parser.add_argument("--factions", default="", help="Cục diện thế lực / thế lực cốt lõi")
+    parser.add_argument("--power-system-type", default="", help="Loại hình hệ thống sức mạnh")
+    parser.add_argument("--social-class", default="", help="Tầng lớp xã hội")
+    parser.add_argument("--resource-distribution", default="", help="Phân bổ tài nguyên")
+    parser.add_argument("--gf-visibility", default="", help="Mức độ công khai của bàn tay vàng (lộ bài / nửa lộ / giấu bài)")
+    parser.add_argument("--gf-irreversible-cost", default="", help="Cái giá bất khả nghịch của bàn tay vàng")
+    parser.add_argument("--currency-system", default="", help="Hệ thống tiền tệ")
+    parser.add_argument("--currency-exchange", default="", help="Quy tắc quy đổi / mệnh giá tiền tệ")
+    parser.add_argument("--sect-hierarchy", default="", help="Thứ bậc tông môn / tổ chức")
+    parser.add_argument("--cultivation-chain", default="", help="Chuỗi cảnh giới điển hình")
+    parser.add_argument("--cultivation-subtiers", default="", help="Phân chia tiểu cảnh giới (Sơ/Trung/Hậu/Đỉnh...)")
 
-    # 深度模式可选参数（用于预填模板）
-    parser.add_argument("--protagonist-desire", default="", help="主角核心欲望（深度模式）")
-    parser.add_argument("--protagonist-flaw", default="", help="主角性格弱点（深度模式）")
-    parser.add_argument("--protagonist-archetype", default="", help="主角人设类型（深度模式）")
-    parser.add_argument("--antagonist-level", default="", help="反派等级（深度模式）")
-    parser.add_argument("--target-reader", default="", help="目标读者（深度模式）")
-    parser.add_argument("--platform", default="", help="发布平台（深度模式）")
+    # Tham số tùy chọn của chế độ sâu (để điền sẵn mẫu)
+    parser.add_argument("--protagonist-desire", default="", help="Khát vọng cốt lõi của nhân vật chính (chế độ sâu)")
+    parser.add_argument("--protagonist-flaw", default="", help="Điểm yếu tính cách của nhân vật chính (chế độ sâu)")
+    parser.add_argument("--protagonist-archetype", default="", help="Hình mẫu nhân vật chính (chế độ sâu)")
+    parser.add_argument("--antagonist-level", default="", help="Cấp bậc phản diện (chế độ sâu)")
+    parser.add_argument("--target-reader", default="", help="Độc giả mục tiêu (chế độ sâu)")
+    parser.add_argument("--platform", default="", help="Nền tảng phát hành (chế độ sâu)")
 
     args = parser.parse_args()
 

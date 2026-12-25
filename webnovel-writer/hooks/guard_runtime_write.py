@@ -124,14 +124,14 @@ def main() -> int:
     if tool.lower() == "bash" or command:
         if _looks_like_direct_projection_write(command):
             return _deny(
-                "webnovel-writer blocked a direct write or bypass command for Story System/read-model files. Use webnovel.py write-gate, chapter-commit, or projections retry/replay instead."
+                "webnovel-writer đã chặn thao tác ghi trực tiếp hoặc lệnh đi vòng vào các tệp Story System/read-model. Hãy dùng webnovel.py write-gate, chapter-commit hoặc projections retry/replay thay thế."
             )
         return 0
 
     path = _file_path_from_tool_input(tool_input)
     if _is_protected_path(path):
         return _deny(
-            "webnovel-writer blocked a direct edit to Story System/read-model files. Use runtime commands so commit/projection invariants stay consistent."
+            "webnovel-writer đã chặn thao tác sửa trực tiếp các tệp Story System/read-model. Hãy dùng lệnh runtime để giữ nhất quán bất biến giữa commit và projection."
         )
     return 0
 

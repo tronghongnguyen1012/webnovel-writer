@@ -1,473 +1,472 @@
-# 金手指设计模板库
+# Thư viện mẫu thiết kế Bàn tay vàng
 
-> **目的**: 提供系统化的金手指设计框架，确保金手指设定的合理性、可视化和爽点输出能力。
-
----
-
-## 📋 金手指设计核心原则
-
-### 1. 功能性原则
-- **明确定位**: 金手指必须有清晰的核心功能（升级辅助/战斗增幅/资源获取）
-- **成长性**: 金手指应随主角成长而升级，避免"一成不变"
-- **限制性**: 必须有合理限制（冷却时间/消耗资源/使用条件），避免"无敌外挂"
-
-### 2. 可视化原则
-- **面板化**: 使用面板/属性显示，给读者直观的数据反馈
-- **进度条**: 技能熟练度、经验值等使用进度条展示
-- **即时反馈**: 使用后立即显示效果（+10 力量/境界突破提示）
-
-### 3. 爽点嵌入原则
-- **获得爽**: 金手指首次获得时的仪式感
-- **成长爽**: 金手指升级/解锁新功能
-- **使用爽**: 金手指在关键时刻发挥作用（打脸/逆袭）
+> **Mục đích**: Cung cấp khung thiết kế bàn tay vàng có hệ thống, bảo đảm tính hợp lý, khả năng trực quan hóa và năng lực tạo điểm sảng ổn định cho thiết lập.
 
 ---
 
-## ✅ 金手指模板字段（必填）
+## 📋 Nguyên tắc cốt lõi khi thiết kế Bàn tay vàng
 
-| 字段 | 说明 | 示例 |
+### 1. Nguyên tắc công năng
+- **Định vị rõ ràng**: Bàn tay vàng phải có công năng cốt lõi minh bạch (hỗ trợ thăng cấp / khuếch đại chiến lực / thu nhận tài nguyên).
+- **Tính trưởng thành**: Bàn tay vàng nên nâng cấp cùng với nhân vật chính, tránh dậm chân tại chỗ từ đầu đến cuối.
+- **Tính giới hạn**: Phải có giới hạn hợp lý (thời gian hồi / tiêu hao tài nguyên / điều kiện sử dụng), tránh biến thành "hack vô địch".
+
+### 2. Nguyên tắc trực quan hóa
+- **Bảng thuộc tính**: Dùng bảng hiển thị thông số/thuộc tính để mang lại phản hồi dữ liệu trực quan cho độc giả.
+- **Thanh tiến độ**: Độ thuần thục kỹ năng, điểm kinh nghiệm... nên hiển thị bằng thanh tiến độ.
+- **Phản hồi tức thì**: Hiển thị ngay hiệu quả sau khi sử dụng (+10 Sức mạnh / thông báo đột phá cảnh giới).
+
+### 3. Nguyên tắc cài cắm điểm sảng
+- **Điểm sảng khi nhận được**: Tạo cảm giác nghi thức khi lần đầu kích hoạt hoặc thu được bàn tay vàng.
+- **Điểm sảng khi trưởng thành**: Nâng cấp bàn tay vàng / mở khóa công năng mới.
+- **Điểm sảng khi sử dụng**: Bàn tay vàng phát huy tác dụng ở thời khắc then chốt (tát mặt / lật kèo).
+
+---
+
+## ✅ Các trường mẫu Bàn tay vàng (Bắt buộc)
+
+| Trường | Giải thích | Ví dụ |
 |------|------|------|
-| 核心功能 | 金手指解决的核心问题 | 资源获取 / 信息差 / 战斗补足 |
-| 触发条件 | 何时生效 | 特定场景 / 冷却完成 / 代价支付 |
-| 代价/限制 | 必须付出的成本 | 寿命/记忆/资源/信誉 |
-| 反制方式 | 敌人如何克制 | 规则屏蔽 / 断供 / 反向利用 |
-| 可见度 | 读者与角色认知 | 明牌 / 半明牌 / 暗牌 |
-| 反馈节奏 | 读者感知频率 | 每N章一次小回报 |
-| 升级路径 | 能力成长曲线 | 三段式/版本迭代 |
-| 爽点节点 | 关键高潮 | 获得/首次使用/反转 |
+| Công năng cốt lõi | Vấn đề cốt lõi mà bàn tay vàng giải quyết | Thu nhận tài nguyên / Chênh lệch thông tin / Bổ trợ chiến đấu |
+| Điều kiện kích hoạt | Khi nào phát huy tác dụng | Bối cảnh đặc thù / Hết thời gian hồi / Trả cái giá tương ứng |
+| Cái giá / Giới hạn | Chi phí bắt buộc phải trả | Tuổi thọ / Ký ức / Tài nguyên / Danh tiếng |
+| Cách thức phản chế | Kẻ địch khắc chế như thế nào | Che chắn quy tắc / Cắt nguồn cung / Lợi dụng ngược |
+| Mức độ lộ diện | Nhận thức của độc giả và nhân vật | Lộ rõ / Nửa kín nửa hở / Ẩn kín |
+| Nhịp điệu phản hồi | Tần suất độc giả cảm nhận được | Mỗi N chương có một lần trả thưởng nhỏ |
+| Lộ trình nâng cấp | Đường cong trưởng thành của năng lực | Dạng ba chặng / Nâng cấp theo phiên bản |
+| Nút điểm sảng | Cao trào then chốt | Khi nhận / Lần đầu dùng / Đảo chiều |
 
 ---
 
-## 🧩 代价/限制库（常见）
+## 🧩 Kho Cái giá / Giới hạn (Thường gặp)
 
-- **寿命/健康**：每次使用折寿或伤身  
-- **记忆/情感**：重要记忆丢失、情感冷却  
-- **资源消耗**：灵石/金币/贡献点/信用点  
-- **关系代价**：信任透支、人际崩塌  
-- **规则反噬**：越级必反噬、强制冷却  
-- **信息代价**：获得信息必丢失等量信息  
+- **Tuổi thọ / Sức khỏe**: Mỗi lần dùng sẽ tổn thọ hoặc thương tổn thân thể
+- **Ký ức / Cảm xúc**: Đánh mất ký ức quan trọng hoặc chai sạn cảm xúc
+- **Tiêu hao tài nguyên**: Linh thạch / Tiền vàng / Điểm cống hiến / Điểm tín dụng
+- **Cái giá quan hệ**: Thấu chi niềm tin, rạn nứt quan hệ cá nhân
+- **Quy tắc phản phệ**: Vượt cấp tất yếu bị phản phệ, cưỡng chế thời gian hồi
+- **Cái giá thông tin**: Nhận được thông tin tất phải mất lượng thông tin tương đương
 
-## 🛡️ 反制方式库（常见）
+## 🛡️ Kho Cách thức phản chế (Thường gặp)
 
-- **规则屏蔽**：敌对规则让金手指失效  
-- **断供**：资源/系统点数被切断  
-- **镜像对抗**：反派拥有同类能力  
-- **误导利用**：系统提示被反向利用  
-- **代价转移**：反派让主角承担更多代价  
-
----
-
-## ⏱️ 爽点/反馈节奏模板
-
-- **小回报**：每 2-3 章至少 1 次可感知反馈  
-- **中回报**：每 8-10 章一次明显升级  
-- **大回报**：每 20-30 章一次版本更迭  
-- **代价兑现**：每次大回报前后必须兑现代价  
+- **Che chắn quy tắc**: Quy tắc đối địch khiến bàn tay vàng mất hiệu lực
+- **Cắt nguồn cung**: Nguồn tài nguyên hoặc điểm hệ thống bị chặt đứt
+- **Đối xứng phản chiếu**: Phản diện sở hữu năng lực cùng loại
+- **Dẫn dụ lợi dụng**: Gợi ý của hệ thống bị kẻ địch lợi dụng ngược
+- **Đẩy cái giá**: Phản diện ép nhân vật chính gánh chịu cái giá nặng nề hơn
 
 ---
 
-## 📌 类型速查表（可直接拣选）
+## ⏱️ Mẫu Nhịp điệu Điểm sảng / Phản hồi
 
-| 类型 | 核心爽点 | 典型代价 | 常见反制 |
+- **Trả thưởng nhỏ**: Tối thiểu 1 lần phản hồi cảm nhận rõ sau mỗi 2-3 chương
+- **Trả thưởng vừa**: Một lần nâng cấp rõ rệt sau mỗi 8-10 chương
+- **Trả thưởng lớn**: Một lần thay đổi phiên bản sau mỗi 20-30 chương
+- **Thực thi cái giá**: Trước hoặc sau mỗi lần trả thưởng lớn đều phải trả giá thực chất
+
+---
+
+## 📌 Bảng tra nhanh loại hình (Chọn dùng trực tiếp)
+
+| Loại hình | Điểm sảng cốt lõi | Cái giá điển hình | Phản chế thường gặp |
 |------|----------|----------|----------|
-| 系统面板 | 数值成长/可视化 | 任务失败惩罚 | 规则屏蔽/同类系统 |
-| 随身空间 | 囤货/资源跃迁 | 资源消耗 | 断供/空间封印 |
-| 重生穿越 | 信息差 | 记忆偏差 | 历史变动/对手重生 |
-| 签到打卡 | 持续奖励 | 冷却/次数 | 限定场景/封印 |
-| 器灵导师 | 指点/传承 | 恢复资源 | 器灵沉睡/封印 |
-| 血脉觉醒 | 强化跃迁 | 反噬/失控 | 克制血脉/封印 |
-| 异能觉醒 | 单点爆发 | 精神/体力反噬 | 反制异能 |
+| Bảng hệ thống | Tăng trưởng chỉ số / Trực quan hóa | Phạt khi thất bại nhiệm vụ | Che chắn quy tắc / Hệ thống cùng loại |
+| Không gian tùy thân | Tích trữ hàng hóa / Nhảy vọt tài nguyên | Tiêu hao tài nguyên | Cắt nguồn cung / Phong ấn không gian |
+| Trọng sinh xuyên không | Chênh lệch thông tin | Sai lệch ký ức | Lịch sử biến động / Đối thủ cũng trọng sinh |
+| Điểm danh nhận thưởng | Phần thưởng liên tục | Thời gian hồi / Giới hạn số lần | Giới hạn địa điểm / Phong ấn |
+| Khí linh dẫn đường | Chỉ điểm / Truyền thừa | Tài nguyên khôi phục | Khí linh ngủ say / Phong ấn |
+| Thức tỉnh huyết mạch | Cường hóa nhảy vọt | Phản phệ / Mất kiểm soát | Khắc chế huyết mạch / Phong ấn |
+| Thức tỉnh dị năng | Bùng nổ đơn điểm | Phản phệ tinh thần / thể lực | Dị năng phản chế |
 
 ---
 
-## 🧬 复合金手指组合规则
+## 🧬 Quy tắc kết hợp Bàn tay vàng kép
 
-- **一主一辅**（避免“外挂叠外挂”）  
-- **代价叠加不可失衡**（至少保留一种硬代价）  
-- **组合示例**：系统 + 空间（系统负责任务/升级，空间负责资源）  
+- **Một chính một phụ** (tránh tình trạng "hack chồng hack")
+- **Cái giá cộng dồn không được mất cân bằng** (giữ lại ít nhất một cái giá cứng)
+- **Ví dụ kết hợp**: Hệ thống + Không gian (Hệ thống lo nhiệm vụ/nâng cấp, Không gian lo tích trữ tài nguyên)
 
 ---
 
-## 🧭 题材-金手指匹配说明
+## 🧭 Hướng dẫn ghép Thể loại - Bàn tay vàng
 
-| 题材 | 推荐金手指 |
+| Thể loại | Bàn tay vàng khuyến nghị |
 |------|-----------|
-| 玄幻修仙 | 系统面板、签到打卡、老爷爷/传承、血脉觉醒 |
-| 都市异能 | 系统面板、重生记忆、异能觉醒、随身空间 |
-| 言情 | 重生记忆、随身空间、无金手指 |
-| 知乎短篇 | 单一特殊能力、无金手指 |
-| 规则怪谈 | 系统提示、规则解读能力 |
+| Huyền huyễn tu tiên | Bảng hệ thống, Điểm danh, Lão gia gia / Truyền thừa, Thức tỉnh huyết mạch |
+| Đô thị dị năng | Bảng hệ thống, Ký ức trọng sinh, Thức tỉnh dị năng, Không gian tùy thân |
+| Ngôn tình | Ký ức trọng sinh, Không gian tùy thân, Không bàn tay vàng |
+| Truyện ngắn kiểu Zhihu | Năng lực đặc thù đơn lẻ, Không bàn tay vàng |
+| Quy tắc quái đàm | Gợi ý hệ thống, Năng lực giải mã quy tắc |
 
-**扩展建议（可选）**：
-- 末世：随身空间 / 资源兑换系统
-- 无限流：任务系统 / 关卡规则提示
-- 现实题材：无金手指 / 轻量资源援助
-  
+**Gợi ý mở rộng (tùy chọn)**:
+- Mạt thế: Không gian tùy thân / Hệ thống quy đổi tài nguyên
+- Dòng vô hạn: Hệ thống nhiệm vụ / Gợi ý quy tắc phó bản
+- Đề tài hiện thực: Không bàn tay vàng / Hỗ trợ tài nguyên mức nhẹ
 
-> 说明：匹配表用于“优先推荐”，非强制。
+> Lưu ý: Bảng đối chiếu dùng để "ưu tiên đề xuất", không mang tính bắt buộc.
 
 ---
 
-## 🎮 金手指类型模板
+## 🎮 Mẫu các loại hình Bàn tay vàng
 
-### 类型 1: 系统面板流
+### Loại 1: Dòng Bảng hệ thống
 
-**核心机制**: 数据化修炼，可视化成长
+**Cơ chế cốt lõi**: Số liệu hóa quá trình tu luyện, trực quan hóa sự trưởng thành.
 
-**标准面板结构**:
+**Cấu trúc bảng tiêu chuẩn**:
 
 ```markdown
-【修炼系统 v1.0】
+[Hệ thống Tu luyện v1.0]
 
-╔═══════════════════════════════════════╗
-║ 宿主信息                               ║
-╠═══════════════════════════════════════╣
-║ 姓名: 林天                             ║
-║ 境界: 筑基 3 层                        ║
-║ 寿元: 18/150                           ║
-║ 气运: 78 (大吉)                        ║
-╚═══════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ Thông tin Ký chủ                            ║
+╠═════════════════════════════════════════════╣
+║ Họ tên: Lâm Thiên                           ║
+║ Cảnh giới: Trúc Cơ tầng 3                   ║
+║ Thọ nguyên: 18/150                          ║
+║ Khí vận: 78 (Đại cát)                       ║
+╚═════════════════════════════════════════════╝
 
-╔═══════════════════════════════════════╗
-║ 基础属性                               ║
-╠═══════════════════════════════════════╣
-║ 力量: 25 (常人 1)                      ║
-║ 敏捷: 18 (常人 1)                      ║
-║ 精神: 32 (常人 1)                      ║
-║ 灵力: 1580/1580                        ║
-╚═══════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ Thuộc tính Cơ bản                           ║
+╠═════════════════════════════════════════════╣
+║ Sức mạnh: 25 (Người thường 1)               ║
+║ Nhanh nhẹn: 18 (Người thường 1)             ║
+║ Tinh thần: 32 (Người thường 1)              ║
+║ Linh lực: 1580/1580                         ║
+╚═════════════════════════════════════════════╝
 
-╔═══════════════════════════════════════╗
-║ 功法技能                               ║
-╠═══════════════════════════════════════╣
-║ [吞噬神功] 第 5 层 (4523/5000) [可突破]║
-║ [雷霆剑法] 第 3 层 (890/1000)          ║
-║ [金刚体]   第 2 层 (350/500)           ║
-╚═══════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ Công pháp & Kỹ năng                         ║
+╠═════════════════════════════════════════════╣
+║ [Thôn Phệ Thần Công] Tầng 5 (4523/5000) [Đột phá] ║
+║ [Lôi Đình Kiếm Pháp] Tầng 3 (890/1000)      ║
+║ [Kim Cương Thể]      Tầng 2 (350/500)       ║
+╚═════════════════════════════════════════════╝
 
-╔═══════════════════════════════════════╗
-║ 天赋词条                               ║
-╠═══════════════════════════════════════╣
-║ [天道酬勤·金] 修炼速度 +1000%          ║
-║ [战斗直觉·紫] 战斗中可感知危机         ║
-╚═══════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ Từ điều Thiên phú                           ║
+╠═════════════════════════════════════════════╣
+║ [Thiên Đạo Thù Cần · Kim] Tốc độ tu luyện +1000% ║
+║ [Trực Giác Chiến Đấu · Tử] Cảm nhận nguy cơ khi chiến đấu ║
+╚═════════════════════════════════════════════╝
 
-╔═══════════════════════════════════════╗
-║ 资源池                                 ║
-╠═══════════════════════════════════════╣
-║ 灵石: 10,580 块                        ║
-║ 潜能点: 250 点 [可加点]                ║
-║ 任务点: 18 点                          ║
-╚═══════════════════════════════════════╝
+╔═════════════════════════════════════════════╗
+║ Kho Tài nguyên                              ║
+╠═════════════════════════════════════════════╣
+║ Linh thạch: 10.580 viên                     ║
+║ Điểm Tiềm năng: 250 điểm [Có thể cộng]      ║
+║ Điểm Nhiệm vụ: 18 điểm                      ║
+╚═════════════════════════════════════════════╝
 ```
 
-**实体标签格式**:
+**Định dạng thẻ thực thể (tùy chọn)**:
 ```xml
-<entity type="系统模块" name="模块名称" desc="功能描述" tier="层级" unlock="解锁条件"/>
+<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="cốt lõi|quan trọng|thứ yếu|trang trí" unlock="Điều kiện mở khóa"/>
 
-示例:
-<entity type="系统模块" name="商城系统" desc="可使用灵石兑换丹药/功法/法宝" tier="核心" unlock="筑基期"/>
-<entity type="系统模块" name="抽奖系统" desc="消耗任务点进行随机抽奖" tier="支线" unlock="金丹期"/>
-<entity type="系统模块" name="时空穿梭" desc="可穿越至其他位面历练" tier="核心" unlock="元婴期"/>
+Ví dụ:
+<entity type="Mô-đun hệ thống" name="Hệ thống Thương thành" desc="Dùng linh thạch đổi đan dược/công pháp/pháp bảo" tier="cốt lõi" unlock="Trúc Cơ kỳ"/>
+<entity type="Mô-đun hệ thống" name="Hệ thống Rút thưởng" desc="Tiêu hao điểm nhiệm vụ để quay thưởng ngẫu nhiên" tier="tuyến phụ" unlock="Kim Đan kỳ"/>
+<entity type="Mô-đun hệ thống" name="Xuyên qua Không-Thời gian" desc="Có thể xuyên sang vị diện khác để rèn luyện" tier="cốt lõi" unlock="Nguyên Anh kỳ"/>
 ```
 
-**系统功能版本迭代示例**:
+**Ví dụ nâng cấp phiên bản công năng hệ thống**:
 
-| 版本 | 解锁条件 | 新增功能 | 爽点设计 |
+| Phiên bản | Điều kiện mở khóa | Công năng bổ sung | Thiết kế điểm sảng |
 |------|---------|---------|---------|
-| **v1.0** | 初始获得 | 属性面板、技能栏、储物空间 | 获得系统时的震撼感 |
-| **v2.0** | 筑基期 | 商城、任务、抽奖 | 商城开启，购买第一件宝物 |
-| **v3.0** | 金丹期 | 副职业（炼丹/炼器）、宠物系统 | 炼出第一炉丹药/收服神兽 |
-| **v4.0** | 元婴期 | 时空穿梭、位面商人 | 前往其他世界冒险 |
+| **v1.0** | Nhận ban đầu | Bảng thuộc tính, Thanh kỹ năng, Không gian trữ vật | Cảm giác chấn động khi mới nhận được hệ thống |
+| **v2.0** | Trúc Cơ kỳ | Thương thành, Nhiệm vụ, Rút thưởng | Mở thương thành, mua món bảo vật đầu tiên |
+| **v3.0** | Kim Đan kỳ | Nghề phụ (Luyện đan/Luyện khí), Hệ thống Linh thú | Luyện thành lò đan đầu tiên / Thu phục thần thú |
+| **v4.0** | Nguyên Anh kỳ | Xuyên qua Không-Thời gian, Thương nhân vị diện | Du hành sang thế giới khác mạo hiểm |
 
 ---
 
-### 类型 2: 随身空间流
+### Loại 2: Dòng Không gian tùy thân
 
-**核心机制**: 私密储物空间 + 特殊功能
+**Cơ chế cốt lõi**: Không gian trữ vật riêng tư + Công năng đặc thù.
 
-**标准空间属性**:
+**Thuộc tính không gian tiêu chuẩn**:
 
 ```markdown
-【随身空间】
+[Không gian Tùy thân]
 
-基础参数:
-- 空间大小: 100 平方米 (可升级)
-- 时间流速: 外界 1 天 = 空间 10 天
-- 种植加速: 灵药成长速度 +500%
-- 储物功能: 无限叠加同类物品
+Thông số cơ bản:
+- Diện tích không gian: 100 m² (có thể nâng cấp)
+- Tốc độ thời gian: Bên ngoài 1 ngày = Trong không gian 10 ngày
+- Gia tốc trồng trọt: Tốc độ sinh trưởng linh dược +500%
+- Công năng trữ vật: Xếp chồng vô hạn vật phẩm cùng loại
 
-特殊功能:
-1. [时间静止] - 食物/药品放入后保持新鲜
-2. [灵气浓郁] - 空间内修炼速度 +300%
-3. [意念收取] - 接触物品即可收入空间
-4. [活物收纳] - 可收纳灵兽/战俘(需消耗灵力)
+Công năng đặc thù:
+1. [Thời gian Ngưng đọng] - Thức ăn/thuốc men bỏ vào luôn giữ nguyên độ tươi mới
+2. [Linh khí Đậm đặc] - Tốc độ tu luyện trong không gian +300%
+3. [Thu nhận bằng Ý niệm] - Chạm vào vật phẩm là thu ngay vào không gian
+4. [Thu nạp Sinh vật sống] - Có thể chứa linh thú/tù binh (tiêu hao linh lực)
 ```
 
-**升级路径**:
+**Lộ trình nâng cấp**:
 ```markdown
-等级 1 → 100 m² (初始)
-等级 2 → 500 m² (需筑基期 + 1000 灵石)
-等级 3 → 1000 m² (需金丹期 + 10000 灵石)
-等级 4 → 小世界 (需元婴期 + 特殊机缘)
+Cấp 1 → 100 m² (Khởi đầu)
+Cấp 2 → 500 m² (Cần Trúc Cơ kỳ + 1.000 linh thạch)
+Cấp 3 → 1.000 m² (Cần Kim Đan kỳ + 10.000 linh thạch)
+Cấp 4 → Tiểu thế giới (Cần Nguyên Anh kỳ + Cơ duyên đặc thù)
 ```
 
-**爽点设计**:
-- **囤货爽**: 末世/战乱前疯狂囤积物资
-- **种植爽**: 空间种植灵药，快速获取资源
-- **隐藏爽**: 关键时刻从空间掏出大杀器
+**Thiết kế điểm sảng**:
+- **Điểm sảng tích trữ**: Điên cuồng gom vật tư trước khi mạt thế / chiến loạn ập đến.
+- **Điểm sảng trồng trọt**: Trồng linh dược trong không gian, thu hoạch tài nguyên thần tốc.
+- **Điểm sảng giấu bài**: Đúng thời khắc sinh tử rút món sát khí tối thượng từ trong không gian ra.
 
 ---
 
-### 类型 3: 重生/穿越流
+### Loại 3: Dòng Trọng sinh / Xuyên không
 
-**核心机制**: 信息差优势
+**Cơ chế cốt lõi**: Ưu thế chênh lệch thông tin.
 
-**先知先觉类型**:
+**Các dạng tiên tri tiên giác**:
 
 ```markdown
-【重生优势清单】
+[Danh sách Lợi thế Trọng sinh]
 
-1. 时间节点记忆:
-   - 3 个月后: 天云宗秘境开启
-   - 6 个月后: 血煞门入侵
-   - 1 年后: 灵脉大爆发
-   - 3 年后: 上古遗迹出世
+1. Ký ức mốc thời gian:
+   - 3 tháng sau: Bí cảnh Thiên Vân Tông mở ra
+   - 6 tháng sau: Huyết Sát Môn xâm nhập
+   - 1 năm sau: Linh mạch đại bùng phát
+   - 3 năm sau: Di tích Thượng Cổ xuất thế
 
-2. 关键人物情报:
-   - 李雪: 未来成为丹圣，现在还是外门弟子
-   - 王少: 看似天才，实则魔修，3 年后叛变
-   - 云长老: 隐藏身份为元婴大能
+2. Tình báo nhân vật then chốt:
+   - Lý Tuyết: Tương lai thành Đan Thánh, hiện vẫn là đệ tử ngoại môn
+   - Vương Thiếu: Bề ngoài thiên tài, thực chất là ma tu, 3 năm sau phản bội
+   - Vân Trưởng lão: Thân phận ẩn là đại năng Nguyên Anh
 
-3. 宝物/机缘位置:
-   - 黑风山脉深处: 天雷果树(筑基神果)
-   - 青云峰后山: 上古剑冢入口
-   - 天云城拍卖会: 每月 15 日有隐藏拍品
+3. Vị trí bảo vật / cơ duyên:
+   - Chỗ sâu dãy Hắc Phong: Cây Thiên Lôi Quả (thần quả giúp Trúc Cơ)
+   - Sườn núi sau Thanh Vân Phong: Lối vào Kiếm Trủng Thượng Cổ
+   - Đấu giá hội thành Thiên Vân: Ngày 15 hằng tháng có vật phẩm đấu giá ẩn
 ```
 
-**实体标签格式**:
+**Định dạng thẻ thực thể (tùy chọn)**:
 ```xml
-<entity type="未来事件" name="事件名称" desc="事件描述" tier="层级" time="发生时间" strategy="应对策略"/>
+<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="cốt lõi|quan trọng|thứ yếu|trang trí" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
 
-示例:
-<entity type="未来事件" name="秘境开启" desc="天云宗后山秘境开启，内有筑基丹" tier="核心" time="3个月后" strategy="提前准备通行令牌"/>
-<entity type="未来事件" name="血煞门入侵" desc="邪道袭击，家族遭劫" tier="核心" time="6个月后" strategy="提前转移族人和财产"/>
+Ví dụ:
+<entity type="Sự kiện tương lai" name="Bí cảnh mở ra" desc="Bí cảnh sau núi Thiên Vân Tông mở, bên trong có Trúc Cơ Đan" tier="cốt lõi" time="3 tháng sau" strategy="Chuẩn bị trước lệnh bài thông hành"/>
+<entity type="Sự kiện tương lai" name="Huyết Sát Môn xâm nhập" desc="Tà đạo tập kích, gia tộc gặp đại kiếp" tier="cốt lõi" time="6 tháng sau" strategy="Di dời tộc nhân và tài sản trước"/>
 ```
 
 ---
 
-### 类型 4: 签到打卡流
+### Loại 4: Dòng Điểm danh nhận thưởng
 
-**核心机制**: 持续签到获取奖励
+**Cơ chế cốt lõi**: Điểm danh đều đặn để nhận phần thưởng.
 
-**签到系统设计**:
+**Thiết kế hệ thống điểm danh**:
 
 ```markdown
-【每日签到系统】
+[Hệ thống Điểm danh Hằng ngày]
 
-签到规则:
-- 普通签到: 每日可签到 1 次，获得基础奖励
-- 连续签到: 连续签到天数越多，奖励越丰厚
-- 特殊地点签到: 在特殊地点签到可获得额外奖励
+Quy tắc điểm danh:
+- Điểm danh thường: Mỗi ngày điểm danh 1 lần, nhận thưởng cơ bản
+- Điểm danh liên tục: Chuỗi ngày liên tục càng dài, phần thưởng càng hậu hĩnh
+- Điểm danh địa điểm đặc biệt: Điểm danh tại nơi đặc thù nhận thưởng thêm
 
-奖励示例:
-┌─────────────────────────────────┐
-│ 第 1 天: 聚气丹 x3                │
-│ 第 7 天: 筑基丹 x1                │
-│ 第 30 天: 玄品功法一本             │
-│ 第 100 天: 天品法宝一件            │
-│ 第 365 天: 神级血脉觉醒            │
-└─────────────────────────────────┘
+Ví dụ phần thưởng:
+┌─────────────────────────────────────────┐
+│ Ngày 1: Tụ Khí Đan x3                   │
+│ Ngày 7: Trúc Cơ Đan x1                  │
+│ Ngày 30: Một bộ Công pháp Huyền phẩm    │
+│ Ngày 100: Một kiện Pháp bảo Thiên phẩm  │
+│ Ngày 365: Thức tỉnh Huyết mạch Thần cấp │
+└─────────────────────────────────────────┘
 
-特殊签到点:
-- [天云宗主殿签到]: 获得 10 倍宗门贡献
-- [秘境入口签到]: 随机获得秘境钥匙
-- [敌对宗门签到]: 获得"大胆狂徒"成就 + 稀有道具
+Điểm điểm danh đặc biệt:
+- [Điểm danh tại Chủ điện Thiên Vân Tông]: Nhận gấp 10 lần điểm cống hiến tông môn
+- [Điểm danh tại Cửa vào Bí cảnh]: Nhận ngẫu nhiên chìa khóa bí cảnh
+- [Điểm danh tại Tông môn đối địch]: Nhận thành tựu "Cuồng Đồ Gan Dạ" + Đạo cụ hiếm
 ```
 
-**爽点节奏**:
-- 每日小爽: 普通签到奖励
-- 每周中爽: 7 日签到奖励
-- 每月大爽: 30 日签到奖励
-- 年度超爽: 365 日签到奖励
+**Nhịp điệu điểm sảng**:
+- Điểm sảng nhỏ hằng ngày: Thưởng điểm danh thường
+- Điểm sảng vừa hằng tuần: Thưởng mốc 7 ngày
+- Điểm sảng lớn hằng tháng: Thưởng mốc 30 ngày
+- Siêu điểm sảng hằng năm: Thưởng mốc 365 ngày
 
 ---
 
-### 类型 5: 老爷爷/器灵流
+### Loại 5: Dòng Lão gia gia / Khí linh
 
-**核心机制**: 导师辅助 + 知识传授
+**Cơ chế cốt lõi**: Đạo sư hỗ trợ + Truyền thụ tri thức.
 
-**器灵设定模板**:
+**Mẫu thiết lập khí linh**:
 
 ```markdown
-【器灵：剑灵·古尘】
+[Khí linh: Kiếm Linh · Cổ Trần]
 
-基本信息:
-- 真实身份: 上古剑仙残魂
-- 巅峰境界: 渡劫期
-- 擅长领域: 剑道、炼器、阵法
-- 性格特点: 傲娇毒舌、口是心非
+Thông tin cơ bản:
+- Thân phận thật: Tàn hồn Kiếm Tiên Thượng Cổ
+- Cảnh giới đỉnh phong: Độ Kiếp kỳ
+- Lĩnh vực sở trường: Kiếm đạo, Luyện khí, Trận pháp
+- Tính cách: Ngoài lạnh trong nóng, độc miệng, khẩu thị tâm phi
 
-辅助功能:
-1. [传功]: 可传授主角剑法/功法
-2. [鉴定]: 可鉴定宝物品级和用途
-3. [指点]: 战斗中提供策略建议
-4. [藏书]: 拥有上古功法库
+Chức năng hỗ trợ:
+1. [Truyền công]: Truyền thụ kiếm pháp/công pháp cho nhân vật chính
+2. [Giám định]: Nhận diện phẩm cấp và công dụng bảo vật
+3. [Chỉ điểm]: Đưa ra sách lược ứng biến ngay trong trận chiến
+4. [Tàng thư]: Sở hữu kho công pháp thượng cổ
 
-限制条件:
-- 传授功法需主角境界达到要求
-- 每次指点需消耗主角灵力
-- 器灵恢复需要特定资源(灵石/血精)
+Điều kiện giới hạn:
+- Truyền thụ công pháp đòi hỏi nhân vật chính đạt đủ cảnh giới yêu cầu
+- Mỗi lần chỉ điểm tiêu hao linh lực của nhân vật chính
+- Khí linh khôi phục cần tài nguyên đặc thù (linh thạch / huyết tinh)
 ```
 
-**对话风格示例**:
+**Ví dụ phong cách đối thoại**:
 ```markdown
-❌ 错误（机械）:
-"检测到敌人实力为金丹期，建议撤退。"
+❌ Sai (máy móc):
+"Phát hiện thực lực kẻ địch là Kim Đan kỳ, kiến nghị rút lui."
 
-✅ 正确（拟人化）:
-"小子，对面那老家伙气息浑厚，至少金丹后期！你现在才筑基期，上去就是送菜！赶紧跑，别给老夫丢脸！"
+✅ Đúng (nhân hóa):
+"Tiểu tử, tên lão già đối diện khí tức thâm hậu lắm, ít nhất cũng Kim Đan hậu kỳ! Ngươi mới Trúc Cơ kỳ mà lao lên chỉ tổ nộp mạng! Mau chuồn đi, đừng làm mất mặt lão phu!"
 ```
 
 ---
 
-### 类型 6: 血脉/天赋型
+### Loại 6: Dạng Huyết mạch / Thiên phú
 
-**核心机制**: 血脉觉醒带来能力跃迁，配合成长限制与代价。
+**Cơ chế cốt lõi**: Thức tỉnh huyết mạch giúp năng lực nhảy vọt, đi kèm giới hạn trưởng thành và cái giá.
 
-**模板要点**:
-- 血脉来源: 远古遗族 / 神兽后裔 / 祖传隐脉
-- 觉醒条件: 生死危机 / 特定灵药 / 情绪爆发
-- 能力限制: 觉醒次数 / 副作用 / 冷却
+**Điểm cốt lõi của mẫu**:
+- Nguồn gốc huyết mạch: Di tộc viễn cổ / Hậu duệ thần thú / Ẩn mạch gia truyền
+- Điều kiện thức tỉnh: Nguy cơ sinh tử / Linh dược đặc thù / Bùng nổ cảm xúc
+- Giới hạn năng lực: Số lần thức tỉnh / Tác dụng phụ / Thời gian hồi
 
-**示例**:
+**Ví dụ**:
 ```markdown
-【血脉：苍龙之血】
-- 觉醒条件：濒死时触发
-- 核心能力：肉身强度 +200%，速度 +50%
-- 副作用：觉醒后需静养 3 天
+[Huyết mạch: Huyết Mạch Thương Long]
+- Điều kiện thức tỉnh: Kích hoạt khi cận kề cái chết
+- Năng lực cốt lõi: Cường độ nhục thân +200%, tốc độ +50%
+- Tác dụng phụ: Sau khi thức tỉnh phải tĩnh dưỡng 3 ngày
 ```
 
 ---
 
-### 类型 7: 异能觉醒型（都市异能专用）
+### Loại 7: Dạng Thức tỉnh Dị năng (Chuyên dùng cho Đô thị dị năng)
 
-**核心机制**: 觉醒单一或复合异能，强调代价与成长上限。
+**Cơ chế cốt lõi**: Thức tỉnh dị năng đơn lẻ hoặc đa hệ, nhấn mạnh cái giá và trần giới hạn trưởng thành.
 
-**模板要点**:
-- 异能来源: 实验事故 / 天赋遗传 / 外来物质刺激
-- 上限与代价: 体力消耗 / 精神反噬 / 使用次数
-- 进化方向: 单线强化 / 多分支成长
+**Điểm cốt lõi của mẫu**:
+- Nguồn gốc dị năng: Sự cố thí nghiệm / Di truyền thiên phú / Kích thích từ vật chất ngoại lai
+- Trần giới hạn và cái giá: Tiêu hao thể lực / Phản phệ tinh thần / Giới hạn số lần dùng
+- Hướng tiến hóa: Cường hóa một nhánh / Trưởng thành đa nhánh
 
-**示例**:
+**Ví dụ**:
 ```markdown
-【异能：时间凝滞（短暂）】
-- 初始上限：3 秒 / 次
-- 代价：每次使用眩晕 30 秒
-- 进化方向：延长持续时间 or 缩短冷却
+[Dị năng: Ngưng Trệ Thời Gian (Ngắn hạn)]
+- Giới hạn ban đầu: 3 giây / lần
+- Cái giá: Choáng váng 30 giây sau mỗi lần sử dụng
+- Hướng tiến hóa: Kéo dài thời gian duy trì hoặc rút ngắn thời gian hồi
 ```
 
 ---
 
-### 无金手指（纯成长路线）
+### Không bàn tay vàng (Thuần tuyến trưởng thành)
 
-**适用场景**: 言情、现实向、知乎短篇或反套路题材。
+**Bối cảnh áp dụng**: Ngôn tình, hướng hiện thực, truyện ngắn kiểu Zhihu hoặc thể loại phá sáo lộ.
 
-**替代增强点**:
-- 主角天赋：专长/天赋/极强意志
-- 特殊机遇：师承/资源/人脉
-- 成长路线：技能树/职业路径/心理成长
+**Điểm tăng cường thay thế**:
+- Thiên phú nhân vật chính: Sở trường / Thiên phú / Ý chí cực mạnh
+- Cơ duyên đặc biệt: Sư thừa / Tài nguyên / Quan hệ nhân mạch
+- Lộ trình trưởng thành: Cây kỹ năng / Lộ trình nghề nghiệp / Trưởng thành tâm lý
 
-**注意**: 无金手指不等于“无爽点”，需把爽点转移到人设、选择、代价与逆袭上。
+**Lưu ý**: Không có bàn tay vàng không đồng nghĩa với "không có điểm sảng"; cần chuyển điểm sảng sang thiết kế nhân vật, lựa chọn, cái giá và màn lật ngược thế cờ.
 
 ---
 
-## 🛠️ 金手指设计工作流
+## 🛠️ Quy trình thiết kế Bàn tay vàng
 
-### Step 1: 确定核心定位
+### Step 1: Xác định định vị cốt lõi
 
-**问题清单**:
-1. 主角最大的短板是什么？（修炼速度慢/资源缺乏/信息不足）
-2. 金手指要解决什么问题？
-3. 金手指的独特卖点是什么？
+**Danh sách câu hỏi**:
+1. Điểm yếu lớn nhất của nhân vật chính là gì? (Tu luyện chậm / Thiếu tài nguyên / Thiếu thông tin)
+2. Bàn tay vàng cần giải quyết vấn đề nào?
+3. Điểm bán độc đáo của bàn tay vàng là gì?
 
-### Step 2: 设定获得方式
+### Step 2: Thiết lập cách thức thu nhận
 
-**常见方式**:
-- ✅ 意外融合（捡到古戒/被雷劈）
-- ✅ 传承激活（血脉觉醒/祖传宝物）
-- ✅ 系统降临（神秘声音/光幕弹出）
-- ❌ 避免：凭空出现，无任何理由
+**Các cách thường gặp**:
+- ✅ Dung hợp ngoài ý muốn (nhặt được cổ giới / bị sét đánh)
+- ✅ Kích hoạt truyền thừa (thức tỉnh huyết mạch / bảo vật gia truyền)
+- ✅ Hệ thống giáng lâm (âm thanh bí ẩn / màn sáng hiện ra)
+- ❌ Tránh: Tự dưng xuất hiện mà không có bất kỳ lý do nào
 
-### Step 3: 设计面板/界面
+### Step 3: Thiết kế bảng hiển thị / giao diện
 
-使用 Markdown 表格或 ASCII 艺术设计可视化面板
+Dùng bảng Markdown hoặc ký tự khung ASCII để thiết kế bảng trực quan.
 
-### Step 4: 规划升级路线
+### Step 4: Lập lộ trình nâng cấp
 
 ```markdown
-等级 1 → 等级 2 → 等级 3 → ... → 最终形态
-(对应主角境界: 练气 → 筑基 → 金丹 → ...)
+Cấp 1 → Cấp 2 → Cấp 3 → ... → Hình thái tối hậu
+(Tương ứng cảnh giới nhân vật chính: Luyện Khí → Trúc Cơ → Kim Đan → ...)
 ```
 
-### Step 5: 嵌入爽点节点
+### Step 5: Cài cắm các nút điểm sảng
 
-- 首次获得: 震撼感
-- 首次使用: 立竿见影的效果
-- 版本升级: 解锁新功能
-- 关键时刻: 金手指救命/逆袭
-
----
-
-## ✅ 金手指设计检查清单
-
-**必需元素**:
-- [ ] 清晰的核心功能
-- [ ] 可视化面板/界面
-- [ ] 合理的限制条件
-- [ ] 明确的升级路线
-- [ ] 嵌入的爽点节点
-
-**避免的雷区**:
-- ❌ 功能过于复杂，读者记不住
-- ❌ 毫无限制的无敌外挂
-- ❌ 获得方式过于随意
-- ❌ 长期不升级，失去新鲜感
+- Lần đầu nhận được: Tạo cảm giác choáng ngợp
+- Lần đầu sử dụng: Hiệu quả thấy rõ ngay lập tức
+- Nâng cấp phiên bản: Mở khóa công năng mới
+- Thời khắc then chốt: Bàn tay vàng cứu mạng / lật kèo
 
 ---
 
-## 📝 实体标签扩展说明
+## ✅ Danh sách kiểm tra Thiết kế Bàn tay vàng
 
-针对金手指系统，可使用以下 XML 标签类型：
+**Yếu tố bắt buộc**:
+- [ ] Công năng cốt lõi rõ ràng
+- [ ] Bảng / giao diện trực quan
+- [ ] Điều kiện giới hạn hợp lý
+- [ ] Lộ trình nâng cấp minh bạch
+- [ ] Các nút điểm sảng được cài cắm sẵn
+
+**Vùng mìn cần tránh**:
+- ❌ Công năng quá rườm rà khiến độc giả không nhớ nổi
+- ❌ Hack vô địch không có giới hạn nào
+- ❌ Cách thức thu nhận quá tùy tiện
+- ❌ Lâu không nâng cấp khiến độc giả mất cảm giác mới mẻ
+
+---
+
+## 📝 Mở rộng chú thích thẻ thực thể
+
+Đối với hệ thống bàn tay vàng, có thể sử dụng các loại thẻ XML sau:
 
 ```xml
-<entity type="系统模块" name="模块名称" desc="功能描述" tier="层级" unlock="解锁条件"/>
-<entity type="系统货币" name="货币名称" desc="获得方式" tier="层级" initial="初始数量"/>
-<entity type="系统物品" name="物品名称" desc="效果" tier="层级" grade="品级" source="获取途径"/>
-<entity type="未来事件" name="事件名称" desc="事件描述" tier="层级" time="发生时间" strategy="应对策略"/>
+<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="cốt lõi|quan trọng|thứ yếu|trang trí" unlock="Điều kiện mở khóa"/>
+<entity type="Tiền tệ hệ thống" name="Tên tiền tệ" desc="Cách thức thu nhận" tier="cốt lõi|quan trọng|thứ yếu|trang trí" initial="Số lượng ban đầu"/>
+<entity type="Vật phẩm hệ thống" name="Tên vật phẩm" desc="Hiệu quả" tier="cốt lõi|quan trọng|thứ yếu|trang trí" grade="Phẩm cấp" source="Nguồn gốc"/>
+<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="cốt lõi|quan trọng|thứ yếu|trang trí" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
 ```
 
-> **v5.0 引入（v5.4 沿用）**: 这些标签为**可选**。Data Agent 可从纯正文自动提取实体，标签仅用于手动标注场景。
+> **Đưa vào từ v5.0 (giữ nguyên ở v5.4)**: Các thẻ này chỉ là **tùy chọn**. Data Agent có thể tự động trích xuất thực thể từ chính văn thuần; thẻ chỉ dùng trong tình huống muốn đánh dấu thủ công.
 
 ---
 
-## 📚 参考案例
+## 📚 Ví dụ tham khảo
 
-### 案例 1: 《全球高武》- 财富转换系统
-- 核心功能: 现实金钱 → 修炼资源
-- 爽点: 富二代身份 + 氪金变强
-- 限制: 需要合法赚钱，不能抢劫
+### Ví dụ 1: *Toàn Cầu Cao Võ* — Hệ thống Chuyển hóa Tài sản
+- Công năng cốt lõi: Tiền thật → Tài nguyên tu luyện
+- Điểm sảng: Thân phận thiếu gia nhà giàu + nạp tiền hóa mạnh
+- Giới hạn: Phải kiếm tiền hợp pháp, không được cướp bóc
 
-### 案例 2: 《我有一座冒险屋》- 手机 APP 系统
-- 核心功能: 手机发布任务，完成获得奖励
-- 爽点: 任务千奇百怪，奖励丰厚
-- 限制: 任务失败有惩罚
+### Ví dụ 2: *Ta Có Một Tòa Nhà Thám Hiểm* — Hệ thống App Điện thoại
+- Công năng cốt lõi: Điện thoại phát nhiệm vụ, hoàn thành để nhận thưởng
+- Điểm sảng: Nhiệm vụ kỳ quái đa dạng, phần thưởng hậu hĩnh
+- Giới hạn: Thất bại nhiệm vụ sẽ chịu hình phạt
 
-### 案例 3: 《修真聊天群》- 聊天群系统
-- 核心功能: 加入仙人聊天群，获取修炼资源和情报
-- 爽点: 与大佬交流，抢红包
-- 限制: 群规严格，违规会被踢
+### Ví dụ 3: *Tu Chân Liêu Thiên Quần* — Hệ thống Nhóm Chat
+- Công năng cốt lõi: Gia nhập nhóm chat của các tiên nhân để lấy tài nguyên tu luyện và tình báo
+- Điểm sảng: Giao lưu với đại lão, giật lì xì
+- Giới hạn: Quy tắc nhóm nghiêm ngặt, vi phạm sẽ bị đá ra ngoài
 
 ---
 
-**最后提醒**: 金手指不是越强越好，而是越"巧妙"越好。最好的金手指能让主角"努力+外挂"双管齐下，既不显得不劳而获，又能爽快碾压对手。
+**Nhắc nhở cuối cùng**: Bàn tay vàng không phải càng mạnh càng tốt, mà càng "khéo léo" càng hay. Bàn tay vàng xuất sắc nhất là thứ giúp nhân vật chính kết hợp được "nỗ lực + ngoại lực", vừa không tạo cảm giác ngồi mát ăn bát vàng, vừa nghiền ép đối thủ đầy sảng khoái.

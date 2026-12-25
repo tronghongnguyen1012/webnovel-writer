@@ -1,42 +1,42 @@
-# UI/UX Pro Max Skill 架构调研报告
+# Báo cáo khảo sát kiến trúc Skill UI/UX Pro Max
 
-> 文档状态：`draft`（2026-04-14）
+> Trạng thái tài liệu: `draft` (2026-04-14)
 
-## 文档目标
+## Mục tiêu tài liệu
 
-本文档调研 `ui-ux-pro-max` skill 的真实工程结构，重点回答四个问题：
+Tài liệu này khảo sát cấu trúc kỹ thuật thật của skill `ui-ux-pro-max`, trọng tâm trả lời bốn câu hỏi:
 
-- 它不是一个单文件 prompt，那它到底是什么结构
-- 它为什么能稳定工作，而不是只靠文案堆砌
-- 其中哪些思想和架构值得 `webnovel-writer` 学习
-- 哪些做法可以借鉴，哪些不能直接照搬
+- Nó không phải prompt một tệp, vậy rốt cuộc là cấu trúc gì
+- Vì sao nó chạy ổn định chứ không chỉ dựa vào chất đống câu chữ
+- Tư tưởng và kiến trúc nào trong đó đáng để `webnovel-writer` học
+- Cách làm nào mượn được, cách nào không bê nguyên được
 
-说明：
+Ghi chú:
 
-- 本次调研基于本地源码目录  
+- Lần khảo sát này dựa trên thư mục mã nguồn trên máy  
   `C:\Users\lcy\.gemini\tmp\webnovel-writer\ui-ux-pro-max-skill\src\ui-ux-pro-max`
-- 调研目标不是做逐文件复述，而是提炼其可迁移的系统设计
-- 结论将服务于后续 `references/csv` 与 `story-system` 的收束型 spec
+- Mục tiêu khảo sát không phải thuật lại từng tệp, mà là chắt ra thiết kế hệ thống chuyển giao được
+- Kết luận sẽ phục vụ spec hội tụ của `references/csv` và `story-system` về sau
 
-## 一句话结论
+## Kết luận trong một câu
 
-`ui-ux-pro-max` 能工作的核心，不是”提示词写得长”，而是它把 skill 做成了一个 **外置知识库 + 通用检索内核 + 上层推理聚合器 + 持久化主文件/覆盖文件 + 平台分发适配** 的小型知识系统。
+Cốt lõi khiến `ui-ux-pro-max` hoạt động được không phải "prompt viết dài", mà là nó biến skill thành một hệ thống tri thức nhỏ gồm **kho tri thức để ngoài + nhân tìm kiếm dùng chung + bộ tổng hợp suy luận tầng trên + tệp chính/tệp ghi đè bền vững + thích ứng phân phối nền tảng**.
 
-我们真正缺的不是聚合器（`StorySystemEngine` 已经承担了这个角色），而是一套**显式、结构化、可审查的裁决层**——当前很多裁决逻辑仍散落在 engine 代码、CSV、context_manager 和 skill 文本里，还没有被收束成独立的配置层。
+Thứ chúng ta thật sự thiếu không phải bộ tổng hợp (`StorySystemEngine` đã gánh vai này), mà là một **tầng phán quyết tường minh, có cấu trúc, rà soát được** — hiện nhiều logic phán quyết vẫn rải rác trong mã engine, CSV, context_manager và văn bản skill, chưa được gom thành tầng cấu hình riêng.
 
-对我们最值得学习的，不是 UI 数据本身，而是这五个架构动作：
+Điều đáng học nhất với chúng ta không phải bản thân dữ liệu UI, mà là năm động tác kiến trúc này:
 
-1. 把知识从 prompt 文本里拆到结构化表
-2. 用统一检索 primitive 查询不同知识域
-3. 用显式 reasoning 层把”查到什么”变成”最后该怎么裁决”
-4. 把运行时结果落成 `Master + Override` 层级真源
-5. 把平台差异收束到模板/元数据层，而不是污染主知识层
+1. Tách tri thức khỏi văn bản prompt đưa vào bảng có cấu trúc
+2. Dùng một primitive tìm kiếm thống nhất để truy vấn các miền tri thức khác nhau
+3. Dùng tầng reasoning tường minh để biến "tra được gì" thành "cuối cùng nên phán quyết thế nào"
+4. Đưa kết quả lúc chạy thành nguồn sự thật phân tầng `Master + Override`
+5. Gom khác biệt nền tảng về tầng mẫu/siêu dữ liệu, không làm bẩn tầng tri thức chính
 
-但有一个关键区别必须前置：`ui-ux-pro-max` 本质上是一套”查询时聚合”的准静态知识系统，它的知识域（风格、配色、字体、技术栈 best practices）不会随运行时事件演进。而我们的故事系统会——角色状态、关系、设定、世界规则都随章节提交持续变化。这意味着即使完整复刻它的前四层，仍然还要额外解决 `Chapter Commit Layer` 与 `Projection Layer` 的运行时演进问题。
+Nhưng phải nêu trước một khác biệt then chốt: `ui-ux-pro-max` về bản chất là hệ thống tri thức gần như tĩnh kiểu "tổng hợp lúc truy vấn", các miền tri thức của nó (phong cách, phối màu, phông chữ, best practices của tech stack) không tiến hóa theo sự kiện lúc chạy. Còn hệ thống truyện của chúng ta thì có — trạng thái nhân vật, quan hệ, thiết lập, quy tắc thế giới đều đổi liên tục theo từng lần nộp chương. Nghĩa là dù sao chép trọn vẹn bốn tầng đầu của nó, vẫn phải giải thêm bài toán tiến hóa lúc chạy của `Chapter Commit Layer` và `Projection Layer`.
 
-## 调研范围
+## Phạm vi khảo sát
 
-本次重点查看了以下内容：
+Lần này trọng tâm xem các nội dung sau:
 
 - `scripts/core.py`
 - `scripts/design_system.py`
@@ -47,33 +47,33 @@
 - `templates/base/*.md`
 - `templates/platforms/*.json`
 
-## 它的真实系统分层
+## Phân tầng hệ thống thật của nó
 
-从目录结构看，`ui-ux-pro-max` 至少有三层物理结构，加一条独立运行路径：
+Nhìn từ cấu trúc thư mục, `ui-ux-pro-max` có ít nhất ba tầng vật lý, cộng một đường chạy độc lập:
 
 ```text
 ui-ux-pro-max/
-├── data/        # 结构化知识库
-├── scripts/     # 检索、推理、聚合、持久化
-└── templates/   # skill 内容模板、平台安装元数据
+├── data/        # kho tri thức có cấu trúc
+├── scripts/     # tìm kiếm, suy luận, tổng hợp, lưu bền
+└── templates/   # mẫu nội dung skill, siêu dữ liệu cài đặt nền tảng
 ```
 
-运行路径则是：
+Đường chạy thì là:
 
 ```text
 query
   -> search.py
   -> core.py / design_system.py
-  -> 结构化输出或持久化产物
+  -> đầu ra có cấu trúc hoặc sản phẩm lưu bền
 ```
 
-### 1. 数据层：不是一张大表，而是“主题表 + 推理表 + 技术栈表”
+### 1. Tầng dữ liệu: không phải một bảng lớn, mà là "bảng chủ đề + bảng suy luận + bảng tech stack"
 
-它的数据层明显分了三类：
+Tầng dữ liệu của nó chia rõ ba loại:
 
-#### 1.1 主题知识表
+#### 1.1 Bảng tri thức chủ đề
 
-例如：
+Ví dụ:
 
 - `styles.csv`
 - `colors.csv`
@@ -87,93 +87,93 @@ query
 - `app-interface.csv`
 - `google-fonts.csv`
 
-这些表并不追求统一成一个超大表，而是按“知识域”拆分。  
-对应证据见：
+Các bảng này không theo đuổi việc gộp thành một bảng siêu lớn, mà tách theo "miền tri thức".  
+Bằng chứng tương ứng xem:
 
 - `scripts/core.py:17`
 - `scripts/core.py:18`
 - `scripts/core.py:68`
 
-其关键特点是：
+Đặc điểm then chốt:
 
-- 每个 domain 有独立 `file`
-- 每个 domain 有独立 `search_cols`
-- 每个 domain 有独立 `output_cols`
+- Mỗi domain có `file` riêng
+- Mỗi domain có `search_cols` riêng
+- Mỗi domain có `output_cols` riêng
 
-也就是说，它不是“查整张表”，而是为每类知识定义了**检索字段**和**展示字段**。
+Tức là nó không "tra cả bảng", mà định nghĩa **trường tìm kiếm** và **trường hiển thị** cho từng loại tri thức.
 
-#### 1.2 推理表
+#### 1.2 Bảng suy luận
 
-它额外有一张 `ui-reasoning.csv`，不承担原始知识条目职责，而是承担：
+Nó có thêm một bảng `ui-reasoning.csv`, không gánh trách nhiệm mục tri thức gốc, mà gánh:
 
-- 类别到模式的映射
-- 风格优先级
-- 关键 effect
-- 反模式
+- Ánh xạ từ nhóm sang mô thức
+- Thứ tự ưu tiên phong cách
+- Các effect then chốt
+- Phản mô thức
 - decision rules
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/design_system.py:24`
 - `scripts/design_system.py:43`
 - `scripts/design_system.py:88`
 
-这很关键：  
-它把“检索结果”和“最终裁决”分开了。
+Điều này rất then chốt:  
+nó tách "kết quả tìm kiếm" khỏi "phán quyết cuối cùng".
 
-#### 1.3 技术栈表
+#### 1.3 Bảng tech stack
 
-它还单独维护：
+Nó còn duy trì riêng:
 
 - `data/stacks/react.csv`
 - `data/stacks/nextjs.csv`
 - `data/stacks/vue.csv`
 - `data/stacks/react-native.csv`
 - `data/stacks/threejs.csv`
-  等 16 张表
+  và các bảng khác, tổng 16 bảng
 
-这些不是产品知识，而是**实现层 best practices**。
+Đây không phải tri thức sản phẩm, mà là **best practices ở tầng hiện thực**.
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/core.py:75`
 - `scripts/core.py:95`
 - `data/stacks/react.csv`
 
-这说明它的数据分层并不是按文件类型，而是按职责分层：
+Điều này cho thấy dữ liệu của nó không phân tầng theo loại tệp, mà theo trách nhiệm:
 
-- 产品/风格/颜色/字体等“设计知识”
-- reasoning“裁决知识”
-- stack“实现知识”
+- "Tri thức thiết kế" như sản phẩm/phong cách/màu/phông chữ
+- "Tri thức phán quyết" reasoning
+- "Tri thức hiện thực" stack
 
-## 运行时架构
+## Kiến trúc lúc chạy
 
-### 2. 通用检索内核：一个 BM25 primitive 服务全部 domain
+### 2. Nhân tìm kiếm dùng chung: một BM25 primitive phục vụ mọi domain
 
-`core.py` 的核心并不复杂，但架构很干净：
+Lõi của `core.py` không phức tạp, nhưng kiến trúc rất sạch:
 
-1. `CSV_CONFIG` 注册 domain
-2. `_load_csv()` 统一读表
-3. `_search_csv()` 统一走 BM25
-4. `search()` 做 domain 查询
-5. `search_stack()` 做 stack 查询
+1. `CSV_CONFIG` đăng ký domain
+2. `_load_csv()` đọc bảng thống nhất
+3. `_search_csv()` thống nhất đi qua BM25
+4. `search()` truy vấn domain
+5. `search_stack()` truy vấn stack
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/core.py:17`
 - `scripts/core.py:166`
 - `scripts/core.py:221`
 - `scripts/core.py:243`
 
-这里最值得学习的不是 BM25 本身，而是：
+Điều đáng học nhất ở đây không phải bản thân BM25, mà là:
 
-- 所有 domain 共用一个搜索 primitive
-- 变化点全部下沉到配置表
-- 脚本层只关心“读哪张表、查哪些列、吐哪些列”
+- Mọi domain dùng chung một primitive tìm kiếm
+- Điểm biến đổi đều hạ xuống bảng cấu hình
+- Tầng script chỉ quan tâm "đọc bảng nào, tra cột nào, nhả cột nào"
 
-这让它的数据表可以持续增加，而不用每加一张表就重写一套逻辑。
+Nhờ vậy bảng dữ liệu của nó tăng mãi được, không phải viết lại một bộ logic mỗi khi thêm bảng.
 
-关键摘录如下：
+Trích đoạn then chốt:
 
 ```python
 CSV_CONFIG = {
@@ -190,63 +190,63 @@ CSV_CONFIG = {
 }
 ```
 
-这里也要顺手校准我们当前实现和它的真实差距。  
-`webnovel-writer/scripts/reference_search.py` 目前仍然是**全局硬编码字段**，而不是 per-domain 注册：
+Ở đây cũng nên tiện hiệu chỉnh khoảng cách thật giữa hiện thực hiện tại của ta và nó.  
+`webnovel-writer/scripts/reference_search.py` hiện vẫn **viết cứng trường ở mức toàn cục**, chưa đăng ký theo từng domain:
 
 ```python
 _SEARCH_FIELD_WEIGHTS = {
-    "意图与同义词": 4,
-    "关键词": 3,
-    "核心摘要": 2,
-    "详细展开": 1,
+    "Ý định và từ đồng nghĩa": 4,
+    "Từ khóa": 3,
+    "Tóm tắt cốt lõi": 2,
+    "Triển khai chi tiết": 1,
 }
 
 _CONTENT_COLUMNS = [
-    "技法名称", "桥段名称", "人设类型", ...
+    "Tên kỹ thuật", "Tên tình tiết", "Loại nhân vật", ...
 ]
 ```
 
-这意味着当前更准确的对应关系不是  
-`core.py -> reference_search.py`，而是：
+Nghĩa là quan hệ tương ứng chính xác hơn lúc này không phải  
+`core.py -> reference_search.py`, mà là:
 
-- `core.py -> reference_search.py + 尚未存在的 CSV_CONFIG 注册层`
+- `core.py -> reference_search.py + tầng đăng ký CSV_CONFIG chưa tồn tại`
 
-### 3. 自动域识别：先判“查哪类知识”
+### 3. Tự nhận diện miền: phán trước "tra loại tri thức nào"
 
-`detect_domain()` 用关键词表先做 domain 猜测，再决定默认查什么。
+`detect_domain()` dùng bảng từ khóa để đoán domain trước, rồi quyết mặc định tra gì.
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/core.py:198`
 - `scripts/core.py:202`
 - `scripts/core.py:216`
 
-这一步虽然简单，但很有启发：
+Bước này tuy đơn giản nhưng rất gợi mở:
 
-- skill 不要求调用者总是显式指定表
-- 系统先把自然语言问题归类到知识域
-- 再进统一检索
+- skill không đòi bên gọi lúc nào cũng chỉ định bảng
+- Hệ thống quy câu hỏi tự nhiên về miền tri thức trước
+- Rồi mới vào tìm kiếm thống nhất
 
-对我们来说，这对应的是：
+Với chúng ta, điều này tương ứng:
 
-- 题材输入路由
-- 任务意图到知识表映射
-- 写前不同 step 的表选择
+- Định tuyến đầu vào thể loại
+- Ánh xạ ý định nhiệm vụ sang bảng tri thức
+- Chọn bảng cho từng step trước khi viết
 
-### 4. 上层聚合器：不是“查完就返回”，而是“查完再推理再组装”
+### 4. Bộ tổng hợp tầng trên: không phải "tra xong là trả", mà "tra xong rồi suy luận rồi lắp ráp"
 
-`design_system.py` 才是这个 skill 真正的中枢。
+`design_system.py` mới thật sự là trung tâm của skill này.
 
-其逻辑顺序是：
+Thứ tự logic của nó:
 
-1. 先查 `product`
-2. 从 `product` 结果得到 category
-3. 用 `ui-reasoning.csv` 找对应 reasoning rule
-4. 带着 `style_priority` 做多 domain 检索
-5. 从 style / color / typography / landing 中挑最佳项
-6. 组装成统一 `design_system` 字典
+1. Tra `product` trước
+2. Từ kết quả `product` lấy category
+3. Dùng `ui-reasoning.csv` tìm reasoning rule tương ứng
+4. Mang theo `style_priority` để tìm kiếm nhiều domain
+5. Chọn mục tốt nhất trong style / color / typography / landing
+6. Lắp thành từ điển `design_system` thống nhất
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/design_system.py:51`
 - `scripts/design_system.py:64`
@@ -254,26 +254,26 @@ _CONTENT_COLUMNS = [
 - `scripts/design_system.py:163`
 - `scripts/design_system.py:197`
 
-这比单纯 `reference_search` 高了一层，因为它已经不是“返回搜索命中项”，而是：
+Nó cao hơn `reference_search` đơn thuần một tầng, vì không còn là "trả về các mục trúng tìm kiếm", mà là:
 
-- 有路由
-- 有裁决
-- 有优先级
-- 有最终统一输出对象
+- Có định tuyến
+- Có phán quyết
+- Có thứ tự ưu tiên
+- Có đối tượng đầu ra thống nhất cuối cùng
 
-这其实已经很接近一个轻量 contract 生成器。
+Thật ra điều này đã rất gần với một bộ sinh contract gọn nhẹ.
 
-## 持久化架构
+## Kiến trúc lưu bền
 
-### 5. Master + Overrides：把运行时结果落成层级真源
+### 5. Master + Overrides: đưa kết quả lúc chạy thành nguồn sự thật phân tầng
 
-它的另一个关键设计是：  
-运行时生成的设计系统可以被持久化为：
+Một thiết kế then chốt khác của nó là:  
+hệ thiết kế sinh ra lúc chạy có thể lưu bền thành:
 
 - `design-system/<project>/MASTER.md`
 - `design-system/<project>/pages/<page>.md`
 
-证据见：
+Bằng chứng xem:
 
 - `scripts/search.py:13`
 - `scripts/design_system.py:561`
@@ -281,101 +281,101 @@ _CONTENT_COLUMNS = [
 - `scripts/design_system.py:612`
 - `scripts/design_system.py:886`
 
-这套模式的意义非常大：
+Ý nghĩa của mô thức này rất lớn:
 
-- `MASTER.md` 承担全局真源
-- `pages/*.md` 只记录局部偏离
-- 覆盖关系是显式的，不是隐式拼接
+- `MASTER.md` gánh nguồn sự thật toàn cục
+- `pages/*.md` chỉ ghi phần lệch cục bộ
+- Quan hệ ghi đè là tường minh, không phải ghép nối ngầm
 
-这和我们现在的 Story System 其实是同构的：
+Điều này thật ra đồng cấu với Story System hiện nay của chúng ta:
 
 - `MASTER_SETTING` ≈ `MASTER.md`
 - `VOLUME / CHAPTER / REVIEW contract` ≈ `page override`
 
-也就是说，`ui-ux-pro-max` 的核心思想并不是 UI 专属，而是：
+Tức là tư tưởng cốt lõi của `ui-ux-pro-max` không riêng của UI, mà là:
 
-- 先统一主真源
-- 再允许局部覆盖
-- 覆盖必须被显式表达
+- Thống nhất nguồn sự thật chính trước
+- Rồi mới cho phép ghi đè cục bộ
+- Ghi đè phải được diễn đạt tường minh
 
-## 分发与平台适配
+## Phân phối và thích ứng nền tảng
 
-### 6. 平台元数据与 skill 内容是分开的
+### 6. Siêu dữ liệu nền tảng tách khỏi nội dung skill
 
-`templates/platforms/*.json` 说明它不是只为一个 agent 平台准备的。
+`templates/platforms/*.json` cho thấy nó không chỉ chuẩn bị cho một nền tảng agent.
 
-例如：
+Ví dụ:
 
 - `templates/platforms/claude.json`
 - `templates/platforms/codex.json`
 - `templates/platforms/gemini.json`
 
-这些 JSON 负责定义：
+Các JSON này phụ trách định nghĩa:
 
-- 安装根目录
+- Thư mục gốc cài đặt
 - skillPath
 - frontmatter
 - title / description
-- 是否附带 quickReference
+- Có kèm quickReference không
 
-证据见：
+Bằng chứng xem:
 
 - `templates/platforms/claude.json`
 - `templates/platforms/codex.json`
 - `templates/platforms/gemini.json`
 
-这意味着它把三类东西彻底分开了：
+Nghĩa là nó tách hẳn ba loại:
 
-1. **知识内容**
-2. **运行时逻辑**
-3. **平台适配壳**
+1. **Nội dung tri thức**
+2. **Logic lúc chạy**
+3. **Lớp vỏ thích ứng nền tảng**
 
-这是一个非常值得抄的边界。
+Đây là ranh giới rất đáng chép.
 
-## 数据维护策略
+## Chiến lược duy trì dữ liệu
 
-### 7. 它允许工程脚本维护一致性，但不把脚本当 runtime 主逻辑
+### 7. Nó cho phép script kỹ thuật duy trì tính nhất quán, nhưng không lấy script làm logic chính lúc chạy
 
-`data/_sync_all.py` 的作用很明确：
+Tác dụng của `data/_sync_all.py` rất rõ:
 
-- 同步 `products.csv`、`colors.csv`、`ui-reasoning.csv`
-- 处理 rename / remove / add
-- 衍生一些默认配色与 reasoning 行
+- Đồng bộ `products.csv`, `colors.csv`, `ui-reasoning.csv`
+- Xử lý rename / remove / add
+- Phái sinh một số dòng phối màu và reasoning mặc định
 
-证据见：
+Bằng chứng xem:
 
 - `data/_sync_all.py:1`
 - `data/_sync_all.py:63`
 - `data/_sync_all.py:136`
 
-这个脚本说明它有“离线数据维护流水线”，而不是在 runtime 临时 patch 数据。
+Script này cho thấy nó có "dây chuyền duy trì dữ liệu ngoại tuyến", chứ không patch dữ liệu tạm lúc chạy.
 
-但这部分对我们要谨慎学习：
+Nhưng phần này chúng ta phải học một cách thận trọng:
 
-- **可以学它的“离线校验/同步”思想**
-- **不能照抄它的“程序生成内容”方式**
+- **Học được tư tưởng "kiểm tra/đồng bộ ngoại tuyến" của nó**
+- **Không chép nguyên cách "chương trình sinh nội dung" của nó**
 
-因为我们的硬约束是：
+Vì ràng buộc cứng của chúng ta là:
 
-- `md -> csv` 知识迁移必须人工完成
-- 禁止自动抽取、自动翻译、自动拆句入库
+- Chuyển tri thức `md -> csv` phải làm thủ công
+- Cấm tự trích xuất, tự dịch, tự tách câu đưa vào kho
 
-所以对我们来说，应当保留：
+Nên với chúng ta, cần giữ:
 
-- schema 校验脚本
-- 编号唯一性校验
-- 别名覆盖校验
-- 路由表与规则表一致性校验
+- Script kiểm tra schema
+- Kiểm tra mã số duy nhất
+- Kiểm tra độ bao phủ biệt danh
+- Kiểm tra nhất quán giữa bảng định tuyến và bảng quy tắc
 
-但不能写：
+Nhưng không được viết:
 
-- 自动从 md 批量生成故事知识条目
+- Tự sinh hàng loạt mục tri thức truyện từ md
 
-## 对我们最值得迁移的思想
+## Tư tưởng đáng chuyển giao nhất với chúng ta
 
-### 8. 我们应该学的，不是 UI 数据，而是把它映射进我们的六层主链
+### 8. Thứ nên học không phải dữ liệu UI, mà là ánh xạ nó vào mạch chính sáu tầng của ta
 
-为避免和 `story-system-evolution-spec.md` 的六层术语打架，后文统一按 `evolution-spec 6.1` 的六层来描述迁移：
+Để tránh đánh nhau với thuật ngữ sáu tầng trong `story-system-evolution-spec.md`, phần sau thống nhất mô tả việc chuyển giao theo sáu tầng ở `evolution-spec 6.1`:
 
 ```text
 Knowledge Layer
@@ -386,36 +386,36 @@ Knowledge Layer
                     -> Projection Layer
 ```
 
-`ui-ux-pro-max` 主要覆盖的是前四层，加上一套 `MASTER.md + page override` 的持久化真源；  
-而我们的故事系统还必须额外补上 `Chapter Commit` 和 `Projection`，因为知识会随章节运行时演进。
+`ui-ux-pro-max` chủ yếu phủ bốn tầng đầu, cộng một bộ nguồn sự thật bền vững `MASTER.md + page override`;  
+còn hệ thống truyện của chúng ta phải bổ sung thêm `Chapter Commit` và `Projection`, vì tri thức tiến hóa lúc chạy theo chương.
 
-映射到我们项目里，更准确的对照应是：
+Ánh xạ vào dự án của ta, đối chiếu chính xác hơn phải là:
 
-| `evolution-spec` 六层 | `ui-ux-pro-max` 参照物 | `webnovel-writer` 现状 / 目标 | 当前完成度 |
+| Sáu tầng của `evolution-spec` | Vật tham chiếu trong `ui-ux-pro-max` | Hiện trạng / mục tiêu của `webnovel-writer` | Mức hoàn thành hiện tại |
 |------|------|------|------|
-| `Knowledge Layer` | `products.csv`、`styles/colors/...`、stack tables | `references/csv` 基础表、动态表、路由基础表 | 已有基础骨架：7 张规则表、路由表、README schema 已在位 |
-| `Reasoning Layer` | `core.py` 的 `CSV_CONFIG + detect_domain()`，以及 `design_system.py` 的 reasoning rule | `题材与调性推理.csv`、`StorySystemEngine._route()`、未来显式 `CSV_CONFIG` 与 reasoning config | 半成品：已有 route 与 engine 裁决，但还没抽成显式配置层 |
-| `Contract Layer` | `design_system` 统一对象与 `MASTER.md/pages/*.md` | `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF / REVIEW_CONTRACT / anti_patterns` | 已接上主骨架：`engine.build()` 可产出 `MASTER/CHAPTER/ANTI`，`RuntimeContractBuilder` 可产出 `VOLUME/REVIEW` |
-| `Runtime Assembly Layer` | 生成页面时“先 page override，再 MASTER”的装配逻辑 | `context_manager(contract-first)` 与运行时上下文装配 | 半成品：`context_manager` 已读 runtime contracts，但整体仍是运行时装配器，尚未完全收束到 contract-first SSOT |
-| `Chapter Commit Layer` | 无完整对应；UI/UX skill 没有事件提交主链 | `CHAPTER_COMMIT` + `override ledger` | 已接线待治理：`ChapterCommitService` 已能生成 commit、写 event log、触发 amend proposal 与 projection writers，但 rejected/backlog 治理仍未完全闭合 |
-| `Projection Layer` | 无完整对应；没有状态投影链 | `state / index / summaries / memory / dashboard` | 已接线待降级：已有四类 projection writer，但旧的 state/index/memory 散写与双写链路仍未完全退居投影层 |
+| `Knowledge Layer` | `products.csv`, `styles/colors/...`, stack tables | Bảng cơ bản, bảng động, bảng nền định tuyến của `references/csv` | Đã có khung cơ bản: 7 bảng quy tắc, bảng định tuyến, README schema đã có mặt |
+| `Reasoning Layer` | `CSV_CONFIG + detect_domain()` của `core.py`, và reasoning rule của `design_system.py` | `Suy-luận-thể-loại-và-tông-truyện.csv`, `StorySystemEngine._route()`, `CSV_CONFIG` và reasoning config tường minh về sau | Bán thành phẩm: đã có route và phán quyết trong engine, nhưng chưa tách thành tầng cấu hình tường minh |
+| `Contract Layer` | Đối tượng `design_system` thống nhất và `MASTER.md/pages/*.md` | `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF / REVIEW_CONTRACT / anti_patterns` | Đã nối khung chính: `engine.build()` tạo được `MASTER/CHAPTER/ANTI`, `RuntimeContractBuilder` tạo được `VOLUME/REVIEW` |
+| `Runtime Assembly Layer` | Logic lắp ráp "page override trước, rồi MASTER" khi sinh trang | `context_manager(contract-first)` và lắp ráp ngữ cảnh lúc chạy | Bán thành phẩm: `context_manager` đã đọc runtime contracts, nhưng tổng thể vẫn là bộ lắp ráp lúc chạy, chưa hội tụ hẳn về contract-first SSOT |
+| `Chapter Commit Layer` | Không có đối ứng đầy đủ; UI/UX skill không có mạch chính nộp sự kiện | `CHAPTER_COMMIT` + `override ledger` | Đã nối dây chờ quản trị: `ChapterCommitService` đã sinh được commit, ghi event log, kích hoạt amend proposal và projection writers, nhưng quản trị rejected/backlog chưa khép kín hẳn |
+| `Projection Layer` | Không có đối ứng đầy đủ; không có chuỗi projection trạng thái | `state / index / summaries / memory / dashboard` | Đã nối dây chờ hạ cấp: đã có bốn loại projection writer, nhưng các đường ghi rải rác và ghi đôi cũ của state/index/memory chưa lui hẳn về tầng projection |
 
-如果只看搜索 primitive 和聚合器，对应关系要写得更严格一些：
+Nếu chỉ xét primitive tìm kiếm và bộ tổng hợp, quan hệ đối ứng phải viết chặt hơn:
 
-- `core.py` ≈ `reference_search.py + 尚未存在的 CSV_CONFIG 注册层`
+- `core.py` ≈ `reference_search.py + tầng đăng ký CSV_CONFIG chưa tồn tại`
 - `design_system.py` ≈ `StorySystemEngine + story_system.py + RuntimeContractBuilder`
 
-### 8.1 我们真正缺的不是”聚合器”，而是”显式可审查的裁决层”
+### 8.1 Thứ ta thật sự thiếu không phải "bộ tổng hợp", mà là "tầng phán quyết tường minh rà soát được"
 
-当前我们已经有：
+Hiện chúng ta đã có:
 
-- `题材与调性推理.csv`
-- 7 张规则表
+- `Suy-luận-thể-loại-và-tông-truyện.csv`
+- 7 bảng quy tắc
 - `reference_search.py`
 - `story_system_engine.py`
 
-而且当前系统已经不是“只有搜索，没有聚合”。  
-`story_system.py` 已经串起了 `build -> persist story seed -> build runtime contracts -> persist runtime contracts` 的主链：
+Và hệ thống hiện tại không còn là "chỉ có tìm kiếm, không có tổng hợp".  
+`story_system.py` đã xâu chuỗi mạch chính `build -> persist story seed -> build runtime contracts -> persist runtime contracts`:
 
 ```python
 contract = engine.build(...)
@@ -424,7 +424,7 @@ volume_brief, review_contract = RuntimeContractBuilder(project_root).build_for_c
 persist_runtime_contracts(project_root, args.chapter, volume_brief, review_contract)
 ```
 
-`StorySystemEngine.build()` 也已经直接产出 `MASTER_SETTING` / `CHAPTER_BRIEF` / `anti_patterns`：
+`StorySystemEngine.build()` cũng đã trực tiếp tạo `MASTER_SETTING` / `CHAPTER_BRIEF` / `anti_patterns`:
 
 ```python
 return {
@@ -440,44 +440,44 @@ return {
 }
 ```
 
-这意味着当前的 `StorySystemEngine + RuntimeContractBuilder`，实际上已经共同承担了
-route / aggregate / persist 主链中的大部分职责。
+Nghĩa là `StorySystemEngine + RuntimeContractBuilder` hiện nay thực tế đã cùng gánh
+phần lớn trách nhiệm trong mạch chính route / aggregate / persist.
 
-所以现状并不是“还缺一个像 `design_system.py` 那样的聚合器”，而是：
+Nên hiện trạng không phải "còn thiếu một bộ tổng hợp như `design_system.py`", mà là:
 
-- 已经有聚合器
-- 但聚合裁决逻辑仍散落在 engine 代码、CSV、`context_manager.py` 和 skill 文本里
-- 还没有像 `ui-reasoning.csv` 那样被提炼成一套显式、结构化、可审查、可测试的规则层
+- Đã có bộ tổng hợp
+- Nhưng logic phán quyết khi tổng hợp vẫn rải rác trong mã engine, CSV, `context_manager.py` và văn bản skill
+- Chưa được chắt thành một tầng quy tắc tường minh, có cấu trúc, rà soát được, kiểm thử được như `ui-reasoning.csv`
 
-目前很多裁决还散落在：
+Hiện nhiều phán quyết vẫn rải rác ở:
 
 - `story_system_engine.py`
 - `context_manager.py`
-- skill 文本
-- 经验性 prompt
+- Văn bản skill
+- Prompt theo kinh nghiệm
 
-后续建议把这类规则显式收束为 Python 配置层，或落成一张独立 reasoning 表。
+Về sau đề nghị gom loại quy tắc này tường minh vào tầng cấu hình Python, hoặc thành một bảng reasoning riêng.
 
-不一定非要 CSV，但必须是**结构化、可审查、可测试**的。
+Không nhất thiết phải là CSV, nhưng phải **có cấu trúc, rà soát được, kiểm thử được**.
 
-### 8.2 我们也应该继续强化”Master + Override”心智
+### 8.2 Chúng ta cũng nên tiếp tục củng cố tư duy "Master + Override"
 
-这一点其实我们已经部分做到，但还需要在 spec 层写得更硬：
+Điểm này thật ra đã làm được một phần, nhưng ở tầng spec cần viết cứng hơn:
 
-- `MASTER_SETTING` 是全局真源
-- `VOLUME_BRIEF` 是卷级偏移
-- `CHAPTER_BRIEF` / `REVIEW_CONTRACT` 是章级偏移
-- accepted `CHAPTER_COMMIT` 是写后事实真源
+- `MASTER_SETTING` là nguồn sự thật toàn cục
+- `VOLUME_BRIEF` là phần lệch cấp quyển
+- `CHAPTER_BRIEF` / `REVIEW_CONTRACT` là phần lệch cấp chương
+- `CHAPTER_COMMIT` đã accepted là nguồn sự thật dữ kiện sau khi viết
 
-这和 `ui-ux-pro-max` 的 `MASTER.md + page override` 是同一类思想。
+Đây là cùng loại tư tưởng với `MASTER.md + page override` của `ui-ux-pro-max`.
 
-但这里必须补一条关键校准：  
-`ui-ux-pro-max` 实际上是**二层覆盖**：
+Nhưng phải bổ sung một hiệu chỉnh then chốt:  
+`ui-ux-pro-max` thực tế là **ghi đè hai tầng**:
 
 - `MASTER.md`
 - `pages/*.md`
 
-而我们已经是**四层合同覆盖 + 写后事实层**：
+còn chúng ta đã là **ghi đè hợp đồng bốn tầng + tầng dữ kiện sau khi viết**:
 
 - `MASTER_SETTING`
 - `VOLUME_BRIEF`
@@ -485,168 +485,168 @@ route / aggregate / persist 主链中的大部分职责。
 - `REVIEW_CONTRACT`
 - accepted `CHAPTER_COMMIT`
 
-这意味着同一个 field 可能在多个层级被覆盖，复杂度显著高于  
-`page override trumps master` 这种二层规则。  
-所以我们不能直接照搬它的覆盖判定逻辑，必须与 `evolution-spec 8.5` 的 `override ledger` 一起设计。
+Nghĩa là cùng một field có thể bị ghi đè ở nhiều tầng, độ phức tạp cao hơn hẳn  
+quy tắc hai tầng kiểu `page override trumps master`.  
+Nên không thể bê nguyên logic phán định ghi đè của nó, mà phải thiết kế cùng `override ledger` của `evolution-spec 8.5`.
 
-### 8.3 我们要学它的”注册式配置”，不是学它的数据体量
+### 8.3 Ta học "cấu hình kiểu đăng ký" của nó, không học khối lượng dữ liệu của nó
 
-对我们真正重要的是建立一个统一注册表，明确：
+Điều thật sự quan trọng với chúng ta là lập một sổ đăng ký thống nhất, nêu rõ:
 
-- 每张表的职责
-- 检索列
-- 输出列
-- 毒点列
-- 是否属于基础表 / 动态表 / 路由表
-- 是否允许进入 contract 主链
+- Trách nhiệm của từng bảng
+- Cột tìm kiếm
+- Cột đầu ra
+- Cột độc điểm
+- Thuộc bảng cơ bản / bảng động / bảng định tuyến
+- Có được vào mạch chính contract không
 
-也就是做出属于我们的 `CSV_CONFIG`。
+Tức là làm ra `CSV_CONFIG` của riêng mình.
 
-但这一步的起点应该是：承认当前 `reference_search.py` 只是一个**通用 BM25 primitive**，还不是注册式配置层。  
-它现在的检索列和展示列都是全局硬编码，不区分 domain：
+Nhưng điểm xuất phát của bước này phải là: thừa nhận `reference_search.py` hiện chỉ là một **BM25 primitive dùng chung**, chưa phải tầng cấu hình kiểu đăng ký.  
+Cột tìm kiếm và cột hiển thị hiện nay của nó đều viết cứng toàn cục, không phân biệt domain:
 
 ```python
 _SEARCH_FIELD_WEIGHTS = {
-    "意图与同义词": 4,
-    "关键词": 3,
-    "核心摘要": 2,
-    "详细展开": 1,
+    "Ý định và từ đồng nghĩa": 4,
+    "Từ khóa": 3,
+    "Tóm tắt cốt lõi": 2,
+    "Triển khai chi tiết": 1,
 }
 _CONTENT_COLUMNS = [...]
 ```
 
-因此下一步不是重写搜索算法，而是在它上面补一层 per-table / per-domain 的元数据注册。
+Vì vậy bước tiếp theo không phải viết lại thuật toán tìm kiếm, mà là bổ sung phía trên nó một tầng đăng ký siêu dữ liệu theo từng bảng / từng domain.
 
-### 8.4 我们要学它的”消费适配层隔离”
+### 8.4 Ta học việc "cách ly tầng thích ứng tiêu dùng" của nó
 
-后续我们自己的 CSV / contract 系统，不应该直接把表结构暴露给所有消费者。
+Về sau hệ thống CSV / contract của ta không nên phơi thẳng cấu trúc bảng cho mọi bên tiêu dùng.
 
-正确方向是：
+Hướng đúng là:
 
-- `story-system` 负责产出统一 contract
-- `context-agent` / `webnovel-write` / `webnovel-query` / `dashboard` 只消费 contract
-- 平台/skill 差异只停留在消费入口层
+- `story-system` phụ trách tạo contract thống nhất
+- `context-agent` / `webnovel-write` / `webnovel-query` / `dashboard` chỉ tiêu dùng contract
+- Khác biệt nền tảng/skill chỉ dừng ở tầng cửa vào tiêu dùng
 
-### 8.5 上下文窗口成本是一个被低估的差异
+### 8.5 Chi phí cửa sổ ngữ cảnh là khác biệt bị đánh giá thấp
 
-`ui-ux-pro-max` 的 CSV 检索结果直接进 prompt，单次交互的上下文窗口足够消化。但我们的写作任务书需要织入前文摘要、长期记忆、RAG 线索、当前状态、追读信号等多源数据，context-agent 自身的 research 阶段就要消耗大量上下文。
+Kết quả tìm kiếm CSV của `ui-ux-pro-max` đi thẳng vào prompt, cửa sổ ngữ cảnh của một lượt tương tác đủ để tiêu hóa. Nhưng phiếu nhiệm vụ viết của ta phải đan vào tóm tắt phần trước, trí nhớ dài hạn, manh mối RAG, trạng thái hiện tại, tín hiệu đọc tiếp và nhiều nguồn khác, riêng giai đoạn research của context-agent đã tốn lượng lớn ngữ cảnh.
 
-这意味着 reasoning 层不能照搬它"查完全部再推理"的模式，而是要考虑：
+Nghĩa là tầng reasoning không thể bê nguyên mô thức "tra hết rồi suy luận" của nó, mà phải cân nhắc:
 
-- 哪些数据源在 research 阶段按需查询（而非全量灌入）
-- 最终任务书的信息密度要做取舍，不是"查到的都塞进去"
-- reasoning 规则本身也要轻量，不能再额外占用大段上下文
+- Nguồn dữ liệu nào tra theo nhu cầu ở giai đoạn research (thay vì đổ toàn bộ vào)
+- Mật độ thông tin của phiếu nhiệm vụ cuối phải có chọn lọc, không phải "tra được gì nhét hết"
+- Bản thân quy tắc reasoning cũng phải nhẹ, không được chiếm thêm mảng ngữ cảnh lớn
 
-这个差异直接影响"reasoning 层该做多重"的设计决策：我们的 reasoning 层应该是轻量配置 + 按需路由，而不是像 `design_system.py` 那样在单次调用中串联五六个 domain 的检索结果。
+Khác biệt này ảnh hưởng trực tiếp quyết định thiết kế "tầng reasoning nên nặng tới đâu": tầng reasoning của ta nên là cấu hình nhẹ + định tuyến theo nhu cầu, thay vì xâu kết quả tìm kiếm của năm sáu domain trong một lần gọi như `design_system.py`.
 
-## 不能直接照抄的地方
+## Những chỗ không chép nguyên được
 
-### 9.1 不能照抄自动数据生成
+### 9.1 Không chép việc tự sinh dữ liệu
 
-`ui-ux-pro-max` 的 `_sync_all.py` 有一定“程序生成衍生数据”的倾向。  
-这对 UI 配色数据可以接受，但对故事知识库不适合。
+`_sync_all.py` của `ui-ux-pro-max` có phần nghiêng về "chương trình sinh dữ liệu phái sinh".  
+Với dữ liệu phối màu UI thì chấp nhận được, nhưng không hợp với kho tri thức truyện.
 
-我们的硬边界仍然要保持：
+Ranh giới cứng của ta vẫn phải giữ:
 
-- 知识条目内容必须人工整理
-- 脚本只能做校验、补空、对齐、去重、编号检查
-- 不能自动从 md 迁移内容
+- Nội dung mục tri thức phải do người chỉnh lý
+- Script chỉ được kiểm tra, điền chỗ trống, căn chỉnh, bỏ trùng, kiểm tra mã số
+- Không được tự chuyển nội dung từ md
 
-### 9.2 不能把自动 domain detect 当成唯一真理
+### 9.2 Không coi việc tự nhận diện domain là chân lý duy nhất
 
-它的 `detect_domain()` 主要靠关键词启发式。  
-这在 UI 场景可以用，但故事系统不能只靠这个。
+`detect_domain()` của nó chủ yếu dựa vào phỏng đoán theo từ khóa.  
+Ở tình huống UI thì dùng được, nhưng hệ thống truyện không thể chỉ dựa vào đó.
 
-我们更适合的顺序是：
+Thứ tự hợp với ta hơn là:
 
-1. 用户显式题材 / `.story-system` contract
-2. `题材与调性推理.csv`
+1. Thể loại người dùng nêu rõ / contract `.story-system`
+2. `Suy-luận-thể-loại-và-tông-truyện.csv`
 3. alias / fallback
-4. 最后才是启发式猜测
+4. Cuối cùng mới là phỏng đoán heuristic
 
-注：这里说的是**题材路由判定顺序**，不同于 `evolution-spec 7.2` 的**运行时上下文装配优先级**。  
-后者是在合同已存在时，按 `chapter -> volume -> master -> 题材与调性推理.csv -> genre-profiles.md -> templates/genres/*.md` 组装输入。
+Lưu ý: ở đây nói về **thứ tự phán định định tuyến thể loại**, khác với **thứ tự ưu tiên lắp ráp ngữ cảnh lúc chạy** của `evolution-spec 7.2`.  
+Cái sau là khi hợp đồng đã có, lắp đầu vào theo `chapter -> volume -> master -> Suy-luận-thể-loại-và-tông-truyện.csv -> genre-profiles.md -> templates/genres/*.md`.
 
-### 9.3 不能让平台模板反向主导知识结构
+### 9.3 Không để mẫu nền tảng quay ngược chi phối cấu trúc tri thức
 
-平台适配层必须是壳，不应该反向决定 CSV 结构。
+Tầng thích ứng nền tảng phải là lớp vỏ, không được quyết ngược cấu trúc CSV.
 
-## 对我们下一步 spec 的直接启发
+## Gợi mở trực tiếp cho spec bước sau của ta
 
-如果把这次调研落成一份可执行 spec，最应该写进 spec 的不是“继续加几百条 CSV”，而是以下结构要求：
+Nếu đưa lần khảo sát này thành một spec thực thi được, điều đáng viết nhất không phải "thêm vài trăm mục CSV nữa", mà là các yêu cầu cấu trúc sau:
 
-### 10.1 建立我们的 `CSV_CONFIG`
+### 10.1 Lập `CSV_CONFIG` của ta
 
-这里的 `CSV_CONFIG` 不应取代 `references/csv/README.md`，两者应该明确分工：
+`CSV_CONFIG` ở đây không thay thế `references/csv/README.md`, hai bên phải phân công rõ:
 
-- `CSV_CONFIG`：Python 代码层注册字典，供 runtime 的检索、路由、contract 注入直接消费
-- `README.md`：人类可读的 schema / 录入规范 / 表边界说明
-- 校验脚本：保证 `CSV_CONFIG` 与 `README.md` 的列定义、表角色、前缀约定保持一致
+- `CSV_CONFIG`: từ điển đăng ký ở tầng mã Python, cho runtime tiêu dùng trực tiếp khi tìm kiếm, định tuyến, chèn contract
+- `README.md`: giải thích schema / quy chuẩn nhập liệu / ranh giới bảng cho người đọc
+- Script kiểm tra: bảo đảm định nghĩa cột, vai trò bảng, quy ước tiền tố của `CSV_CONFIG` và `README.md` khớp nhau
 
-当前 `README.md` 已经承担了 schema 文档职责，例如：
+`README.md` hiện tại đã gánh trách nhiệm tài liệu schema, ví dụ:
 
 ```md
-| `关键词` | 是 | 高权重触发词，多值字段，统一使用 `|` |
-| `核心摘要` | 是 | 供高权重召回与结果展示使用的简明摘要 |
+| `Từ khóa` | Có | Từ kích hoạt trọng số cao, trường nhiều giá trị, thống nhất dùng `|` |
+| `Tóm tắt cốt lõi` | Có | Tóm tắt ngắn gọn dùng cho gọi lại trọng số cao và hiển thị kết quả |
 
-### 命名规则.csv
-| `命名对象` | 角色、书名、地点、势力、功法、道具等 |
+### Quy-tắc-đặt-tên.csv
+| `Đối tượng đặt tên` | Nhân vật, tên truyện, địa điểm, thế lực, công pháp, đạo cụ, v.v. |
 ```
 
-因此更合理的落地方向不是”README 或 `CSV_CONFIG` 二选一”，而是：
+Vì vậy hướng triển khai hợp lý hơn không phải "chọn một trong README hay `CSV_CONFIG`", mà là:
 
-- README 讲人话
-- `CSV_CONFIG` 讲机器话
-- **硬约束**：必须有 CI 校验脚本保证两边对齐。两套 schema 定义如果没有自动化校验，很快就会漂移——这不是建议，是必须做的事
+- README nói tiếng người
+- `CSV_CONFIG` nói tiếng máy
+- **Ràng buộc cứng**: phải có script kiểm tra trong CI bảo đảm hai bên khớp. Hai bộ định nghĩa schema mà không có kiểm tra tự động thì sẽ nhanh chóng trôi lệch — đây không phải đề nghị, mà là việc bắt buộc làm
 
-至少明确：
+Ít nhất phải nêu rõ:
 
-- 表名 / 文件名
-- 角色
-- 检索字段
-- 输出字段
-- 毒点字段
-- 是否基础表 / 动态表 / 路由表
-- contract 注入位置
-- 是否允许进入主链
-- 与 README 对应的 schema 章节
+- Tên bảng / tên tệp
+- Vai trò
+- Trường tìm kiếm
+- Trường đầu ra
+- Trường độc điểm
+- Thuộc bảng cơ bản / bảng động / bảng định tuyến
+- Vị trí chèn contract
+- Có được vào mạch chính không
+- Mục schema tương ứng trong README
 
-### 10.2 明确”route -> reasoning -> rule tables -> contract”的流水线
+### 10.2 Làm rõ dây chuyền "route -> reasoning -> rule tables -> contract"
 
-这一步是本次调研最关键的迁移结论。
+Bước này là kết luận chuyển giao then chốt nhất của lần khảo sát.
 
-### 10.3 为 CSV 主线补”研究-录入-校验-验收”的闭环
+### 10.3 Bổ sung vòng khép kín "nghiên cứu-nhập liệu-kiểm tra-nghiệm thu" cho tuyến chính CSV
 
-也就是：
+Tức là:
 
-- 人工选题
-- 人工提炼
-- CSV 录入
-- schema / alias / route 校验
-- contract 抽样验证
+- Người chọn đề
+- Người chắt lọc
+- Nhập CSV
+- Kiểm tra schema / alias / route
+- Kiểm chứng mẫu contract
 
-### 10.4 把 skills / agents / dashboard 都降级为消费层
+### 10.4 Hạ skills / agents / dashboard thành tầng tiêu dùng
 
-消费统一 contract，而不是各自重新拼知识。
+Tiêu dùng contract thống nhất, thay vì mỗi bên tự ráp lại tri thức.
 
-## 最终判断
+## Phán đoán cuối cùng
 
-`ui-ux-pro-max` 的成功，本质上说明了一件事：
+Thành công của `ui-ux-pro-max` về bản chất nói lên một điều:
 
-> 一个强 skill 的核心，不是写一篇更长的说明书，而是把知识、检索、推理、持久化和消费边界做成明确分层。
+> Cốt lõi của một skill mạnh không phải viết sổ hướng dẫn dài hơn, mà là phân tầng rõ ràng tri thức, tìm kiếm, suy luận, lưu bền và ranh giới tiêu dùng.
 
-对 `webnovel-writer` 来说，最值得学习的最终不是：
+Với `webnovel-writer`, điều đáng học nhất cuối cùng không phải:
 
-- 继续写更长的 skill 文本
-- 继续堆更多零散 md
-- 继续让每个入口自己决定查哪些 reference
+- Tiếp tục viết văn bản skill dài hơn
+- Tiếp tục chất thêm md rời rạc
+- Tiếp tục để mỗi cửa vào tự quyết tra reference nào
 
-而是：
+Mà là:
 
-- 用 `references/csv` 承担 `Knowledge Layer`（见 `evolution-spec 6.1`, `12.3`）
-- 用 `story_system + 显式 reasoning 配置` 承担 `Reasoning / Contract Layer`（见 `evolution-spec 6.1`, `7`）
-- 用 `.story-system` 承担主真源与覆盖层（见 `evolution-spec 7`, `8.5`）
-- 用 `CHAPTER_COMMIT + override ledger + canonical event log` 承担运行时演进主链（见 `evolution-spec 9`, `10`）
-- 让 skills / agents / dashboard 只消费统一输出与投影视图（见 `evolution-spec 9.4`, `12`）
+- Dùng `references/csv` gánh `Knowledge Layer` (xem `evolution-spec 6.1`, `12.3`)
+- Dùng `story_system + cấu hình reasoning tường minh` gánh `Reasoning / Contract Layer` (xem `evolution-spec 6.1`, `7`)
+- Dùng `.story-system` gánh nguồn sự thật chính và tầng ghi đè (xem `evolution-spec 7`, `8.5`)
+- Dùng `CHAPTER_COMMIT + override ledger + canonical event log` gánh mạch chính tiến hóa lúc chạy (xem `evolution-spec 9`, `10`)
+- Để skills / agents / dashboard chỉ tiêu dùng đầu ra thống nhất và góc nhìn projection (xem `evolution-spec 9.4`, `12`)
 
-这才是它真正值得迁移过来的思想和架构。
+Đây mới là tư tưởng và kiến trúc thật sự đáng chuyển sang của nó.

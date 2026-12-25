@@ -1,687 +1,687 @@
-# 核心卖点定位参考指南
+# Hướng dẫn tham khảo định vị điểm bán cốt lõi
 
-> 时效说明：本文中的“2025”数据与示例仅作历史样例。
-> 执行 Step 5 卖点筛选时，若涉及市场判断，必须先用 WebSearch/WebFetch 核验当期趋势后再采纳。
+> Lưu ý thời hiệu: Số liệu và ví dụ "2025" trong bài này chỉ đóng vai trò ví dụ lịch sử.
+> Khi thực hiện sàng lọc điểm bán ở Step 5, nếu liên quan tới phán đoán thị trường, bắt buộc phải dùng `WebSearch`/`WebFetch` kiểm chứng xu hướng hiện hành trước khi áp dụng.
 
-## 核心定位
+## Định vị cốt lõi
 
-精准识别并定义作品的核心吸引力，确保所有创作要素（主角、金手指、世界观、情节）都围绕这个卖点展开，为读者提供独特且一致的阅读体验。
-
----
-
-## 1. 核心卖点理论基础
-
-### 1.1 核心卖点的定义
-
-**核心卖点 = 读者选择这本书的唯一理由**
-
-> 如果读者只有10秒了解你的小说，你会用哪一句话吸引他们？
-
-**三层结构**：
-- **表层（题材标签）**：都市、玄幻、科幻等 → 决定读者是否点开
-- **中层（核心卖点）**：重生复仇、规则怪谈、反派洗白等 → 决定读者是否继续看
-- **底层（情感体验）**：爽、虐、燃、甜、悬疑等 → 决定读者是否付费追更
-
-### 1.2 核心卖点 vs 其他概念
-
-| 概念 | 定义 | 区别 |
-|------|------|------|
-| **核心卖点** | 作品最核心的吸引力 | 唯一、贯穿全文、不可替代 |
-| **题材** | 故事背景类型 | 玄幻/都市/科幻，范围广泛 |
-| **金手指** | 主角特殊优势 | 服务于卖点的工具 |
-| **爽点** | 读者爽感来源 | 卖点的具体表现形式 |
-| **人设** | 角色设定 | 卖点的人格化载体 |
-
-**示例**：
-```
-❌ 错误："我的小说是都市重生文"（这是题材，不是卖点）
-✅ 正确："重生成反派，用前世记忆洗白逆袭"（这是核心卖点）
-```
-
-### 1.3 核心卖点黄金公式
-
-**公式一：一句话卖点**
-```
-[主角身份/优势] + [核心行动] + [独特目标] = 核心卖点
-```
-
-**示例**：
-- 重生商战大佬（身份）+ 回到高考前（行动）+ 改写人生巅峰（目标）
-- 签到系统宿主（优势）+ 每日获得随机奖励（行动）+ 成为最强者（目标）
-- 看穿规则漏洞（优势）+ 在规则怪谈中求生（行动）+ 破解世界真相（目标）
-
-**公式二：核心卖点组合**
-```
-核心卖点 = 代偿承诺 + 情感满足 + 独特价值
-```
-
-**说明**：
-- **代偿承诺**：读者在现实中无法获得，但在故事中能体验的终极爽感（如：降维打击、言出法随）
-- **情感满足**：爽感、甜蜜、紧张、治愈的具体情绪落点
-- **独特价值**：与同题材作品的 1% 微创新
-
-**公式二：差异化卖点**
-```
-同类作品常见设定 + 微创新/反转 = 差异化卖点
-```
-
-**示例**：
-- 常规重生文：主角碾压一切 → **微创新**：重生后发现未来已被改变
-- 常规系统文：无限奖励 → **反转**：系统每次奖励都有致命代价
-- 常规修仙文：主角天赋异禀 → **微创新**：主角无法修炼，靠"外挂"补救
+Nhận diện chuẩn xác và định nghĩa rõ sức hút cốt lõi của tác phẩm, bảo đảm mọi yếu tố sáng tác (nhân vật chính, bàn tay vàng, thế giới quan, tình tiết) đều xoay quanh điểm bán này để mang lại cho độc giả trải nghiệm đọc độc đáo và nhất quán.
 
 ---
 
-## 2. 市场热点与创新机会识别
+## 1. Cơ sở lý thuyết về điểm bán cốt lõi
 
-### 2.1 热门卖点生命周期分析（2025样例）
+### 1.1 Định nghĩa điểm bán cốt lõi
 
-| 卖点类型 | 生命周期阶段 | 市场饱和度 | 创新机会 | 建议策略 |
-|---------|------------|-----------|---------|---------|
-| **都市重生** | 成熟期 | 高（红海） | 微创新（反派视角、女频视角） | 必须有差异化 |
-| **系统签到** | 成熟期 | 高（红海） | 结合其他元素（悬疑、推理） | 避免纯签到流 |
-| **规则怪谈** | 成长期 | 中等 | 跨题材融合（都市、玄幻） | 黄金入场期 |
-| **反派洗白** | 成长期 | 中等 | 视角创新（女频、甜宠） | 潜力较大 |
-| **无限流** | 成熟期 | 高（红海） | 女性向无限流 | 需深耕细分 |
-| **快穿** | 衰退期 | 极高 | 深度创新或转型 | 不建议新手 |
+**Điểm bán cốt lõi = Lý do duy nhất khiến độc giả chọn cuốn sách này**
 
-### 2.2 市场空白点识别清单
+> Nếu độc giả chỉ có đúng 10 giây để tìm hiểu cuốn tiểu thuyết của bạn, bạn sẽ dùng một câu nào để lôi cuốn họ?
 
-**检查以下组合是否已被充分开发**：
+**Cấu trúc ba tầng**:
+- **Tầng bề mặt (Nhãn thể loại)**: Đô thị, Huyền huyễn, Khoa huyễn... → Quyết định độc giả có bấm vào xem hay không.
+- **Tầng giữa (Điểm bán cốt lõi)**: Trọng sinh báo thù, Quy tắc quái đàm, Phản diện tẩy trắng... → Quyết định độc giả có đọc tiếp hay không.
+- **Tầng đáy (Trải nghiệm cảm xúc)**: Sảng, ngược, nhiệt huyết (cháy), ngọt, huyền nghi... → Quyết định độc giả có trả phí theo dõi lâu dài hay không.
 
-- [ ] 题材A + 热门卖点B = 是否已有爆款？
-- [ ] 传统卖点 + 新视角（女频/反派/配角） = 是否有人尝试？
-- [ ] 热门卖点 + 反套路设定 = 是否足够新颖？
-- [ ] 跨题材融合（如：都市+规则怪谈） = 是否有成功案例？
+### 1.2 Điểm bán cốt lõi vs Các khái niệm khác
 
-**市场空白示例**（2025年潜力方向样例）：
-- 规则怪谈 + 都市背景（现代城市中的规则世界）
-- 重生 + 配角视角（重生成原著配角，改写剧情）
-- 系统 + 群像多主角（多人都有系统，相互博弈）
-- 反派洗白 + 女频甜宠（反派大佬洗白后追妻）
+| Khái niệm | Định nghĩa | Điểm khác biệt |
+|---|---|---|
+| **Điểm bán cốt lõi** | Sức hút trung tâm nhất của tác phẩm | Duy nhất, xuyên suốt toàn bộ tác phẩm, không thể thay thế |
+| **Thể loại** | Kiểu bối cảnh câu chuyện | Huyền huyễn / Đô thị / Khoa huyễn, phạm vi rất rộng |
+| **Bàn tay vàng** | Lợi thế đặc biệt của nhân vật chính | Công cụ phục vụ cho điểm bán |
+| **Điểm sảng** | Nguồn mang lại khoái cảm cho độc giả | Hình thức biểu hiện cụ thể của điểm bán |
+| **Thiết lập nhân vật** | Hồ sơ đặc trưng của nhân vật | Vật mang nhân cách hóa của điểm bán |
 
-### 2.3 读者群体迁移趋势（2025样例）
+**Ví dụ**:
+```text
+❌ Sai: "Tiểu thuyết của tôi thuộc thể loại đô thị trọng sinh" (đây là thể loại, không phải điểm bán)
+✅ Đúng: "Trọng sinh thành phản diện, dùng ký ức kiếp trước để tẩy trắng nghịch tập" (đây mới là điểm bán cốt lõi)
+```
 
-**从"纯爽"到"爽+烧脑"**：
-- 读者越来越期待智商在线的主角
-- 单纯的金手指碾压已不足以吸引付费
-- 悬疑、推理、反转元素受欢迎
+### 1.3 Công thức vàng cho điểm bán cốt lõi
 
-**从"单一主角"到"群像多视角"**：
-- 多主角、多视角叙事开始流行
-- 配角也需要完整的成长线
-- 反派不再是工具人，要有合理动机
+**Công thức 1: Điểm bán một câu**
+```text
+[Thân phận/Ưu thế nhân vật chính] + [Hành động cốt lõi] + [Mục tiêu độc đáo] = Điểm bán cốt lõi
+```
 
-**从"男频独大"到"性别平衡"**：
-- 女频市场快速增长
-- 男频作品开始尝试女性视角
-- 性别反转、性别平等主题受关注
+**Ví dụ**:
+- Ông trùm thương chiến trọng sinh (thân phận) + quay về trước kỳ thi đại học (hành động) + viết lại đỉnh cao cuộc đời (mục tiêu)
+- Ký chủ hệ thống điểm danh (ưu thế) + mỗi ngày nhận phần thưởng ngẫu nhiên (hành động) + trở thành kẻ mạnh nhất (mục tiêu)
+- Nhìn thấu lỗ hổng quy tắc (ưu thế) + sinh tồn giữa quy tắc quái đàm (hành động) + giải mã chân tướng thế giới (mục tiêu)
+
+**Công thức 2: Tổ hợp điểm bán cốt lõi**
+```text
+Điểm bán cốt lõi = Lời hứa bù đắp + Thỏa mãn cảm xúc + Giá trị độc đáo
+```
+
+**Giải thích**:
+- **Lời hứa bù đắp**: Khoái cảm tột đỉnh mà độc giả khó chạm tới ngoài đời thực nhưng có thể trải nghiệm trong truyện (như: nghiền ép giáng chiều, ngôn xuất pháp tùy).
+- **Thỏa mãn cảm xúc**: Điểm rơi cảm xúc cụ thể như sảng khoái, ngọt ngào, căng thẳng, chữa lành.
+- **Giá trị độc đáo**: 1% vi sáng tạo tạo nên nét riêng so với các truyện cùng thể loại.
+
+**Công thức 3: Điểm bán tạo khác biệt**
+```text
+Thiết lập quen thuộc ở truyện cùng loại + Vi sáng tạo / Đảo chiều = Điểm bán tạo khác biệt
+```
+
+**Ví dụ**:
+- Truyện trọng sinh thông thường: Nhân vật chính nghiền ép tất cả → **Vi sáng tạo**: Sau khi trọng sinh lại phát hiện tương lai đã bị thay đổi
+- Truyện hệ thống thông thường: Phần thưởng vô hạn → **Đảo chiều**: Mỗi lần hệ thống phát thưởng đều kèm một cái giá chí mạng
+- Truyện tu tiên thông thường: Nhân vật chính thiên phú dị bẩm → **Vi sáng tạo**: Nhân vật chính không thể tu luyện, phải dựa vào "đồ ngoại hạng" bù vào
 
 ---
 
-## 3. 卖点与要素的系统性匹配
+## 2. Nhận diện điểm nóng thị trường và cơ hội đổi mới
 
-### 3.1 主角身份与卖点匹配
+### 2.1 Phân tích vòng đời các điểm bán hot (Ví dụ mẫu 2025)
 
-**匹配原则**：主角身份必须**最大化展现**核心卖点
+| Loại điểm bán | Giai đoạn vòng đời | Độ bão hòa thị trường | Cơ hội đổi mới | Chiến lược khuyến nghị |
+|---|---|---|---|---|
+| **Đô thị trọng sinh** | Trưởng thành | Cao (đại dương đỏ) | Vi sáng tạo (góc nhìn phản diện, góc nhìn nữ tần) | Bắt buộc phải có điểm khác biệt |
+| **Hệ thống điểm danh** | Trưởng thành | Cao (đại dương đỏ) | Kết hợp yếu tố khác (huyền nghi, suy luận) | Tránh viết dòng điểm danh thuần túy |
+| **Quy tắc quái đàm** | Tăng trưởng | Trung bình | Dung hợp liên thể loại (đô thị, huyền huyễn) | Thời kỳ vàng để gia nhập |
+| **Phản diện tẩy trắng** | Tăng trưởng | Trung bình | Đổi mới góc nhìn (nữ tần, ngọt sủng) | Tiềm năng còn khá lớn |
+| **Dòng vô hạn** | Trưởng thành | Cao (đại dương đỏ) | Dòng vô hạn hướng độc giả nữ | Cần đào sâu phân khúc ngách |
+| **Xuyên nhanh** | Suy thoái | Cực cao | Đổi mới thật sâu hoặc chuyển hướng | Không khuyến nghị cho người mới |
 
-**示例分析**：
+### 2.2 Danh sách nhận diện khoảng trống thị trường
 
-| 核心卖点 | 最佳主角身份 | 为什么匹配 | 不匹配的身份 |
-|---------|------------|-----------|-------------|
-| 重生复仇 | 前世受害者 | 有复仇动机+信息差优势 | 无冤无仇的路人 |
-| 规则破解 | 逻辑能力强的推理者 | 能发现规则漏洞 | 无脑莽夫 |
-| 反派洗白 | 前世反派大佬 | 有洗白动机+反差萌 | 一直是好人 |
-| 系统签到 | 需要快速成长的弱者 | 签到能弥补弱势 | 本身就是天才 |
-| 商战权谋 | 商业天才/重生者 | 有商业知识+信息优势 | 对商业一无所知 |
+**Kiểm tra xem các tổ hợp dưới đây đã bị khai thác cạn chưa**:
 
-**主角性格与卖点匹配**：
+- [ ] Thể loại A + Điểm bán hot B = Đã có tác phẩm bùng nổ nào chưa?
+- [ ] Điểm bán truyền thống + Góc nhìn mới (nữ tần / phản diện / nhân vật phụ) = Đã có ai thử chưa?
+- [ ] Điểm bán hot + Thiết lập phá sáo lộ = Đã đủ mới mẻ chưa?
+- [ ] Dung hợp liên thể loại (ví dụ: Đô thị + Quy tắc quái đàm) = Đã có tiền lệ thành công nào chưa?
 
-```
-卖点：重生复仇
-✅ 匹配性格：冷静、有城府、耐心布局
-❌ 不匹配：冲动、圣母、容易原谅
+**Ví dụ khoảng trống thị trường** (hướng tiềm năng ví dụ năm 2025):
+- Quy tắc quái đàm + Bối cảnh đô thị (thế giới quy tắc ngay giữa thành phố hiện đại)
+- Trọng sinh + Góc nhìn nhân vật phụ (trọng sinh thành vai phụ nguyên tác để sửa lại cốt truyện)
+- Hệ thống + Quần tượng đa nhân vật chính (nhiều người cùng có hệ thống, đấu trí lẫn nhau)
+- Phản diện tẩy trắng + Ngọt sủng nữ tần (trùm phản diện sau khi tẩy trắng bước vào hành trình truy thê)
 
-卖点：规则怪谈
-✅ 匹配性格：谨慎、理性、观察力强
-❌ 不匹配：鲁莽、粗心、不动脑
+### 2.3 Xu hướng dịch chuyển tệp độc giả (Ví dụ mẫu 2025)
 
-卖点：甜宠文
-✅ 匹配性格：温柔、体贴、会撩
-❌ 不匹配：木讷、直男、情商低
-```
+**Từ "thuần sảng" sang "sảng + cân não"**:
+- Độc giả ngày càng kỳ vọng nhân vật chính có trí thông minh ổn định
+- Chỉ dựa vào bàn tay vàng nghiền ép đơn thuần không còn đủ sức hút độc giả trả phí
+- Các yếu tố huyền nghi, suy luận, đảo chiều được ưa chuộng mạnh
 
-### 3.2 金手指与卖点匹配
+**Từ "một nhân vật chính" sang "quần tượng đa góc nhìn"**:
+- Lối tự sự đa nhân vật chính, đa góc nhìn bắt đầu thịnh hành
+- Nhân vật phụ cũng cần có tuyến trưởng thành trọn vẹn
+- Phản diện không còn là công cụ vô hồn mà phải có động cơ hợp lý
 
-**匹配原则**：金手指必须**专门服务于**核心卖点，而非通用万能
-
-**金手指设计三问**：
-1. 这个金手指是否让卖点更突出？
-2. 没有这个金手指，卖点是否无法成立？
-3. 金手指是否会抢走卖点的风头？
-
-**匹配示例**：
-
-| 核心卖点 | 匹配的金手指 | 不匹配的金手指 |
-|---------|------------|---------------|
-| **重生复仇** | 前世记忆+关键信息 | 无敌战力（与复仇无关） |
-| **规则破解** | 看穿规则漏洞的能力 | 直接无视规则（破坏卖点） |
-| **系统签到** | 每日签到获得奖励 | 一次性获得无敌装备 |
-| **反派洗白** | 读心术（了解他人想法） | 时间倒流（太万能） |
-| **商战权谋** | 预知未来商机 | 武力值爆表（跑题） |
-
-**金手指升级逻辑与卖点关联**：
-```
-卖点：规则怪谈破解
-金手指升级路径：
-Lv1: 能看到基础规则
-Lv2: 能发现规则漏洞
-Lv3: 能预测规则变化
-Lv4: 能创造新规则
-
-每次升级都强化"破解规则"这个核心卖点
-```
-
-### 3.3 世界观与卖点匹配
-
-**匹配原则**：世界观规则必须**放大**卖点的价值
-
-**示例分析**：
-
-```
-卖点：重生带来的信息差优势
-
-✅ 匹配的世界观：
-- 股市/商战背景（信息差=财富）
-- 修仙世界（提前知道机缘位置）
-- 娱乐圈（知道哪些歌会火）
-
-❌ 不匹配的世界观：
-- 完全静态的世界（未来不会变化，重生无意义）
-- 随机性极强的世界（信息差无用）
-```
-
-```
-卖点：规则破解
-
-✅ 匹配的世界观：
-- 严格规则约束的怪谈世界
-- 有明确规则的游戏世界
-- 等级森严的修仙体系
-
-❌ 不匹配的世界观：
-- 无规则的混乱世界
-- 规则随时改变的世界
-```
+**Từ "nam tần độc tôn" sang "cân bằng giới"**:
+- Thị trường nữ tần tăng trưởng nhanh
+- Truyện nam tần bắt đầu thử nghiệm góc nhìn nữ giới
+- Chủ đề hoán đổi giới tính, bình đẳng giới thu hút nhiều sự chú ý
 
 ---
 
-## 4. 主线结构与卖点贯彻
+## 3. Khớp nối có hệ thống giữa điểm bán và các yếu tố
 
-### 4.1 "大目标+小循环"发展模型
+### 3.1 Khớp thân phận nhân vật chính với điểm bán
 
-**大目标**：围绕卖点设定的终极目标
+**Nguyên tắc khớp nối**: Thân phận nhân vật chính bắt buộc phải **phô diễn tối đa** điểm bán cốt lõi.
 
-**小循环**：每个阶段重复强化卖点的情节模式
+**Phân tích ví dụ**:
 
-**主线贯彻机制**：
-- **大目标 + 小循环**：每个情节点必须强化核心卖点
-- **读者期待管理**：承诺的爽点必须在黄金三章内有首次体现，且在后续章节中按固定频率兑现
+| Điểm bán cốt lõi | Thân phận nhân vật chính tối ưu | Vì sao khớp | Thân phận không khớp |
+|---|---|---|---|
+| Trọng sinh báo thù | Nạn nhân ở kiếp trước | Có động cơ trả thù + lợi thế chênh lệch thông tin | Người qua đường chẳng có ân oán gì |
+| Giải mã quy tắc | Người suy luận có tư duy logic mạnh | Nhìn ra được lỗ hổng của quy tắc | Kẻ cục súc hành động không não |
+| Phản diện tẩy trắng | Trùm phản diện kiếp trước | Có động cơ tẩy trắng + nét đối lập thú vị | Kẻ vốn dĩ từ đầu đã là người tốt |
+| Hệ thống điểm danh | Kẻ yếu cần bứt tốc trưởng thành | Điểm danh bù đắp được thế yếu | Nhân vật vốn đã là thiên tài tuyệt thế |
+| Thương chiến quyền mưu | Thiên tài thương nghiệp / người trọng sinh | Có kiến thức thương trường + lợi thế thông tin | Người mù tịt về kinh doanh |
 
-**示例（重生复仇文）**：
+**Khớp tính cách nhân vật chính với điểm bán**:
 
-```
-大目标：彻底扳倒仇人，洗刷前世冤屈
+```text
+Điểm bán: Trọng sinh báo thù
+✅ Tính cách khớp: Điềm tĩnh, thâm sâu, kiên nhẫn bày cục
+❌ Không khớp: Bốc đồng, thánh mẫu, dễ dàng tha thứ
 
-小循环（每10-15章一个循环）：
-1. 发现仇人的一个弱点（信息差优势）
-2. 制定针对性计划（智商博弈）
-3. 执行计划并打脸（复仇爽点）
-4. 仇人反扑（制造新冲突）
-5. 主角更进一步（成长+复仇推进）
+Điểm bán: Quy tắc quái đàm
+✅ Tính cách khớp: Cẩn trọng, lý trí, khả năng quan sát sắc bén
+❌ Không khớp: Lỗ mãng, bất cẩn, lười động não
 
-每个循环都强化"重生复仇"这个核心卖点
-```
-
-### 4.2 阶段性卖点体现
-
-**三幕式结构与卖点贯彻**：
-
-| 阶段 | 字数范围 | 卖点体现方式 | 示例（规则怪谈） |
-|------|---------|------------|-----------------|
-| **第一幕（开局）** | 0-10万字 | 建立卖点，展示独特性 | 主角进入规则世界，展示破解能力 |
-| **第二幕（发展）** | 10-50万字 | 深化卖点，升级变化 | 规则越来越复杂，破解难度提升 |
-| **第三幕（高潮）** | 50万字+ | 卖点的终极体现 | 破解世界终极规则，揭开真相 |
-
-**每个阶段的卖点强化检查**：
-
-- [ ] 第一幕：读者是否在前3章就理解了核心卖点？
-- [ ] 第二幕：卖点是否在每个小高潮都有体现？
-- [ ] 第三幕：终极高潮是否是卖点的最强表现？
-
-### 4.3 情节贯彻卖点的四种方式
-
-**方式一：直接展示**
-```
-卖点：重生带来的先知先觉
-体现：主角直接预言某事，然后应验
+Điểm bán: Truyện ngọt sủng
+✅ Tính cách khớp: Dịu dàng, chu đáo, biết cách thả thính
+❌ Không khớp: Khô khan, cục mịch, EQ thấp
 ```
 
-**方式二：对比反差**
-```
-卖点：反派洗白
-体现：前世作恶 vs 今生行善，形成强烈对比
+### 3.2 Khớp bàn tay vàng với điểm bán
+
+**Nguyên tắc khớp nối**: Bàn tay vàng bắt buộc phải **phục vụ chuyên biệt** cho điểm bán cốt lõi, không phải thứ vạn năng dùng cho truyện nào cũng được.
+
+**Ba câu hỏi khi thiết kế bàn tay vàng**:
+1. Bàn tay vàng này có làm điểm bán nổi bật hơn không?
+2. Nếu bỏ bàn tay vàng này đi, điểm bán có sụp đổ không?
+3. Bàn tay vàng này có cướp mất hào quang của điểm bán chính không?
+
+**Ví dụ khớp nối**:
+
+| Điểm bán cốt lõi | Bàn tay vàng khớp | Bàn tay vàng lệch tông |
+|---|---|---|
+| **Trọng sinh báo thù** | Ký ức kiếp trước + thông tin then chốt | Chiến lực vô địch ngay từ đầu (chệch khỏi ý nghĩa báo thù) |
+| **Giải mã quy tắc** | Năng lực nhìn thấu khe hở quy tắc | Trực tiếp phớt lờ mọi quy tắc (phá nát điểm bán) |
+| **Hệ thống điểm danh** | Điểm danh hằng ngày nhận thưởng | Nhận một phát trang bị vô địch trọn đời |
+| **Phản diện tẩy trắng** | Đọc tâm thuật (hiểu suy nghĩ người khác) | Quay ngược thời gian (quá vạn năng) |
+| **Thương chiến quyền mưu** | Nhìn trước cơ hội thương mại tương lai | Võ lực bùng nổ (lạc đề hoàn toàn) |
+
+**Liên kết logic nâng cấp bàn tay vàng với điểm bán**:
+```text
+Điểm bán: Giải mã quy tắc quái đàm
+Lộ trình nâng cấp bàn tay vàng:
+Lv1: Nhìn thấy được quy tắc cơ bản
+Lv2: Phát hiện được lỗ hổng quy tắc
+Lv3: Dự đoán được biến đổi của quy tắc
+Lv4: Tự tạo ra được quy tắc mới
+
+Mỗi lần nâng cấp đều gia cố trực tiếp cho điểm bán cốt lõi "giải mã quy tắc"
 ```
 
-**方式三：冲突放大**
-```
-卖点：规则破解
-体现：规则越来越严格，破解难度越来越大
+### 3.3 Khớp thế giới quan với điểm bán
+
+**Nguyên tắc khớp nối**: Quy tắc thế giới quan bắt buộc phải **khuếch đại** giá trị của điểm bán.
+
+**Phân tích ví dụ**:
+
+```text
+Điểm bán: Lợi thế chênh lệch thông tin nhờ trọng sinh
+
+✅ Thế giới quan khớp:
+- Bối cảnh chứng khoán / thương chiến (chênh lệch thông tin = tiền bạc)
+- Thế giới tu tiên (biết trước vị trí cơ duyên)
+- Giới giải trí (biết trước bài hát nào sắp thành hit)
+
+❌ Thế giới quan không khớp:
+- Thế giới tĩnh hoàn toàn (tương lai không biến đổi, trọng sinh mất ý nghĩa)
+- Thế giới ngẫu nhiên cực độ (chênh lệch thông tin trở nên vô dụng)
 ```
 
-**方式四：角色互动**
-```
-卖点：系统签到
-体现：其他角色惊叹主角成长速度，凸显系统优势
+```text
+Điểm bán: Giải mã quy tắc
+
+✅ Thế giới quan khớp:
+- Thế giới quái đàm bị trói bởi quy tắc nghiêm ngặt
+- Thế giới game có luật chơi rành mạch
+- Hệ thống tu tiên phân tầng đẳng cấp chặt chẽ
+
+❌ Thế giới quan không khớp:
+- Thế giới hỗn loạn vô quy tắc
+- Thế giới mà luật lệ đổi xoành xoạch tùy tiện không theo logic
 ```
 
 ---
 
-## 5. 差异化策略与创新方向
+## 4. Cấu trúc tuyến chính và quán triệt điểm bán
 
-### 5.1 同类作品对比分析法
+### 4.1 Mô hình phát triển "Mục tiêu lớn + Vòng lặp nhỏ"
 
-**步骤一**：找出3-5部同卖点的成功作品
+**Mục tiêu lớn**: Đích đến tối hậu được thiết kế xoay quanh điểm bán.
 
-**步骤二**：分析它们的共同点与差异点
+**Vòng lặp nhỏ**: Mô thức tình tiết lặp lại theo từng giai đoạn để liên tục gia cố điểm bán.
 
-| 作品 | 核心卖点 | 主角设定 | 金手指 | 差异化亮点 |
-|------|---------|---------|--------|-----------|
-| 作品A | 重生复仇 | 商战大佬 | 前世记忆 | 商战权谋 |
-| 作品B | 重生复仇 | 娱乐明星 | 前世记忆 | 娱乐圈打脸 |
-| 作品C | 重生复仇 | 学霸 | 前世记忆 | 高考改命 |
+**Cơ chế quán triệt trên tuyến chính**:
+- **Mục tiêu lớn + Vòng lặp nhỏ**: Mỗi nút cốt truyện đều phải làm nổi bật điểm bán cốt lõi.
+- **Quản lý kỳ vọng độc giả**: Điểm sảng đã hứa bắt buộc phải có màn ra mắt đầu tiên ngay trong "ba chương vàng", và trả thưởng đều đặn ở các chương tiếp theo theo tần suất ổn định.
 
-**步骤三**：找到市场空白或微创新点
+**Ví dụ (Truyện trọng sinh báo thù)**:
 
-```
-已有组合：重生复仇 + 商战/娱乐/学业
-市场空白：重生复仇 + 科研/体育/政坛
-微创新：重生复仇 + 反派视角（重生成反派的洗白）
-```
+```text
+Mục tiêu lớn: Đánh gục hoàn toàn kẻ thù, rửa sạch nỗi oan kiếp trước
 
-### 5.2 六种差异化策略
+Vòng lặp nhỏ (mỗi 10–15 chương một vòng):
+1. Phát hiện một điểm yếu của kẻ thù (lợi thế chênh lệch thông tin)
+2. Vạch kế hoạch nhắm đúng điểm yếu đó (đấu trí)
+3. Triển khai kế hoạch và tát mặt (điểm sảng báo thù)
+4. Kẻ thù phản công (tạo xung đột mới)
+5. Nhân vật chính tiến thêm một bước (trưởng thành + đẩy tiến báo thù)
 
-**策略一：视角创新**
-```
-常规：男性主角 → 创新：女性主角
-常规：正派主角 → 创新：反派主角
-常规：单一视角 → 创新：多视角群像
+Mỗi vòng lặp đều gia cố trực tiếp cho điểm bán cốt lõi "trọng sinh báo thù"
 ```
 
-**策略二：人设反转**
-```
-常规：天才主角 → 创新：废材主角逆袭
-常规：冷酷主角 → 创新：软萌主角（反差萌）
-常规：全能主角 → 创新：有明显短板的主角
-```
+### 4.2 Thể hiện điểm bán theo từng giai đoạn
 
-**策略三：金手指创新**
-```
-常规：无限奖励系统 → 创新：有代价的系统
-常规：全知全能 → 创新：只在特定领域强大
-常规：永久金手指 → 创新：有时限或次数限制
-```
+**Cấu trúc 3 hồi và sự quán triệt điểm bán**:
 
-**策略四：世界观融合**
-```
-常规：纯都市 → 创新：都市+玄幻元素
-常规：纯修仙 → 创新：修仙+科技元素
-常规：纯历史 → 创新：历史+穿越元素
-```
+| Giai đoạn | Khoảng số chữ | Cách thể hiện điểm bán | Ví dụ (Quy tắc quái đàm) |
+|---|---|---|---|
+| **Hồi 1 (Mở màn)** | 0–10 vạn chữ | Dựng điểm bán, phô bày nét độc đáo | Nhân vật chính vào thế giới quy tắc, lộ năng lực giải mã |
+| **Hồi 2 (Phát triển)** | 10–50 vạn chữ | Đào sâu điểm bán, nâng cấp biến hóa | Quy tắc ngày càng phức tạp, độ khó giải mã tăng cao |
+| **Hồi 3 (Cao trào)** | 50 vạn chữ+ | Biểu hiện tối thượng của điểm bán | Phá giải quy tắc tối hậu của thế giới, vén màn chân tướng |
 
-**策略五：节奏创新**
-```
-常规：慢热铺垫 → 创新：开篇即高潮
-常规：线性叙事 → 创新：多线交织+反转
-常规：单一爽点 → 创新：多类型爽点结合
+**Kiểm tra gia cố điểm bán qua từng giai đoạn**:
+
+- [ ] Hồi 1: Độc giả có hiểu ngay điểm bán cốt lõi ngay trong 3 chương đầu không?
+- [ ] Hồi 2: Điểm bán có xuất hiện trong mỗi tiểu cao trào không?
+- [ ] Hồi 3: Đại cao trào cuối cùng có phải màn phô diễn đỉnh cao nhất của điểm bán không?
+
+### 4.3 Bốn cách đưa điểm bán thấm vào tình tiết
+
+**Cách 1: Phô bày trực tiếp**
+```text
+Điểm bán: Khả năng biết trước tương lai nhờ trọng sinh
+Thể hiện: Nhân vật chính tiên đoán thẳng một sự việc, rồi sự việc đó ứng nghiệm y chang
 ```
 
-**策略六：情感创新**
-```
-常规：纯爽文 → 创新：爽+虐+燃结合
-常规：无感情线 → 创新：感情线与主线深度融合
-常规：甜宠文 → 创新：先虐后甜（虐恋情深）
-```
-
----
-
-## 6. 一致性机制与读者期待管理
-
-### 6.1 卖点贯彻的五大一致性原则
-
-**原则一：开篇承诺 = 全文兑现**
-```
-开篇承诺："重生复仇"
-全文兑现：每个阶段都在推进复仇进度
-违反示例：前期复仇，后期变成种田文
+**Cách 2: Tương phản đối chiếu**
+```text
+Điểm bán: Phản diện tẩy trắng
+Thể hiện: Kiếp trước làm ác vs Kiếp này hành thiện, tạo độ tương phản cực mạnh
 ```
 
-**原则二：金手指强度保持平衡**
-```
-✅ 正确：金手指随主角成长逐步升级
-❌ 错误：开篇无敌 → 中期被吊打 → 后期又无敌
-```
-
-**原则三：主角性格不OOC**
-```
-✅ 正确：冷静主角始终理性决策
-❌ 错误：前期冷静，后期突然冲动送人头
+**Cách 3: Phóng đại bằng xung đột**
+```text
+Điểm bán: Giải mã quy tắc
+Thể hiện: Quy tắc ngày càng hà khắc, độ khó khi phá giải ngày càng tăng
 ```
 
-**原则四：世界观规则不自相矛盾**
-```
-✅ 正确：修仙体系前后一致
-❌ 错误：前期说"境界不可越级"，后期主角越级如喝水
-```
-
-**原则五：爽点频率稳定**
-```
-✅ 正确：每3-5章一个小爽点，每10-15章一个大爽点
-❌ 错误：前期爽点密集，后期10章没一个爽点
-```
-
-### 6.2 读者期待管理策略
-
-**策略一：明确承诺，及时兑现**
-```
-第1章：承诺"主角会复仇"
-第3章：给出第一次小复仇（兑现承诺）
-第10章：第一次大复仇（强化承诺）
-```
-
-**策略二：设置小目标，持续满足**
-```
-大目标：成为最强者
-小目标：
-- 第1阶段：成为班级第一
-- 第2阶段：成为学校第一
-- 第3阶段：成为全市第一
-每个小目标达成都给读者成就感
-```
-
-**策略三：适度留白，制造悬念**
-```
-明确告知：主角有重生优势
-留白：但未来是否会因主角改变而变化？
-制造悬念：主角能否真正改写命运？
-```
-
-**策略四：定期刷新，避免审美疲劳**
-```
-前10章：重生复仇（商战）
-10-20章：引入新敌人（权谋）
-20-30章：发现更大阴谋（悬疑）
-保持核心卖点，但换场景、换对手
-```
-
-### 6.3 卖点偏移预警机制
-
-**偏移信号识别**：
-
-- ⚠️ 读者评论："怎么感觉变成XX文了？"
-- ⚠️ 订阅数据下降
-- ⚠️ 核心卖点连续3章未出现
-- ⚠️ 新引入的元素抢走卖点风头
-
-**纠偏方法**：
-
-1. **快速回归**：下一章立即强化核心卖点
-2. **节奏调整**：削减与卖点无关的情节
-3. **重新聚焦**：通过角色对话提醒读者核心卖点
-4. **读者互动**：在作者说中重申核心卖点
-
----
-
-## 7. 实战检查清单
-
-### 7.1 核心定义清晰度检查
-
-- [ ] 能否用**一句话**说清核心卖点？
-- [ ] 这个卖点是否**独一无二**，而非泛泛的题材描述？
-- [ ] 读者看到这个卖点，是否会**立即产生兴趣**？
-
-**测试方法**：
-```
-请用一句话向陌生人介绍你的小说：
-❌ "这是一部都市重生文"（太宽泛）
-✅ "重生成反派大佬，用前世记忆洗白逆袭"（清晰）
-```
-
-### 7.2 要素匹配度检查
-
-- [ ] 主角身份是否**最大化展现**卖点？
-- [ ] 金手指是否**专门服务于**卖点？
-- [ ] 世界观是否**放大**卖点的价值？
-- [ ] 情节是否**每章都强化**卖点？
-
-### 7.3 差异化竞争力检查
-
-- [ ] 与同题材作品相比，有何**微创新**？
-- [ ] 这个差异化是否足以让读者**选择你的书**？
-- [ ] 差异化是否**可持续**（能支撑30万字+）？
-
-### 7.4 长期可持续性检查
-
-- [ ] 卖点能否支撑**30万字+**连载？
-- [ ] 卖点是否有**升级空间**（避免重复）？
-- [ ] 卖点是否有**冲突来源**（不会写到无事可写）？
-
-### 7.5 读者承诺兑现检查
-
-- [ ] 开篇承诺的爽点，是否在**前3章**就有体现？
-- [ ] 核心卖点是否**每10章**至少强化一次？
-- [ ] 读者期待的情节，是否**及时兑现**（不拖沓）？
-
----
-
-## 8. 常见问题与解决方案
-
-### Q1: 卖点太多，不知道选哪个作为核心？
-
-**A**: 使用"删除法"
-- 依次删除每个卖点，看哪个删除后整个故事就不成立
-- 那个无法删除的卖点，就是核心卖点
-- 其他卖点作为辅助卖点或爽点设计
-
-**示例**：
-```
-候选卖点：重生 + 系统 + 商战
-删除重生 → 系统+商战仍然成立
-删除系统 → 重生+商战仍然成立
-删除商战 → 重生+系统变成泛泛的升级文
-结论：商战是核心卖点，重生和系统是辅助
-```
-
-### Q2: 卖点很好，但不知道怎么持续30万字+？
-
-**A**: 使用"阶梯式升级"
-- 将卖点分解为多个阶段
-- 每个阶段难度递增，但核心不变
-- 换场景、换对手、换规则，但不换卖点
-
-**示例（规则怪谈）**：
-```
-第1阶段：破解基础规则（简单）
-第2阶段：破解复合规则（中等）
-第3阶段：破解动态规则（困难）
-第4阶段：破解终极规则（地狱）
-卖点不变：破解规则
-但难度和深度逐步提升
-```
-
-### Q3: 卖点同质化严重，如何差异化？
-
-**A**: 使用"组合创新法"（参见 `creative-combination.md`）
-- A卖点 + B视角 = 新卖点
-- A卖点 + C人设 = 新卖点
-- A卖点 + D世界观 = 新卖点
-
-**示例**：
-```
-常规：重生复仇（男主）
-创新：重生复仇（女主）
-创新：重生复仇（反派视角）
-创新：重生复仇（配角视角）
-```
-
-### Q4: 卖点在开篇很吸引人,但中后期乏力怎么办？
-
-**A**: 建立"卖点升级路径"
-- 开篇：展示卖点基础形态
-- 中期：卖点遇到挑战，被迫升级
-- 后期：卖点的终极形态
-
-**示例（系统签到）**：
-```
-开篇：每日签到获得小奖励
-中期：发现隐藏签到点，奖励更好
-后期：签到系统进化，可自定义奖励
-卖点始终是"签到"，但玩法在升级
-```
-
-### Q5: 读者说"卖点偏移了"，如何纠正？
-
-**A**: 三步纠偏法
-1. **立即回归**：下一章强化核心卖点
-2. **删减无关情节**：砍掉与卖点无关的支线
-3. **读者互动**：在作者说中重申核心卖点
-
-**示例**：
-```
-偏移情况：重生复仇文写成了种田文
-纠偏步骤：
-1. 下一章立即安排复仇情节
-2. 删减种田细节描写
-3. 作者说："接下来会加快复仇节奏"
+**Cách 4: Phản chiếu qua tương tác nhân vật**
+```text
+Điểm bán: Hệ thống điểm danh
+Thể hiện: Các nhân vật khác kinh ngạc trước tốc độ mạnh lên của nhân vật chính, làm bật ưu thế hệ thống
 ```
 
 ---
 
-## 9. 核心卖点定位模板
+## 5. Chiến lược khác biệt hóa và hướng đổi mới
 
-### 9.1 一句话卖点公式
+### 5.1 Phương pháp đối chiếu các tác phẩm cùng loại
+
+**Bước 1**: Tìm 3–5 tác phẩm thành công có cùng điểm bán.
+
+**Bước 2**: Phân tích điểm chung và điểm riêng của chúng.
+
+| Tác phẩm | Điểm bán cốt lõi | Thiết lập nhân vật chính | Bàn tay vàng | Điểm sáng khác biệt |
+|---|---|---|---|---|
+| Tác phẩm A | Trọng sinh báo thù | Ông trùm thương chiến | Ký ức kiếp trước | Thương chiến quyền mưu |
+| Tác phẩm B | Trọng sinh báo thù | Ngôi sao giải trí | Ký ức kiếp trước | Tát mặt giới giải trí |
+| Tác phẩm C | Trọng sinh báo thù | Học bá | Ký ức kiếp trước | Thi đại học đổi vận |
+
+**Bước 3**: Tìm khoảng trống thị trường hoặc điểm vi sáng tạo.
+
+```text
+Tổ hợp đã có: Trọng sinh báo thù + Thương chiến / Giải trí / Học đường
+Khoảng trống thị trường: Trọng sinh báo thù + Nghiên cứu khoa học / Thể thao / Chính trường
+Vi sáng tạo: Trọng sinh báo thù + Góc nhìn phản diện (trọng sinh thành phản diện để tẩy trắng)
+```
+
+### 5.2 Sáu chiến lược khác biệt hóa
+
+**Chiến lược 1: Đổi mới góc nhìn**
+```text
+Thông thường: Nhân vật chính nam → Sáng tạo: Nhân vật chính nữ
+Thông thường: Nhân vật chính phe chính → Sáng tạo: Nhân vật chính phe phản diện
+Thông thường: Một góc nhìn duy nhất → Sáng tạo: Quần tượng đa góc nhìn
+```
+
+**Chiến lược 2: Đảo ngược thiết lập nhân vật**
+```text
+Thông thường: Nhân vật chính thiên tài → Sáng tạo: Phế vật nghịch tập
+Thông thường: Nhân vật chính lạnh lùng → Sáng tạo: Nhân vật chính mềm mại dễ thương (đối lập thú vị)
+Thông thường: Nhân vật chính toàn năng → Sáng tạo: Nhân vật chính có điểm yếu chí mạng rõ rệt
+```
+
+**Chiến lược 3: Đổi mới bàn tay vàng**
+```text
+Thông thường: Hệ thống thưởng vô hạn → Sáng tạo: Hệ thống có cái giá phải trả
+Thông thường: Toàn tri toàn năng → Sáng tạo: Chỉ mạnh trong một lĩnh vực hẹp
+Thông thường: Bàn tay vàng vĩnh viễn → Sáng tạo: Có giới hạn thời hạn hoặc số lần dùng
+```
+
+**Chiến lược 4: Dung hợp thế giới quan**
+```text
+Thông thường: Đô thị thuần túy → Sáng tạo: Đô thị + yếu tố huyền huyễn
+Thông thường: Tu tiên thuần túy → Sáng tạo: Tu tiên + yếu tố công nghệ
+Thông thường: Lịch sử thuần túy → Sáng tạo: Lịch sử + yếu tố xuyên không
+```
+
+**Chiến lược 5: Đổi mới nhịp điệu**
+```text
+Thông thường: Dọn đường chậm nhiệt → Sáng tạo: Mở màn vào thẳng cao trào
+Thông thường: Tự sự tuyến tính → Sáng tạo: Đan xen đa tuyến + đảo chiều
+Thông thường: Một kiểu điểm sảng → Sáng tạo: Phối hợp nhiều dạng điểm sảng
+```
+
+**Chiến lược 6: Đổi mới cảm xúc**
+```text
+Thông thường: Truyện sảng thuần túy → Sáng tạo: Kết hợp Sảng + Ngược + Nhiệt huyết
+Thông thường: Không tuyến tình cảm → Sáng tạo: Tuyến tình cảm gắn sâu với tuyến chính
+Thông thường: Truyện ngọt sủng → Sáng tạo: Ngược trước ngọt sau
+```
+
+---
+
+## 6. Cơ chế nhất quán và quản lý kỳ vọng độc giả
+
+### 6.1 Năm nguyên tắc nhất quán khi quán triệt điểm bán
+
+**Nguyên tắc 1: Lời hứa mở màn = Trả thưởng xuyên suốt**
+```text
+Lời hứa mở màn: "Trọng sinh báo thù"
+Trả thưởng xuyên suốt: Giai đoạn nào cũng đẩy tiến độ báo thù
+Ví dụ vi phạm: Đầu truyện báo thù hừng hực, giữa truyện biến thành điền văn trồng trọt
+```
+
+**Nguyên tắc 2: Cường độ bàn tay vàng giữ cân bằng**
+```text
+✅ Đúng: Bàn tay vàng nâng cấp từng bước song hành với nhân vật chính
+❌ Sai: Mở đầu vô địch → Giữa truyện bị đánh bầm dập → Cuối truyện tự dưng vô địch lại
+```
+
+**Nguyên tắc 3: Tính cách nhân vật chính không bị OOC**
+```text
+✅ Đúng: Nhân vật chính điềm tĩnh luôn ra quyết định lý trí
+❌ Sai: Đầu truyện điềm tĩnh thâm sâu, về sau tự dưng bốc đồng nộp mạng
+```
+
+**Nguyên tắc 4: Quy tắc thế giới quan không tự mâu thuẫn**
+```text
+✅ Đúng: Hệ thống tu tiên nhất quán từ đầu tới cuối
+❌ Sai: Đầu truyện bảo "không thể vượt cấp", về sau nhân vật chính vượt cấp nhẹ tựa uống nước
+```
+
+**Nguyên tắc 5: Tần suất điểm sảng ổn định**
+```text
+✅ Đúng: Mỗi 3–5 chương một tiểu điểm sảng, mỗi 10–15 chương một đại điểm sảng
+❌ Sai: Đầu truyện điểm sảng dày đặc, về sau 10 chương liền không có nổi một điểm sảng
+```
+
+### 6.2 Chiến lược quản lý kỳ vọng độc giả
+
+**Chiến lược 1: Hứa rõ ràng, trả thưởng đúng hạn**
+```text
+Chương 1: Hứa "nhân vật chính sẽ báo thù"
+Chương 3: Đưa màn trả thù nhỏ đầu tiên (trả lời hứa)
+Chương 10: Màn báo thù lớn đầu tiên (gia cố lời hứa)
+```
+
+**Chiến lược 2: Đặt mục tiêu nhỏ, thỏa mãn liên tục**
+```text
+Mục tiêu lớn: Trở thành kẻ mạnh nhất
+Mục tiêu nhỏ:
+- Chặng 1: Đứng nhất lớp
+- Chặng 2: Đứng nhất trường
+- Chặng 3: Đứng nhất toàn thành phố
+Mỗi lần chạm một mục tiêu nhỏ đều mang lại cảm giác thành tựu cho độc giả
+```
+
+**Chiến lược 3: Chừa khoảng lặng vừa phải, tạo huyền nghi**
+```text
+Cho biết rõ: Nhân vật chính có lợi thế trọng sinh
+Chừa khoảng lặng: Nhưng liệu tương lai có biến đổi vì chính sự can thiệp của hắn không?
+Tạo huyền nghi: Nhân vật chính có thật sự xoay chuyển được vận mệnh không?
+```
+
+**Chiến lược 4: Làm mới định kỳ, tránh chai cảm xúc**
+```text
+10 chương đầu: Trọng sinh báo thù (thương chiến)
+Chương 10–20: Đưa thêm kẻ thù mới (quyền mưu)
+Chương 20–30: Phát hiện âm mưu lớn hơn (huyền nghi)
+Giữ nguyên điểm bán cốt lõi, nhưng liên tục đổi bối cảnh và đối thủ
+```
+
+### 6.3 Cơ chế cảnh báo lệch điểm bán
+
+**Nhận diện tín hiệu bị lệch**:
+
+- ⚠️ Độc giả bình luận: "Sao tự dưng cảm giác biến thành truyện XX rồi?"
+- ⚠️ Số liệu đặt đọc sụt giảm
+- ⚠️ Điểm bán cốt lõi biến mất suốt 3 chương liên tiếp
+- ⚠️ Yếu tố mới thêm vào lấn át mất hào quang của điểm bán chính
+
+**Cách kéo lại đúng hướng**:
+
+1. **Quay về tức thì**: Ngay chương kế tiếp phải gia cố lại điểm bán cốt lõi.
+2. **Cắt tỉa tình tiết thừa**: Mạnh tay gọt bỏ nhánh phụ không liên quan tới điểm bán.
+3. **Tái tập trung**: Mượn đối thoại nhân vật để nhắc lại điểm bán cốt lõi cho độc giả.
+4. **Tương tác độc giả**: Khẳng định lại định hướng cốt lõi ở phần lời tác giả.
+
+---
+
+## 7. Danh sách kiểm tra thực chiến
+
+### 7.1 Kiểm tra độ rõ ràng của định nghĩa cốt lõi
+
+- [ ] Có nói gọn được điểm bán cốt lõi chỉ trong **một câu** không?
+- [ ] Điểm bán này có **độc đáo riêng biệt**, thay vì chỉ mô tả chung chung về thể loại không?
+- [ ] Độc giả vừa nhìn thấy điểm bán này có **nảy sinh hứng thú ngay lập tức** không?
+
+**Cách kiểm thử**:
+```text
+Hãy giới thiệu cuốn tiểu thuyết của bạn với một người lạ chỉ trong một câu:
+❌ "Đây là một bộ truyện đô thị trọng sinh" (quá chung chung)
+✅ "Trọng sinh thành ông trùm phản diện, dùng ký ức kiếp trước để tẩy trắng nghịch tập" (rõ nét)
+```
+
+### 7.2 Kiểm tra độ khớp giữa các yếu tố
+
+- [ ] Thân phận nhân vật chính có **phô diễn tối đa** điểm bán không?
+- [ ] Bàn tay vàng có **phục vụ chuyên biệt** cho điểm bán không?
+- [ ] Thế giới quan có **khuếch đại** giá trị của điểm bán không?
+- [ ] Tình tiết có **gia cố điểm bán ở mỗi chương** không?
+
+### 7.3 Kiểm tra năng lực cạnh tranh khác biệt
+
+- [ ] So với các truyện cùng thể loại, tác phẩm có điểm **vi sáng tạo** nào?
+- [ ] Sự khác biệt này có đủ sức khiến độc giả **chọn đọc truyện của bạn** không?
+- [ ] Sự khác biệt này có **bền vững** (kéo nổi 30 vạn chữ+) không?
+
+### 7.4 Kiểm tra tính bền vững đường dài
+
+- [ ] Điểm bán có đủ sức gánh bộ truyện dài **30 vạn chữ+** không?
+- [ ] Điểm bán có **không gian nâng cấp** (tránh lặp lại nhàm chán) không?
+- [ ] Điểm bán có **nguồn sinh xung đột liên tục** (không bị cạn ý giữa đường) không?
+
+### 7.5 Kiểm tra mức độ thực hiện lời hứa với độc giả
+
+- [ ] Điểm sảng đã hứa ở mở màn có lộ diện ngay trong **3 chương đầu** không?
+- [ ] Điểm bán cốt lõi có được gia cố ít nhất **mỗi 10 chương một lần** không?
+- [ ] Tình tiết độc giả mong chờ có được **trả thưởng kịp lúc** (không câu giờ lê thê) không?
+
+---
+
+## 8. Câu hỏi thường gặp và giải pháp
+
+### Q1: Có quá nhiều điểm bán, không biết chọn cái nào làm cốt lõi?
+
+**A**: Dùng "Phép loại trừ"
+- Thử xóa lần lượt từng điểm bán xem khi bỏ cái nào đi thì toàn bộ câu chuyện sẽ sụp đổ.
+- Điểm bán không thể xóa bỏ đó chính là điểm bán cốt lõi.
+- Các điểm bán còn lại giữ vai trò điểm bán phụ trợ hoặc thiết kế điểm sảng.
+
+**Ví dụ**:
+```text
+Các điểm bán ứng cử: Trọng sinh + Hệ thống + Thương chiến
+Xóa Trọng sinh → Hệ thống + Thương chiến vẫn đứng vững
+Xóa Hệ thống → Trọng sinh + Thương chiến vẫn đứng vững
+Xóa Thương chiến → Trọng sinh + Hệ thống biến thành truyện thăng cấp nhạt nhòa chung chung
+Kết luận: Thương chiến là điểm bán cốt lõi; Trọng sinh và Hệ thống là yếu tố phụ trợ
+```
+
+### Q2: Điểm bán rất hay, nhưng không biết kéo dài quá 30 vạn chữ bằng cách nào?
+
+**A**: Dùng "Nâng cấp bậc thang"
+- Chia điểm bán thành nhiều giai đoạn.
+- Mỗi giai đoạn tăng dần độ khó, nhưng giữ nguyên hạt nhân.
+- Đổi bối cảnh, đổi đối thủ, đổi quy tắc, nhưng không đổi điểm bán.
+
+**Ví dụ (Quy tắc quái đàm)**:
+```text
+Giai đoạn 1: Phá giải quy tắc cơ bản (Dễ)
+Giai đoạn 2: Phá giải quy tắc phức hợp (Trung bình)
+Giai đoạn 3: Phá giải quy tắc động (Khó)
+Giai đoạn 4: Phá giải quy tắc tối hậu (Địa ngục)
+Điểm bán bất biến: Phá giải quy tắc
+Nhưng độ khó và chiều sâu tăng tiến từng nấc
+```
+
+### Q3: Điểm bán bị trùng lặp quá nhiều với thị trường, tạo khác biệt thế nào?
+
+**A**: Dùng "Phương pháp kết hợp sáng tạo" (xem `creative-combination.md`)
+- Điểm bán A + Góc nhìn B = Điểm bán mới
+- Điểm bán A + Thiết lập nhân vật C = Điểm bán mới
+- Điểm bán A + Thế giới quan D = Điểm bán mới
+
+**Ví dụ**:
+```text
+Thông thường: Trọng sinh báo thù (nam chính)
+Sáng tạo: Trọng sinh báo thù (nữ chính)
+Sáng tạo: Trọng sinh báo thù (góc nhìn phản diện)
+Sáng tạo: Trọng sinh báo thù (góc nhìn nhân vật phụ)
+```
+
+### Q4: Điểm bán ở mở đầu cực kỳ cuốn, nhưng sang giữa và cuối truyện lại đuối dần thì sao?
+
+**A**: Xây dựng "Lộ trình nâng cấp điểm bán"
+- Mở màn: Phô diễn hình thái cơ bản của điểm bán
+- Giữa truyện: Điểm bán gặp thử thách, buộc phải tiến hóa
+- Cuối truyện: Hình thái tối thượng của điểm bán
+
+**Ví dụ (Hệ thống điểm danh)**:
+```text
+Mở màn: Điểm danh hằng ngày nhận thưởng nhỏ
+Giữa truyện: Phát hiện các điểm mốc điểm danh ẩn, phần thưởng giá trị hơn
+Cuối truyện: Hệ thống điểm danh tiến hóa, tự tùy biến được phần thưởng
+Điểm bán luôn là "điểm danh", nhưng cách chơi không ngừng nâng cấp
+```
+
+### Q5: Độc giả bảo "truyện bị lệch điểm bán rồi", xử lý thế nào?
+
+**A**: Phép chỉnh hướng ba bước
+1. **Quay về tức thì**: Chương tiếp theo gia cố ngay điểm bán cốt lõi.
+2. **Cắt gọt tình tiết lạc đề**: Chặt bớt nhánh phụ không liên quan đến điểm bán.
+3. **Tương tác độc giả**: Nhắc lại trọng tâm điểm bán ở phần lời tác giả.
+
+**Ví dụ**:
+```text
+Tình trạng lệch hướng: Truyện trọng sinh báo thù lại viết thành truyện điền văn
+Các bước kéo lại:
+1. Chương sau lập tức sắp xếp tình tiết báo thù
+2. Cắt giảm phần tả chi tiết trồng trọt
+3. Lời tác giả: "Từ các chương tới nhịp báo thù sẽ được đẩy lên nhanh hơn"
+```
+
+---
+
+## 9. Mẫu định vị điểm bán cốt lõi
+
+### 9.1 Công thức điểm bán một câu
 
 ```markdown
-## 核心卖点定位
+## Định vị điểm bán cốt lõi
 
-**一句话卖点**：
-[主角身份/优势] + [核心行动] + [独特目标]
+**Điểm bán một câu**:
+[Thân phận/Ưu thế nhân vật chính] + [Hành động cốt lõi] + [Mục tiêu độc đáo]
 
-**示例**：
-重生商战大佬（身份）+ 回到高考前（行动）+ 改写人生巅峰（目标）
+**Ví dụ**:
+Ông trùm thương chiến trọng sinh (thân phận) + quay về trước kỳ thi đại học (hành động) + viết lại đỉnh cao cuộc đời (mục tiêu)
 
-**独特体验**：
-读者能从这个卖点中获得什么？（爽/虐/燃/甜/悬疑等）
+**Trải nghiệm độc đáo**:
+Độc giả sẽ nhận được gì từ điểm bán này? (Sảng / Ngược / Nhiệt huyết / Ngọt / Huyền nghi...)
 
-**情感共鸣**：
-这个卖点触发读者的哪种情感需求？（复仇/成长/逆袭/治愈等）
+**Đồng cảm cảm xúc**:
+Điểm bán này chạm vào nhu cầu cảm xúc nào của độc giả? (Báo thù / Trưởng thành / Nghịch tập / Chữa lành...)
 
-**读者承诺**：
-向读者承诺的核心阅读体验是什么？
+**Lời hứa với độc giả**:
+Trải nghiệm đọc cốt lõi mà bạn cam kết mang lại cho độc giả là gì?
 ```
 
-### 9.2 要素匹配设计表
+### 9.2 Bảng thiết kế khớp yếu tố
 
 ```markdown
-## 核心要素匹配
+## Khớp nối yếu tố cốt lõi
 
-### 主角设定
-- **身份**：[必须能最大化展现卖点]
-- **性格**：[必须与卖点匹配]
-- **动机**：[必须与卖点一致]
-- **成长路径**：[围绕卖点展开]
+### Thiết lập nhân vật chính
+- **Thân phận**: [Phải phô diễn tối đa điểm bán]
+- **Tính cách**: [Phải khớp với điểm bán]
+- **Động cơ**: [Phải thống nhất với điểm bán]
+- **Lộ trình trưởng thành**: [Triển khai xoay quanh điểm bán]
 
-### 金手指设计
-- **类型**：[专门服务于卖点]
-- **核心功能**：[强化卖点的独特性]
-- **升级逻辑**：[与卖点深度绑定]
-- **限制条件**：[避免金手指抢风头]
+### Thiết kế bàn tay vàng
+- **Loại hình**: [Phục vụ chuyên biệt cho điểm bán]
+- **Chức năng cốt lõi**: [Gia cố nét độc đáo của điểm bán]
+- **Logic nâng cấp**: [Cột chặt vào điểm bán]
+- **Điều kiện giới hạn**: [Tránh để bàn tay vàng cướp mất hào quang của điểm bán]
 
-### 世界观架构
-- **世界类型**：[放大卖点的价值]
-- **核心规则**：[与卖点相互支撑]
-- **冲突来源**：[围绕卖点设计]
-- **发展空间**：[为卖点提供持续舞台]
+### Kiến trúc thế giới quan
+- **Kiểu thế giới**: [Khuếch đại giá trị điểm bán]
+- **Quy tắc cốt lõi**: [Nâng đỡ qua lại với điểm bán]
+- **Nguồn xung đột**: [Thiết kế xoay quanh điểm bán]
+- **Không gian phát triển**: [Tạo sân khấu lâu dài cho điểm bán]
 ```
 
-### 9.3 主线结构设计表
+### 9.3 Bảng thiết kế cấu trúc tuyến chính
 
 ```markdown
-## 主线结构（围绕卖点）
+## Tuyến chính (Xoay quanh điểm bán)
 
-### 终极目标
-[与核心卖点直接相关的终极目标]
+### Mục tiêu tối hậu
+[Mục tiêu tối hậu gắn trực tiếp với điểm bán cốt lõi]
 
-### 阶段分解
+### Phân tách giai đoạn
 
-**第一阶段**（0-10万字）
-- 地图/场景：[具体设定]
-- 核心冲突：[与卖点相关]
-- 卖点体现：[如何展示卖点]
-- 成长收获：[推进卖点进度]
+**Giai đoạn 1** (0–10 vạn chữ)
+- Bản đồ / Bối cảnh: [Thiết lập cụ thể]
+- Xung đột cốt lõi: [Gắn với điểm bán]
+- Thể hiện điểm bán: [Phô diễn điểm bán ra sao]
+- Thu hoạch trưởng thành: [Đẩy tiến độ điểm bán]
 
-**第二阶段**（10-30万字）
-- 地图/场景：[升级场景]
-- 核心冲突：[冲突升级]
-- 卖点体现：[深化卖点]
-- 成长收获：[卖点进化]
+**Giai đoạn 2** (10–30 vạn chữ)
+- Bản đồ / Bối cảnh: [Bối cảnh nâng cấp]
+- Xung đột cốt lõi: [Xung đột leo thang]
+- Thể hiện điểm bán: [Đào sâu điểm bán]
+- Thu hoạch trưởng thành: [Điểm bán tiến hóa]
 
-**第三阶段**（30万字+）
-- 地图/场景：[终极舞台]
-- 核心冲突：[终极对抗]
-- 卖点体现：[卖点的最强形态]
-- 成长收获：[卖点终极兑现]
+**Giai đoạn 3** (30 vạn chữ+)
+- Bản đồ / Bối cảnh: [Sân khấu tối hậu]
+- Xung đột cốt lõi: [Đối đầu tối hậu]
+- Thể hiện điểm bán: [Hình thái mạnh nhất của điểm bán]
+- Thu hoạch trưởng thành: [Trả thưởng trọn vẹn điểm bán]
 
-### 小循环设计
-[每10-15章重复的情节模式，确保卖点持续强化]
+### Thiết kế vòng lặp nhỏ
+[Mô thức tình tiết lặp lại mỗi 10–15 chương nhằm bảo đảm điểm bán được gia cố liên tục]
 ```
 
-### 9.4 一致性检查表
+### 9.4 Bảng kiểm tra tính nhất quán
 
 ```markdown
-## 卖点贯彻一致性检查
+## Kiểm tra tính nhất quán khi quán triệt điểm bán
 
-### 开篇承诺
-- [ ] 前3章是否明确展示核心卖点？
-- [ ] 承诺的爽点是否在开篇就有体现？
+### Lời hứa mở màn
+- [ ] 3 chương đầu đã phô diễn rõ ràng điểm bán cốt lõi chưa?
+- [ ] Điểm sảng đã hứa có lộ diện ngay từ phần mở màn không?
 
-### 中期强化
-- [ ] 每10章是否至少强化一次卖点？
-- [ ] 卖点是否在每个小高潮都有体现？
+### Gia cố giữa truyện
+- [ ] Có gia cố điểm bán tối thiểu mỗi 10 chương một lần không?
+- [ ] Điểm bán có xuất hiện trong mỗi tiểu cao trào không?
 
-### 后期兑现
-- [ ] 终极高潮是否是卖点的最强表现？
-- [ ] 结局是否完整兑现开篇承诺？
+### Trả thưởng cuối truyện
+- [ ] Đại cao trào cuối có phải màn thể hiện mạnh nhất của điểm bán không?
+- [ ] Kết cục đã hoàn trả trọn vẹn lời hứa mở màn chưa?
 
-### 全程一致
-- [ ] 金手指强度是否保持平衡？
-- [ ] 主角性格是否前后一致？
-- [ ] 世界观规则是否无矛盾？
-- [ ] 爽点频率是否稳定？
+### Nhất quán xuyên suốt
+- [ ] Cường độ bàn tay vàng có giữ được cân bằng không?
+- [ ] Tính cách nhân vật chính có nhất quán trước sau như một không?
+- [ ] Quy tắc thế giới quan có không bị mâu thuẫn không?
+- [ ] Tần suất điểm sảng có ổn định không?
 ```
 
 ---
 
-## 10. 关联参考文档
+## 10. Tài liệu tham khảo liên quan
 
-本文档是「创意阶段」的核心方法论，完成后可参考：
+Tài liệu này là phương pháp luận cốt lõi của "Giai đoạn ý tưởng"; sau khi hoàn thành có thể tham khảo:
 
-- **前置步骤**：`inspiration-collection.md`（提供初步创意方向）
-- **前置步骤**：`market-positioning.md`（明确目标读者与市场定位）
-- **前置步骤**：`creative-combination.md`（通过元素组合强化卖点）
-- **下一步**：设定阶段的世界观构建、角色设定、故事框架（将卖点具体化）
-- **后续验证**：创作阶段的状态管理（检查卖点是否持续贯彻）
+- **Bước trước đó**: `inspiration-collection.md` (Cung cấp định hướng ý tưởng bước đầu)
+- **Bước trước đó**: `market-positioning.md` (Chốt độc giả mục tiêu và định vị thị trường)
+- **Bước trước đó**: `creative-combination.md` (Gia cố điểm bán thông qua kết hợp yếu tố)
+- **Bước tiếp theo**: Xây dựng thế giới quan, thiết lập nhân vật và khung truyện ở giai đoạn dựng bộ thiết lập (cụ thể hóa điểm bán)
+- **Kiểm chứng nối tiếp**: Quản lý trạng thái ở giai đoạn viết (kiểm tra điểm bán có được quán triệt liên tục hay không)
 
 ---
 
-**使用建议**：核心卖点是整个创作的灵魂，应在创意阶段就明确定位，并在后续所有阶段（设定、框架、创作）中持续强化。每次大纲调整或情节设计前，都应回顾核心卖点，确保所有创作要素都服务于这个唯一的吸引力核心。
+**Khuyến nghị sử dụng**: Điểm bán cốt lõi là linh hồn của toàn bộ quá trình sáng tác; cần định vị rành mạch ngay từ giai đoạn lên ý tưởng và liên tục gia cố trong mọi giai đoạn về sau (thiết lập, dựng khung, viết chính văn). Trước mỗi lần chỉnh sửa dàn ý hoặc thiết kế tình tiết, hãy quay lại đối chiếu với điểm bán cốt lõi để bảo đảm mọi yếu tố sáng tác đều phục vụ cho hạt nhân sức hút duy nhất này.

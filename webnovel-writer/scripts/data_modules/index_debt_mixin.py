@@ -14,22 +14,22 @@ from typing import Any, Dict, List, Optional
 class IndexDebtMixin:
     def create_override_contract(self, contract: OverrideContractMeta) -> int:
         """
-        创建或更新 Override Contract
+        Tạo hoặc cập nhật Override Contract
 
-        使用 SQLite 的 INSERT ... ON CONFLICT ... DO UPDATE 实现原子 UPSERT：
-        - 并发安全，无需显式锁
-        - 保持 id 不变，避免 chase_debt.override_contract_id 悬挂
-        - 完全冻结终态：已 fulfilled/cancelled 的合约所有字段都不会被修改
+        Dùng INSERT ... ON CONFLICT ... DO UPDATE của SQLite để UPSERT nguyên tử:
+        - An toàn khi chạy đồng thời, không cần khóa tường minh
+        - Giữ nguyên id, tránh chase_debt.override_contract_id bị treo
+        - Đóng băng hoàn toàn trạng thái cuối: mọi trường của contract đã fulfilled/cancelled đều không bị sửa
 
-        兼容性：支持 SQLite 3.24+（ON CONFLICT 语法），不依赖 RETURNING（3.35+）
+        Tương thích: hỗ trợ SQLite 3.24+ (cú pháp ON CONFLICT), không phụ thuộc RETURNING (3.35+)
 
-        返回合约 ID
+        Trả về ID contract
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 使用 ON CONFLICT 实现原子 UPSERT（SQLite 3.24+）
-            # 终态完全冻结：fulfilled/cancelled 状态下所有字段都保持不变
+            # Dùng ON CONFLICT để UPSERT nguyên tử (SQLite 3.24+)
+            # Đóng băng hoàn toàn trạng thái cuối: khi fulfilled/cancelled thì mọi trường giữ nguyên
             cursor.execute(
                 """
                 INSERT INTO override_contracts
@@ -75,7 +75,7 @@ class IndexDebtMixin:
                 ),
             )
 
-            # 不使用 RETURNING（需要 SQLite 3.35+），改用查询获取 id
+            # Không dùng RETURNING (cần SQLite 3.35+), thay bằng truy vấn để lấy id
             cursor.execute(
                 """
                 SELECT id FROM override_contracts
@@ -85,9 +85,9 @@ class IndexDebtMixin:
             )
             row = cursor.fetchone()
             if not row:
-                # UPSERT 后查不到记录是异常情况，不应发生
+                # UPSERT xong mà không tìm thấy bản ghi là tình huống bất thường, đáng lẽ không xảy ra
                 raise RuntimeError(
-                    f"Override Contract UPSERT 后无法获取 id: "
+                    f"Không thể lấy id sau khi UPSERT Override Contract: "
                     f"chapter={contract.chapter}, type={contract.constraint_type}, "
                     f"id={contract.constraint_id}"
                 )
@@ -97,7 +97,7 @@ class IndexDebtMixin:
             return contract_id
 
     def get_pending_overrides(self, before_chapter: int = None) -> List[Dict]:
-        """获取待偿还的Override Contracts"""
+        """Lấy các Override Contract chờ trả nợ"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             if before_chapter:
@@ -118,7 +118,7 @@ class IndexDebtMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_overdue_overrides(self, current_chapter: int) -> List[Dict]:
-        """获取已逾期的Override Contracts"""
+        """Lấy các Override Contract đã quá hạn"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -132,7 +132,7 @@ class IndexDebtMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def fulfill_override(self, contract_id: int) -> bool:
-        """标记Override Contract为已偿还"""
+        """Đánh dấu Override Contract là đã trả nợ"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -148,7 +148,7 @@ class IndexDebtMixin:
             return cursor.rowcount > 0
 
     def get_chapter_overrides(self, chapter: int) -> List[Dict]:
-        """获取某章创建的Override Contracts"""
+        """Lấy các Override Contract tạo ở một chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -159,13 +159,13 @@ class IndexDebtMixin:
             )
             return [dict(row) for row in cursor.fetchall()]
 
-    # ==================== v5.3 追读力债务操作 ====================
+    # ==================== Thao tác nợ sức hút đọc tiếp v5.3 ====================
 
     def create_debt(self, debt: ChaseDebtMeta) -> int:
         """
-        创建追读力债务
+        Tạo khoản nợ sức hút đọc tiếp
 
-        返回债务 ID
+        Trả về ID khoản nợ
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -190,20 +190,20 @@ class IndexDebtMixin:
             conn.commit()
             debt_id = cursor.lastrowid
 
-            # 记录创建事件
+            # Ghi sự kiện tạo nợ
             self._record_debt_event(
                 cursor,
                 debt_id,
                 "created",
                 debt.original_amount,
                 debt.source_chapter,
-                f"创建债务: {debt.debt_type}",
+                f"Tạo nợ: {debt.debt_type}",
             )
             conn.commit()
             return debt_id
 
     def get_active_debts(self) -> List[Dict]:
-        """获取所有活跃债务"""
+        """Lấy mọi khoản nợ đang hoạt động"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -214,7 +214,7 @@ class IndexDebtMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_overdue_debts(self, current_chapter: int) -> List[Dict]:
-        """获取已逾期的债务（包括 active 但已过期的，以及已标记为 overdue 的）"""
+        """Lấy các khoản nợ quá hạn (gồm khoản active đã hết hạn và khoản đã đánh dấu overdue)"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -229,7 +229,7 @@ class IndexDebtMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_total_debt_balance(self) -> float:
-        """获取总债务余额（包括 active 和 overdue）"""
+        """Lấy tổng dư nợ (gồm active và overdue)"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -240,13 +240,13 @@ class IndexDebtMixin:
 
     def accrue_interest(self, current_chapter: int) -> Dict[str, Any]:
         """
-        计算利息（每章调用一次）
+        Tính lãi (mỗi chương gọi một lần)
 
-        - 对 active 和 overdue 债务都计息（逾期债务继续累积利息）
-        - 使用 debt_events 表防止同一章重复计息
-        - 检查逾期并更新状态
+        - Tính lãi cho cả khoản active và overdue (nợ quá hạn vẫn tiếp tục cộng lãi)
+        - Dùng bảng debt_events để không tính lãi hai lần trong cùng một chương
+        - Kiểm tra quá hạn và cập nhật trạng thái
 
-        返回: {debts_processed, total_interest, new_overdues, skipped_already_processed}
+        Trả về: {debts_processed, total_interest, new_overdues, skipped_already_processed}
         """
         result = {
             "debts_processed": 0,
@@ -258,7 +258,7 @@ class IndexDebtMixin:
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 获取所有未偿还债务（active + overdue 都继续计息）
+            # Lấy mọi khoản nợ chưa trả (active + overdue đều tiếp tục tính lãi)
             cursor.execute("""
                 SELECT * FROM chase_debt WHERE status IN ('active', 'overdue')
             """)
@@ -271,7 +271,7 @@ class IndexDebtMixin:
                 due_chapter = debt["due_chapter"]
                 debt_status = debt["status"]
 
-                # 检查本章是否已计息（防止重复调用）
+                # Kiểm tra chương này đã tính lãi chưa (tránh gọi lặp)
                 cursor.execute(
                     """
                     SELECT 1 FROM debt_events
@@ -283,11 +283,11 @@ class IndexDebtMixin:
                     result["skipped_already_processed"] += 1
                     continue
 
-                # 计算利息
+                # Tính lãi
                 interest = current_amount * interest_rate
                 new_amount = current_amount + interest
 
-                # 更新债务
+                # Cập nhật khoản nợ
                 cursor.execute(
                     """
                     UPDATE chase_debt SET
@@ -298,20 +298,20 @@ class IndexDebtMixin:
                     (new_amount, debt_id),
                 )
 
-                # 记录利息事件
+                # Ghi sự kiện tính lãi
                 self._record_debt_event(
                     cursor,
                     debt_id,
                     "interest_accrued",
                     interest,
                     current_chapter,
-                    f"利息: {interest:.2f} (利率: {interest_rate * 100:.0f}%)",
+                    f"Tiền lãi: {interest:.2f} (lãi suất: {interest_rate * 100:.0f}%)",
                 )
 
                 result["debts_processed"] += 1
                 result["total_interest"] += interest
 
-                # 检查是否逾期（仅对 active 状态的债务）
+                # Kiểm tra quá hạn (chỉ với khoản nợ ở trạng thái active)
                 if debt_status == "active" and current_chapter > due_chapter:
                     cursor.execute(
                         """
@@ -328,7 +328,7 @@ class IndexDebtMixin:
                             "overdue",
                             new_amount,
                             current_chapter,
-                            f"债务逾期 (截止: 第{due_chapter}章)",
+                            f"Nợ quá hạn (hạn chót: Chương {due_chapter})",
                         )
 
             conn.commit()
@@ -337,20 +337,20 @@ class IndexDebtMixin:
 
     def pay_debt(self, debt_id: int, amount: float, chapter: int) -> Dict[str, Any]:
         """
-        偿还债务
+        Trả nợ
 
-        - 校验 amount > 0
-        - 完全偿还时，使用原子 UPDATE 检查并标记关联 Override 为 fulfilled
-          （并发安全：用 NOT EXISTS 子查询确保所有债务都已清零）
+        - Kiểm tra amount > 0
+        - Khi trả hết, dùng UPDATE nguyên tử để kiểm tra và đánh dấu Override liên quan là fulfilled
+          (an toàn khi chạy đồng thời: dùng truy vấn con NOT EXISTS để chắc chắn mọi khoản nợ đã về 0)
 
-        返回: {remaining, fully_paid, override_fulfilled}
+        Trả về: {remaining, fully_paid, override_fulfilled}
         """
-        # 校验偿还金额
+        # Kiểm tra số tiền trả
         if amount <= 0:
             return {
                 "remaining": 0,
                 "fully_paid": False,
-                "error": "偿还金额必须大于0",
+                "error": "Số tiền hoàn trả phải lớn hơn 0",
             }
 
         with self._get_conn() as conn:
@@ -362,7 +362,7 @@ class IndexDebtMixin:
             )
             row = cursor.fetchone()
             if not row:
-                return {"remaining": 0, "fully_paid": False, "error": "债务不存在"}
+                return {"remaining": 0, "fully_paid": False, "error": "Khoản nợ không tồn tại"}
 
             current = row["current_amount"]
             override_contract_id = row["override_contract_id"]
@@ -370,7 +370,7 @@ class IndexDebtMixin:
             override_fulfilled = False
 
             if remaining == 0:
-                # 完全偿还
+                # Trả hết
                 cursor.execute(
                     """
                     UPDATE chase_debt SET
@@ -382,11 +382,11 @@ class IndexDebtMixin:
                     (debt_id,),
                 )
                 self._record_debt_event(
-                    cursor, debt_id, "full_payment", amount, chapter, "债务已完全偿还"
+                    cursor, debt_id, "full_payment", amount, chapter, "Đã trả hết nợ"
                 )
 
-                # 原子检查并标记 Override 为 fulfilled
-                # 使用 NOT EXISTS 子查询确保并发安全：只有当确实没有未清债务时才更新
+                # Kiểm tra nguyên tử và đánh dấu Override là fulfilled
+                # Dùng truy vấn con NOT EXISTS để an toàn khi chạy đồng thời: chỉ cập nhật khi thật sự không còn nợ
                 if override_contract_id:
                     cursor.execute(
                         """
@@ -406,7 +406,7 @@ class IndexDebtMixin:
                     if cursor.rowcount > 0:
                         override_fulfilled = True
             else:
-                # 部分偿还
+                # Trả một phần
                 cursor.execute(
                     """
                     UPDATE chase_debt SET
@@ -422,7 +422,7 @@ class IndexDebtMixin:
                     "partial_payment",
                     amount,
                     chapter,
-                    f"部分偿还，剩余: {remaining:.2f}",
+                    f"Trả một phần, còn lại: {remaining:.2f}",
                 )
 
             conn.commit()
@@ -441,7 +441,7 @@ class IndexDebtMixin:
         chapter: int,
         note: str = "",
     ):
-        """记录债务事件（内部方法）"""
+        """Ghi sự kiện nợ (phương thức nội bộ)"""
         cursor.execute(
             """
             INSERT INTO debt_events (debt_id, event_type, amount, chapter, note)
@@ -451,7 +451,7 @@ class IndexDebtMixin:
         )
 
     def get_debt_history(self, debt_id: int) -> List[Dict]:
-        """获取债务的事件历史"""
+        """Lấy lịch sử sự kiện của khoản nợ"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -464,28 +464,28 @@ class IndexDebtMixin:
             )
             return [dict(row) for row in cursor.fetchall()]
 
-    # ==================== v5.3 章节追读力元数据操作 ====================
+    # ==================== Thao tác siêu dữ liệu sức hút đọc tiếp của chương v5.3 ====================
 
     def get_debt_summary(self) -> Dict[str, Any]:
-        """获取债务汇总信息"""
+        """Lấy thông tin tổng hợp nợ"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 活跃债务
+            # Nợ đang hoạt động
             cursor.execute("""
                 SELECT COUNT(*) as count, COALESCE(SUM(current_amount), 0) as total
                 FROM chase_debt WHERE status = 'active'
             """)
             active = cursor.fetchone()
 
-            # 逾期债务
+            # Nợ quá hạn
             cursor.execute("""
                 SELECT COUNT(*) as count, COALESCE(SUM(current_amount), 0) as total
                 FROM chase_debt WHERE status = 'overdue'
             """)
             overdue = cursor.fetchone()
 
-            # 待偿还Override
+            # Override chờ trả
             cursor.execute("""
                 SELECT COUNT(*) FROM override_contracts WHERE status = 'pending'
             """)
@@ -500,5 +500,5 @@ class IndexDebtMixin:
                 "total_balance": active["total"] + overdue["total"],
             }
 
-    # ==================== 批量操作 ====================
+    # ==================== Thao tác theo lô ====================
 

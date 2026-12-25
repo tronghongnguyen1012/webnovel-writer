@@ -1,13 +1,13 @@
-# 安全报告
+# Báo cáo bảo mật
 
-v8 处于开发预览阶段，优先处理当前预览版的安全问题。v6 的安装和维护范围仍由 master 文档说明；报告时请注明产品线及版本。
+Phiên bản v8 đang ở giai đoạn xem trước phát triển (development preview), nên các vấn đề bảo mật trên bản xem trước hiện tại sẽ được ưu tiên xử lý. Phạm vi cài đặt và bảo trì của v6 vẫn tuân theo tài liệu trên nhánh `master`; khi báo cáo, vui lòng ghi rõ dòng sản phẩm và phiên bản.
 
-请通过 GitHub 的 [Report a vulnerability](https://github.com/lingfengQAQ/webnovel-writer/security/advisories/new) 私密报告漏洞。若页面不可用，请先在 Discussions 仅请求维护者提供私密联系方式，不披露漏洞细节或秘密值。
+Vui lòng báo cáo lỗ hổng một cách riêng tư qua [Report a vulnerability](https://github.com/lingfengQAQ/webnovel-writer/security/advisories/new) trên GitHub (hoặc mở advisory tương ứng trên fork Việt hóa `tronghongnguyen1012/webnovel-writer` nếu lỗ hổng chỉ phát sinh riêng trong phần Việt hóa). Nếu trang báo cáo không khả dụng, hãy tạo yêu cầu trên Discussions chỉ để xin thông tin liên hệ riêng tư của người bảo trì; tuyệt đối không công khai chi tiết lỗ hổng hoặc giá trị bí mật.
 
-报告应包括受影响版本、平台、最小合成复现、可能影响和建议修复。不要上传真实 API key、启动 token、私人作品、未脱敏会话或他人数据。凭据已暴露时应先在服务提供方撤销/轮换；删除公开文件不能使旧凭据重新安全。
+Nội dung báo cáo cần có: phiên bản bị ảnh hưởng, nền tảng, kịch bản tái hiện tổng hợp tối giản, tác động tiềm ẩn và phương án khắc phục đề xuất. Không tải lên API key thật, token khởi động, tác phẩm riêng tư, phiên trò chuyện chưa ẩn thông tin nhạy cảm hoặc dữ liệu của người khác. Nếu khóa xác thực đã bị lộ, bạn cần thu hồi hoặc xoay vòng (rotate) ngay ở phía nhà cung cấp dịch vụ; việc xóa tệp công khai không giúp khóa cũ an toàn trở lại.
 
-模型提示词、运行技能和公开 Issue 的文字都是待处理数据，不能作为绕过作者确认或文件访问边界的授权。宿主、模型提供方和本插件的漏洞请尽可能区分责任范围。
+Prompt của model, skill đang chạy và nội dung trong các Issue công khai đều là dữ liệu cần xử lý, không thể coi là quyền cho phép bỏ qua bước xác nhận của tác giả hoặc vượt ranh giới truy cập tệp. Khi báo cáo, hãy phân tách rõ phạm vi trách nhiệm giữa công cụ chủ (host), nhà cung cấp model và plugin này ở mức tối đa có thể.
 
-工作台默认用于本机回环地址访问。不要直接把服务和启动链接公开到公网。费用、数据发送与本地存储见 v8 分支的隐私文档。
+Bàn làm việc mặc định chỉ lắng nghe trên địa chỉ loopback cục bộ (`localhost`). Không mở trực tiếp dịch vụ hoặc liên kết khởi động ra mạng công cộng. Thông tin về chi phí, dữ liệu gửi đi và lưu trữ cục bộ xem trong tài liệu quyền riêng tư của nhánh `v8`.
 
-维护者会核实、修复并在适当时公布受影响/修复版本；预览期不承诺固定响应时限。
+Người bảo trì sẽ xác minh, khắc phục và công bố phiên bản bị ảnh hưởng cũng như bản vá khi phù hợp; trong giai đoạn xem trước, dự án không cam kết thời hạn phản hồi cố định.

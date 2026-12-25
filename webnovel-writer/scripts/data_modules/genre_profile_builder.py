@@ -98,10 +98,10 @@ def build_composite_genre_hints(genres: List[str], refs: List[str]) -> List[str]
     secondaries = genres[1:]
     hints: List[str] = []
     hints.append(
-        f"以“{primary}”作为主引擎推进主线，每章至少保留1处“{'/'.join(secondaries)}”特征表达。"
+        f"Lấy \"{primary}\" làm động cơ chính thúc đẩy tuyến chính; mỗi chương giữ ít nhất 1 nét đặc trưng của \"{'/'.join(secondaries)}\"."
     )
     if refs:
-        hints.append(f"复合题材执行参考：{refs[0]}")
-    hints.append("主辅题材冲突时，优先保证主题材读者承诺，辅题材用于制造新鲜感。")
+        hints.append(f"Tham chiếu thực thi thể loại kết hợp: {refs[0]}")
+    hints.append("Khi thể loại chính và phụ xung đột, ưu tiên giữ lời hứa với độc giả của thể loại chính; thể loại phụ dùng để tạo cảm giác mới mẻ.")
     return hints
 

@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 建立 canonical event log、事件到投影的稳定映射、事件到 `amend proposal` 的触发规则，并把现有 `override_contracts` 演进成统一 override ledger 的底座。
+**Goal:** lập canonical event log, ánh xạ ổn định từ sự kiện sang projection, quy tắc kích hoạt từ sự kiện sang `amend proposal`, và phát triển `override_contracts` hiện có thành đế của override ledger thống nhất.
 
-**Architecture:** 在 Phase 3 的 `CHAPTER_COMMIT.accepted_events` 基础上，新增 `.story-system/events/` 持久化与 `index.db` 审计镜像，让事件成为正式输入而不是散落在 `state_changes / relationship_events / memory_facts` 的局部痕迹。同时把 `override_contracts` 从追读力债务专用扩展成包含 `soft_deviation / contract_override / amend_proposal` 的统一账本，但默认 runtime 只消费当前章相关摘要，不整包注入 prompt。
+**Architecture:** trên nền `CHAPTER_COMMIT.accepted_events` của Phase 3, thêm lưu bền `.story-system/events/` và bản gương kiểm toán trong `index.db`, để sự kiện thành đầu vào chính thức chứ không phải dấu vết cục bộ rải rác ở `state_changes / relationship_events / memory_facts`. Đồng thời mở rộng `override_contracts` từ chỗ chuyên cho nợ sức hút đọc tiếp thành sổ cái thống nhất gồm `soft_deviation / contract_override / amend_proposal`, nhưng runtime mặc định chỉ tiêu dùng tóm tắt liên quan chương hiện tại, không chèn nguyên gói vào prompt.
 
 **Tech Stack:** Python 3.13, Pydantic, pytest, SQLite (`index.db`), JSON event artifacts, dashboard / observability hooks
 
@@ -16,34 +16,34 @@
 
 ## Scope Split
 
-本计划只覆盖 Phase 4：
+Kế hoạch này chỉ phủ Phase 4:
 
 1. canonical event log
-2. 事件到投影的稳定映射
-3. 事件到 `amend proposal` 的触发规则
-4. override ledger 扩展
+2. Ánh xạ ổn định từ sự kiện sang projection
+3. Quy tắc kích hoạt từ sự kiện sang `amend proposal`
+4. Mở rộng override ledger
 
-明确不做：
+Nêu rõ không làm:
 
-- 不做 Phase 5 的旧链路降级
-- 不清理 `genre-profiles.md` 回退链
-- 不把所有历史 override 直接注入 runtime prompt
+- Không làm việc hạ cấp chuỗi cũ của Phase 5
+- Không dọn chuỗi lùi `genre-profiles.md`
+- Không chèn toàn bộ override lịch sử thẳng vào runtime prompt
 
-退出标准：
+Tiêu chuẩn kết thúc:
 
-1. accepted commit 会稳定产出事件文件，并同步写入 `.webnovel/index.db.story_events`
-2. 投影层优先消费事件而不是最终覆盖值
-3. 需要上提的设定变更会生成 `amend proposal`
-4. `override_contracts` 可承载三类记录，并保留兼容旧追读力债务数据
-5. dashboard / preflight / health / backup 至少具备最小接入说明和只读检查入口
+1. accepted commit luôn tạo tệp sự kiện, đồng thời ghi đồng bộ vào `.webnovel/index.db.story_events`
+2. Tầng projection ưu tiên tiêu dùng sự kiện chứ không phải giá trị ghi đè cuối cùng
+3. Thay đổi thiết lập cần đưa lên tầng trên sẽ sinh `amend proposal`
+4. `override_contracts` chở được ba loại bản ghi, và giữ tương thích dữ liệu nợ sức hút đọc tiếp cũ
+5. dashboard / preflight / health / backup ít nhất có giải thích tích hợp tối thiểu và cửa kiểm tra chỉ đọc
 
-文档更新继续追加到已有 `Story System` 段落，不重写 README 总体结构。
+Tài liệu tiếp tục cập nhật vào mục `Story System` có sẵn, không viết lại cấu trúc tổng thể README.
 
 ---
 
 ## File Structure
 
-### 要创建的文件
+### Các tệp cần tạo
 
 - `webnovel-writer/scripts/story_events.py`
 - `webnovel-writer/scripts/data_modules/story_event_schema.py`
@@ -57,7 +57,7 @@
 - `webnovel-writer/scripts/data_modules/tests/test_override_ledger_service.py`
 - `docs/architecture/story-system-phase4.md`
 
-### 要修改的文件
+### Các tệp cần sửa
 
 - `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
 - `webnovel-writer/scripts/data_modules/index_manager.py`
@@ -74,7 +74,7 @@
 
 ---
 
-## Task 1: 定义事件 schema 与 canonical event 持久化
+## Task 1: Định nghĩa schema sự kiện và lưu bền canonical event
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/story_event_schema.py`
@@ -83,7 +83,7 @@
 - Create: `webnovel-writer/scripts/data_modules/tests/test_event_log_store.py`
 - Modify: `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
 
-- [ ] **Step 1: 先写事件 schema / store 测试**
+- [ ] **Step 1: Viết test schema / store của sự kiện trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_event_schema.py
@@ -97,7 +97,7 @@ def test_story_event_supports_power_breakthrough():
             "chapter": 3,
             "event_type": "power_breakthrough",
             "subject": "xiaoyan",
-            "payload": {"from": "斗之气三段", "to": "斗者"},
+            "payload": {"from": "Đấu Khí tam đoạn", "to": "Đấu Giả"},
         }
     )
     assert event.event_type == "power_breakthrough"
@@ -112,7 +112,7 @@ from data_modules.event_log_store import EventLogStore
 
 def test_event_log_store_writes_per_chapter_file_and_sqlite_mirror(tmp_path):
     store = EventLogStore(tmp_path)
-    store.write_events(3, [{"event_id": "evt-001", "event_type": "open_loop_created", "subject": "三年之约", "payload": {}}])
+    store.write_events(3, [{"event_id": "evt-001", "event_type": "open_loop_created", "subject": "ước hẹn ba năm", "payload": {}}])
     assert (tmp_path / ".story-system" / "events" / "chapter_003.events.json").is_file()
 
     conn = sqlite3.connect(tmp_path / ".webnovel" / "index.db")
@@ -123,13 +123,13 @@ def test_event_log_store_writes_per_chapter_file_and_sqlite_mirror(tmp_path):
     assert row == ("evt-001", 3, "open_loop_created")
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_event_schema.py webnovel-writer/scripts/data_modules/tests/test_event_log_store.py -q --no-cov`
 
 Expected: `ModuleNotFoundError`
 
-- [ ] **Step 3: 实现 schema 与 store**
+- [ ] **Step 3: Hiện thực schema và store**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_event_schema.py
@@ -213,20 +213,20 @@ class EventLogStore:
             conn.close()
 ```
 
-- [ ] **Step 4: 让 `chapter_commit_service` 在 accepted commit 后写事件文件**
+- [ ] **Step 4: Để `chapter_commit_service` ghi tệp sự kiện sau khi commit accepted**
 
 ```python
 if payload["meta"]["status"] == "accepted":
     EventLogStore(self.project_root).write_events(chapter, payload["accepted_events"])
 ```
 
-- [ ] **Step 5: 回跑测试**
+- [ ] **Step 5: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_event_schema.py webnovel-writer/scripts/data_modules/tests/test_event_log_store.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/story_event_schema.py \
@@ -239,7 +239,7 @@ git commit -m "feat: add canonical event schema and per-chapter event store"
 
 ---
 
-## Task 2: 建立事件到投影的稳定映射
+## Task 2: Lập ánh xạ ổn định từ sự kiện sang projection
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/event_projection_router.py`
@@ -248,7 +248,7 @@ git commit -m "feat: add canonical event schema and per-chapter event store"
 - Modify: `webnovel-writer/scripts/data_modules/index_projection_writer.py`
 - Modify: `webnovel-writer/scripts/data_modules/memory_projection_writer.py`
 
-- [ ] **Step 1: 先写事件路由测试**
+- [ ] **Step 1: Viết test định tuyến sự kiện trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_event_projection_router.py
@@ -267,13 +267,13 @@ def test_router_maps_relationship_changed_to_index():
     assert "index" in targets
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_event_projection_router.py -q --no-cov`
 
 Expected: `ModuleNotFoundError`
 
-- [ ] **Step 3: 实现路由器并让 writer 消费事件**
+- [ ] **Step 3: Hiện thực bộ định tuyến và để writer tiêu dùng sự kiện**
 
 ```python
 # webnovel-writer/scripts/data_modules/event_projection_router.py
@@ -295,20 +295,20 @@ class EventProjectionRouter:
         return list(self.TABLE.get(event.get("event_type"), []))
 ```
 
-这里把 P3 / P4 的关系写死，避免实现时出现双重投影：
+Ở đây chốt cứng quan hệ P3 / P4, tránh chiếu đôi khi hiện thực:
 
-- `EventProjectionRouter` 是**声明式激活表**
-- 真正的执行入口仍是 `ChapterCommitService.apply_projections()`
-- `apply_projections()` 先汇总 `accepted_events` 命中的 writer 集合，再只调需要的 writer
-- Phase 4 **不新增第二套独立投影循环**
+- `EventProjectionRouter` là **bảng kích hoạt kiểu khai báo**
+- Cửa thực thi thật vẫn là `ChapterCommitService.apply_projections()`
+- `apply_projections()` tổng hợp tập writer mà `accepted_events` trúng trước, rồi chỉ gọi writer cần thiết
+- Phase 4 **không thêm vòng lặp projection độc lập thứ hai**
 
-- [ ] **Step 4: 回跑测试**
+- [ ] **Step 4: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_event_projection_router.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/event_projection_router.py \
@@ -321,7 +321,7 @@ git commit -m "feat: route accepted events into projection writers"
 
 ---
 
-## Task 3: 把 `override_contracts` 扩展为统一 override ledger
+## Task 3: Mở rộng `override_contracts` thành override ledger thống nhất
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/amend_proposal_schema.py`
@@ -331,7 +331,7 @@ git commit -m "feat: route accepted events into projection writers"
 - Modify: `webnovel-writer/scripts/data_modules/index_debt_mixin.py`
 - Modify: `webnovel-writer/scripts/data_modules/index_observability_mixin.py`
 
-- [ ] **Step 1: 先写 ledger / amend proposal 测试**
+- [ ] **Step 1: Viết test ledger / amend proposal trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_override_ledger_service.py
@@ -342,8 +342,8 @@ def test_normalize_override_record_sets_record_type():
     row = normalize_override_record(
         record_type="contract_override",
         field="core_tone",
-        base_value="先压后爆",
-        override_value="当场爆发",
+        base_value="trước nén sau nổ",
+        override_value="bùng nổ tại chỗ",
         source_level="chapter",
     )
     assert row["record_type"] == "contract_override"
@@ -354,8 +354,8 @@ def test_normalize_override_record_supports_amend_proposal():
     row = normalize_override_record(
         record_type="amend_proposal",
         field="world_rule",
-        base_value="金手指每日一次",
-        override_value="金手指失控突破",
+        base_value="bàn tay vàng mỗi ngày một lần",
+        override_value="bàn tay vàng mất kiểm soát đột phá",
         source_level="master",
     )
     assert row["record_type"] == "amend_proposal"
@@ -369,8 +369,8 @@ def test_world_rule_broken_generates_amend_proposal():
             {
                 "event_id": "evt-001",
                 "event_type": "world_rule_broken",
-                "subject": "金手指",
-                "payload": {"field": "world_rule", "base_value": "每日一次", "proposed_value": "短时失控突破"},
+                "subject": "bàn tay vàng",
+                "payload": {"field": "world_rule", "base_value": "mỗi ngày một lần", "proposed_value": "mất kiểm soát đột phá trong chốc lát"},
             }
         ],
     )
@@ -379,13 +379,13 @@ def test_world_rule_broken_generates_amend_proposal():
     assert proposals[0]["field"] == "world_rule"
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_override_ledger_service.py -q --no-cov`
 
 Expected: `ModuleNotFoundError`
 
-- [ ] **Step 3: 实现 ledger 标准化与增量迁移**
+- [ ] **Step 3: Hiện thực chuẩn hóa ledger và chuyển đổi bổ sung**
 
 ```python
 # webnovel-writer/scripts/data_modules/amend_proposal_schema.py
@@ -475,7 +475,7 @@ def persist_amend_proposals(conn, chapter: int, proposals: list[dict]) -> int:
                 row["source_level"],
                 proposal["reason_tag"],
                 "story_amend_proposal",
-                f"事件触发合同修订提案: {proposal['proposal_id']}",
+                f"Sự kiện kích hoạt đề xuất sửa hợp đồng: {proposal['proposal_id']}",
                 "pending",
             ),
         )
@@ -483,7 +483,7 @@ def persist_amend_proposals(conn, chapter: int, proposals: list[dict]) -> int:
     return inserted
 ```
 
-在 `index_manager.py` 对 `override_contracts` 做兼容式扩列：
+Trong `index_manager.py` mở rộng cột cho `override_contracts` theo kiểu tương thích:
 
 ```python
 def ensure_override_ledger_columns(conn) -> None:
@@ -501,7 +501,7 @@ def ensure_override_ledger_columns(conn) -> None:
             conn.execute(f"ALTER TABLE override_contracts ADD COLUMN {name} {ddl}")
 ```
 
-同时在 `chapter_commit_service.py` 的 accepted 分支里补一条完整调用：
+Đồng thời bổ sung một lời gọi đầy đủ trong nhánh accepted của `chapter_commit_service.py`:
 
 ```python
 if payload["meta"]["status"] == "accepted":
@@ -513,15 +513,15 @@ if payload["meta"]["status"] == "accepted":
             conn.commit()
 ```
 
-这样 Phase 4 才算真正实现了“事件 -> amend proposal -> 人工确认后上提合同”的中间主链。
+Như vậy Phase 4 mới thật sự hiện thực mạch chính ở giữa "sự kiện -> amend proposal -> người xác nhận rồi đưa lên hợp đồng".
 
-- [ ] **Step 4: 回跑测试**
+- [ ] **Step 4: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_override_ledger_service.py webnovel-writer/scripts/data_modules/tests/test_data_modules.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/amend_proposal_schema.py \
@@ -535,7 +535,7 @@ git commit -m "feat: extend override contracts into story override ledger"
 
 ---
 
-## Task 4: CLI / Dashboard / 文档与验证
+## Task 4: CLI / Dashboard / tài liệu và kiểm chứng
 
 **Files:**
 - Create: `webnovel-writer/scripts/story_events.py`
@@ -550,7 +550,7 @@ git commit -m "feat: extend override contracts into story override ledger"
 - Modify: `docs/operations/operations.md`
 - Modify: `docs/superpowers/README.md`
 
-- [ ] **Step 1: 增加 CLI 转发与读取测试**
+- [ ] **Step 1: Thêm test chuyển tiếp và đọc qua CLI**
 
 ```python
 def test_webnovel_story_events_forwards(monkeypatch, tmp_path):
@@ -571,14 +571,14 @@ def test_webnovel_story_events_forwards(monkeypatch, tmp_path):
     assert called["script_name"] == "story_events.py"
 ```
 
-在 `test_event_log_store.py` 追加一个直接读取测试：
+Thêm một test đọc trực tiếp vào `test_event_log_store.py`:
 
 ```python
 def test_story_events_cli_reads_chapter_file(tmp_path, monkeypatch, capsys):
     events_dir = tmp_path / ".story-system" / "events"
     events_dir.mkdir(parents=True, exist_ok=True)
     (events_dir / "chapter_003.events.json").write_text(
-        '[{"event_id":"evt-001","chapter":3,"event_type":"open_loop_created","subject":"三年之约","payload":{}}]',
+        '[{"event_id":"evt-001","chapter":3,"event_type":"open_loop_created","subject":"ước hẹn ba năm","payload":{}}]',
         encoding="utf-8",
     )
 
@@ -591,9 +591,9 @@ def test_story_events_cli_reads_chapter_file(tmp_path, monkeypatch, capsys):
     assert "open_loop_created" in out
 ```
 
-- [ ] **Step 2: 暴露查询入口并更新 dashboard**
+- [ ] **Step 2: Phơi bày cửa truy vấn và cập nhật dashboard**
 
-在 `webnovel.py` 增加：
+Thêm vào `webnovel.py`:
 
 ```python
 # webnovel-writer/scripts/story_events.py
@@ -646,11 +646,11 @@ def main() -> None:
     print(json.dumps({"events": [dict(zip(columns, row)) for row in rows]}, ensure_ascii=False))
 
 # webnovel-writer/scripts/data_modules/webnovel.py
-p_story_events = sub.add_parser("story-events", help="转发到 story_events.py")
+p_story_events = sub.add_parser("story-events", help="chuyển tiếp tới story_events.py")
 p_story_events.add_argument("args", nargs=argparse.REMAINDER)
 ```
 
-在 `dashboard/app.py` 按现有 `_get_db()` + `_fetchall_safe()` 模式增加只读接口：
+Trong `dashboard/app.py` thêm giao diện chỉ đọc theo mô thức `_get_db()` + `_fetchall_safe()` hiện có:
 
 ```python
 @app.get("/api/story-events")
@@ -683,13 +683,13 @@ def story_event_health():
         }
 ```
 
-`docs/operations/operations.md` 这一轮必须补三段最小运维内容：
+`docs/operations/operations.md` lượt này phải bổ sung ba đoạn nội dung vận hành tối thiểu:
 
-- `preflight`：检查 `.story-system/events/` 是否存在、`story_events` 表是否可查
-- `health`：执行 `webnovel story-events --health`
-- `backup`：备份 `.story-system/` 与 `.webnovel/index.db`
+- `preflight`: kiểm tra `.story-system/events/` có tồn tại không, bảng `story_events` có truy vấn được không
+- `health`: chạy `webnovel story-events --health`
+- `backup`: sao lưu `.story-system/` và `.webnovel/index.db`
 
-- [ ] **Step 3: 新建文档并跑 Phase 4 回归**
+- [ ] **Step 3: Tạo tài liệu và chạy hồi quy Phase 4**
 
 Run:
 
@@ -703,9 +703,9 @@ python -m pytest \
   -q --no-cov
 ```
 
-Expected: 全部通过
+Expected: đạt hết
 
-- [ ] **Step 4: 最终提交**
+- [ ] **Step 4: Commit cuối**
 
 ```bash
 git add webnovel-writer/scripts/story_events.py \
@@ -726,32 +726,32 @@ git commit -m "docs: document story system phase4 event log and override ledger"
 
 ## Spec Coverage Check
 
-- `13.5 Phase 4：统一事件主链`
+- `13.5 Phase 4: mạch chính sự kiện thống nhất`
   - canonical event log：Task 1
-  - 事件到投影稳定映射：Task 2
-  - 事件到 amend proposal 触发规则：Task 3
+  - Ánh xạ ổn định từ sự kiện sang projection: Task 2
+  - Quy tắc kích hoạt từ sự kiện sang amend proposal: Task 3
 
-- `8.5 override ledger 的新定位`
+- `8.5 Định vị mới của override ledger`
   - `soft_deviation / contract_override / amend_proposal`：Task 3
 
 - `10.2 / 10.4`
-  - accepted events 持久化与 amend proposal：Task 1 / Task 3
+  - Lưu bền accepted events và amend proposal: Task 1 / Task 3
 
 - `17.2 / 17.3`
-  - dashboard / health / ops 接入：Task 4
+  - Tích hợp dashboard / health / ops: Task 4
 
 ---
 
 ## Placeholder Scan
 
-- 没有使用 `TODO / TBD`
-- 没有把 override ledger 写成“以后再扩”
-- 没有提前进入 Phase 5 的旧链路降级
+- Không dùng `TODO / TBD`
+- Không viết override ledger thành "sau này mở rộng"
+- Không vào sớm việc hạ cấp chuỗi cũ của Phase 5
 
 ---
 
 ## Next Plan
 
-Phase 4 之后才进入：
+Sau Phase 4 mới vào:
 
 1. `Phase 5 Legacy Downgrade`

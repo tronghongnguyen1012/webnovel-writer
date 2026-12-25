@@ -1,120 +1,120 @@
-# Story System 最终收束 Spec
+# Spec gom cuối cùng của Story System
 
-> **日期**: 2026-04-14
-> **状态**: 草案 v1
-> **定位**: 基于当前代码真实状态，把 Story System 从“半成品并存”收束到“六层主链 + 消费端同步”的最终 spec
+> **Ngày**: 2026-04-14
+> **Trạng thái**: bản thảo v1
+> **Định vị**: spec cuối cùng, dựa trên trạng thái mã thật hiện tại, gom Story System từ "các bán thành phẩm cùng tồn tại" về "mạch chính sáu tầng + đồng bộ phía tiêu thụ"
 
 ---
 
-## 1. 文档定位
+## 1. Định vị tài liệu
 
-### 1.1 这份 spec 解决什么问题
+### 1.1 Spec này giải quyết vấn đề gì
 
-前面的文档已经分别回答了三个问题：
+Các tài liệu trước đã lần lượt trả lời ba câu hỏi:
 
 - [`current-system-diagnosis.md`](../../architecture/current-system-diagnosis.md)
-  - 当前系统哪里散、哪里重复、哪里有半成品
+  - Hệ thống hiện tại rời ở đâu, trùng ở đâu, bán thành phẩm ở đâu
 - [`2026-04-12-story-system-evolution-spec.md`](./2026-04-12-story-system-evolution-spec.md)
-  - 六层主链应该长什么样
+  - Mạch chính sáu tầng phải trông thế nào
 - [`2026-04-14-context-agent-writing-brief-design.md`](./2026-04-14-context-agent-writing-brief-design.md)
-  - 写前任务书入口怎么收束
+  - Cửa phiếu nhiệm vụ trước khi viết gom lại ra sao
 
-这份 spec 解决的是更直接的问题：
+Spec này giải quyết câu hỏi trực tiếp hơn:
 
-> 在不考虑向后兼容的前提下，如何把现在的代码、CSV、合同、提交链、投影链和消费端，一次性收束到最终可用状态。
+> Không xét tương thích ngược, làm sao gom một lần mã, CSV, hợp đồng, chuỗi nộp, chuỗi projection và phía tiêu thụ hiện tại về trạng thái dùng được cuối cùng.
 
-### 1.2 一句话结论
+### 1.2 Kết luận một câu
 
-这次收束的目标不是“再补一个模块”，而是：
+Mục tiêu của lần gom này không phải "bổ sung thêm một module", mà là:
 
-- 六层全做
-- 旧散写路径直接删
-- `context_manager` 降级为纯 JSON 组装器
-- `CSV_CONFIG + 裁决表 + 合同树 + commit/projection` 成为唯一主链
-- 所有消费者只吃合同和投影视图
+- Làm đủ sáu tầng
+- Xóa thẳng đường ghi rải rác cũ
+- `context_manager` hạ thành bộ lắp JSON thuần
+- `CSV_CONFIG + bảng phán quyết + cây hợp đồng + commit/projection` thành mạch chính duy nhất
+- Mọi bên tiêu dùng chỉ ăn hợp đồng và góc nhìn projection
 
 ---
 
-## 2. 已确认的关键决策
+## 2. Các quyết định then chốt đã xác nhận
 
-这轮 brainstorming 已经确认以下决策，不再反复摇摆：
+Lượt brainstorming này đã xác nhận các quyết định sau, không dao động nữa:
 
-### 2.1 范围
+### 2.1 Phạm vi
 
-- 做 **六层全覆盖**
-- 不只改代码层
-- 必须同步改 skill / agent / CLI / eval / docs 等消费端
+- Làm **phủ trọn sáu tầng**
+- Không chỉ sửa tầng mã
+- Bắt buộc đồng bộ sửa phía tiêu thụ như skill / agent / CLI / eval / docs
 
-### 2.2 向后兼容
+### 2.2 Tương thích ngược
 
-- **不考虑向后兼容**
-- 旧散写路径、旧直读路径、旧 fallback 路径，能删就删
-- 不保留 deprecated 双路径
+- **Không xét tương thích ngược**
+- Đường ghi rải rác cũ, đường đọc thẳng cũ, đường fallback cũ, xóa được là xóa
+- Không giữ song song đường deprecated
 
 ### 2.3 `context_manager`
 
-- 降级为 **纯 JSON payload 组装器**
-- 不再负责 text 渲染
-- 不再保留为旧说明书式文本输出服务的 snapshot 逻辑
+- Hạ thành **bộ lắp JSON payload thuần**
+- Không còn lo kết xuất text
+- Không giữ logic snapshot phục vụ đầu ra văn bản kiểu bản hướng dẫn cũ
 
 ### 2.4 `CSV_CONFIG`
 
-- 放在 `reference_search.py` 里
-- 形态模仿 `ui-ux-pro-max/core.py`
-- 每张表显式声明 `file / search_cols / output_cols / poison_cols / role`
+- Đặt trong `reference_search.py`
+- Hình thái mô phỏng `ui-ux-pro-max/core.py`
+- Mỗi bảng khai báo tường minh `file / search_cols / output_cols / poison_cols / role`
 
-### 2.5 裁决层
+### 2.5 Tầng phán quyết
 
-- 新建独立 `裁决规则.csv`
-- key 为题材
-- 它回答的是“命中后怎么裁决、优先谁、注入哪层”，不是“查哪些表”
+- Tạo riêng `Quy-tắc-phán-quyết.csv`
+- key là thể loại
+- Nó trả lời "trúng rồi thì phân xử thế nào, ưu tiên ai, chèn tầng nào", không phải "tra bảng nào"
 
-### 2.6 `anti-ai-guide.md` 与 `core-constraints.md`
+### 2.6 `anti-ai-guide.md` và `core-constraints.md`
 
-- `anti-ai-guide.md` 保留为 md 真源
-  - 不拆 CSV
-  - 不给消费者直读
-  - 只在需要的步骤被上游吸收后转写
-- `core-constraints.md` 不再整篇读取
-  - 拆成具体约束
-  - 分步骤落到合同、runtime、review、commit 校验和消费端文案里
+- `anti-ai-guide.md` giữ làm nguồn sự thật dạng md
+  - Không tách vào CSV
+  - Không cho bên tiêu dùng đọc thẳng
+  - Chỉ được viết lại sau khi thượng nguồn hấp thụ ở bước cần thiết
+- `core-constraints.md` không đọc nguyên bài nữa
+  - Tách thành ràng buộc cụ thể
+  - Rải theo bước vào hợp đồng, runtime, review, kiểm tra commit và văn bản phía tiêu thụ
 
-### 2.7 消费端真源
+### 2.7 Nguồn sự thật của phía tiêu thụ
 
-- 所有消费者只允许直接吃：
-  - 合同树
+- Mọi bên tiêu dùng chỉ được ăn trực tiếp:
+  - Cây hợp đồng
   - `CHAPTER_COMMIT`
-  - 投影视图
-- 不再允许运行时直接读 CSV / md / reference 来补洞
+  - Góc nhìn projection
+- Không cho runtime đọc thẳng CSV / md / reference để vá lỗ nữa
 
-### 2.8 首批题材范围
+### 2.8 Phạm vi thể loại đợt đầu
 
-这次先做好 7 个题材：
+Lần này làm tốt trước 7 thể loại:
 
-1. 西方奇幻
-2. 东方仙侠
-3. 科幻末世
-4. 都市日常
-5. 都市修真
-6. 都市高武
-7. 历史古代
+1. Kỳ huyễn phương Tây
+2. Tiên hiệp phương Đông
+3. Khoa huyễn mạt thế
+4. Đô thị đời thường
+5. Đô thị tu chân
+6. Đô thị cao võ
+7. Lịch sử cổ đại
 
-其余题材不在本轮收束范围内。
+Các thể loại còn lại không nằm trong phạm vi lượt gom này.
 
-### 2.9 实施顺序
+### 2.9 Thứ tự thực hiện
 
-- 从底层往上推
-- 走串行，不走并行
-- 先把基础收稳，再做消费者同步
+- Đẩy từ tầng dưới lên
+- Đi tuần tự, không song song
+- Gom chắc nền móng trước, rồi mới đồng bộ bên tiêu dùng
 
 ---
 
-## 3. 总体链路
+## 3. Chuỗi tổng thể
 
-最终链路固定为：
+Chuỗi cuối cùng cố định là:
 
 ```text
-知识表 / 裁决表
+Bảng tri thức / bảng phán quyết
         ↓
 CSV_CONFIG + reference_search
         ↓
@@ -122,11 +122,11 @@ story_system_engine
         ↓
 MASTER / VOLUME / CHAPTER / REVIEW
         ↓
-context_manager（只出 JSON）
+context_manager (chỉ xuất JSON)
         ↓
-context-agent（按示例写任务书）
+context-agent (viết phiếu nhiệm vụ theo ví dụ)
         ↓
-webnovel-write Step 2（只吃任务书）
+webnovel-write Step 2 (chỉ ăn phiếu nhiệm vụ)
         ↓
 review / data-agent
         ↓
@@ -137,23 +137,23 @@ projection writers
 state / index / summaries / memory / vector
 ```
 
-这里有两个硬边界：
+Ở đây có hai ranh giới cứng:
 
-1. 消费端不再运行时直读知识层
-2. 写后事实只允许经 `CHAPTER_COMMIT -> projection` 进入各存储
+1. Phía tiêu thụ không đọc thẳng tầng tri thức lúc chạy nữa
+2. Dữ kiện sau khi viết chỉ được vào các kho qua `CHAPTER_COMMIT -> projection`
 
 ---
 
-## 4. Section 1：`CSV_CONFIG` 注册层
+## 4. Section 1: tầng đăng ký `CSV_CONFIG`
 
-### 4.1 要做什么
+### 4.1 Phải làm gì
 
-在 `reference_search.py` 里引入注册式 `CSV_CONFIG`，替代当前全局硬编码的：
+Đưa `CSV_CONFIG` kiểu đăng ký vào `reference_search.py`, thay phần viết cứng toàn cục hiện tại:
 
 - `_SEARCH_FIELD_WEIGHTS`
 - `_CONTENT_COLUMNS`
 
-改成每张表自己定义：
+đổi thành mỗi bảng tự định nghĩa:
 
 - `file`
 - `search_cols`
@@ -161,43 +161,43 @@ state / index / summaries / memory / vector
 - `poison_cols`
 - `role`
 
-### 4.2 目标形态
+### 4.2 Hình thái mục tiêu
 
 ```python
 CSV_CONFIG = {
-    "命名规则": {
-        "file": "命名规则.csv",
-        "search_cols": ["关键词", "意图与同义词", "核心摘要"],
-        "output_cols": ["编号", "命名对象", "核心摘要", "大模型指令", "详细展开"],
-        "poison_cols": ["毒点"],
+    "Quy-tắc-đặt-tên": {
+        "file": "Quy-tắc-đặt-tên.csv",
+        "search_cols": ["Từ khóa", "Ý định và từ đồng nghĩa", "Tóm tắt cốt lõi"],
+        "output_cols": ["Mã số", "Đối tượng đặt tên", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_cols": ["Độc điểm"],
         "role": "base",
     },
-    "场景写法": {
-        "file": "场景写法.csv",
-        "search_cols": ["关键词", "意图与同义词", "核心摘要"],
-        "output_cols": ["编号", "模式名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_cols": ["毒点"],
+    "Cách-viết-cảnh": {
+        "file": "Cách-viết-cảnh.csv",
+        "search_cols": ["Từ khóa", "Ý định và từ đồng nghĩa", "Tóm tắt cốt lõi"],
+        "output_cols": ["Mã số", "Tên mô thức", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_cols": ["Độc điểm"],
         "role": "base",
     },
-    "题材与调性推理": {
-        "file": "题材与调性推理.csv",
-        "search_cols": ["题材关键词", "别名"],
-        "output_cols": ["题材", "默认调性", "推荐基础表", "推荐动态表"],
-        "poison_cols": ["毒点"],
+    "Suy-luận-thể-loại-và-tông-truyện": {
+        "file": "Suy-luận-thể-loại-và-tông-truyện.csv",
+        "search_cols": ["Từ khóa thể loại", "Biệt danh"],
+        "output_cols": ["Thể loại", "Tông truyện mặc định", "Bảng cơ bản gợi ý", "Bảng động gợi ý"],
+        "poison_cols": ["Độc điểm"],
         "role": "route",
     },
-    "裁决规则": {
-        "file": "裁决规则.csv",
-        "search_cols": ["题材"],
+    "Quy-tắc-phán-quyết": {
+        "file": "Quy-tắc-phán-quyết.csv",
+        "search_cols": ["Thể loại"],
         "output_cols": [
-            "题材",
-            "风格优先级",
-            "爽点优先级",
-            "节奏默认策略",
-            "毒点权重",
-            "冲突裁决",
-            "contract注入层",
-            "反模式",
+            "Thể loại",
+            "Ưu tiên văn phong",
+            "Ưu tiên điểm sảng",
+            "Chiến lược nhịp mặc định",
+            "Trọng số độc điểm",
+            "Phân xử xung đột",
+            "Tầng chèn contract",
+            "Anti-pattern",
         ],
         "poison_cols": [],
         "role": "reasoning",
@@ -205,150 +205,148 @@ CSV_CONFIG = {
 }
 ```
 
-### 4.3 改动要求
+### 4.3 Yêu cầu thay đổi
 
 - `reference_search.py`
-  - 改为从 `CSV_CONFIG` 读取 per-table 配置
+  - Đổi sang đọc cấu hình per-table từ `CSV_CONFIG`
 - `story_system_engine.py`
-  - 不再内部硬编码表角色
-  - 改为使用 `CSV_CONFIG`
-- 新增校验脚本
-  - 校验 `CSV_CONFIG`
-  - 校验 CSV 表头
-  - 校验 `README.md`
+  - Không viết cứng vai trò bảng bên trong nữa
+  - Đổi sang dùng `CSV_CONFIG`
+- Thêm script kiểm tra
+  - Kiểm tra `CSV_CONFIG`
+  - Kiểm tra tiêu đề cột CSV
+  - Kiểm tra `README.md`
 
-### 4.4 验收
+### 4.4 Nghiệm thu
 
-- 同一 CLI 在不同表上确实用的是不同 `search_cols`
-- `CSV_CONFIG` 的每张表字段都能在 CSV 头里找到
-- 校验脚本通过
-
----
-
-## 5. Section 2：CSV 内容修补
-
-### 5.1 要做什么
-
-对现有表做一次统一审计和修补，让它们能稳定被裁决层和合同层消费。
-
-### 5.2 重点问题
-
-- 毒点列命名不统一
-- 路由表字段不足
-- 同义词填充不足
-- 各题材覆盖不均衡
-
-### 5.3 具体改造
-
-#### 5.3.1 毒点列统一
-
-把以下旧列统一改名为 `毒点`：
-
-- `反面写法`
-- `忌讳写法`
-- `常见误区`
-- `常见崩盘误区`
-
-#### 5.3.2 路由表补字段
-
-`题材与调性推理.csv` 至少补齐：
-
-- `推荐基础表`
-- `推荐动态表`
-- `默认调性`
-- `风格锚点`
-
-#### 5.3.3 内容补全规则
-
-所有补全都手工做，不写自动迁移脚本。
-
-最低要求：
-
-- 每张表至少覆盖这 7 个题材的常见场景
-- 每条 `意图与同义词` 至少 3 个同义表达
-- 每条 `毒点` 非空
-
-#### 5.3.4 README 同步
-
-`README.md` 必须同步更新：
-
-- 毒点列统一命名
-- 路由表新字段
-- 各表 schema 描述
-
-### 5.4 验收
-
-- 所有表的毒点列统一叫 `毒点`
-- 路由表能返回推荐基础表和动态表
-- `README` 与 `CSV_CONFIG` 对齐
+- Cùng một CLI trên các bảng khác nhau đúng là dùng `search_cols` khác nhau
+- Trường của mỗi bảng trong `CSV_CONFIG` đều tìm được trong tiêu đề CSV
+- Script kiểm tra đạt
 
 ---
 
-## 6. Section 3：裁决表
+## 5. Section 2: vá nội dung CSV
 
-### 6.1 要做什么
+### 5.1 Phải làm gì
 
-新建 `裁决规则.csv`，作为独立 `Reasoning Layer`。
+Kiểm toán và vá thống nhất một lượt các bảng hiện có, để tầng phán quyết và tầng hợp đồng tiêu dùng ổn định.
 
-它不负责“查哪些表”，只负责：
+### 5.2 Vấn đề trọng điểm
 
-- 多条命中后怎么选
-- 哪类爽点优先
-- 哪类毒点更致命
-- 结果注入合同树哪一层
+- Tên cột độc điểm không thống nhất
+- Bảng định tuyến thiếu trường
+- Điền từ đồng nghĩa chưa đủ
+- Độ phủ các thể loại không đều
 
-### 6.2 与路由表的边界
+### 5.3 Cải tạo cụ thể
 
-- 路由表：回答“查哪些表”
-- 裁决表：回答“查到之后怎么用”
+#### 5.3.1 Thống nhất cột độc điểm
 
-这正是 `ui-ux-pro-max` 里：
+Đổi tên thống nhất các cột cũ sau thành `Độc điểm`:
+
+- `Cách viết sai mẫu`
+- `Cách viết cần tránh`
+- `Lỗi thường gặp`
+- `Lỗi sập nhịp thường gặp`
+
+#### 5.3.2 Bổ sung trường cho bảng định tuyến
+
+`Suy-luận-thể-loại-và-tông-truyện.csv` ít nhất bổ sung đủ:
+
+- `Bảng cơ bản gợi ý`
+- `Bảng động gợi ý`
+- `Tông truyện mặc định`
+- `Mỏ neo văn phong`
+
+#### 5.3.3 Quy tắc bổ sung nội dung
+
+Mọi việc bổ sung đều làm tay, không viết script chuyển tự động.
+
+Yêu cầu tối thiểu:
+
+- Mỗi bảng phủ ít nhất các cảnh thường gặp của 7 thể loại này
+- Mỗi `Ý định và từ đồng nghĩa` ít nhất 3 cách diễn đạt đồng nghĩa
+- Mỗi `Độc điểm` không rỗng
+
+#### 5.3.4 Đồng bộ README
+
+`README.md` phải cập nhật đồng bộ:
+
+- Tên thống nhất của cột độc điểm
+- Trường mới của bảng định tuyến
+- Mô tả schema từng bảng
+
+### 5.4 Nghiệm thu
+
+- Cột độc điểm của mọi bảng thống nhất tên `Độc điểm`
+- Bảng định tuyến trả về được bảng cơ bản và bảng động gợi ý
+- `README` khớp với `CSV_CONFIG`
+
+---
+
+## 6. Section 3: bảng phán quyết
+
+### 6.1 Phải làm gì
+
+Tạo `Quy-tắc-phán-quyết.csv` làm `Reasoning Layer` độc lập.
+
+Nó không lo "tra bảng nào", chỉ lo:
+
+- Trúng nhiều mục thì chọn thế nào
+- Loại điểm sảng nào ưu tiên
+- Loại độc điểm nào chí mạng hơn
+- Kết quả chèn vào tầng nào của cây hợp đồng
+
+### 6.2 Ranh giới với bảng định tuyến
+
+- Bảng định tuyến: trả lời "tra bảng nào"
+- Bảng phán quyết: trả lời "tra được rồi thì dùng thế nào"
+
+Đây đúng là quan hệ tương ứng trong `ui-ux-pro-max` giữa:
 
 - `products.csv`
 - `ui-reasoning.csv`
 
-的对应关系。
+### 6.3 Trường
 
-### 6.3 字段
+`Quy-tắc-phán-quyết.csv` ít nhất gồm:
 
-`裁决规则.csv` 至少包含：
+- `Thể loại`
+- `Ưu tiên văn phong`
+- `Ưu tiên điểm sảng`
+- `Chiến lược nhịp mặc định`
+- `Trọng số độc điểm`
+- `Phân xử xung đột`
+- `Tầng chèn contract`
+- `Anti-pattern`
 
-- `题材`
-- `风格优先级`
-- `爽点优先级`
-- `节奏默认策略`
-- `毒点权重`
-- `冲突裁决`
-- `contract注入层`
-- `反模式`
+### 6.4 Độ phủ đợt đầu
 
-### 6.4 首批覆盖
+Phủ trước 7 thể loại, mỗi thể loại 1 dòng.
 
-先覆盖 7 个题材，各 1 行。
+### 6.5 Nghiệm thu
 
-### 6.5 验收
-
-- `source_trace` 能追溯到裁决表
-- 多表命中时，顺序符合 `冲突裁决`
-- 同题材输出能解释“为什么是这些条目进入合同”
+- `source_trace` truy ngược được tới bảng phán quyết
+- Khi trúng nhiều bảng, thứ tự đúng theo `Phân xử xung đột`
+- Đầu ra cùng thể loại giải thích được "vì sao những mục này vào hợp đồng"
 
 ---
 
-## 7. Section 4：engine 接入裁决表
+## 7. Section 4: nối bảng phán quyết vào engine
 
-### 7.1 当前问题
+### 7.1 Vấn đề hiện tại
 
-现在的 `story_system_engine.build()` 只有：
+`story_system_engine.build()` hiện chỉ có:
 
-1. 路由
-2. 检索
-3. 直接组装
+1. Định tuyến
+2. Tìm kiếm
+3. Lắp ráp thẳng
 
-没有显式裁决层。
+Không có tầng phán quyết tường minh.
 
-### 7.2 目标流程
+### 7.2 Quy trình mục tiêu
 
-改成：
+Đổi thành:
 
 1. `_route()`
 2. `_collect_tables()`
@@ -357,7 +355,7 @@ CSV_CONFIG = {
 5. `_rank_anti_patterns()`
 6. `_assemble_contract()`
 
-### 7.3 新增方法
+### 7.3 Phương thức mới
 
 - `_load_reasoning(genre)`
 - `_apply_reasoning(reasoning, base, dynamic)`
@@ -366,7 +364,7 @@ CSV_CONFIG = {
 
 ### 7.4 `source_trace`
 
-最终进入合同的内容都要带：
+Nội dung cuối cùng vào hợp đồng đều phải kèm:
 
 - `source_table`
 - `source_id`
@@ -374,50 +372,50 @@ CSV_CONFIG = {
 - `priority_rank`
 - `inject_target`
 
-### 7.5 验收
+### 7.5 Nghiệm thu
 
-- `writing_guidance` 顺序符合裁决表
-- `source_trace` 都有 `reasoning_rule`
-- 低优先级冲突条目能被过滤或降级
+- Thứ tự `writing_guidance` đúng theo bảng phán quyết
+- `source_trace` đều có `reasoning_rule`
+- Mục xung đột ưu tiên thấp được lọc hoặc hạ cấp
 
 ---
 
-## 8. Section 5：`context_manager` 瘦身
+## 8. Section 5: rút gọn `context_manager`
 
-### 8.1 目标
+### 8.1 Mục tiêu
 
-把 `context_manager.py` 从：
+Đưa `context_manager.py` từ:
 
-- 数据组装
-- 文本渲染
-- snapshot 缓存
-- checklist/评分说明书
+- Lắp dữ liệu
+- Kết xuất văn bản
+- Bộ đệm snapshot
+- Bản hướng dẫn checklist/chấm điểm
 
-降级为：
+hạ thành:
 
-- **纯 JSON payload 组装器**
+- **Bộ lắp JSON payload thuần**
 
-### 8.2 保留职责
+### 8.2 Trách nhiệm giữ lại
 
-- 读 contracts
-- 读 runtime sources
-- 组装 `genre_profile`
-- 组装 `writing_guidance`
-- 组装 `reader_signal`
-- 组装 `plot_structure`
-- 组装 `prewrite_validation`
-- 返回统一 dict
+- Đọc contracts
+- Đọc runtime sources
+- Lắp `genre_profile`
+- Lắp `writing_guidance`
+- Lắp `reader_signal`
+- Lắp `plot_structure`
+- Lắp `prewrite_validation`
+- Trả về dict thống nhất
 
-### 8.3 删除职责
+### 8.3 Trách nhiệm bị xóa
 
-- 所有 `_render_*`
-- 所有旧说明书式 text 输出
-- 为 text 渲染服务的 snapshot 管理
-- 与已拆 builder 重复的内联逻辑
+- Mọi `_render_*`
+- Mọi đầu ra text kiểu bản hướng dẫn cũ
+- Quản lý snapshot phục vụ kết xuất text
+- Logic nội tuyến trùng với builder đã tách
 
-### 8.4 输出形态
+### 8.4 Hình thái đầu ra
 
-`build_context()` 只返回：
+`build_context()` chỉ trả về:
 
 ```json
 {
@@ -436,188 +434,188 @@ CSV_CONFIG = {
 }
 ```
 
-### 8.5 相关要求
+### 8.5 Yêu cầu liên quan
 
 - `snapshot_manager.py`
-  - 若无其他消费方，整文件删除
+  - Nếu không còn bên tiêu dùng nào khác thì xóa cả tệp
 - `extract_chapter_context.py`
-  - 不再承担旧审计式文本说明书职责
-- 最终写作任务书
-  - 由 `context-agent` 直接根据 JSON payload + 示例生成
+  - Không còn gánh trách nhiệm bản hướng dẫn văn bản kiểu kiểm toán cũ
+- Phiếu nhiệm vụ viết cuối cùng
+  - Do `context-agent` sinh thẳng từ JSON payload + ví dụ
 
-### 8.6 验收
+### 8.6 Nghiệm thu
 
-- `context_manager.py` 行数压到 400 行以下
-- 不再有字符串拼接型说明书输出
-- snapshot 逻辑已删除
+- `context_manager.py` ép xuống dưới 400 dòng
+- Không còn đầu ra bản hướng dẫn kiểu ghép chuỗi
+- Đã xóa logic snapshot
 
 ---
 
-## 9. Section 6：旧散写路径清理
+## 9. Section 6: dọn đường ghi rải rác cũ
 
-### 9.1 问题
+### 9.1 Vấn đề
 
-现在仍有两条写入路径并存：
+Hiện vẫn có hai đường ghi cùng tồn tại:
 
-- 新链：`data-agent -> chapter-commit -> projection`
-- 旧链：skill / agent 直接写 `state / index / summaries / memory`
+- Chuỗi mới: `data-agent -> chapter-commit -> projection`
+- Chuỗi cũ: skill / agent ghi thẳng `state / index / summaries / memory`
 
-这必须收束成一条。
+Bắt buộc gom thành một.
 
-### 9.2 要删的路径
+### 9.2 Các đường phải xóa
 
 #### `webnovel-write`
 
-- Step 2 直接 `state set-chapter-status`
-- Step 4 直接 `state set-chapter-status`
+- Step 2 gọi thẳng `state set-chapter-status`
+- Step 4 gọi thẳng `state set-chapter-status`
 
-#### 其他直写入口
+#### Các cửa ghi thẳng khác
 
-- skill / agent 中任何 `index process-chapter`
-- data-agent 中任何直接写 `state/index/memory` 的描述
+- Mọi `index process-chapter` trong skill / agent
+- Mọi mô tả ghi thẳng `state/index/memory` trong data-agent
 
-### 9.3 合法直写保留
+### 9.3 Các chỗ ghi thẳng hợp lệ được giữ
 
-只保留：
+Chỉ giữ:
 
 - `webnovel-init`
 - `webnovel-plan`
-- 运维类人工修复命令
+- Lệnh sửa tay thuộc nhóm vận hành
 
-都不在创作主链内。
+đều không nằm trong mạch chính sáng tác.
 
 ### 9.4 `chapter_status`
 
-不再由 skill 分步手推。
+Không để skill đẩy tay từng bước nữa.
 
-改成：
+Đổi thành:
 
-- accepted commit -> projection 推到 `chapter_committed`
-- rejected commit -> projection 推到 `chapter_rejected`
+- accepted commit -> projection đẩy tới `chapter_committed`
+- rejected commit -> projection đẩy tới `chapter_rejected`
 
-### 9.5 验收
+### 9.5 Nghiệm thu
 
-- `skills/` 和 `agents/` 里不再有 `state set-chapter-status`
-- `skills/` 和 `agents/` 里不再有 `index process-chapter`
-- 各存储只由对应 projection writer 写入
+- Trong `skills/` và `agents/` không còn `state set-chapter-status`
+- Trong `skills/` và `agents/` không còn `index process-chapter`
+- Mỗi kho chỉ do projection writer tương ứng ghi
 
 ---
 
-## 10. Section 7：projection 层收束
+## 10. Section 7: gom tầng projection
 
-### 10.1 目标
+### 10.1 Mục tiêu
 
-确认 `CHAPTER_COMMIT -> projection` 是唯一写入链路，并补完 event 路由覆盖。
+Xác nhận `CHAPTER_COMMIT -> projection` là chuỗi ghi duy nhất, và bổ sung đủ độ phủ định tuyến sự kiện.
 
-### 10.2 要做的事
+### 10.2 Việc phải làm
 
-#### 10.2.1 补全 `EventProjectionRouter`
+#### 10.2.1 Bổ sung đủ `EventProjectionRouter`
 
-对照 `story_event_schema.py`，确保事件类型覆盖完整。
+Đối chiếu `story_event_schema.py`, bảo đảm phủ đủ loại sự kiện.
 
-#### 10.2.2 `chapter_status` 统一由 `state_projection_writer` 推进
+#### 10.2.2 `chapter_status` thống nhất do `state_projection_writer` đẩy
 
 - accepted -> `chapter_committed`
 - rejected -> `chapter_rejected`
 
-#### 10.2.3 `projection_status` 回写 commit
+#### 10.2.3 Ghi ngược `projection_status` vào commit
 
-最终 commit 文件里不允许残留 `pending`。
+Trong tệp commit cuối cùng không được sót `pending`.
 
-#### 10.2.4 失败隔离
+#### 10.2.4 Cô lập lỗi
 
-单个 writer 失败：
+Một writer thất bại:
 
-- 不阻断其他 writer
-- 失败项写 `failed`
-- 允许只补跑失败 writer
+- Không chặn writer khác
+- Mục thất bại ghi `failed`
+- Cho phép chỉ chạy bù writer thất bại
 
-### 10.3 验收
+### 10.3 Nghiệm thu
 
-- `projection_status` 最终都是 `done / failed / skipped`
-- accepted commit 后状态自动推进
-- 单个 writer 失败不拖死全链
+- `projection_status` cuối cùng đều là `done / failed / skipped`
+- Sau accepted commit trạng thái tự đẩy
+- Một writer thất bại không kéo sập cả chuỗi
 
 ---
 
-## 11. Section 8：消费端同步
+## 11. Section 8: đồng bộ phía tiêu thụ
 
-### 11.1 要改的文件
+### 11.1 Các tệp phải sửa
 
 - `agents/context-agent.md`
 - `agents/data-agent.md`
-- `agents/reviewer.md`（必要时）
+- `agents/reviewer.md` (khi cần)
 - `skills/webnovel-write/SKILL.md`
 - `skills/webnovel-review/SKILL.md`
 - `skills/webnovel-query/SKILL.md`
-- `skills/webnovel-plan/SKILL.md`（检查）
-- `skills/webnovel-init/SKILL.md`（检查）
+- `skills/webnovel-plan/SKILL.md` (kiểm tra)
+- `skills/webnovel-init/SKILL.md` (kiểm tra)
 - `skills/webnovel-dashboard/SKILL.md`
 - `skills/webnovel-write/evals/evals.json`
 - `docs/guides/commands.md`
 
-### 11.2 关键改动
+### 11.2 Thay đổi then chốt
 
 #### `webnovel-write`
 
-- 删除 Step 2/4 的状态直写
-- 删除 Step 2 直接加载 `core-constraints` / `anti-ai-guide`
-- Step 1 生成任务书
-- Step 2 只吃任务书
-- Step 5 简化为：
-  - 调 data-agent
-  - 调 chapter-commit
-  - 确认 projection 完成
+- Xóa chỗ ghi thẳng trạng thái ở Step 2/4
+- Xóa chỗ Step 2 nạp thẳng `core-constraints` / `anti-ai-guide`
+- Step 1 sinh phiếu nhiệm vụ
+- Step 2 chỉ ăn phiếu nhiệm vụ
+- Step 5 rút gọn thành:
+  - Gọi data-agent
+  - Gọi chapter-commit
+  - Xác nhận projection hoàn thành
 
 #### `context-agent`
 
-- research 用底稿
-- 最终按示例写任务书
-- 不再输出旧执行包三层结构
+- research dùng bản nền
+- Cuối cùng viết phiếu nhiệm vụ theo ví dụ
+- Không xuất cấu trúc ba tầng của gói thực thi cũ nữa
 
 #### `data-agent`
 
-- 只提取事实
-- 只产出 commit artifacts
-- 不再直接写 `state/index/memory`
+- Chỉ trích dữ kiện
+- Chỉ cho ra commit artifacts
+- Không ghi thẳng `state/index/memory` nữa
 
 #### `webnovel-query`
 
-- 查询路径改成 commit / projection
-- 不再运行时直接拼旧真源
+- Đường truy vấn đổi sang commit / projection
+- Không ráp thẳng nguồn sự thật cũ lúc chạy nữa
 
-### 11.3 静态测试
+### 11.3 Test tĩnh
 
-`test_prompt_integrity.py` 至少新增：
+`test_prompt_integrity.py` ít nhất thêm:
 
-- skill / agent 不得引用已删散写命令
-- `data-agent` 不直写
-- CLI 子命令引用都在注册表里
+- skill / agent không được nhắc tới lệnh ghi rải rác đã xóa
+- `data-agent` không ghi thẳng
+- Mọi lệnh con CLI được nhắc tới đều có trong bảng đăng ký
 
-### 11.4 验收
+### 11.4 Nghiệm thu
 
-- skills / agents 不再引用旧散写路径
-- 静态测试通过
-- eval 与命令文档同步
+- skills / agents không còn nhắc tới đường ghi rải rác cũ
+- Test tĩnh đạt
+- eval và tài liệu lệnh đã đồng bộ
 
 ---
 
-## 12. Section 9：向量索引增强 + 时序查询接口
+## 12. Section 9: tăng cường chỉ mục vector + giao diện truy vấn theo thời gian
 
-### 12.1 这轮只做轻量增强
+### 12.1 Lượt này chỉ làm tăng cường nhẹ
 
-不引入真正的图引擎，不做新项目级图谱系统。
+Không đưa vào engine đồ thị thật sự, không làm hệ thống đồ thị cấp dự án mới.
 
-这轮只做两件轻量事：
+Lượt này chỉ làm hai việc nhẹ:
 
-1. commit 后把实体/事件写进向量索引
-2. 给现有 SQLite 表加统一的时序查询接口
+1. Sau commit ghi thực thể/sự kiện vào chỉ mục vector
+2. Thêm giao diện truy vấn theo thời gian thống nhất cho các bảng SQLite hiện có
 
-### 12.2 向量索引补实体语义
+### 12.2 Bổ sung ngữ nghĩa thực thể cho chỉ mục vector
 
 #### `EventProjectionRouter`
 
-给关键事件加 `vector` 路由：
+Thêm định tuyến `vector` cho sự kiện then chốt:
 
 - `character_state_changed`
 - `power_breakthrough`
@@ -626,76 +624,76 @@ CSV_CONFIG = {
 - `world_rule_broken`
 - `artifact_obtained`
 
-#### 新增 `vector_projection_writer.py`
+#### Thêm `vector_projection_writer.py`
 
-职责：
+Trách nhiệm:
 
-- 把 `accepted_events`
-- 把 `entity_deltas`
+- Lấy `accepted_events`
+- Lấy `entity_deltas`
 
-转成自然语言句子，再写入向量库。
+chuyển thành câu ngôn ngữ tự nhiên rồi ghi vào kho vector.
 
-例如：
+Ví dụ:
 
-- `第47章：韩立突破筑基初期`
-- `第47章：韩立与陈巧倩关系变为合作`
+- `Chương 47: Hàn Lập đột phá lên Trúc Cơ sơ kỳ`
+- `Chương 47: quan hệ giữa Hàn Lập và Trần Xảo Thiến đổi thành hợp tác`
 
-### 12.3 时序查询接口
+### 12.3 Giao diện truy vấn theo thời gian
 
-新建 `knowledge_query.py`，提供：
+Tạo `knowledge_query.py`, cung cấp:
 
 - `entity_state_at_chapter(entity_id, chapter)`
 - `entity_relationships_at_chapter(entity_id, chapter)`
 
-供 `context-agent` research 阶段调用。
+cho giai đoạn research của `context-agent` gọi.
 
-### 12.4 不做的事
+### 12.4 Những việc không làm
 
-- 不引入 `neo4j`
-- 不引入 `petgraph`
-- 不做图遍历
-- 不做关系可视化
+- Không đưa vào `neo4j`
+- Không đưa vào `petgraph`
+- Không duyệt đồ thị
+- Không trực quan hóa quan hệ
 
-### 12.5 验收
+### 12.5 Nghiệm thu
 
-- 事件 chunk 能进向量库
-- 指定章节状态查询可用
-- 指定章节关系查询可用
-- RAG 能同时命中正文 chunk 和事件 chunk
+- Chunk sự kiện vào được kho vector
+- Truy vấn trạng thái ở chương chỉ định dùng được
+- Truy vấn quan hệ ở chương chỉ định dùng được
+- RAG trúng được cùng lúc chunk chính văn và chunk sự kiện
 
 ---
 
-## 13. 实施顺序
+## 13. Thứ tự thực hiện
 
-这轮按严格串行走：
+Lượt này đi nghiêm ngặt tuần tự:
 
 1. `CSV_CONFIG`
-2. CSV 内容修补
-3. 裁决表
-4. engine 接入裁决表
-5. `context_manager` 瘦身
-6. 旧散写路径清理
-7. projection 层收束
-8. 消费端同步
-9. 向量索引增强 + 时序查询
+2. Vá nội dung CSV
+3. Bảng phán quyết
+4. Nối bảng phán quyết vào engine
+5. Rút gọn `context_manager`
+6. Dọn đường ghi rải rác cũ
+7. Gom tầng projection
+8. Đồng bộ phía tiêu thụ
+9. Tăng cường chỉ mục vector + truy vấn theo thời gian
 
-原因很简单：
+Lý do rất đơn giản:
 
-- 这不是日常迭代
-- 这是一次性系统收束
-- 中间态存在多久不重要
-- 重要的是每一步的验收标准清楚，最终状态正确
+- Đây không phải vòng lặp thường ngày
+- Đây là lần gom hệ thống một lần
+- Trạng thái trung gian tồn tại bao lâu không quan trọng
+- Quan trọng là tiêu chuẩn nghiệm thu từng bước rõ ràng, trạng thái cuối đúng
 
 ---
 
-## 14. 最终判断
+## 14. Phán đoán cuối cùng
 
-这份 spec 的最终判断可以压成五句话：
+Phán đoán cuối cùng của spec này nén được thành năm câu:
 
-1. 六层必须一起收束，不能只补前四层
-2. 消费端不能再直读知识层，必须只吃合同和投影视图
-3. `core-constraints` 要被拆成具体约束，不再整篇读
-4. `anti-ai-guide` 保留，但只由上游吸收后转写
-5. `CHAPTER_COMMIT -> projection` 是唯一写后真源路径
+1. Sáu tầng phải gom cùng nhau, không thể chỉ vá bốn tầng đầu
+2. Phía tiêu thụ không được đọc thẳng tầng tri thức nữa, chỉ được ăn hợp đồng và góc nhìn projection
+3. `core-constraints` phải tách thành ràng buộc cụ thể, không đọc nguyên bài nữa
+4. `anti-ai-guide` giữ lại, nhưng chỉ do thượng nguồn hấp thụ rồi viết lại
+5. `CHAPTER_COMMIT -> projection` là đường nguồn sự thật duy nhất sau khi viết
 
-做到这一步，`webnovel-writer` 才算真正从“半成品并存”进入“统一主链”状态。
+Làm tới bước này, `webnovel-writer` mới thật sự từ "các bán thành phẩm cùng tồn tại" bước vào trạng thái "mạch chính thống nhất".

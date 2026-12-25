@@ -1,9 +1,9 @@
 """
-生成仿真数据并启动 Dashboard，用于视觉验收。
+Tạo dữ liệu mô phỏng và khởi động Dashboard để nghiệm thu giao diện.
 
-用法:
+Cách dùng:
     python -m data_modules.tests.mock_demo
-    然后浏览器打开 http://localhost:8765
+    Sau đó mở trình duyệt tại http://localhost:8765
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 # ---------------------------------------------------------------------------
-# 配置
+# Cấu hình
 # ---------------------------------------------------------------------------
 
 TOTAL_CHAPTERS = 120
@@ -33,95 +33,95 @@ VOLUME_RANGES = [
 STRANDS = ["quest", "fire", "constellation"]
 HOOK_STRENGTHS = ["weak", "medium", "strong"]
 LOCATIONS = [
-    "青元宗", "青元秘境", "东海仙城", "黑市", "天魔教总坛",
-    "龙脉洞府", "太虚殿", "凤鸣谷", "剑冢", "星河幻境",
-    "白骨荒原", "紫霄山", "碧落天池", "幽冥渡口", "九天雷域",
+    "Thanh Nguyên Tông","Bí cảnh Thanh Nguyên","Đông Hải Tiên Thành","Hắc thị","Tổng đàn Thiên Ma Giáo",
+    "Động phủ long mạch","Thái Hư Điện","Thung lũng Phượng Minh","Kiếm Trủng","Tinh Hà ảo cảnh",
+    "Bạch Cốt hoang nguyên","Tử Tiêu Sơn","Bích Lạc Thiên Trì","Bến đò U Minh","Cửu Thiên Lôi Vực",
 ]
 CHARACTERS = [
     "lintian", "fenglinger", "laodaoshi", "baiyujing", "heishifanzi",
     "jianling", "tianyao", "zixiao", "qingyun", "mozu",
 ]
 CHARACTER_NAMES = {
-    "lintian": "林长青",
-    "fenglinger": "凤灵儿",
-    "laodaoshi": "老道士",
-    "baiyujing": "白玉京",
-    "heishifanzi": "黑市掮客",
-    "jianling": "剑灵",
-    "tianyao": "天妖",
-    "zixiao": "紫霄真人",
-    "qingyun": "青云",
-    "mozu": "魔祖残念",
+    "lintian":"Lâm Trường Thanh",
+    "fenglinger":"Phượng Linh Nhi",
+    "laodaoshi":"Lão đạo sĩ",
+    "baiyujing":"Bạch Ngọc Kinh",
+    "heishifanzi":"Tay môi giới hắc thị",
+    "jianling":"Kiếm linh",
+    "tianyao":"Thiên Yêu",
+    "zixiao":"Tử Tiêu chân nhân",
+    "qingyun":"Thanh Vân",
+    "mozu":"Tàn niệm Ma Tổ",
 }
 
 FORESHADOWING = [
-    {"content": "青元秘境的钥匙碎片下落", "status": "未回收", "tier": "核心", "planted_chapter": 15, "target_chapter": 45},
-    {"content": "凤灵儿真实身份暗示", "status": "未回收", "tier": "核心", "planted_chapter": 28, "target_chapter": 80},
-    {"content": "老道士临终遗言中的数字", "status": "未回收", "tier": "核心", "planted_chapter": 42, "target_chapter": 100},
-    {"content": "黑市拍卖会幕后势力", "status": "未回收", "tier": "支线", "planted_chapter": 55, "target_chapter": 90},
-    {"content": "主角功法异变的真实原因", "status": "未回收", "tier": "核心", "planted_chapter": 65, "target_chapter": 130},
-    {"content": "天魔血脉觉醒征兆", "status": "未回收", "tier": "支线", "planted_chapter": 70, "target_chapter": 140},
-    {"content": "仙城禁地秘密", "status": "未回收", "tier": "支线", "planted_chapter": 38, "target_chapter": 110},
-    {"content": "师门灭门线索", "status": "已回收", "tier": "核心", "planted_chapter": 3, "target_chapter": 50, "resolved_chapter": 48},
-    {"content": "初代掌门遗物功用", "status": "已回收", "tier": "支线", "planted_chapter": 10, "target_chapter": 40, "resolved_chapter": 38},
-    {"content": "龙脉封印来历", "status": "已回收", "tier": "装饰", "planted_chapter": 25, "target_chapter": 60, "resolved_chapter": 58},
-    {"content": "剑冢守灵人身份", "status": "已回收", "tier": "支线", "planted_chapter": 50, "target_chapter": 85, "resolved_chapter": 82},
-    {"content": "紫霄山禁术", "status": "未回收", "tier": "装饰", "planted_chapter": 78, "target_chapter": 150},
-    {"content": "碧落天池的水源秘密", "status": "未回收", "tier": "装饰", "planted_chapter": 90, "target_chapter": 160},
-    {"content": "魔祖残念的苏醒条件", "status": "未回收", "tier": "核心", "planted_chapter": 95, "target_chapter": 180},
-    {"content": "九天雷域的上古阵法", "status": "未回收", "tier": "支线", "planted_chapter": 105, "target_chapter": 170},
+    {"content":"Tung tích mảnh chìa khóa bí cảnh Thanh Nguyên","status":"chưa thu hồi","tier":"cốt lõi","planted_chapter": 15,"target_chapter": 45},
+    {"content":"Ám chỉ thân phận thật của Phượng Linh Nhi","status":"chưa thu hồi","tier":"cốt lõi","planted_chapter": 28,"target_chapter": 80},
+    {"content":"Con số trong di ngôn của lão đạo sĩ","status":"chưa thu hồi","tier":"cốt lõi","planted_chapter": 42,"target_chapter": 100},
+    {"content":"Thế lực đứng sau phiên đấu giá hắc thị","status":"chưa thu hồi","tier":"tuyến phụ","planted_chapter": 55,"target_chapter": 90},
+    {"content":"Nguyên nhân thật khiến công pháp nhân vật chính dị biến","status":"chưa thu hồi","tier":"cốt lõi","planted_chapter": 65,"target_chapter": 130},
+    {"content":"Điềm báo huyết mạch Thiên Ma thức tỉnh","status":"chưa thu hồi","tier":"tuyến phụ","planted_chapter": 70,"target_chapter": 140},
+    {"content":"Bí mật cấm địa Tiên Thành","status":"chưa thu hồi","tier":"tuyến phụ","planted_chapter": 38,"target_chapter": 110},
+    {"content":"Manh mối sư môn bị diệt","status":"đã thu hồi","tier":"cốt lõi","planted_chapter": 3,"target_chapter": 50,"resolved_chapter": 48},
+    {"content":"Công dụng di vật của chưởng môn đời đầu","status":"đã thu hồi","tier":"tuyến phụ","planted_chapter": 10,"target_chapter": 40,"resolved_chapter": 38},
+    {"content":"Lai lịch phong ấn long mạch","status":"đã thu hồi","tier":"trang trí","planted_chapter": 25,"target_chapter": 60,"resolved_chapter": 58},
+    {"content":"Thân phận người giữ Kiếm Trủng","status":"đã thu hồi","tier":"tuyến phụ","planted_chapter": 50,"target_chapter": 85,"resolved_chapter": 82},
+    {"content":"Cấm thuật Tử Tiêu Sơn","status":"chưa thu hồi","tier":"trang trí","planted_chapter": 78,"target_chapter": 150},
+    {"content":"Bí mật nguồn nước Bích Lạc Thiên Trì","status":"chưa thu hồi","tier":"trang trí","planted_chapter": 90,"target_chapter": 160},
+    {"content":"Điều kiện thức tỉnh tàn niệm Ma Tổ","status":"chưa thu hồi","tier":"cốt lõi","planted_chapter": 95,"target_chapter": 180},
+    {"content":"Trận pháp thượng cổ ở Cửu Thiên Lôi Vực","status":"chưa thu hồi","tier":"tuyến phụ","planted_chapter": 105,"target_chapter": 170},
 ]
 
 ENTITIES = [
-    {"id": "lintian", "canonical_name": "林长青", "type": "角色", "tier": "S", "is_protagonist": True, "first_appearance": 1, "last_appearance": 120, "desc": "太虚宗弟子，身负天魔血脉，修炼无极真经。"},
-    {"id": "fenglinger", "canonical_name": "凤灵儿", "type": "角色", "tier": "S", "is_protagonist": False, "first_appearance": 8, "last_appearance": 118, "desc": "林长青师妹，真实身份成谜。"},
-    {"id": "laodaoshi", "canonical_name": "老道士", "type": "角色", "tier": "A", "is_protagonist": False, "first_appearance": 1, "last_appearance": 42, "desc": "林长青之师，太虚宗前长老，临终留下数字谜题。"},
-    {"id": "baiyujing", "canonical_name": "白玉京", "type": "角色", "tier": "A", "is_protagonist": False, "first_appearance": 20, "last_appearance": 115, "desc": "天魔教少主，林长青宿敌。"},
-    {"id": "heishifanzi", "canonical_name": "黑市掮客", "type": "角色", "tier": "B", "is_protagonist": False, "first_appearance": 50, "last_appearance": 110, "desc": "黑市情报贩子，立场模糊。"},
-    {"id": "jianling", "canonical_name": "剑灵", "type": "角色", "tier": "A", "is_protagonist": False, "first_appearance": 75, "last_appearance": 120, "desc": "初代掌门遗物中的剑灵意识。"},
-    {"id": "tianyao", "canonical_name": "天妖", "type": "角色", "tier": "B", "is_protagonist": False, "first_appearance": 35, "last_appearance": 95, "desc": "天魔教护法，实力深不可测。"},
-    {"id": "zixiao", "canonical_name": "紫霄真人", "type": "角色", "tier": "A", "is_protagonist": False, "first_appearance": 60, "last_appearance": 120, "desc": "太虚宗掌门，暗中布局百年。"},
-    {"id": "qingyun", "canonical_name": "青云", "type": "角色", "tier": "B", "is_protagonist": False, "first_appearance": 15, "last_appearance": 100, "desc": "林长青同门师兄，嫉妒心重。"},
-    {"id": "mozu", "canonical_name": "魔祖残念", "type": "角色", "tier": "S", "is_protagonist": False, "first_appearance": 95, "last_appearance": 120, "desc": "上古魔祖残留意志，沉睡于龙脉封印之下。"},
-    {"id": "taixuzong", "canonical_name": "太虚宗", "type": "势力", "tier": "S", "is_protagonist": False, "first_appearance": 1, "last_appearance": 120, "desc": "东荒第一仙门。"},
-    {"id": "tianmojiao", "canonical_name": "天魔教", "type": "势力", "tier": "A", "is_protagonist": False, "first_appearance": 20, "last_appearance": 120, "desc": "魔道第一势力。"},
-    {"id": "donghaixiancheng", "canonical_name": "东海仙城", "type": "势力", "tier": "B", "is_protagonist": False, "first_appearance": 40, "last_appearance": 110, "desc": "散修联盟据点。"},
-    {"id": "qingyuanmianjing", "canonical_name": "青元秘境", "type": "地点", "tier": "A", "is_protagonist": False, "first_appearance": 15, "last_appearance": 90, "desc": "太虚宗管辖的上古秘境。"},
-    {"id": "longmaidonfu", "canonical_name": "龙脉洞府", "type": "地点", "tier": "B", "is_protagonist": False, "first_appearance": 55, "last_appearance": 120, "desc": "封印魔祖残念之地。"},
+    {"id":"lintian","canonical_name":"Lâm Trường Thanh","type":"nhân vật","tier":"S","is_protagonist": True,"first_appearance": 1,"last_appearance": 120,"desc":"Đệ tử Thái Hư Tông, mang huyết mạch Thiên Ma, tu luyện Vô Cực Chân Kinh."},
+    {"id":"fenglinger","canonical_name":"Phượng Linh Nhi","type":"nhân vật","tier":"S","is_protagonist": False,"first_appearance": 8,"last_appearance": 118,"desc":"Sư muội của Lâm Trường Thanh, thân phận thật còn là bí ẩn."},
+    {"id":"laodaoshi","canonical_name":"Lão đạo sĩ","type":"nhân vật","tier":"A","is_protagonist": False,"first_appearance": 1,"last_appearance": 42,"desc":"Sư phụ của Lâm Trường Thanh, cựu trưởng lão Thái Hư Tông, lúc lâm chung để lại câu đố bằng con số."},
+    {"id":"baiyujing","canonical_name":"Bạch Ngọc Kinh","type":"nhân vật","tier":"A","is_protagonist": False,"first_appearance": 20,"last_appearance": 115,"desc":"Thiếu chủ Thiên Ma Giáo, túc địch của Lâm Trường Thanh."},
+    {"id":"heishifanzi","canonical_name":"Tay môi giới hắc thị","type":"nhân vật","tier":"B","is_protagonist": False,"first_appearance": 50,"last_appearance": 110,"desc":"Kẻ buôn tình báo hắc thị, lập trường mập mờ."},
+    {"id":"jianling","canonical_name":"Kiếm linh","type":"nhân vật","tier":"A","is_protagonist": False,"first_appearance": 75,"last_appearance": 120,"desc":"Ý thức kiếm linh trong di vật của chưởng môn đời đầu."},
+    {"id":"tianyao","canonical_name":"Thiên Yêu","type":"nhân vật","tier":"B","is_protagonist": False,"first_appearance": 35,"last_appearance": 95,"desc":"Hộ pháp Thiên Ma Giáo, thực lực sâu không lường được."},
+    {"id":"zixiao","canonical_name":"Tử Tiêu chân nhân","type":"nhân vật","tier":"A","is_protagonist": False,"first_appearance": 60,"last_appearance": 120,"desc":"Chưởng môn Thái Hư Tông, ngấm ngầm bày bố cả trăm năm."},
+    {"id":"qingyun","canonical_name":"Thanh Vân","type":"nhân vật","tier":"B","is_protagonist": False,"first_appearance": 15,"last_appearance": 100,"desc":"Sư huynh đồng môn của Lâm Trường Thanh, lòng đố kỵ rất nặng."},
+    {"id":"mozu","canonical_name":"Tàn niệm Ma Tổ","type":"nhân vật","tier":"S","is_protagonist": False,"first_appearance": 95,"last_appearance": 120,"desc":"Ý chí còn sót lại của Ma Tổ thượng cổ, ngủ say dưới phong ấn long mạch."},
+    {"id":"taixuzong","canonical_name":"Thái Hư Tông","type":"thế lực","tier":"S","is_protagonist": False,"first_appearance": 1,"last_appearance": 120,"desc":"Tiên môn số một Đông Hoang."},
+    {"id":"tianmojiao","canonical_name":"Thiên Ma Giáo","type":"thế lực","tier":"A","is_protagonist": False,"first_appearance": 20,"last_appearance": 120,"desc":"Thế lực số một ma đạo."},
+    {"id":"donghaixiancheng","canonical_name":"Đông Hải Tiên Thành","type":"thế lực","tier":"B","is_protagonist": False,"first_appearance": 40,"last_appearance": 110,"desc":"Cứ điểm của liên minh tán tu."},
+    {"id":"qingyuanmianjing","canonical_name":"Bí cảnh Thanh Nguyên","type":"địa điểm","tier":"A","is_protagonist": False,"first_appearance": 15,"last_appearance": 90,"desc":"Bí cảnh thượng cổ do Thái Hư Tông quản lý."},
+    {"id":"longmaidonfu","canonical_name":"Động phủ long mạch","type":"địa điểm","tier":"B","is_protagonist": False,"first_appearance": 55,"last_appearance": 120,"desc":"Nơi phong ấn tàn niệm Ma Tổ."},
 ]
 
 RELATIONSHIPS = [
-    {"from_entity": "lintian", "to_entity": "laodaoshi", "type": "师徒", "chapter": 1, "description": "师徒"},
-    {"from_entity": "lintian", "to_entity": "taixuzong", "type": "归属", "chapter": 3, "description": "入门弟子"},
-    {"from_entity": "lintian", "to_entity": "fenglinger", "type": "同门", "chapter": 8, "description": "同门师兄妹"},
-    {"from_entity": "lintian", "to_entity": "qingyun", "type": "同门", "chapter": 15, "description": "同门师兄弟"},
-    {"from_entity": "baiyujing", "to_entity": "tianmojiao", "type": "归属", "chapter": 20, "description": "少主"},
-    {"from_entity": "lintian", "to_entity": "baiyujing", "type": "敌对", "chapter": 25, "description": "初次交手"},
-    {"from_entity": "taixuzong", "to_entity": "tianmojiao", "type": "敌对", "chapter": 30, "description": "世代仇敌"},
-    {"from_entity": "tianyao", "to_entity": "tianmojiao", "type": "归属", "chapter": 35, "description": "护法"},
-    {"from_entity": "laodaoshi", "to_entity": "donghaixiancheng", "type": "隐居", "chapter": 40, "description": "隐居"},
-    {"from_entity": "heishifanzi", "to_entity": "tianmojiao", "type": "线人", "chapter": 55, "description": "暗中合作"},
-    {"from_entity": "lintian", "to_entity": "longmaidonfu", "type": "发现", "chapter": 60, "description": "发现龙脉"},
-    {"from_entity": "zixiao", "to_entity": "taixuzong", "type": "归属", "chapter": 60, "description": "掌门"},
-    {"from_entity": "lintian", "to_entity": "jianling", "type": "契约", "chapter": 75, "description": "缔结剑灵契约"},
-    {"from_entity": "jianling", "to_entity": "longmaidonfu", "type": "封印", "chapter": 80, "description": "封印守护"},
-    {"from_entity": "mozu", "to_entity": "longmaidonfu", "type": "封印", "chapter": 95, "description": "沉睡于此"},
-    {"from_entity": "lintian", "to_entity": "mozu", "type": "对峙", "chapter": 100, "description": "初次感知"},
+    {"from_entity": "lintian", "to_entity": "laodaoshi", "type": "thầy trò", "chapter": 1, "description": "thầy trò"},
+    {"from_entity":"lintian","to_entity":"taixuzong","type":"trực thuộc","chapter": 3,"description":"đệ tử nhập môn"},
+    {"from_entity":"lintian","to_entity":"fenglinger","type":"đồng môn","chapter": 8,"description":"sư huynh muội đồng môn"},
+    {"from_entity":"lintian","to_entity":"qingyun","type":"đồng môn","chapter": 15,"description":"sư huynh đệ đồng môn"},
+    {"from_entity":"baiyujing","to_entity":"tianmojiao","type":"trực thuộc","chapter": 20,"description":"thiếu chủ"},
+    {"from_entity":"lintian","to_entity":"baiyujing","type":"đối địch","chapter": 25,"description":"lần đầu giao thủ"},
+    {"from_entity":"taixuzong","to_entity":"tianmojiao","type":"đối địch","chapter": 30,"description":"kẻ thù truyền kiếp"},
+    {"from_entity":"tianyao","to_entity":"tianmojiao","type":"trực thuộc","chapter": 35,"description":"hộ pháp"},
+    {"from_entity":"laodaoshi","to_entity":"donghaixiancheng","type":"ẩn cư","chapter": 40,"description":"ẩn cư"},
+    {"from_entity":"heishifanzi","to_entity":"tianmojiao","type":"người cung cấp tin","chapter": 55,"description":"ngấm ngầm hợp tác"},
+    {"from_entity":"lintian","to_entity":"longmaidonfu","type":"phát hiện","chapter": 60,"description":"phát hiện long mạch"},
+    {"from_entity":"zixiao","to_entity":"taixuzong","type":"trực thuộc","chapter": 60,"description":"chưởng môn"},
+    {"from_entity":"lintian","to_entity":"jianling","type":"khế ước","chapter": 75,"description":"ký kết khế ước kiếm linh"},
+    {"from_entity":"jianling","to_entity":"longmaidonfu","type":"phong ấn","chapter": 80,"description":"canh giữ phong ấn"},
+    {"from_entity":"mozu","to_entity":"longmaidonfu","type":"phong ấn","chapter": 95,"description":"ngủ say tại đây"},
+    {"from_entity":"lintian","to_entity":"mozu","type":"đối đầu","chapter": 100,"description":"lần đầu cảm nhận"},
 ]
 
 RELATIONSHIP_EVENTS = [
-    {"from_entity": "lintian", "to_entity": "fenglinger", "chapter": 45, "event_type": "升温", "description": "秘境同生共死"},
-    {"from_entity": "lintian", "to_entity": "baiyujing", "chapter": 60, "event_type": "恶化", "description": "龙脉争夺战"},
-    {"from_entity": "lintian", "to_entity": "baiyujing", "chapter": 90, "event_type": "恶化", "description": "仙城决战"},
-    {"from_entity": "qingyun", "to_entity": "lintian", "chapter": 70, "event_type": "背叛", "description": "向天魔教泄密"},
-    {"from_entity": "lintian", "to_entity": "zixiao", "chapter": 85, "event_type": "信任", "description": "获授掌门秘传"},
-    {"from_entity": "lintian", "to_entity": "jianling", "chapter": 100, "event_type": "觉醒", "description": "剑灵完全觉醒"},
-    {"from_entity": "fenglinger", "to_entity": "tianmojiao", "chapter": 110, "event_type": "揭示", "description": "身份危机"},
+    {"from_entity":"lintian","to_entity":"fenglinger","chapter": 45,"event_type":"nồng ấm lên","description":"đồng sinh cộng tử trong bí cảnh"},
+    {"from_entity":"lintian","to_entity":"baiyujing","chapter": 60,"event_type":"xấu đi","description":"trận tranh đoạt long mạch"},
+    {"from_entity":"lintian","to_entity":"baiyujing","chapter": 90,"event_type":"xấu đi","description":"quyết chiến Tiên Thành"},
+    {"from_entity":"qingyun","to_entity":"lintian","chapter": 70,"event_type":"phản bội","description":"tiết lộ bí mật cho Thiên Ma Giáo"},
+    {"from_entity":"lintian","to_entity":"zixiao","chapter": 85,"event_type":"tin tưởng","description":"được truyền bí kíp chưởng môn"},
+    {"from_entity":"lintian","to_entity":"jianling","chapter": 100,"event_type":"thức tỉnh","description":"kiếm linh hoàn toàn thức tỉnh"},
+    {"from_entity":"fenglinger","to_entity":"tianmojiao","chapter": 110,"event_type":"hé lộ","description":"khủng hoảng thân phận"},
 ]
 
 
 # ---------------------------------------------------------------------------
-# 数据生成
+# Tạo dữ liệu
 # ---------------------------------------------------------------------------
 
 def volume_for_chapter(ch: int) -> int:
@@ -137,12 +137,12 @@ def generate_state(project_root: Path) -> None:
 
     chapter_meta = {}
     for ch in range(1, TOTAL_CHAPTERS + 1):
-        chapter_meta[f"{ch:04d}"] = {"summary": f"第{ch}章概要：本章情节发展。"}
+        chapter_meta[f"{ch:04d}"] = {"summary": f"Chương {ch}Tóm lược: diễn biến tình tiết của chương này."}
 
     state = {
         "project_info": {
-            "title": "《仙道长青》",
-            "genre": "仙侠",
+            "title":"“Tiên Đạo Trường Thanh”",
+            "genre": "Tiên hiệp",
             "target_words": 2000000,
             "target_chapters": 800,
         },
@@ -155,9 +155,9 @@ def generate_state(project_root: Path) -> None:
             ],
         },
         "protagonist_state": {
-            "name": "林长青",
-            "power": {"realm": "金丹中期", "level": 7},
-            "location": {"current": "龙脉洞府"},
+            "name":"Lâm Trường Thanh",
+            "power": {"realm":"Kim Đan trung kỳ","level": 7},
+            "location": {"current":"Động phủ long mạch"},
         },
         "strand_tracker": {
             "current_dominant": "constellation",
@@ -195,20 +195,20 @@ def generate_index_db(project_root: Path) -> None:
     """)
 
     titles = [
-        "初入山门", "师父赐剑", "宗门大比", "秘境开启", "血战妖兽",
-        "金丹之路", "黑市风云", "龙脉异动", "天魔来袭", "剑灵觉醒",
-        "仙城之变", "紫霄秘传", "雷域试炼", "魔祖之影", "宿命对决",
+        "Mới vào sơn môn","Sư phụ ban kiếm","Đại hội tông môn","Bí cảnh mở ra","Huyết chiến yêu thú",
+        "Con đường Kim Đan","Phong vân hắc thị","Long mạch dị động","Thiên Ma tập kích","Kiếm linh thức tỉnh",
+        "Biến cố Tiên Thành","Bí truyền Tử Tiêu","Thí luyện Lôi Vực","Bóng dáng Ma Tổ","Trận chiến định mệnh",
     ]
 
     random.seed(42)
     for ch in range(1, TOTAL_CHAPTERS + 1):
-        title = titles[(ch - 1) % len(titles)] + f"（{ch}）"
+        title = titles[(ch - 1) % len(titles)] + f" ({ch})"
         location = LOCATIONS[(ch * 3 + ch // 7) % len(LOCATIONS)]
         word_count = 2800 + int(math.sin(ch / 10) * 500) + random.randint(-200, 400)
         chars = random.sample(CHARACTERS[:6], k=random.randint(1, 3))
         if ch <= 5:
             chars = ["lintian"]
-        summary = f"第{ch}章：林长青在{location}展开冒险。"
+        summary = f"Chương {ch}: Lâm Trường Thanh ở{location}triển khai cuộc phiêu lưu."
 
         cursor.execute(
             "INSERT INTO chapters VALUES (?,?,?,?,?,?)",
@@ -232,7 +232,7 @@ def generate_index_db(project_root: Path) -> None:
     """)
     for e in ENTITIES:
         current_json = json.dumps({
-            "realm": "金丹中期" if e["id"] == "lintian" else "未知",
+            "realm":"Kim Đan trung kỳ" if e["id"] == "lintian" else "không rõ",
             "location": LOCATIONS[hash(e["id"]) % len(LOCATIONS)],
         }, ensure_ascii=False)
         cursor.execute(
@@ -289,20 +289,20 @@ def generate_index_db(project_root: Path) -> None:
         )
     """)
     state_changes = [
-        ("lintian", 1, "realm", "凡人", "练气一层"),
-        ("lintian", 15, "realm", "练气九层", "筑基初期"),
-        ("lintian", 40, "realm", "筑基大圆满", "金丹初期"),
-        ("lintian", 80, "realm", "金丹初期", "金丹中期"),
-        ("lintian", 25, "location", "青元宗", "青元秘境"),
-        ("lintian", 50, "location", "东海仙城", "黑市"),
-        ("lintian", 75, "location", "剑冢", "龙脉洞府"),
-        ("fenglinger", 8, "realm", "未知", "练气五层"),
-        ("fenglinger", 35, "realm", "练气九层", "筑基初期"),
-        ("fenglinger", 70, "realm", "筑基大圆满", "金丹初期"),
-        ("baiyujing", 25, "realm", "金丹初期", "金丹中期"),
-        ("baiyujing", 60, "realm", "金丹中期", "金丹大圆满"),
-        ("baiyujing", 90, "attitude", "敌意", "杀意"),
-        ("qingyun", 70, "loyalty", "太虚宗", "天魔教"),
+        ("lintian", 1,"realm","phàm nhân","Luyện Khí tầng một"),
+        ("lintian", 15,"realm","Luyện Khí tầng chín","Trúc Cơ sơ kỳ"),
+        ("lintian", 40,"realm","Trúc Cơ đại viên mãn","Kim Đan sơ kỳ"),
+        ("lintian", 80,"realm","Kim Đan sơ kỳ","Kim Đan trung kỳ"),
+        ("lintian", 25,"location","Thanh Nguyên Tông","Bí cảnh Thanh Nguyên"),
+        ("lintian", 50,"location","Đông Hải Tiên Thành","Hắc thị"),
+        ("lintian", 75,"location","Kiếm Trủng","Động phủ long mạch"),
+        ("fenglinger", 8,"realm","không rõ","Luyện Khí tầng năm"),
+        ("fenglinger", 35,"realm","Luyện Khí tầng chín","Trúc Cơ sơ kỳ"),
+        ("fenglinger", 70,"realm","Trúc Cơ đại viên mãn","Kim Đan sơ kỳ"),
+        ("baiyujing", 25,"realm","Kim Đan sơ kỳ","Kim Đan trung kỳ"),
+        ("baiyujing", 60,"realm","Kim Đan trung kỳ","Kim Đan đại viên mãn"),
+        ("baiyujing", 90,"attitude","thù địch","sát ý"),
+        ("qingyun", 70,"loyalty","Thái Hư Tông","Thiên Ma Giáo"),
     ]
     for entity_id, chapter, field, old_val, new_val in state_changes:
         cursor.execute(
@@ -319,9 +319,9 @@ def generate_index_db(project_root: Path) -> None:
         )
     """)
     aliases = [
-        ("lintian", "长青"), ("lintian", "林师弟"),
-        ("fenglinger", "灵儿"), ("fenglinger", "凤师妹"),
-        ("baiyujing", "白少主"), ("laodaoshi", "无名老道"),
+        ("lintian","Trường Thanh"), ("lintian","Lâm sư đệ"),
+        ("fenglinger","Linh Nhi"), ("fenglinger","Phượng sư muội"),
+        ("baiyujing","Bạch thiếu chủ"), ("laodaoshi","lão đạo vô danh"),
     ]
     for entity_id, alias in aliases:
         cursor.execute("INSERT INTO aliases (entity_id, alias) VALUES (?,?)", (entity_id, alias))
@@ -338,7 +338,7 @@ def generate_index_db(project_root: Path) -> None:
             coolpoint_patterns TEXT
         )
     """)
-    hook_types = ["悬念钩", "反转钩", "追杀钩", "情感钩", "秘密钩"]
+    hook_types = ["móc câu huyền nghi","móc câu đảo chiều","móc câu truy sát","móc câu cảm xúc","móc câu bí mật"]
     for ch in range(1, TOTAL_CHAPTERS + 1):
         strength = HOOK_STRENGTHS[min(2, max(0, int(math.sin(ch / 8) * 1.5 + 1.2)))]
         is_transition = 1 if ch % 30 in (0, 1) else 0
@@ -371,13 +371,13 @@ def generate_index_db(project_root: Path) -> None:
         severity = json.dumps({"high": random.randint(0, 1),
                                "medium": random.randint(0, 2),
                                "low": random.randint(0, 3)})
-        critical = json.dumps([]) if score > 60 else json.dumps(["节奏过缓"])
+        critical = json.dumps([]) if score > 60 else json.dumps(["nhịp quá chậm"])
         cursor.execute(
             "INSERT INTO review_metrics (start_chapter, end_chapter, overall_score, dimension_scores, severity_counts, critical_issues) VALUES (?,?,?,?,?,?)",
             (ch, ch, score, dims, severity, critical),
         )
 
-    # 扩展表 (空表，防止 _fetchall_safe 报错)
+    # Bảng mở rộng (bảng rỗng, tránh _fetchall_safe báo lỗi)
     for table_sql in [
         "CREATE TABLE IF NOT EXISTS override_contracts (id INTEGER PRIMARY KEY AUTOINCREMENT, chapter INTEGER, status TEXT, record_type TEXT, description TEXT)",
         "CREATE TABLE IF NOT EXISTS chase_debt (id INTEGER PRIMARY KEY AUTOINCREMENT, status TEXT, updated_at TEXT)",
@@ -400,7 +400,7 @@ def generate_index_db(project_root: Path) -> None:
         )
     """)
 
-    # vector db (模拟)
+    # vector db (mô phỏng)
     vector_db_path = project_root / ".webnovel" / "vectors.db"
     with sqlite3.connect(str(vector_db_path)) as vconn:
         vconn.execute("""
@@ -420,8 +420,8 @@ def generate_index_db(project_root: Path) -> None:
                 vconn.execute(
                     "INSERT INTO vectors VALUES (?,?,?,?,?,?,?,?)",
                     (f"ch{ch:04d}_s{scene}", ch, scene,
-                     f"第{ch}章场景{scene}内容片段",
-                     b"\x00" * 16, None, "scene", f"正文/第{ch:04d}章.md"),
+                     f"Chương {ch}cảnh{scene}đoạn nội dung",
+                     b"\x00" * 16, None, "scene", f"Chính-văn/Chương-{ch:04d}.md"),
                 )
         vconn.commit()
 
@@ -437,8 +437,8 @@ def generate_story_system(project_root: Path) -> None:
     # MASTER_SETTING
     (story_root / "MASTER_SETTING.json").write_text(json.dumps({
         "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING"},
-        "route": {"primary_genre": "仙侠升级流"},
-        "master_constraints": {"core_tone": "先压后爆"},
+        "route": {"primary_genre":"tiên hiệp dòng thăng cấp"},
+        "master_constraints": {"core_tone":"nén trước bùng nổ sau"},
     }, ensure_ascii=False, indent=2), encoding="utf-8")
 
     # Volumes
@@ -475,26 +475,26 @@ def generate_story_system(project_root: Path) -> None:
 
 
 def generate_content_files(project_root: Path) -> None:
-    for folder in ("正文", "大纲", "设定集"):
+    for folder in ("Chính-văn", "Dàn-ý", "Thiết-lập"):
         (project_root / folder).mkdir(parents=True, exist_ok=True)
 
-    # 正文
+    # Chính-văn
     for ch in range(1, TOTAL_CHAPTERS + 1):
         vol = volume_for_chapter(ch)
-        vol_dir = project_root / "正文" / f"第{vol}卷"
+        vol_dir = project_root / "Chính-văn" / f"Quyển {vol}"
         vol_dir.mkdir(exist_ok=True)
-        content = f"# 第{ch}章\n\n林长青缓缓睁开双眼，灵力在经脉中流转不息。\n\n" + "这是模拟正文内容。\n" * 10
-        (vol_dir / f"第{ch:04d}章.md").write_text(content, encoding="utf-8")
+        content = f"# Chương {ch}\n\nLâm Trường Thanh từ từ mở mắt, linh lực lưu chuyển không ngừng trong kinh mạch.\n\n" + "Đây là nội dung chính văn mô phỏng.\n" * 10
+        (vol_dir / f"Chương-{ch:04d}.md").write_text(content, encoding="utf-8")
 
-    # 大纲
-    (project_root / "大纲" / "总纲.md").write_text("# 仙道长青 总纲\n\n修仙世界，少年林长青踏上修仙之路……\n", encoding="utf-8")
+    # Dàn-ý
+    (project_root / "Dàn-ý" / "Tổng-cương.md").write_text("# Tiên Đạo Trường Thanh Tổng-cương\n\nThế giới tu tiên, thiếu niên Lâm Trường Thanh bước lên con đường tu tiên……\n", encoding="utf-8")
     for vol, _, _ in VOLUME_RANGES:
-        (project_root / "大纲" / f"第{vol}卷大纲.md").write_text(f"# 第{vol}卷大纲\n\n本卷主线情节……\n", encoding="utf-8")
+        (project_root / "Dàn-ý" / f"Quyển {vol}Dàn-ý.md").write_text(f"# Quyển {vol}Dàn-ý\n\nTình tiết tuyến chính của quyển này……\n", encoding="utf-8")
 
-    # 设定集
-    (project_root / "设定集" / "修炼体系.md").write_text("# 修炼体系\n\n练气 → 筑基 → 金丹 → 元婴 → 化神\n", encoding="utf-8")
-    (project_root / "设定集" / "门派势力.md").write_text("# 门派势力\n\n太虚宗、天魔教、东海仙城……\n", encoding="utf-8")
-    (project_root / "设定集" / "法宝一览.md").write_text("# 法宝一览\n\n无极剑、天魔幡、青元镜……\n", encoding="utf-8")
+    # Thiết-lập
+    (project_root / "Thiết-lập" / "Hệ thống tu luyện.md").write_text("# Hệ thống tu luyện\n\nLuyện Khí → Trúc Cơ → Kim Đan → Nguyên Anh → Hóa Thần\n", encoding="utf-8")
+    (project_root / "Thiết-lập" / "Thế lực môn phái.md").write_text("# Thế lực môn phái\n\nThái Hư Tông, Thiên Ma Giáo, Đông Hải Tiên Thành……\n", encoding="utf-8")
+    (project_root / "Thiết-lập" / "Danh mục pháp bảo.md").write_text("# Danh mục pháp bảo\n\nVô Cực Kiếm, Thiên Ma Phiên, Thanh Nguyên Kính……\n", encoding="utf-8")
 
 
 def generate_env(project_root: Path) -> None:
@@ -514,7 +514,7 @@ def generate_env(project_root: Path) -> None:
 
 def main() -> None:
     demo_root = Path(tempfile.mkdtemp(prefix="pixelwriter_demo_"))
-    print(f"[mock_demo] 生成仿真数据 → {demo_root}")
+    print(f"[mock_demo] Tạo dữ liệu mô phỏng → {demo_root}")
 
     generate_state(demo_root)
     generate_index_db(demo_root)
@@ -522,15 +522,15 @@ def main() -> None:
     generate_content_files(demo_root)
     generate_env(demo_root)
 
-    print(f"[mock_demo] 数据就绪:")
+    print(f"[mock_demo] Dữ liệu đã sẵn sàng:")
     print(f"  state.json  : {demo_root / '.webnovel' / 'state.json'}")
     print(f"  index.db    : {demo_root / '.webnovel' / 'index.db'}")
     print(f"  vectors.db  : {demo_root / '.webnovel' / 'vectors.db'}")
     print(f"  .story-system/commits: {len(list((demo_root / '.story-system' / 'commits').glob('*.json')))} files")
-    print(f"  正文/        : {sum(1 for _ in (demo_root / '正文').rglob('*.md'))} chapters")
+    print(f"  Chính-văn/        : {sum(1 for _ in (demo_root / 'Chính-văn').rglob('*.md'))} chapters")
     print()
 
-    # 启动
+    # Khởi động
     plugin_root = Path(__file__).resolve().parents[3]
     scripts_dir = plugin_root / "scripts"
     if str(scripts_dir) not in sys.path:
@@ -544,13 +544,13 @@ def main() -> None:
 
     import uvicorn
 
-    print("[mock_demo] 启动 Dashboard → http://localhost:8765")
-    print("[mock_demo] Ctrl+C 停止\n")
+    print("[mock_demo] Khởi động Dashboard → http://localhost:8765")
+    print("[mock_demo] Ctrl+C Dừng\n")
 
     try:
         uvicorn.run(app, host="0.0.0.0", port=8765, log_level="info")
     finally:
-        print(f"\n[mock_demo] 清理临时目录: {demo_root}")
+        print(f"\n[mock_demo] Dọn thư mục tạm: {demo_root}")
         shutil.rmtree(demo_root, ignore_errors=True)
 
 

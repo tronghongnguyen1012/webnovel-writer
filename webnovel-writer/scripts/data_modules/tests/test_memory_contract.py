@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""记忆契约类型与 Protocol 测试。"""
+"""Kiểm thử kiểu dữ liệu của hợp đồng ký ức và Protocol."""
 from __future__ import annotations
 
 from dataclasses import asdict
@@ -19,7 +19,7 @@ from data_modules.memory_contract import (
 
 
 # ---------------------------------------------------------------------------
-# 类型实例化 + 序列化
+# Khởi tạo kiểu + tuần tự hóa
 # ---------------------------------------------------------------------------
 
 class TestContractTypes:
@@ -38,28 +38,28 @@ class TestContractTypes:
 
     def test_entity_snapshot_roundtrip(self):
         e = EntitySnapshot(
-            id="xiaoyan", name="萧炎", type="角色", tier="核心",
-            aliases=["他"], attributes={"realm": "斗帝"},
+            id="xiaoyan", name="Tiêu Viêm", type="nhân vật", tier="cốt lõi",
+            aliases=["hắn"], attributes={"realm":"Đấu Đế"},
             first_appearance=1, last_appearance=100,
-            recent_state_changes=[{"field": "realm", "old": "斗圣", "new": "斗帝"}],
+            recent_state_changes=[{"field":"realm","old":"Đấu Thánh","new":"Đấu Đế"}],
         )
         d = e.to_dict()
         assert d["id"] == "xiaoyan"
-        assert d["aliases"] == ["他"]
+        assert d["aliases"] == ["hắn"]
         assert len(d["recent_state_changes"]) == 1
 
     def test_rule_to_dict(self):
-        r = Rule(id="r1", subject="异火", field="数量", value="23种", domain="力量体系", source_chapter=1)
+        r = Rule(id="r1", subject="dị hỏa", field="số lượng", value="23loại", domain="Hệ-thống-sức-mạnh", source_chapter=1)
         d = r.to_dict()
-        assert d["domain"] == "力量体系"
+        assert d["domain"] == "Hệ-thống-sức-mạnh"
 
     def test_open_loop_defaults(self):
-        o = OpenLoop(id="ol1", content="三年之约")
+        o = OpenLoop(id="ol1", content="hẹn ước ba năm")
         assert o.status == "active"
         assert o.urgency == 0.0
 
     def test_timeline_event_to_dict(self):
-        t = TimelineEvent(event="萧炎突破斗帝", chapter=1500, time_hint="大结局", event_type="突破")
+        t = TimelineEvent(event="Tiêu Viêm đột phá Đấu Đế", chapter=1500, time_hint="đại kết cục", event_type="đột phá")
         d = t.to_dict()
         assert d["chapter"] == 1500
 
@@ -76,11 +76,11 @@ class TestContractTypes:
 
 
 # ---------------------------------------------------------------------------
-# Protocol 结构检查
+# Kiểm tra cấu trúc Protocol
 # ---------------------------------------------------------------------------
 
 class _FakeMemory:
-    """满足 MemoryContract Protocol 的最小实现。"""
+    """Bản cài đặt tối thiểu thỏa MemoryContract Protocol."""
     def commit_chapter(self, chapter: int, result: dict) -> CommitResult:
         return CommitResult(chapter=chapter)
     def load_context(self, chapter: int, budget_tokens: int = 4000) -> ContextPack:

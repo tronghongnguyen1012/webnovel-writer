@@ -29,25 +29,25 @@ def _make_project(project_root: Path) -> None:
         ".webnovel/backups",
         ".webnovel/archive",
         ".webnovel/summaries",
-        "设定集",
-        "大纲",
-        "正文",
-        "审查报告",
+        "Thiết-lập",
+        "Dàn-ý",
+        "Chính-văn",
+        "Báo-cáo-thẩm-định",
     ):
         (project_root / rel).mkdir(parents=True, exist_ok=True)
     _write_json(
         project_root / ".webnovel" / "state.json",
         {
-            "project_info": {"title": "测试书", "genre": "玄幻"},
+            "project_info": {"title":"Sách thử nghiệm","genre":"Huyền huyễn"},
             "progress": {"current_chapter": 0},
         },
     )
     for rel in (
-        "设定集/世界观.md",
-        "设定集/力量体系.md",
-        "设定集/主角卡.md",
-        "设定集/反派设计.md",
-        "大纲/总纲.md",
+        "Thiết-lập/Thế-giới-quan.md",
+        "Thiết-lập/Hệ-thống-sức-mạnh.md",
+        "Thiết-lập/Hồ-sơ-nhân-vật-chính.md",
+        "Thiết-lập/Thiết-kế-phản-diện.md",
+        "Dàn-ý/Tổng-cương.md",
         ".env.example",
     ):
         path = project_root / rel
@@ -62,16 +62,16 @@ def _write_review(project_root: Path, *, chapter: int = 1, blocking_count: int =
         "issues_count": 0,
         "blocking_count": blocking_count,
         "has_blocking": blocking_count > 0,
-        "summary": "可继续" if blocking_count == 0 else "有阻断",
+        "summary":"Có thể tiếp tục" if blocking_count == 0 else "Có vấn đề chặn",
     }
     if blocking_count:
         review["issues"] = [
             {
                 "severity": "critical",
                 "category": "timeline",
-                "location": "第2段",
-                "description": "时间线断裂",
-                "fix_hint": "补过渡",
+                "location":"đoạn 2",
+                "description":"dòng thời gian đứt gãy",
+                "fix_hint":"thêm đoạn chuyển tiếp",
                 "blocking": True,
             }
         ]
@@ -87,12 +87,12 @@ def _write_review(project_root: Path, *, chapter: int = 1, blocking_count: int =
             "end_chapter": chapter,
             "issues_count": review["issues_count"],
             "blocking_count": blocking_count,
-            "report_file": f"审查报告/第{chapter}章审查报告.md",
+            "report_file": f"Báo-cáo-thẩm-định/Chương-{chapter}-báo-cáo-thẩm-định.md",
         },
     )
-    report_path = project_root / "审查报告" / f"第{chapter}章审查报告.md"
+    report_path = project_root / "Báo-cáo-thẩm-định" / f"Chương-{chapter}-báo-cáo-thẩm-định.md"
     report_path.parent.mkdir(parents=True, exist_ok=True)
-    report_path.write_text("# 审查报告\n", encoding="utf-8")
+    report_path.write_text("# Báo-cáo-thẩm-định\n", encoding="utf-8")
 
 
 def _write_data_artifacts(project_root: Path) -> None:
@@ -103,7 +103,7 @@ def _write_data_artifacts(project_root: Path) -> None:
     _write_json(project_root / ".webnovel" / "tmp" / "disambiguation_result.json", {"pending": []})
     _write_json(
         project_root / ".webnovel" / "tmp" / "extraction_result.json",
-        {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "摘要"},
+        {"accepted_events": [],"state_deltas": [],"entity_deltas": [],"summary_text":"tóm tắt"},
     )
 
 
@@ -113,7 +113,7 @@ def _commit_payload(*, chapter: int = 1, status: str = "accepted", projection_st
         "review_result": {"blocking_count": 0},
         "fulfillment_result": {"planned_nodes": [], "covered_nodes": [], "missed_nodes": [], "extra_nodes": []},
         "disambiguation_result": {"pending": []},
-        "extraction_result": {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "摘要"},
+        "extraction_result": {"accepted_events": [],"state_deltas": [],"entity_deltas": [],"summary_text":"tóm tắt"},
         "projection_status": projection_status
         or {"state": "done", "index": "skipped", "summary": "skipped", "memory": "skipped", "vector": "skipped"},
     }
@@ -128,7 +128,7 @@ def _write_commit(project_root: Path, payload: dict) -> Path:
 
 def _write_success_case(project_root: Path, *, chapter: int = 1) -> None:
     _make_project(project_root)
-    (project_root / "正文" / f"第{chapter:04d}章.md").write_text("正文\n", encoding="utf-8")
+    (project_root / "Chính-văn" / f"Chương-{chapter:04d}.md").write_text("Chính-văn\n", encoding="utf-8")
     _write_review(project_root, chapter=chapter)
     _write_data_artifacts(project_root)
     _write_commit(project_root, _commit_payload(chapter=chapter))
@@ -144,13 +144,16 @@ def test_render_write_report_success(tmp_path: Path) -> None:
     assert report["schema_version"] == "webnovel-user-report/v1"
     assert report["overall_status"] == "completed"
     assert report["stage"] == "write"
-    assert any(item["label"] == "正文" and item["status"] == "completed" for item in report["files"])
+    assert any(item["label"] == "Chính văn" and item["status"] == "completed" for item in report["files"])
     assert not report["issues"]["must_handle"]
     assert "/webnovel-write 2" in text
-    assert "总状态：已完成。" in text
-    assert "一、产生的文件与完成情况" in text
-    assert "二、过程中遇到的问题与异常耗时" in text
-    assert "三、下一步建议" in text
+    assert "Trạng thái chung: Đã hoàn thành." in text
+    assert "- Kết quả thẩm định: " in text
+    assert "Hoàn thành (Đã được chấp nhận)" in text
+    assert "completed" not in text
+    assert "I. Tệp đã tạo và tình trạng hoàn thành" in text
+    assert "II. Vấn đề gặp phải và thời gian xử lý bất thường" in text
+    assert "III. Đề xuất bước tiếp theo" in text
 
 
 def test_render_write_report_uses_commit_snapshots_when_tmp_artifacts_are_cleaned(tmp_path: Path) -> None:
@@ -180,7 +183,7 @@ def test_render_write_report_commit_rejected(tmp_path: Path) -> None:
 
     assert report["overall_status"] == "needs_user"
     titles = [item["title"] for item in report["issues"]["must_handle"]]
-    assert "本章事实没有通过提交" in titles
+    assert "Dữ kiện chương chưa được chấp nhận khi lưu" in titles
 
 
 def test_render_write_report_projection_failed(tmp_path: Path) -> None:
@@ -196,7 +199,7 @@ def test_render_write_report_projection_failed(tmp_path: Path) -> None:
     report = build_user_report(tmp_path, stage="write", chapter=1)
 
     assert report["overall_status"] == "needs_user"
-    assert any(item["title"] == "故事资料更新失败" for item in report["issues"]["must_handle"])
+    assert any(item["title"] == "Cập nhật tư liệu cốt truyện thất bại" for item in report["issues"]["must_handle"])
 
 
 def test_render_write_report_projection_retry_success_is_auto_handled(tmp_path: Path) -> None:
@@ -245,14 +248,14 @@ def test_render_review_report_blocking(tmp_path: Path) -> None:
 
 def test_missing_artifact_does_not_crash_and_is_not_completed(tmp_path: Path) -> None:
     _make_project(tmp_path)
-    (tmp_path / "正文" / "第0001章.md").write_text("正文\n", encoding="utf-8")
+    (tmp_path / "Chính-văn" / "Chương-0001.md").write_text("Chính-văn\n", encoding="utf-8")
 
     report = build_user_report(tmp_path, stage="write", chapter=1)
     text = render_user_report_text(report)
 
     assert report["overall_status"] in {"needs_user", "failed"}
     assert report["issues"]["must_handle"]
-    assert "总状态：已完成。" not in text
+    assert "Trạng thái chung: Đã hoàn thành." not in text
 
 
 def test_user_report_includes_log_path_only_on_failure(tmp_path: Path) -> None:

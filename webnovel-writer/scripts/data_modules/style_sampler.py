@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Style Sampler - 风格样本管理模块
+Style Sampler - module quản lý mẫu văn phong
 
-管理高质量章节片段作为风格参考：
-- 风格样本存储
-- 按场景类型分类
-- 样本选择策略
+Quản lý các đoạn chương chất lượng cao để tham khảo văn phong:
+- Lưu mẫu văn phong
+- Phân loại theo loại cảnh
+- Chiến lược chọn mẫu
 """
 
 import json
@@ -21,22 +21,23 @@ from contextlib import contextmanager
 
 from .config import get_config
 from .observability import safe_append_perf_timing, safe_log_tool_call
+from .text_utils import contains_keyword
 
 
 class SceneType(Enum):
-    """场景类型"""
-    BATTLE = "战斗"
-    DIALOGUE = "对话"
-    DESCRIPTION = "描写"
-    TRANSITION = "过渡"
-    EMOTION = "情感"
-    TENSION = "紧张"
-    COMEDY = "轻松"
+    """Loại cảnh"""
+    BATTLE = "chiến đấu"
+    DIALOGUE = "đối thoại"
+    DESCRIPTION = "miêu tả"
+    TRANSITION = "chuyển tiếp"
+    EMOTION = "cảm xúc"
+    TENSION = "căng thẳng"
+    COMEDY = "nhẹ nhàng"
 
 
 @dataclass
 class StyleSample:
-    """风格样本"""
+    """Mẫu văn phong"""
     id: str
     chapter: int
     scene_type: str
@@ -47,14 +48,14 @@ class StyleSample:
 
 
 class StyleSampler:
-    """风格样本管理器"""
+    """Trình quản lý mẫu văn phong"""
 
     def __init__(self, config=None):
         self.config = config or get_config()
         self._init_db()
 
     def _init_db(self):
-        """初始化数据库"""
+        """Khởi tạo cơ sở dữ liệu"""
         self.config.ensure_dirs()
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -78,7 +79,7 @@ class StyleSampler:
 
     @contextmanager
     def _get_conn(self):
-        """获取数据库连接（确保关闭，避免 Windows 下文件句柄泄漏导致无法清理临时目录）"""
+        """Lấy kết nối cơ sở dữ liệu (bảo đảm đóng lại, tránh rò handle tệp trên Windows khiến không dọn được thư mục tạm)"""
         db_path = self.config.webnovel_dir / "style_samples.db"
         conn = sqlite3.connect(str(db_path))
         try:
@@ -86,10 +87,10 @@ class StyleSampler:
         finally:
             conn.close()
 
-    # ==================== 样本管理 ====================
+    # ==================== Quản lý mẫu ====================
 
     def add_sample(self, sample: StyleSample) -> bool:
-        """添加风格样本"""
+        """Thêm mẫu văn phong"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             try:
@@ -117,7 +118,7 @@ class StyleSampler:
         limit: int = 5,
         min_score: float = 0.0
     ) -> List[StyleSample]:
-        """按场景类型获取样本"""
+        """Lấy mẫu theo loại cảnh"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -131,7 +132,7 @@ class StyleSampler:
             return [self._row_to_sample(row) for row in cursor.fetchall()]
 
     def get_best_samples(self, limit: int = 10) -> List[StyleSample]:
-        """获取最高分样本"""
+        """Lấy các mẫu điểm cao nhất"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -153,7 +154,7 @@ class StyleSampler:
         return value if isinstance(value, list) else []
 
     def _row_to_sample(self, row) -> StyleSample:
-        """将数据库行转换为样本对象"""
+        """Chuyển hàng cơ sở dữ liệu thành đối tượng mẫu"""
         return StyleSample(
             id=row[0],
             chapter=row[1],
@@ -164,7 +165,7 @@ class StyleSampler:
             created_at=row[6]
         )
 
-    # ==================== 样本提取 ====================
+    # ==================== Trích mẫu ====================
 
     def extract_candidates(
         self,
@@ -174,9 +175,9 @@ class StyleSampler:
         scenes: List[Dict]
     ) -> List[StyleSample]:
         """
-        从章节中提取风格样本候选
+        Trích các mẫu văn phong ứng viên từ chương
 
-        只有高分章节 (review_score >= 80) 才提取样本
+        Chỉ trích mẫu từ chương điểm cao (review_score >= 80)
         """
         if review_score < 80:
             return []
@@ -187,16 +188,16 @@ class StyleSampler:
             scene_type = self._classify_scene_type(scene)
             scene_content = scene.get("content", "")
 
-            # 跳过过短的场景
+            # Bỏ qua cảnh quá ngắn
             if len(scene_content) < 200:
                 continue
 
-            # 创建样本
+            # Tạo mẫu
             sample = StyleSample(
                 id=f"ch{chapter}_s{scene.get('index', 0)}",
                 chapter=chapter,
                 scene_type=scene_type,
-                content=scene_content[:2000],  # 限制长度
+                content=scene_content[:2000],  # Giới hạn độ dài
                 score=review_score / 100.0,
                 tags=self._extract_tags(scene_content)
             )
@@ -205,46 +206,58 @@ class StyleSampler:
         return candidates
 
     def _classify_scene_type(self, scene: Dict) -> str:
-        """分类场景类型"""
+        """Phân loại cảnh"""
         summary = scene.get("summary", "").lower()
         content = scene.get("content", "").lower()
 
-        # 简单关键词分类
-        battle_keywords = ["战斗", "攻击", "出手", "拳", "剑", "杀", "打", "斗"]
-        dialogue_keywords = ["说道", "问道", "笑道", "冷声", "对话"]
-        emotion_keywords = ["心中", "感觉", "情", "泪", "痛", "喜"]
-        tension_keywords = ["危险", "紧张", "恐惧", "压力"]
+        # Phân loại đơn giản theo từ khóa
+        # Dùng cụm từ; từ đơn như "đánh", "kiếm" dễ khớp nhầm ("đánh giá", "tìm kiếm").
+        battle_keywords = [
+            "chiến đấu", "giao chiến", "giao đấu", "giao thủ", "quyết đấu", "tấn công", "ra đòn",
+            "xuất chiêu", "vung kiếm", "rút kiếm", "tung quyền", "chém giết",
+        ]
+        dialogue_keywords = [
+            "đối thoại", "trò chuyện", "nói chuyện", "lên tiếng", "trả lời", "đáp lời", "hỏi lại",
+            "gặng hỏi", "lạnh giọng",
+        ]
+        emotion_keywords = [
+            "trong lòng", "cảm giác", "cảm xúc", "tình cảm", "nước mắt", "đau đớn", "đau lòng",
+            "vui mừng", "xót xa",
+        ]
+        tension_keywords = [
+            "nguy hiểm", "căng thẳng", "sợ hãi", "hoảng sợ", "kinh hãi", "rợn người", "áp lực",
+        ]
 
-        text = summary + content
+        text = f"{summary} {content}"
 
-        if any(kw in text for kw in battle_keywords):
+        if contains_keyword(text, battle_keywords):
             return SceneType.BATTLE.value
-        elif any(kw in text for kw in tension_keywords):
+        elif contains_keyword(text, tension_keywords):
             return SceneType.TENSION.value
-        elif any(kw in text for kw in dialogue_keywords):
+        elif contains_keyword(text, dialogue_keywords):
             return SceneType.DIALOGUE.value
-        elif any(kw in text for kw in emotion_keywords):
+        elif contains_keyword(text, emotion_keywords):
             return SceneType.EMOTION.value
         else:
             return SceneType.DESCRIPTION.value
 
     def _extract_tags(self, content: str) -> List[str]:
-        """提取内容标签"""
+        """Trích nhãn nội dung"""
         tags = []
 
-        # 简单标签提取
-        if "战斗" in content or "攻击" in content:
-            tags.append("战斗")
-        if "修炼" in content or "突破" in content:
-            tags.append("修炼")
-        if "对话" in content or "说道" in content:
-            tags.append("对话")
-        if "描写" in content or "景色" in content:
-            tags.append("描写")
+        # Trích nhãn đơn giản
+        if contains_keyword(content, ("chiến đấu", "tấn công")):
+            tags.append("chiến đấu")
+        if contains_keyword(content, ("tu luyện", "đột phá")):
+            tags.append("tu luyện")
+        if contains_keyword(content, ("đối thoại", "trò chuyện", "nói chuyện")):
+            tags.append("đối thoại")
+        if contains_keyword(content, ("miêu tả", "phong cảnh", "cảnh sắc")):
+            tags.append("miêu tả")
 
         return tags[:5]
 
-    # ==================== 样本选择 ====================
+    # ==================== Chọn mẫu ====================
 
     def select_samples_for_chapter(
         self,
@@ -253,12 +266,12 @@ class StyleSampler:
         max_samples: int = 3
     ) -> List[StyleSample]:
         """
-        为章节写作选择合适的风格样本
+        Chọn mẫu văn phong phù hợp để viết chương
 
-        基于大纲分析需要什么类型的样本
+        Dựa vào dàn ý để phân tích cần loại mẫu nào
         """
         if target_types is None:
-            # 根据大纲推断需要的场景类型
+            # Suy ra loại cảnh cần dùng từ dàn ý
             target_types = self._infer_scene_types(chapter_outline)
 
         samples = []
@@ -271,16 +284,22 @@ class StyleSampler:
         return samples[:max_samples]
 
     def _infer_scene_types(self, outline: str) -> List[str]:
-        """从大纲推断需要的场景类型"""
+        """Suy ra loại cảnh cần dùng từ dàn ý"""
         types = []
 
-        if any(kw in outline for kw in ["战斗", "对决", "比试", "交手"]):
+        if contains_keyword(outline, (
+            "chiến đấu", "giao chiến", "giao đấu", "giao thủ", "quyết đấu", "tỉ thí", "tỷ thí",
+        )):
             types.append(SceneType.BATTLE.value)
 
-        if any(kw in outline for kw in ["对话", "谈话", "商议", "讨论"]):
+        if contains_keyword(outline, (
+            "đối thoại", "trò chuyện", "nói chuyện", "bàn bạc", "thương lượng", "thảo luận",
+        )):
             types.append(SceneType.DIALOGUE.value)
 
-        if any(kw in outline for kw in ["情感", "感情", "心理"]):
+        if contains_keyword(outline, (
+            "tình cảm", "cảm xúc", "tâm lý", "nội tâm",
+        )):
             types.append(SceneType.EMOTION.value)
 
         if not types:
@@ -288,10 +307,10 @@ class StyleSampler:
 
         return types
 
-    # ==================== 统计 ====================
+    # ==================== Thống kê ====================
 
     def get_stats(self) -> Dict[str, Any]:
-        """获取样本统计"""
+        """Lấy thống kê mẫu"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
@@ -315,7 +334,7 @@ class StyleSampler:
             }
 
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 def main():
     import argparse
@@ -325,37 +344,37 @@ def main():
     from .index_manager import IndexManager
 
     parser = argparse.ArgumentParser(description="Style Sampler CLI")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 获取统计
+    # Lấy thống kê
     subparsers.add_parser("stats")
 
-    # 列出样本
+    # Liệt kê mẫu
     list_parser = subparsers.add_parser("list")
-    list_parser.add_argument("--type", help="按类型过滤")
+    list_parser.add_argument("--type", help="Lọc theo loại")
     list_parser.add_argument("--limit", type=int, default=10)
 
-    # 提取样本
+    # Trích mẫu
     extract_parser = subparsers.add_parser("extract")
     extract_parser.add_argument("--chapter", type=int, required=True)
     extract_parser.add_argument("--score", type=float, required=True)
-    extract_parser.add_argument("--scenes", required=True, help="JSON 格式的场景列表")
+    extract_parser.add_argument("--scenes", required=True, help="Danh sách cảnh định dạng JSON")
 
-    # 选择样本
+    # Chọn mẫu
     select_parser = subparsers.add_parser("select")
-    select_parser.add_argument("--outline", required=True, help="章节大纲")
+    select_parser.add_argument("--outline", required=True, help="Dàn ý chương")
     select_parser.add_argument("--max", type=int, default=3)
 
     argv = normalize_global_project_root(sys.argv[1:])
     args = parser.parse_args(argv)
     command_started_at = time.perf_counter()
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 
@@ -428,7 +447,7 @@ def main():
         emit_success([s.__dict__ for s in samples], message="selected")
 
     else:
-        emit_error("UNKNOWN_COMMAND", "未指定有效命令", suggestion="请查看 --help")
+        emit_error("UNKNOWN_COMMAND", "Chưa chỉ định lệnh hợp lệ", suggestion="Hãy xem --help")
 
 
 if __name__ == "__main__":

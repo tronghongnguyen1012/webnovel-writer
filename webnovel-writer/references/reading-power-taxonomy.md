@@ -1,361 +1,361 @@
-# 追读力分类标准 (Reading Power Taxonomy)
+# Tiêu chuẩn phân loại sức hút đọc tiếp (Reading Power Taxonomy)
 
-> **定位**：本文档定义"追读力"相关的统一分类标准，供 Step 1.5 / Context Agent / Checkers 共享使用。
+> **Vai trò**: Tài liệu này quy chuẩn hóa hệ thống phân loại liên quan đến "sức hút đọc tiếp", dùng chung cho Step 1.5 / Context Agent / Checkers.
 >
-> **主服务 skill**: `webnovel-write` Step 1
-> **次服务 skill**: `webnovel-plan` Step 7（按需）、`webnovel-review` Step 4
-> **内容层级**: 提醒层 / 知识补充层
+> **Skill phục vụ chính**: `webnovel-write` Step 1
+> **Skill phục vụ phụ**: `webnovel-plan` Step 7 (theo nhu cầu), `webnovel-review` Step 4
+> **Tầng nội dung**: Tầng nhắc nhở / Tầng bổ sung tri thức
 >
-> **原则**：所有分类用于"指导性建议"，不做硬性评分裁决。
->
----
-
-## 一、钩子类型 (Hook Types)
-
-### 1.1 现有类型（兼容映射）
-
-| 旧类型 | 新 Taxonomy | 说明 |
-|--------|-------------|------|
-| 危机型 | 危机钩 (Crisis Hook) | 敌人出现/危险逼近 |
-| 反常型 | 悬念钩 (Mystery Hook) | 信息缺口/未解之谜 |
-| 利益型 | 渴望钩 (Desire Hook) | 好事即将发生/奖励可期 |
-
-### 1.2 扩展类型
-
-#### 1.2.1 情绪钩 (Emotion Hook)
-
-**定义**：通过触发读者的强烈情绪反应（愤怒/心疼/共情/不公/羞耻/心动）来驱动阅读。
-
-**触发场景**：
-- 主角遭受不白之冤
-- 被信任的人背叛
-- 弱者被欺凌
-- 关系突破/心动时刻
-
-**题材适配**：
-| 题材 | 偏好情绪 | 强度建议 |
-|------|---------|---------|
-| 言情 | 心疼/心动/羞耻 | strong |
-| 爽文 | 愤怒/不公 | medium→strong |
-| 悬疑 | 共情/恐惧 | medium |
-
-**过渡章降级**：可用"轻情绪"（如淡淡的担忧/期待）替代强情绪。
-
-**软提示问句**：
-- 本章结尾读者会产生什么情绪？
-- 这个情绪是否足以让他们想知道"接下来怎么办"？
-
-**常见误用**：
-- ❌ 情绪无来由（没有铺垫就要求读者共情）
-- ❌ 情绪与角色行为不匹配
-- ❌ 过度煽情导致疲劳
-
-**示例**：
-- 爽文："萧炎看着倒在血泊中的药老，拳头攥紧——他发誓，这笔账一定要讨回来。"
-- 言情："她终于明白，那个从不解释的男人，一直在用自己的方式保护她。"
-- 悬疑："监控里那个身影，分明是三天前已经死去的人。"
+> **Nguyên tắc**: Mọi phân loại chỉ dùng cho "gợi ý định hướng", không dùng làm căn cứ chấm điểm cứng.
 
 ---
 
-#### 1.2.2 选择钩 (Choice Hook)
+## I. Phân loại móc câu (Hook Types)
 
-**定义**：通过设置两难抉择/高风险决策来驱动阅读，读者想知道角色会如何选择。
+### 1.1 Các loại hiện có (ánh xạ tương thích)
 
-**触发场景**：
-- 生死二选一
-- 利益与道义冲突
-- 误会导致的抉择
-- 时间压力下的决定
+| Loại cũ | Taxonomy mới | Mô tả |
+|---|---|---|
+| Dạng nguy cơ | **Móc câu nguy cơ** (Crisis Hook) | Kẻ địch xuất hiện / hiểm cảnh ập tới |
+| Dạng bất thường | **Móc câu huyền nghi** (Mystery Hook) | Khoảng trống thông tin / bí ẩn chưa lời giải |
+| Dạng lợi ích | **Móc câu kỳ vọng** (Desire Hook) | Điều tốt đẹp sắp đến / phần thưởng trong tầm tay |
 
-**题材适配**：
-| 题材 | 偏好选择类型 | 强度建议 |
-|------|-------------|---------|
-| 悬疑 | 真相vs安全 | strong |
-| 言情 | 感情vs现实 | medium→strong |
-| 爽文 | 冒险vs稳妥 | medium |
+### 1.2 Các loại mở rộng
 
-**过渡章降级**：可用"小选择"（如去哪/见谁/信谁）替代生死抉择。
+#### 1.2.1 Móc câu cảm xúc (Emotion Hook)
 
-**软提示问句**：
-- 角色面临什么选择？
-- 两个选项各有什么代价？
-- 读者会站在哪一边？
+**Định nghĩa**: Kéo người đọc tiếp bằng cách kích hoạt phản ứng cảm xúc mạnh (phẫn nộ / xót xa / đồng cảm / bất công / xấu hổ / rung động).
 
-**常见误用**：
-- ❌ 选择没有代价（假两难）
-- ❌ 正确答案太明显
-- ❌ 选择与角色性格不符
+**Tình huống kích hoạt**:
+- Nhân vật chính chịu oan ức không lối thoát
+- Bị người mình tin tưởng phản bội
+- Kẻ yếu bị ức hiếp
+- Bước ngoặt quan hệ / khoảnh khắc rung động
 
-**示例**：
-- 悬疑："门后传来女儿的哭声，但规则明确写着：不要开门。"
-- 言情："机票已经订好，行李已经打包——她只需要决定，要不要回头看他最后一眼。"
-- 爽文："吞下这颗丹药，有三成概率突破，七成概率走火入魔。"
+**Tương thích thể loại**:
+| Thể loại | Cảm xúc ưu tiên | Gợi ý độ mạnh |
+|---|---|---|
+| Ngôn tình | Xót xa / rung động / thẹn thùng | `strong` |
+| Truyện sảng | Phẫn nộ / bất công | `medium` → `strong` |
+| Huyền nghi | Đồng cảm / sợ hãi | `medium` |
 
----
+**Hạ bậc ở chương chuyển tiếp**: Có thể thay cảm xúc mạnh bằng "cảm xúc nhẹ" (như thoáng lo âu hoặc chờ mong).
 
-#### 1.2.3 渴望钩 (Desire Hook)
+**Câu hỏi gợi ý kiểm tra**:
+- Cuối chương này độc giả sẽ nảy sinh cảm xúc gì?
+- Cảm xúc đó có đủ mạnh để họ muốn biết "tiếp theo xử lý thế nào" không?
 
-**定义**：通过展示可期待的奖励/成就/进展来驱动阅读，读者想看到愿望实现的过程。
+**Lỗi thường gặp**:
+- ❌ Cảm xúc vô căn cứ (chưa dọn đường đã ép độc giả đồng cảm)
+- ❌ Cảm xúc lệch với tính cách và hành vi nhân vật
+- ❌ Thổi phồng bi lụy quá mức gây mệt mỏi
 
-**触发场景**：
-- 突破在即
-- 宝物将得
-- 复仇时机成熟
-- 关系即将进展
-- 真相呼之欲出
-
-**子类型**：
-| 子类型 | 描述 | 示例 |
-|--------|------|------|
-| 成长渴望 | 想看主角变强 | "再有三天，就能突破了" |
-| 关系渴望 | 想看CP发糖 | "她答应了那个约定" |
-| 复仇渴望 | 想看反派倒霉 | "王少不知道，他的末日近在眼前" |
-| 真相渴望 | 想知道谜底 | "答案或许就在这块玉佩里" |
-| 收获渴望 | 想看获得好东西 | "这朵火莲，足以让他脱胎换骨" |
-
-**题材适配**：
-| 题材 | 偏好渴望类型 | 强度建议 |
-|------|-------------|---------|
-| 爽文 | 成长/复仇/收获 | strong |
-| 言情 | 关系/真相 | medium→strong |
-| 悬疑 | 真相 | strong |
-
-**过渡章降级**：可用"小期待"（如即将见到某人/即将到达某地）替代大期待。
-
-**软提示问句**：
-- 读者在期待什么？
-- 这个期待什么时候会实现？
-- 本章是否给了实现的希望？
-
-**常见误用**：
-- ❌ 期待一直不兑现（狼来了效应）
-- ❌ 期待太容易实现（没有张力）
-- ❌ 期待与读者不共鸣
-
-**示例**：
-- 爽文："明日宗门大比，所有嘲笑过他的人，都将见证他的崛起。"
-- 言情："他说，等这件事结束，有话要对她说。"
-- 悬疑："十年前那场火灾的真相，就藏在这份档案里。"
+**Ví dụ**:
+- *Truyện sảng*: "Tiêu Viêm nhìn Dược Lão gục trong vũng máu, nắm đấm siết chặt đến bật máu — hắn thề, món nợ này nhất định phải đòi bằng sạch."
+- *Ngôn tình*: "Cuối cùng cô cũng hiểu, người đàn ông chưa từng giải thích nửa lời kia vẫn luôn âm thầm bảo vệ cô theo cách của riêng anh."
+- *Huyền nghi*: "Bóng người xuất hiện trong màn hình giám sát rõ ràng là kẻ đã chết từ ba ngày trước."
 
 ---
 
-### 1.3 钩子强度分级
+#### 1.2.2 Móc câu lựa chọn (Choice Hook)
 
-| 强度 | 适用场景 | 特征 |
-|------|---------|------|
-| **strong** | 卷末/关键转折/大冲突前 | 读者必须立刻知道后续 |
-| **medium** | 普通剧情章 | 读者想知道，但可以等 |
-| **weak** | 过渡章/铺垫章 | 维持阅读惯性即可 |
+**Định nghĩa**: Dẫn dắt việc đọc tiếp bằng tình huống tiến thoái lưỡng nan hoặc quyết định rủi ro cao, khiến độc giả muốn biết nhân vật sẽ chọn lối nào.
 
-### 1.4 章内 vs 章末
+**Tình huống kích hoạt**:
+- Sinh tử hai chọn một
+- Xung đột giữa lợi ích và đạo nghĩa
+- Lựa chọn nảy sinh từ hiểu lầm
+- Quyết định dưới áp lực đếm ngược thời gian
 
-| 位置 | 常用钩子 | 作用 |
-|------|---------|------|
-| **章内** | 悬念钩、情绪钩 | 保持章内沉浸 |
-| **章末** | 危机钩、选择钩、渴望钩 | 驱动点下一章 |
+**Tương thích thể loại**:
+| Thể loại | Dạng lựa chọn ưu tiên | Gợi ý độ mạnh |
+|---|---|---|
+| Huyền nghi | Sự thật vs an toàn | `strong` |
+| Ngôn tình | Tình cảm vs thực tế | `medium` → `strong` |
+| Truyện sảng | Mạo hiểm vs an toàn | `medium` |
 
----
+**Hạ bậc ở chương chuyển tiếp**: Có thể thay lựa chọn sinh tử bằng "lựa chọn nhỏ" (đi đâu / gặp ai / tin ai).
 
-## 二、爽点模式 (Cool-Point Patterns)
+**Câu hỏi gợi ý kiểm tra**:
+- Nhân vật đang đứng trước lựa chọn nào?
+- Mỗi phương án đi kèm cái giá gì?
+- Độc giả sẽ nghiêng về phía nào?
 
-### 2.1 现有6种模式（保留）
+**Lỗi thường gặp**:
+- ❌ Lựa chọn không có cái giá phải trả (lưỡng nan giả tạo)
+- ❌ Đáp án đúng lộ liễu quá mức
+- ❌ Lựa chọn trái ngược với tính cách nhân vật
 
-| 模式 | 标识 | 典型触发 |
-|------|------|---------|
-| 装逼打脸 | Flex & Counter | 嘲讽→反转→震惊 |
-| 扮猪吃虎 | Underdog Reveal | 示弱→暴露→碾压 |
-| 越级反杀 | Underdog Victory | 差距→策略→逆转 |
-| 打脸权威 | Authority Challenge | 权威→挑战→成功 |
-| 反派翻车 | Villain Downfall | 得意→反杀→落幕 |
-| 甜蜜超预期 | Sweet Surprise | 期待→超预期→升华 |
-
-### 2.2 扩展模式
-
-#### 2.2.1 迪化误解 (Misunderstanding Elevation)
-
-**定义**：主角做了一件普通/随意的事，配角通过脑补认为主角深不可测、高人隐世。
-
-**核心结构**：
-1. 主角随意行为（无心插柳）
-2. 配角信息差（不知道主角真实情况）
-3. 配角脑补升华（合理化主角行为）
-4. 读者优越感（我知道真相）
-
-**题材适配**：
-| 题材 | 适用度 | 注意事项 |
-|------|--------|---------|
-| 爽文/系统流 | 高 | 避免过于刻意 |
-| 日常/轻松 | 高 | 可作为喜剧元素 |
-| 严肃/悬疑 | 低 | 容易破坏氛围 |
-
-**替代建议**：
-- 如果迪化用多了 → 换"真实实力展示"
-- 如果配角太蠢 → 增加合理脑补的信息支撑
-
-**示例**：
-- "萧炎只是随口说了句'还行'，长老却浑身一震——这等天才，竟如此谦逊！"
-- "他只是因为没钱才住破庙，众人却以为他在闭关悟道。"
+**Ví dụ**:
+- *Huyền nghi*: "Sau cánh cửa vang lên tiếng khóc của con gái, nhưng tờ quy tắc ghi rành rành: Tuyệt đối không được mở cửa."
+- *Ngôn tình*: "Vé máy bay đã đặt xong, hành lý đã thu dọn — cô chỉ còn phải quyết định xem có nên ngoái lại nhìn anh lần cuối hay không."
+- *Truyện sảng*: "Nuốt viên đan dược này xuống, ba phần cơ hội đột phá, bảy phần nguy cơ tẩu hỏa nhập ma."
 
 ---
 
-#### 2.2.2 身份掉马 (Identity Reveal)
+#### 1.2.3 Móc câu kỳ vọng (Desire Hook)
 
-**定义**：隐藏身份在关键时刻被揭露，造成巨大反差和震撼。
+**Định nghĩa**: Kéo người đọc tiếp bằng cách bày ra phần thưởng, thành tựu hoặc bước tiến đáng mong đợi sắp xảy ra, khiến họ muốn chứng kiến khoảnh khắc hiện thực hóa.
 
-**核心结构**：
-1. 身份伪装（长期铺垫）
-2. 关键时刻（危机/高光）
-3. 身份揭露（意外或主动）
-4. 周围反应（震惊/后悔/敬畏）
+**Tình huống kích hoạt**:
+- Sắp đột phá cảnh giới
+- Sắp lấy được bảo vật
+- Thời cơ báo thù đã chín muồi
+- Quan hệ sắp có bước tiến mới
+- Sự thật sắp hé lộ
 
-**题材适配**：
-| 题材 | 适用度 | 常见身份反差 |
-|------|--------|-------------|
-| 豪门/言情 | 高 | 穷亲戚→真千金 |
-| 爽文/玄幻 | 高 | 废物→隐藏大佬 |
-| 悬疑 | 中 | 路人→关键人物 |
+**Phân loại nhánh**:
+| Nhánh phụ | Mô tả | Ví dụ |
+|---|---|---|
+| Kỳ vọng trưởng thành | Muốn thấy nhân vật chính mạnh lên | "Chỉ còn ba ngày nữa là đột phá rồi." |
+| Kỳ vọng quan hệ | Muốn thấy cặp đôi phát đường | "Cô ấy đã gật đầu nhận lời hẹn đó." |
+| Kỳ vọng báo thù | Muốn thấy phản diện gặp quả báo | "Vương thiếu không hề biết ngày tàn của gã đã cận kề." |
+| Kỳ vọng sự thật | Muốn biết đáp án bí ẩn | "Lời giải có lẽ nằm ngay trong miếng ngọc bội này." |
+| Kỳ vọng thu hoạch | Muốn thấy nhân vật chính nhận đồ tốt | "Đóa hỏa liên này đủ giúp hắn thoát thai hoán cốt." |
 
-**替代建议**：
-- 如果掉马用多了 → 换"能力展示"或"背景揭示"
-- 如果没有铺垫 → 先补充身份暗示
+**Tương thích thể loại**:
+| Thể loại | Loại kỳ vọng ưu tiên | Gợi ý độ mạnh |
+|---|---|---|
+| Truyện sảng | Trưởng thành / báo thù / thu hoạch | `strong` |
+| Ngôn tình | Quan hệ / sự thật | `medium` → `strong` |
+| Huyền nghi | Sự thật | `strong` |
 
-**示例**：
-- "当那枚玉佩从她怀中滚落，所有人的脸色都变了——那是皇室的信物。"
-- "你们口中的废物萧炎，便是我斗帝强者萧炎的转世。"
+**Hạ bậc ở chương chuyển tiếp**: Có thể thay kỳ vọng lớn bằng "kỳ vọng nhỏ" (sắp gặp một người / sắp đặt chân tới một nơi).
 
----
+**Câu hỏi gợi ý kiểm tra**:
+- Độc giả đang mong chờ điều gì?
+- Kỳ vọng đó khi nào sẽ được trả thưởng?
+- Chương này đã gieo đủ hy vọng để chờ chưa?
 
-### 2.3 结构提示（30/40/30 软化版）
+**Lỗi thường gặp**:
+- ❌ Hứa hẹn mãi không trả (hiệu ứng cậu bé chăn cừu)
+- ❌ Kỳ vọng đạt được quá dễ dàng (thiếu sức căng)
+- ❌ Kỳ vọng không chạm tới mong muốn của độc giả
 
-> **注意**：以下结构仅供参考，不作为硬性要求。
-
-| 阶段 | 占比建议 | 作用 |
-|------|---------|------|
-| 铺垫 (Setup) | ~30% | 建立信息差、压力、期待 |
-| 兑现 (Delivery) | ~40% | 核心爽点执行 |
-| 余波 (Aftermath) | ~30% | 反应、收获、新期待 |
-
-**软提示问句**：
-- 爽点之前是否有足够的铺垫/压力？
-- 兑现时刻是否有足够的展开？
-- 爽点之后是否有反应和余味？
-
----
-
-## 三、即时满足/微兑现 (Micro-Payoff)
-
-### 3.1 定义
-
-**微兑现**：章节内给读者的"小收获"，让读者感觉"这章没白看"。
-
-> 与大爽点不同，微兑现更轻量、更频繁，用于维持章内沉浸。
-
-### 3.2 微兑现类型
-
-| 类型 | 描述 | 示例 |
-|------|------|------|
-| **信息兑现** | 揭示新信息/线索 | "原来那把钥匙的真正用途是..." |
-| **关系兑现** | 关系推进/确认 | "她第一次主动握住了他的手" |
-| **能力兑现** | 能力提升/新技能 | "他终于掌握了这门功法的精髓" |
-| **资源兑现** | 获得物品/资源 | "储物袋里竟然还藏着一颗聚气丹" |
-| **认可兑现** | 获得认可/面子 | "在场所有人看他的眼神都变了" |
-| **情绪兑现** | 情绪释放/共鸣 | "他终于说出了压在心底的那句话" |
-| **线索兑现** | 伏笔回收/推进 | "三年前的那件事，终于有了眉目" |
-
-### 3.3 题材偏好
-
-| 题材 | 偏好微兑现 | 每章建议数量 |
-|------|-----------|-------------|
-| 爽文 | 能力/资源/认可 | 2-3 |
-| 言情 | 关系/情绪/认可 | 1-2 |
-| 悬疑 | 信息/线索 | 1-2 |
-| 日常 | 关系/情绪 | 1 |
-
-### 3.3.1 新增题材补充
-
-| 题材 | 关键追读触发 | 钩子偏好 | 微兑现重点 |
-|------|-------------|---------|-----------|
-| 电竞 | 比赛胜负与临场决策 | 危机钩/选择钩 | 认可兑现/信息兑现 |
-| 直播文 | 实时反馈与舆论反转 | 危机钩/情绪钩 | 资源兑现/认可兑现 |
-| 克苏鲁 | 规则真相与代价升级 | 悬念钩/危机钩 | 线索兑现/情绪兑现 |
-
-**执行提示**：
-- 电竞：建议每章给出 1 个可验证决策点（BP/战术/执行）与后果。
-- 直播文：优先形成“反馈→反应→数据变化”闭环。
-- 克苏鲁：优先回收规则线索，避免仅靠惊悚形容词推动。
-
-### 3.4 过渡章微兑现
-
-过渡章可降低要求，优先保留至少 1 个微兑现：
-
-| 过渡章允许 | 过渡章不建议 |
-|-----------|-------------|
-| 信息兑现（新线索） | 大爽点 |
-| 关系兑现（小互动） | 强冲突 |
-| 情绪兑现（轻情绪） | 高密度节奏 |
-
-**软提示问句**：
-- 读者看完这章会获得什么？
-- 是否有"这章有收获"的感觉？
+**Ví dụ**:
+- *Truyện sảng*: "Ngày mai đại hội tông môn, tất cả những kẻ từng chế giễu hắn sẽ phải tận mắt chứng kiến hắn quật khởi."
+- *Ngôn tình*: "Anh bảo, đợi xong chuyện lần này, anh có lời muốn nói với cô."
+- *Huyền nghi*: "Sự thật về vụ hỏa hoạn mười năm trước nằm gọn trong tập hồ sơ này."
 
 ---
 
-## 四、约束分层标准
+### 1.3 Phân cấp độ mạnh móc câu
 
-### 4.1 Hard Invariants（硬约束）
+| Độ mạnh | Bối cảnh áp dụng | Đặc trưng |
+|---|---|---|
+| **`strong`** | Cuối quyển / bước ngoặt then chốt / trước đại xung đột | Độc giả buộc phải biết diễn biến ngay lập tức |
+| **`medium`** | Chương cốt truyện thông thường | Độc giả muốn biết tiếp, nhưng có thể chờ |
+| **`weak`** | Chương chuyển tiếp / chương lót nền | Chỉ cần duy trì quán tính đọc |
 
-> **违反 = MUST_FIX，不可申诉跳过**
+### 1.4 Móc câu trong chương vs cuối chương
 
-| ID | 约束名称 | 定义 | 触发条件 |
-|----|---------|------|---------|
-| HARD-001 | 可读性底线 | 关键信息缺失导致看不懂 | 读者无法理解"发生了什么/谁在做什么/为什么" |
-| HARD-002 | 承诺违背 | 上章钩子完全不兑现 | 明确的章末承诺在下章无任何回应 |
-| HARD-003 | 节奏灾难 | 连续N章无任何推进 | 无新信息/无关系变化/无能力变化/无局势变化（N由题材profile决定）|
-| HARD-004 | 冲突真空 | 整章无问题/目标/代价 | 读者无法回答"这章要解决什么" |
-
-### 4.2 Soft Guidance（软建议）
-
-> **违反 = 可申诉，但需记录Override Contract并承担债务**
-
-包括但不限于：
-- 章末钩子强度不足
-- 微兑现缺失
-- 情绪曲线平淡
-- 模式重复疲劳
-- 段落过长影响可读性
-
-### 4.3 rationale_type 枚举
-
-当违背 Soft Guidance 时，必须选择以下理由之一：
-
-| 类型 | 描述 | 债务影响 |
-|------|------|---------|
-| `TRANSITIONAL_SETUP` | 铺垫/过渡需要 | 标准 |
-| `LOGIC_INTEGRITY` | 剧情逻辑/悬疑公平性优先 | 减少 |
-| `CHARACTER_CREDIBILITY` | 人物可信度/成长节奏优先 | 减少 |
-| `WORLD_RULE_CONSTRAINT` | 设定/规则约束导致无法兑现 | 减少 |
-| `ARC_TIMING` | 长线大回收的节奏安排 | 标准（需明确窗口）|
-| `GENRE_CONVENTION` | 题材惯例 | 标准（需引用profile）|
-| `EDITORIAL_INTENT` | 作者主观意图 | 增加（配额更严）|
+| Vị trí | Móc câu thường dùng | Tác dụng |
+|---|---|---|
+| **Trong chương** | Móc câu huyền nghi, móc câu cảm xúc | Giữ độ nhập tâm xuyên suốt chương |
+| **Cuối chương** | Móc câu nguy cơ, móc câu lựa chọn, móc câu kỳ vọng | Kích thích bấm đọc chương tiếp theo |
 
 ---
 
-## 五、兼容性说明
+## II. Mẫu điểm sảng (Cool-Point Patterns)
 
-### 5.1 与现有 checker 的对接
+### 2.1 Sáu mẫu hiện có (giữ nguyên)
 
-| 审查维度 (reviewer) | 使用的 Taxonomy |
-|---------------------|----------------|
-| continuity | Hard-001 (可读性底线)、Hard-002 (结构完整) |
-| pacing | Hard-003 (节奏灾难)、爽点模式、微兑现 |
+| Mẫu điểm sảng | Mã nhận diện | Chuỗi kích hoạt điển hình |
+|---|---|---|
+| Ra vẻ tát mặt | Flex & Counter | Khinh miệt → đảo chiều → chấn động |
+| Giả heo ăn thịt hổ | Underdog Reveal | Tỏ ra yếu thế → lộ bài → nghiền ép |
+| Vượt cấp phản sát | Underdog Victory | Chênh lệch thực lực → dùng mưu/át chủ bài → lật ngược |
+| Phản bác quyền uy | Authority Challenge | Quyền uy chất vấn → chứng minh thực lực → thành công |
+| Phản diện lật xe | Villain Downfall | Đắc ý → kế hoạch sụp đổ → kết cục thê thảm |
+| Ngọt ngào vượt kỳ vọng | Sweet Surprise | Bình lặng → bất ngờ ngọt ngào → thăng hoa cảm xúc |
 
-### 5.2 输出字段映射
+### 2.2 Các mẫu mở rộng
 
-| 新字段 | 对应现有字段 | 说明 |
-|--------|-------------|------|
-| `hook_type` | 兼容扩展 | 新增情绪钩/选择钩/渴望钩 |
-| `hook_strength` | 保持不变 | strong/medium/weak |
-| `coolpoint_pattern` | 兼容扩展 | 新增迪化误解/身份掉马 |
-| `micro_payoffs` | 新增 | 微兑现列表 |
-| `hard_violations` | 新增 | 硬约束违规列表 |
-| `soft_suggestions` | 新增 | 软建议列表 |
+#### 2.2.1 Hiểu lầm kiểu Địch Hóa (Misunderstanding Elevation)
+
+**Định nghĩa**: Nhân vật chính làm một việc bình thường hoặc tùy ý, nhưng nhân vật phụ tự suy diễn thần thánh hóa thành cao nhân thâm sâu khó lường.
+
+**Cấu trúc cốt lõi**:
+1. Hành động tùy ý của nhân vật chính (vô tâm cắm liễu)
+2. Chênh lệch thông tin của nhân vật phụ (không biết tình hình thật)
+3. Nhân vật phụ tự suy diễn nâng tầm (hợp lý hóa hành vi của nhân vật chính)
+4. Cảm giác thượng đẳng của độc giả ("chỉ có mình biết sự thật")
+
+**Tương thích thể loại**:
+| Thể loại | Mức phù hợp | Lưu ý |
+|---|---|---|
+| Truyện sảng / dòng hệ thống | Cao | Tránh gượng gạo quá đà |
+| Đời thường / nhẹ nhàng | Cao | Có thể làm yếu tố gây cười |
+| Chính kịch nghiêm túc / huyền nghi | Thấp | Dễ phá hỏng không khí |
+
+**Gợi ý thay thế**:
+- Nếu dùng hiểu lầm kiểu Địch Hóa quá nhiều → chuyển sang "phô diễn thực lực thật".
+- Nếu nhân vật phụ tỏ ra quá ngốc → bổ sung chi tiết thông tin hợp lý để họ tự suy luận.
+
+**Ví dụ**:
+- "Tiêu Viêm chỉ buột miệng đáp một câu 'cũng tạm', vị trưởng lão lập tức chấn động — bậc thiên tài này mà vẫn khiêm tốn đến vậy sao!"
+- "Hắn ở miếu hoang chẳng qua vì hết tiền thuê trọ, đám người ngoài kia lại tưởng hắn đang bế quan ngộ đạo."
+
+---
+
+#### 2.2.2 Lộ thân phận (rớt mã) (Identity Reveal)
+
+**Định nghĩa**: Thân phận ẩn giấu được vạch trần đúng thời điểm then chốt, tạo tương phản mạnh và dư chấn lớn.
+
+**Cấu trúc cốt lõi**:
+1. Ngụy trang thân phận (lót nền dài hơi)
+2. Thời khắc then chốt (hiểm cảnh hoặc điểm sáng)
+3. Tiết lộ thân phận (ngoài ý muốn hoặc chủ động lộ bài)
+4. Phản ứng xung quanh (chấn động / hối hận / kính sợ)
+
+**Tương thích thể loại**:
+| Thể loại | Mức phù hợp | Tương phản thân phận thường gặp |
+|---|---|---|
+| Hào môn / ngôn tình | Cao | Họ hàng nghèo → thiên kim thật sự |
+| Truyện sảng / huyền huyễn | Cao | Phế vật → đại lão ẩn mình |
+| Huyền nghi | Trung bình | Người qua đường → nhân vật then chốt |
+
+**Gợi ý thay thế**:
+- Nếu dùng lộ thân phận quá nhiều → chuyển sang "phô diễn năng lực" hoặc "hé lộ bối cảnh".
+- Nếu chưa lót nền trước → bổ sung manh mối ám chỉ thân phận từ các chương trước.
+
+**Ví dụ**:
+- "Khi miếng ngọc bội lăn ra từ trong ngực áo nàng, sắc mặt tất cả mọi người lập tức biến đổi — đó là tín vật của hoàng thất."
+- "Kẻ phế vật mà các người khinh miệt hôm nay, chính là chuyển thế của Đấu Đế Tiêu Viêm."
+
+---
+
+### 2.3 Gợi ý cấu trúc (bản mềm 30/40/30)
+
+> **Lưu ý**: Cấu trúc dưới đây chỉ mang tính tham khảo, không phải quy tắc ép buộc cứng.
+
+| Giai đoạn | Tỷ lệ gợi ý | Tác dụng |
+|---|---|---|
+| Dọn đường (Setup) | ~30% | Tạo chênh lệch thông tin, dồn áp lực và kỳ vọng |
+| Trả thưởng (Delivery) | ~40% | Triển khai điểm sảng cốt lõi |
+| Dư ba (Aftermath) | ~30% | Phản ứng xung quanh, thu hoạch thực chất, gợi mở kỳ vọng mới |
+
+**Câu hỏi gợi ý kiểm tra**:
+- Trước điểm sảng đã dọn đường và dồn áp lực đủ chưa?
+- Khoảnh khắc trả thưởng đã bung đủ lực chưa?
+- Sau điểm sảng có phản ứng và dư vị tương xứng chưa?
+
+---
+
+## III. Thỏa mãn tức thời / Vi trả thưởng (Micro-Payoff)
+
+### 3.1 Định nghĩa
+
+**Vi trả thưởng**: "Thu hoạch nhỏ" trao cho độc giả ngay trong từng chương để họ cảm thấy "đọc chương này không uổng công".
+
+> Khác với đại điểm sảng, vi trả thưởng nhẹ hơn và xuất hiện dày hơn, dùng để giữ nhịp nhập tâm trong chương.
+
+### 3.2 Các loại vi trả thưởng
+
+| Loại | Mô tả | Ví dụ |
+|---|---|---|
+| **Trả thưởng thông tin** | Tiết lộ thông tin hoặc manh mối mới | "Hóa ra công dụng thật sự của chiếc chìa khóa đó là..." |
+| **Trả thưởng quan hệ** | Đẩy tiến độ hoặc xác nhận mối quan hệ | "Lần đầu tiên cô chủ động nắm lấy tay anh." |
+| **Trả thưởng năng lực** | Tăng thực lực hoặc lĩnh hội kỹ năng mới | "Hắn rốt cuộc cũng nắm được tinh túy của môn công pháp này." |
+| **Trả thưởng tài nguyên** | Thu được vật phẩm hoặc tài nguyên | "Trong túi trữ vật thế mà vẫn còn giấu một viên Tụ Khí Đan." |
+| **Trả thưởng công nhận** | Giành được sự công nhận hoặc thể diện | "Ánh mắt tất cả mọi người tại hiện trường nhìn hắn đều đổi khác." |
+| **Trả thưởng cảm xúc** | Giải tỏa hoặc cộng hưởng cảm xúc | "Cuối cùng hắn cũng nói ra câu chữ đè nặng trong lòng suốt bấy lâu." |
+| **Trả thưởng manh mối** | Thu hồi hoặc đẩy tiến độ phục bút | "Chuyện từ ba năm trước rốt cuộc cũng có manh mối." |
+
+### 3.3 Mức ưu tiên theo thể loại
+
+| Thể loại | Vi trả thưởng ưu tiên | Số lượng gợi ý mỗi chương |
+|---|---|---|
+| Truyện sảng | Năng lực / tài nguyên / công nhận | 2–3 |
+| Ngôn tình | Quan hệ / cảm xúc / công nhận | 1–2 |
+| Huyền nghi | Thông tin / manh mối | 1–2 |
+| Đời thường | Quan hệ / cảm xúc | 1 |
+
+### 3.3.1 Bổ sung các thể loại mới
+
+| Thể loại | Điểm kích hoạt đọc tiếp then chốt | Móc câu ưu tiên | Trọng tâm vi trả thưởng |
+|---|---|---|---|
+| eSports | Thắng thua trận đấu và quyết định lâm trận | Móc câu nguy cơ / móc câu lựa chọn | Trả thưởng công nhận / trả thưởng thông tin |
+| Truyện livestream | Phản hồi thời gian thực và đảo chiều dư luận | Móc câu nguy cơ / móc câu cảm xúc | Trả thưởng tài nguyên / trả thưởng công nhận |
+| Cthulhu | Sự thật quy tắc và cái giá leo thang | Móc câu huyền nghi / móc câu nguy cơ | Trả thưởng manh mối / trả thưởng cảm xúc |
+
+**Gợi ý thực thi**:
+- *eSports*: Mỗi chương thi đấu nên có ít nhất 1 điểm ra quyết định kiểm chứng được (cấm chọn BP / chiến thuật / thực thi) kèm hệ quả rõ ràng.
+- *Truyện livestream*: Ưu tiên khép vòng "phản hồi → phản ứng → biến động số liệu".
+- *Cthulhu*: Ưu tiên thu hồi manh mối quy tắc, tránh chỉ dùng tính từ rùng rợn để đẩy truyện.
+
+### 3.4 Vi trả thưởng trong chương chuyển tiếp
+
+Chương chuyển tiếp có thể hạ nhẹ yêu cầu, nhưng ưu tiên giữ lại ít nhất 1 vi trả thưởng:
+
+| Chương chuyển tiếp được phép | Chương chuyển tiếp không khuyến khích |
+|---|---|
+| Trả thưởng thông tin (manh mối mới) | Đại điểm sảng |
+| Trả thưởng quan hệ (tương tác nhỏ) | Xung đột cường độ cao |
+| Trả thưởng cảm xúc (cảm xúc nhẹ) | Nhịp truyện mật độ cao liên hoàn |
+
+**Câu hỏi gợi ý kiểm tra**:
+- Độc giả đọc xong chương này thu được gì?
+- Có tạo được cảm giác "chương này có thu hoạch" không?
+
+---
+
+## IV. Tiêu chuẩn phân tầng ràng buộc
+
+### 4.1 Hard Invariants (Ràng buộc cứng)
+
+> **Vi phạm = `MUST_FIX`, không được khiếu nại bỏ qua**
+
+| ID | Tên ràng buộc | Định nghĩa | Điều kiện kích hoạt |
+|---|---|---|---|
+| `HARD-001` | Ngưỡng tối thiểu về độ dễ hiểu | Thiếu thông tin cốt lõi khiến đoạn văn khó hiểu | Độc giả không trả lời được "chuyện gì vừa xảy ra / ai đang làm gì / vì sao" |
+| `HARD-002` | Nuốt lời hứa chương trước | Móc câu chương trước hoàn toàn không được đáp lại | Lời hứa rõ ràng cuối chương trước không nhận bất kỳ phản hồi nào ở chương này |
+| `HARD-003` | Thảm họa nhịp truyện | N chương liên tiếp không có bất kỳ tiến triển nào | Không có thông tin mới / không đổi quan hệ / không tăng năng lực / không đổi cục diện (N do profile thể loại quy định) |
+| `HARD-004` | Chân không xung đột | Cả chương không có vấn đề, mục tiêu hay cái giá nào | Độc giả không trả lời được "chương này sinh ra để giải quyết việc gì" |
+
+### 4.2 Soft Guidance (Gợi ý mềm)
+
+> **Vi phạm = có thể xin miễn trừ, nhưng phải ghi Override Contract và gánh nợ**
+
+Bao gồm nhưng không giới hạn ở:
+- Độ mạnh móc câu cuối chương chưa đủ
+- Thiếu vi trả thưởng
+- Đường cảm xúc phẳng lặng
+- Lặp lại một mẫu quá nhiều gây nhàm
+- Đoạn văn quá dài làm giảm khả năng đọc lướt
+
+### 4.3 Bộ giá trị `rationale_type`
+
+Khi đi ngược lại Soft Guidance, bắt buộc chọn một trong các lý do sau:
+
+| Loại lý do | Mô tả | Tác động tới nợ |
+|---|---|---|
+| `TRANSITIONAL_SETUP` | Nhu cầu lót nền / chuyển tiếp | Tiêu chuẩn |
+| `LOGIC_INTEGRITY` | Ưu tiên tính logic cốt truyện / công bằng suy luận | Giảm nợ |
+| `CHARACTER_CREDIBILITY` | Ưu tiên độ tin cậy nhân vật / nhịp trưởng thành | Giảm nợ |
+| `WORLD_RULE_CONSTRAINT` | Ràng buộc thiết lập / quy tắc thế giới nên chưa thể trả thưởng | Giảm nợ |
+| `ARC_TIMING` | Sắp xếp nhịp cho đợt thu hồi lớn dài hơi | Tiêu chuẩn (cần ghi rõ cửa sổ chương) |
+| `GENRE_CONVENTION` | Thông lệ đặc thù của thể loại | Tiêu chuẩn (cần dẫn chiếu profile) |
+| `EDITORIAL_INTENT` | Chủ ý biên tập của tác giả | Tăng nợ (hạn mức siết chặt hơn) |
+
+---
+
+## V. Ghi chú tương thích
+
+### 5.1 Kết nối với `reviewer` hiện tại
+
+| Chiều thẩm định (`reviewer`) | Phần Taxonomy sử dụng |
+|---|---|
+| `continuity` | `HARD-001` (Độ dễ hiểu tối thiểu), `HARD-002` (Trọn vẹn cấu trúc) |
+| `pacing` | `HARD-003` (Thảm họa nhịp truyện), Mẫu điểm sảng, Vi trả thưởng |
+
+### 5.2 Ánh xạ trường đầu ra
+
+| Trường mới | Tương ứng với trường cũ | Mô tả |
+|---|---|---|
+| `hook_type` | Mở rộng tương thích | Bổ sung móc câu cảm xúc / lựa chọn / kỳ vọng |
+| `hook_strength` | Giữ nguyên | `strong` / `medium` / `weak` |
+| `coolpoint_pattern` | Mở rộng tương thích | Bổ sung hiểu lầm kiểu Địch Hóa / lộ thân phận (rớt mã) |
+| `micro_payoffs` | Bổ sung mới | Danh sách vi trả thưởng |
+| `hard_violations` | Bổ sung mới | Danh sách vi phạm ràng buộc cứng |
+| `soft_suggestions` | Bổ sung mới | Danh sách gợi ý mềm |

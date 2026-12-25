@@ -1,74 +1,74 @@
 ---
 name: anti-ai-guide
-purpose: Step 2 起草时加载，在写作阶段预防 AI 癖好
+purpose: Tải khi phác thảo ở Step 2 nhằm phòng tránh thói quen văn phong AI ngay trong lúc viết
 ---
 
-# Anti-AI 写作指南
+# Hướng dẫn viết Anti-AI
 
-> 核心理念：写的时候就写对，比写完再改好。
-> 加载时机：Step 2 起草正文前。
+> Tư tưởng cốt lõi: Viết đúng ngay từ lúc đặt bút luôn tốt hơn viết xong mới sửa.
+> Thời điểm tải: Trước khi phác thảo chính văn ở Step 2.
 
-## 你最容易犯的错
+## Những lỗi bạn dễ mắc nhất
 
-作为 LLM，你有以下根深蒂固的倾向。写作时必须刻意对抗：
+Là một LLM, bạn có những khuynh hướng cố hữu dưới đây. Khi viết, phải chủ động chống lại chúng:
 
-1. **每段写完整闭环**——你倾向于"起因→经过→结果→感悟"四段走完。刻意删掉感悟，留未解决的余味。
-2. **用副词修饰一切**——你倾向于写"缓缓开口""淡淡说道""微微点头"。删掉副词，用具体动作替代。
-3. **所有角色同一套反应**——你倾向于让每个人都"瞳孔微缩""心中一凛"。给每个角色设计专属微动作。
-4. **对话像辩论赛**——你倾向于让角色完整、理性地表达观点。让角色说话带潜台词，言行不一，有省略和打断。
-5. **情绪贴标签**——你倾向于写"他感到愤怒"。改为生理反应+微动作，让读者自己判断。
-6. **信息均匀分布**——你倾向于每段放差不多的信息量。刻意制造疏密对比，有的段落只有一句话。
-7. **安全着陆**——你倾向于在章末把所有冲突解决。刻意留下至少一个未解决的问题。
-8. **展示后解释**——你倾向于用动作展示后，再补一句解释。删掉解释句，信任读者的理解力。
+1. **Đóng vòng khép kín ở mọi đoạn** — Bạn có xu hướng viết trọn bộ 4 nhịp "nguyên nhân → diễn biến → kết quả → chiêm nghiệm". Hãy chủ động cắt bỏ câu chiêm nghiệm, chừa lại dư vị chưa giải quyết.
+2. **Nhồi phó từ cho mọi hành động** — Bạn hay viết "chậm rãi mở lời", "nhàn nhạt nói", "khẽ gật đầu". Hãy xóa phó từ đi, thay bằng hành động cụ thể.
+3. **Mọi nhân vật phản ứng y hệt nhau** — Bạn hay để ai cũng "đồng tử co rút", "trong lòng giật mình". Hãy thiết kế tiểu tiết hành động riêng cho từng nhân vật.
+4. **Đối thoại giống hệt một cuộc tranh biện** — Bạn hay để nhân vật trình bày quan điểm đầy đủ, lý trí quá mức. Hãy để lời thoại có ẩn ý (lời ngầm), nói một đằng làm một nẻo, có chỗ bỏ lửng và ngắt lời.
+5. **Dán nhãn cảm xúc** — Bạn hay viết thẳng "hắn cảm thấy phẫn nộ". Hãy đổi sang phản ứng sinh lý + tiểu tiết hành động để độc giả tự cảm nhận.
+6. **Chia đều thông tin ở mọi đoạn** — Bạn hay nhồi lượng thông tin ngang nhau vào mỗi đoạn. Hãy cố tình tạo độ tương phản dày–thưa, có đoạn chỉ dài đúng một câu.
+7. **Hạ cánh an toàn** — Bạn hay giải quyết sạch sẽ mọi xung đột ở cuối chương. Hãy cố tình giữ lại ít nhất một vấn đề chưa khép kín.
+8. **Phô bày rồi giải thích** — Bạn hay tả hành động xong lại bồi thêm một câu giải thích phía sau. Hãy xóa câu giải thích, tin vào khả năng tự hiểu của độc giả.
 
-## 写作时的 5 个即时检查
+## 5 bước kiểm tra tức thì khi viết
 
-每写完一个段落，快速过一遍：
+Mỗi khi viết xong một đoạn, hãy lướt nhanh qua 5 điểm:
 
-1. **闭环检查**：这段是否走完了"起因→经过→结果→感悟"？→ 删掉最后的感悟/总结句
-2. **副词检查**：最近 3 个动作描写是否用了"缓缓/淡淡/微微/轻轻"？→ 删掉副词，换成不同感官通道的细节
-3. **情绪检查**：角色的情绪是"告诉读者"还是"展示给读者"？→ 把"他感到X"改为生理反应+微动作
-4. **对话检查**：这句对话是在推进冲突还是在解释背景？→ 删掉背景解释，加入角色的真实意图
-5. **节奏检查**：最近 500 字的节奏是否均匀？→ 插入一个短句爆发点、一段沉默、或一个突然的动作
+1. **Kiểm tra vòng khép kín**: Đoạn này có đi hết "nguyên nhân → diễn biến → kết quả → chiêm nghiệm" không? → Xóa ngay câu chiêm nghiệm / tổng kết ở cuối.
+2. **Kiểm tra phó từ**: 3 câu tả hành động gần nhất có dùng "chậm rãi / nhàn nhạt / hơi / khẽ" không? → Xóa phó từ, đổi sang chi tiết từ một kênh giác quan khác.
+3. **Kiểm tra cảm xúc**: Cảm xúc của nhân vật đang được "kể cho độc giả nghe" hay "phô bày cho độc giả thấy"? → Đổi "hắn cảm thấy X" thành phản ứng sinh lý + tiểu tiết hành động.
+4. **Kiểm tra đối thoại**: Câu thoại này đang đẩy xung đột lên hay đang giải thích bối cảnh? → Cắt bỏ phần giải thích bối cảnh, đưa ý đồ thật của nhân vật vào lời nói.
+5. **Kiểm tra nhịp điệu**: 500 chữ vừa qua nhịp có đều đặn quá không? → Chèn một điểm bùng nổ bằng câu ngắn, một khoảng im lặng, hoặc một động tác bất ngờ.
 
-## 替代方案速查表
+## Bảng tra nhanh phương án thay thế
 
-| AI 癖好 | 替代方向 | 示例 |
-|---------|---------|------|
-| "他感到愤怒" | 生理+微动作+决策 | "指节捏得发白，舌尖尝到铁锈味。再等一秒他就动手。" |
-| "缓缓说道" | 删副词，加前置动作 | "他把杯子搁下——'你确定？'" |
-| "眸中闪过一丝X" | 个性化行为 | "她咬了下嘴唇内侧"（紧张） / "他开始拧笔帽"（焦虑） |
-| "心中暗道" | 直接写内心句 | 删掉"心中暗道"四个字，后面的内容直接保留 |
-| 四段闭环 | 截断在高点 | 删掉最后的感悟句，让读者自己体会 |
-| 全员书面语 | 口语化+个人口癖 | 加口头禅（"得了吧"）、省略（"走？""嗯。"）、打断 |
-| 段末总结 | 删总结句 | 用动作或对话结尾，不写"他终于明白了" |
-| 展示后解释 | 删解释句 | 写完"她把门摔上"后不要再写"她显然很生气" |
-| "更重要的是……" | 直接说事 | 删掉递进模板词，直接给信息 |
-| 情绪即时切换 | 加过渡 | "他压下怒意，但声音还是哑了半拍" |
+| Thói quen AI | Hướng thay thế | Ví dụ |
+|---|---|---|
+| "Hắn cảm thấy phẫn nộ" | Sinh lý + tiểu tiết + quyết định | "Các đốt ngón tay siết chặt đến trắng bệch, đầu lưỡi nếm thấy vị rỉ sắt. Chỉ thêm một giây nữa là hắn sẽ ra tay." |
+| "Chậm rãi nói" | Bỏ phó từ, thêm động tác dẫn trước | "Hắn đặt tách trà xuống bàn — \"Anh chắc chứ?\"" |
+| "Trong mắt lóe lên một tia X" | Hành vi cá nhân hóa | "Cô cắn nhẹ mặt trong môi dưới." (căng thẳng) / "Anh bắt đầu vặn nắp bút liên tục." (sốt ruột) |
+| "Thầm nghĩ trong lòng" | Viết thẳng câu nội tâm | Xóa bốn chữ "thầm nghĩ trong lòng", giữ nguyên phần suy nghĩ phía sau |
+| Vòng khép kín 4 nhịp | Cắt ngang ở điểm cao | Xóa câu chiêm nghiệm cuối đoạn, để độc giả tự ngẫm |
+| Toàn bộ nhân vật dùng văn viết | Khẩu ngữ + khẩu phích riêng | Thêm từ cửa miệng ("Thôi đi."), tỉnh lược ("Đi?" "Ừ."), ngắt lời |
+| Tổng kết cuối đoạn | Xóa câu tổng kết | Kết bằng hành động hoặc câu thoại, tuyệt đối không viết "Cuối cùng hắn cũng hiểu ra" |
+| Phô bày rồi giải thích | Xóa câu giải thích | Viết xong "Cô sập cửa cái rầm" thì dừng, đừng bồi thêm "Rõ ràng cô đang rất giận" |
+| "Điều quan trọng hơn là..." | Vào thẳng sự việc | Bỏ cụm từ chuyển ý khuôn mẫu, đưa thẳng thông tin |
+| Chuyển cảm xúc tức thì | Thêm bước chuyển tiếp | "Hắn nén cơn giận xuống, nhưng giọng nói vẫn khàn đi nửa nhịp." |
 
-## 对话专项
+## Chuyên mục đối thoại
 
-好的对话特征：
-- 有人抢话、有人沉默、有人答非所问
-- 角色不会把真实想法全盘托出
-- 不同角色有不同的说话节奏（有人啰嗦、有人惜字如金）
-- said tag 不超过 30%，优先用前置动作（"他把烟掐灭——'行。'"）
+Đặc trưng của đối thoại hay:
+- Có người cướp lời, có người im lặng, có người trả lời trớt quớt không ăn nhập
+- Nhân vật không bao giờ phơi hết suy nghĩ thật ra ngoài
+- Mỗi nhân vật có nhịp nói riêng (có người dài dòng, có người kiệm lời như vàng)
+- Các cụm dẫn thoại kiểu `"X nói"` chiếm không quá 30%, ưu tiên dùng hành động dẫn trước ("Hắn dụi tắt điếu thuốc — \"Được.\"")
 
-坏的对话特征（你最容易写的）：
-- A说→B说→A说→B说，严格交替
-- 每句都完整回应上一句
-- "XX说道""XX淡淡道"贯穿全篇
-- 角色说话像在做报告
+Đặc trưng của đối thoại dở (lỗi bạn hay mắc nhất):
+- A nói → B nói → A nói → B nói, luân phiên máy móc
+- Câu nào cũng đáp lại trọn vẹn câu trước
+- Cả bài nhan nhản "X nói", "X nhàn nhạt đáp"
+- Nhân vật nói chuyện cứ như đang đọc báo cáo
 
-## 节奏专项
+## Chuyên mục nhịp điệu
 
-好的节奏特征：
-- 有的段落只有一句话，有的段落有十几句
-- 紧张时句子变短、变碎
-- 平静时可以有长段描写
-- 信息密集的段落和留白的段落交替出现
+Đặc trưng của nhịp điệu hay:
+- Có đoạn chỉ vỏn vẹn một câu, có đoạn kéo dài mười mấy câu
+- Lúc căng thẳng thì câu văn ngắn lại, dứt khoát, gãy gọn
+- Lúc êm ả có thể dùng đoạn tả dài hơn
+- Đoạn dày đặc thông tin xen kẽ nhịp nhàng với đoạn có khoảng lặng (lưu bạch)
 
-坏的节奏特征（你最容易写的）：
-- 每段 3-5 句，长度均匀
-- 信息密度恒定，无峰谷
-- 转场全靠"时间飞逝""不知不觉"
+Đặc trưng của nhịp điệu dở (lỗi bạn hay mắc nhất):
+- Đoạn nào cũng đều tăm tắp 3–5 câu, độ dài ngang nhau
+- Mật độ thông tin phẳng lì, không có đỉnh cao hay hố sâu
+- Chuyển cảnh toàn dựa vào "thời gian thấm thoắt thoi đưa", "bất giác..."

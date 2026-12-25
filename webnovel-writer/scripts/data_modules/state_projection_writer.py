@@ -2,7 +2,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 
-import re
 from datetime import datetime
 from pathlib import Path
 from typing import Any
@@ -11,6 +10,7 @@ import filelock
 
 from .commit_artifacts import entity_delta_metadata, extraction_dict, extraction_list, extraction_text
 from .story_contracts import read_json_if_exists
+from .text_utils import count_chapter_words, normalize_label
 
 try:
     from chapter_paths import find_chapter_file
@@ -185,7 +185,7 @@ class StateProjectionWriter:
 
     @staticmethod
     def _normalize_state_delta(delta: dict) -> dict:
-        """统一 state_delta 字段名：field/field_path → field, new/new_value → new."""
+        """Thống nhất tên trường của state_delta: field/field_path → field, new/new_value → new."""
         result = dict(delta)
         if "field" not in result and "field_path" in result:
             result["field"] = result["field_path"]
@@ -197,7 +197,7 @@ class StateProjectionWriter:
 
     @staticmethod
     def _set_path(target: dict, path: str, value: Any) -> None:
-        """支持点号路径写入嵌套字典：'power.realm' → target['power']['realm']=value。"""
+        """Hỗ trợ ghi vào từ điển lồng nhau bằng đường dẫn có dấu chấm: 'power.realm' → target['power']['realm']=value."""
         if not isinstance(target, dict) or not path:
             return
         if "." not in path:
@@ -214,13 +214,13 @@ class StateProjectionWriter:
         cursor[parts[-1]] = value
 
     def _collect_protagonist_ids(self, commit_payload: dict, state: dict) -> set[str]:
-        """聚合本次 commit + state.json 中已知的主角实体 ID。
+        """Tổng hợp các ID thực thể nhân vật chính đã biết từ commit lần này + state.json.
 
-        识别信号（任一命中即视为主角）：
-        - entity_deltas 顶层或 payload 的 `is_protagonist: true`
-        - entity_deltas 顶层或 payload 的 `tier == "主角"`
-        - entity_deltas 的 canonical_name 与 state.protagonist_state.name 相同
-        - state.protagonist_state.entity_id 已经被显式设置过
+        Tín hiệu nhận biết (trúng một là coi như nhân vật chính):
+        - `is_protagonist: true` ở tầng ngoài hoặc trong payload của entity_deltas
+        - `tier == "nhân vật chính"` ở tầng ngoài hoặc trong payload của entity_deltas
+        - canonical_name của entity_deltas trùng với state.protagonist_state.name
+        - state.protagonist_state.entity_id đã từng được đặt rõ ràng
         """
         ids: set[str] = set()
 
@@ -243,20 +243,20 @@ class StateProjectionWriter:
                 else:
                     ids.discard(eid)
                 continue
-            tier = str(metadata.get("tier") or "").strip()
+            tier = normalize_label(metadata.get("tier"))
             canonical = str(metadata.get("canonical_name") or "").strip()
             if (
-                tier == "主角"
+                tier == "nhân vật chính"
                 or (protagonist_name and canonical == protagonist_name)
             ):
                 ids.add(eid)
         return ids
 
     def _apply_foreshadowing(self, state: dict, chapter: int, commit_payload: dict) -> int:
-        """把 open_loop 事件聚合进 plot_threads.foreshadowing（issue #130）。
+        """Gộp sự kiện open_loop vào plot_threads.foreshadowing (issue #130).
 
-        幂等：created 按 content 去重；closed 对已 resolved 条目不重复改写，
-        因此 projections replay 重放任意章节不会产生重复或抖动。
+        Lũy đẳng: created bỏ trùng theo content; closed không ghi lại mục đã resolved,
+        nên projections replay phát lại chương nào cũng không sinh trùng lặp hay dao động.
         """
         if chapter <= 0:
             return 0
@@ -313,7 +313,7 @@ class StateProjectionWriter:
                 )
                 if target > 0:
                     new_row["target_chapter"] = target
-                tier = str(payload.get("tier") or "").strip()
+                tier = normalize_label(payload.get("tier"))
                 if tier:
                     new_row["tier"] = tier
                 rows.append(new_row)
@@ -422,10 +422,7 @@ class StateProjectionWriter:
         return total
 
     def _count_chapter_words(self, content: str) -> int:
-        text = re.sub(r"```[\s\S]*?```", "", content)
-        text = re.sub(r"^#+ .*$", "", text, flags=re.MULTILINE)
-        text = re.sub(r"---", "", text)
-        return len(text.strip())
+        return count_chapter_words(content)
 
     def _safe_int(self, value: object) -> int:
         try:

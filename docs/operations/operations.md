@@ -1,90 +1,90 @@
-# 项目结构与运维
+# Cấu trúc dự án và vận hành
 
-## 目录层级
+## Các tầng thư mục
 
-## 运维口径
+## Quy ước vận hành
 
-- `.story-system/`：主链真源
-- accepted `CHAPTER_COMMIT`：唯一写后事实入口
-- `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json`：投影/read-model
+- `.story-system/`: nguồn sự thật của mạch chính
+- `CHAPTER_COMMIT` đã accepted: cửa vào duy nhất của dữ kiện sau khi viết
+- `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json`: projection/read-model
 - `references/genre-profiles.md`：fallback-only
-- `preflight` 与 dashboard 的 `story_runtime` / `story-runtime/health` 是第一观察点
+- `preflight` và `story_runtime` / `story-runtime/health` của dashboard là điểm quan sát đầu tiên
 
-系统涉及 4 层目录，使用前需要了解它们的区别：
+Hệ thống có 4 tầng thư mục, trước khi dùng cần hiểu khác biệt giữa chúng:
 
-| 层级 | 说明 | 示例 |
+| Tầng | Mô tả | Ví dụ |
 |------|------|------|
-| `WORKSPACE_ROOT` | Claude Code 工作区根目录 | `D:\wk\novels` |
-| `.claude/` | 工作区级配置与项目指针 | `D:\wk\novels\.claude\` |
-| `PROJECT_ROOT` | 某本书的项目根目录（由 `/webnovel-init` 创建） | `D:\wk\novels\凡人资本论` |
-| `CLAUDE_PLUGIN_ROOT` | 插件缓存目录（不在项目内，由 Marketplace 安装管理） | 自动管理 |
+| `WORKSPACE_ROOT` | Thư mục gốc không gian làm việc của Claude Code | `D:\wk\novels` |
+| `.claude/` | Cấu hình cấp không gian làm việc và con trỏ dự án | `D:\wk\novels\.claude\` |
+| `PROJECT_ROOT` | Thư mục gốc dự án của một bộ truyện (do `/webnovel-init` tạo) | `D:\wk\novels\Phàm Nhân Tư Bản Luận` |
+| `CLAUDE_PLUGIN_ROOT` | Thư mục đệm plugin (không nằm trong dự án, do Marketplace cài và quản lý) | Quản lý tự động |
 
-### 工作区目录
+### Thư mục không gian làm việc
 
 ```text
 workspace-root/
 ├── .claude/
-│   ├── .webnovel-current-project   # 指向当前书项目根
+│   ├── .webnovel-current-project   # Trỏ tới gốc dự án truyện hiện tại
 │   └── settings.json
-├── 小说A/                          # PROJECT_ROOT
-├── 小说B/
+├── Truyện A/                       # PROJECT_ROOT
+├── Truyện B/
 └── ...
 ```
 
-一个工作区可以包含多本书，通过 `.webnovel-current-project` 指针切换当前操作的书。
+Một không gian làm việc có thể chứa nhiều truyện, đổi truyện đang thao tác bằng con trỏ `.webnovel-current-project`.
 
-### 书项目目录（PROJECT_ROOT）
+### Thư mục dự án truyện (PROJECT_ROOT)
 
 ```text
 project-root/
-├── .webnovel/            # 运行时数据
-│   ├── state.json        # 项目状态
-│   ├── index.db          # SQLite 索引（实体/关系/章节数据）
-│   ├── vectors.db        # 向量索引
-│   ├── projection_log.jsonl # 投影执行日志
-│   ├── summaries/        # 章节摘要
-│   ├── backups/          # 自动备份
-│   └── archive/          # 归档
-├── .story-system/        # Story System 数据
+├── .webnovel/            # Dữ liệu lúc chạy
+│   ├── state.json        # Trạng thái dự án
+│   ├── index.db          # Chỉ mục SQLite (thực thể/quan hệ/dữ liệu chương)
+│   ├── vectors.db        # Chỉ mục vector
+│   ├── projection_log.jsonl # Nhật ký chạy projection
+│   ├── summaries/        # Tóm tắt chương
+│   ├── backups/          # Bản sao lưu tự động
+│   └── archive/          # Lưu trữ
+├── .story-system/        # Dữ liệu Story System
 │   ├── MASTER_SETTING.json
 │   ├── chapters/
 │   ├── volumes/
 │   ├── reviews/
 │   ├── commits/
 │   └── events/
-├── 正文/                  # 正文章节
-├── 大纲/                  # 总纲与卷纲
-├── 设定集/                # 世界观、角色、力量体系
-└── 审查报告/              # 审查输出
+├── Chính-văn/            # Các chương chính văn
+├── Dàn-ý/                # Tổng cương và dàn ý quyển
+├── Thiết-lập/            # Thế giới quan, nhân vật, hệ thống sức mạnh
+└── Báo-cáo-thẩm-định/    # Kết quả thẩm định
 ```
 
-### 插件目录
+### Thư mục plugin
 
-插件安装在 Claude 插件缓存目录，不在书项目内。运行时通过 `CLAUDE_PLUGIN_ROOT` 引用：
+Plugin cài trong thư mục đệm plugin của Claude, không nằm trong dự án truyện. Lúc chạy tham chiếu qua `CLAUDE_PLUGIN_ROOT`:
 
 ```text
 ${CLAUDE_PLUGIN_ROOT}/
-├── skills/       # 8 个 Skill 命令定义
-├── agents/       # 4 个 Agent 定义
-├── scripts/      # Python 脚本与数据模块
-├── hooks/        # Claude Code 会话钩子
-├── references/   # 参考文档（题材画像、追读力分类法等）
-├── templates/    # 初始化模板
-├── genres/       # 精调题材配置
-└── dashboard/    # 可视化面板前端
+├── skills/       # Định nghĩa 8 lệnh Skill
+├── agents/       # Định nghĩa 4 Agent
+├── scripts/      # Script Python và module dữ liệu
+├── hooks/        # Hook phiên làm việc của Claude Code
+├── references/   # Tài liệu tham khảo (hồ sơ thể loại, phân loại sức hút đọc tiếp, v.v.)
+├── templates/    # Mẫu khởi tạo
+├── evals/        # Bộ đánh giá hành vi
+└── dashboard/    # Frontend bảng điều khiển trực quan
 ```
 
-### 用户级全局映射
+### Ánh xạ toàn cục cấp người dùng
 
-当工作区指针不可用时，系统会从用户级 registry 查找 workspace → project 映射：
+Khi con trỏ không gian làm việc không dùng được, hệ thống tra ánh xạ workspace → project từ registry cấp người dùng:
 
 ```text
 ${CLAUDE_HOME:-~/.claude}/webnovel-writer/workspaces.json
 ```
 
-## 常用运维命令
+## Lệnh vận hành thường dùng
 
-### 环境预检
+### Kiểm tra môi trường trước
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${WORKSPACE_ROOT}" preflight
@@ -92,13 +92,13 @@ python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${WOR
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${WORKSPACE_ROOT}" doctor --format text
 ```
 
-`preflight` 是快速检查，`project-status` 给短状态和下一步，`doctor` 是阶段感知体检。
+`preflight` là kiểm tra nhanh, `project-status` cho trạng thái ngắn và bước tiếp theo, `doctor` là kiểm tra sức khỏe theo giai đoạn.
 
-检查项：插件脚本路径 / 项目根是否可解析 / Skill 目录是否存在 / 阶段应有文件 / JSON / SQLite / RAG 配置 / Python 依赖 / Dashboard 产物。
+Các mục kiểm tra: đường dẫn script plugin / thư mục gốc dự án có phân giải được không / thư mục Skill có tồn tại không / tệp cần có theo giai đoạn / JSON / SQLite / cấu hình RAG / phụ thuộc Python / bản build Dashboard.
 
-若 `story_runtime.mainline_ready=false`，说明当前项目仍在 legacy fallback 或 commit 主链不完整。
+Nếu `story_runtime.mainline_ready=false`, nghĩa là dự án hiện tại vẫn đang ở legacy fallback hoặc mạch chính commit chưa đầy đủ.
 
-### 写章关卡
+### Cửa kiểm soát khi viết chương
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" write-gate --chapter 12 --stage prewrite --format text
@@ -106,69 +106,69 @@ python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PRO
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" write-gate --chapter 12 --stage postcommit --format text
 ```
 
-- `prewrite`：检查项目阶段、runtime contract、占位符和写前必要文件。
-- `precommit`：检查正文和 review / fulfillment / disambiguation / extraction 四类提交产物。
-- `postcommit`：检查 commit 和 projection 状态。
+- `prewrite`: kiểm tra giai đoạn dự án, runtime contract, placeholder và các tệp cần có trước khi viết.
+- `precommit`: kiểm tra chính văn và bốn loại sản phẩm nộp review / fulfillment / disambiguation / extraction.
+- `postcommit`: kiểm tra trạng thái commit và projection.
 
-### 索引重建
+### Dựng lại chỉ mục
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" index process-chapter --chapter 1
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" index stats
 ```
 
-### 健康报告
+### Báo cáo sức khỏe
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" status -- --focus all
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" status -- --focus urgency
 ```
 
-`status` 保留宏观创作健康报告语义；需要机器可读短状态时使用 `project-status`。
+`status` giữ nghĩa là báo cáo sức khỏe sáng tác tổng quan; cần trạng thái ngắn cho máy đọc thì dùng `project-status`.
 
-### 向量重建
+### Dựng lại vector
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rag index-chapter --chapter 1
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rag stats
 ```
 
-### 投影补跑
+### Chạy bù projection
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" projections retry --chapter 12 --format text
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" projections replay --from-chapter 1 --to-chapter 12 --format text
 ```
 
-投影补跑只从已有 `.story-system/commits/*.commit.json` 读取事实，并重新生成 `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json`、`vectors.db` 等 read-model。每次执行会追加 `.webnovel/projection_log.jsonl`。
+Chạy bù projection chỉ đọc dữ kiện từ `.story-system/commits/*.commit.json` đã có, rồi tạo lại các read-model như `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json`, `vectors.db`. Mỗi lần chạy sẽ ghi nối vào `.webnovel/projection_log.jsonl`.
 
-### 作者友好报告与恢复
+### Báo cáo thân thiện với tác giả và khôi phục
 
-主 Skill 的最终报告统一使用四种总状态：已完成、部分完成、需要你处理、未完成。报告只给作者需要知道的结论、产物、问题和下一步建议；内部 JSON、traceback 和长命令日志不直接展示。
+Báo cáo cuối của các Skill chính dùng chung bốn trạng thái tổng: Đã hoàn thành, Hoàn thành một phần, Cần bạn xử lý, Chưa hoàn thành. Báo cáo chỉ đưa kết luận, sản phẩm, vấn đề và gợi ý bước tiếp theo mà tác giả cần biết; JSON nội bộ, traceback và nhật ký lệnh dài không hiển thị trực tiếp.
 
-异常分三类处理：
+Bất thường được xử lý theo ba loại:
 
-- **已自动处理**：幂等、可重试、不碰作者内容的问题，例如 projection retry 成功、缺失 runtime contract 后重新生成。流程默认继续，但最终报告必须说明处理过什么。
-- **需要确认**：会影响创作方向、事实取舍、是否覆盖文件或断点续跑边界的问题，例如正文被手动改过、章纲更新晚于正文、本章已 accepted 后再次写章。系统应给 2-3 个有限选项。
-- **必须处理**：blocking 审查问题、关键产物缺失、commit 被拒、投影补跑仍失败等。系统停在安全位置，报告说明已完成内容、卡点和恢复建议。
+- **Đã tự xử lý**: vấn đề lũy đẳng, thử lại được, không đụng nội dung của tác giả, ví dụ projection retry thành công, thiếu runtime contract rồi tạo lại. Quy trình mặc định đi tiếp, nhưng báo cáo cuối phải nói rõ đã xử lý gì.
+- **Cần xác nhận**: vấn đề ảnh hưởng hướng sáng tác, chọn giữ/bỏ sự kiện, có ghi đè tệp không hoặc ranh giới tiếp tục từ điểm dừng, ví dụ chính văn bị sửa tay, dàn ý chương cập nhật muộn hơn chính văn, chương này đã accepted mà lại viết tiếp. Hệ thống phải đưa 2-3 lựa chọn hữu hạn.
+- **Phải xử lý**: vấn đề blocking khi thẩm định, thiếu sản phẩm then chốt, commit bị từ chối, chạy bù projection vẫn lỗi, v.v. Hệ thống dừng ở vị trí an toàn, báo cáo nêu phần đã xong, chỗ kẹt và gợi ý khôi phục.
 
-`/webnovel-write` 会记录写章断点，用于重跑时判断可信完成项：
+`/webnovel-write` ghi lại điểm dừng khi viết chương, để lúc chạy lại biết phần nào đã hoàn thành tin cậy:
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" run-ledger write-resume --chapter 12 --format text
 ```
 
-断点建议只负责判断和提示，不自动覆盖文件。凡是涉及作者手改正文、旧正文是否沿用、accepted commit 是否重做，都必须先询问。
+Gợi ý điểm dừng chỉ để phán đoán và nhắc, không tự ghi đè tệp. Cứ liên quan tới chính văn tác giả đã sửa tay, có dùng tiếp chính văn cũ không, có làm lại accepted commit không, thì đều phải hỏi trước.
 
-不可恢复故障会提示查看：
+Sự cố không khôi phục được sẽ nhắc xem:
 
 ```text
 .webnovel/logs/run_last.log
 ```
 
-该日志用于保留最近一次运行的脱敏技术细节，便于排查。写入日志时会遮蔽常见敏感字段和值，包括 `api_key`、`secret`、`token`、`authorization`、`password`、`passwd`、`credential` 以及形如 `KEY=value` 的内联密钥片段。日志仍可能包含文件路径和错误上下文，提交 issue 前建议再人工扫一眼。
+Nhật ký này giữ chi tiết kỹ thuật đã khử dữ liệu nhạy cảm của lần chạy gần nhất, để tiện tìm lỗi. Khi ghi, hệ thống che các trường và giá trị nhạy cảm thường gặp, gồm `api_key`, `secret`, `token`, `authorization`, `password`, `passwd`, `credential` và các đoạn khóa viết liền dạng `KEY=value`. Nhật ký vẫn có thể chứa đường dẫn tệp và ngữ cảnh lỗi, nên trước khi gửi issue hãy tự lướt qua một lượt.
 
-### 测试
+### Kiểm thử
 
 ```bash
 pwsh "${CLAUDE_PLUGIN_ROOT}/scripts/run_tests.ps1" -Mode smoke
@@ -177,47 +177,47 @@ python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/run_behavior_evals.py" --format te
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/validate_plugin_package.py" --format text
 ```
 
-`run_behavior_evals.py` 是快速行为契约检查；`validate_plugin_package.py` 按 plugin-dev 思路检查 manifest、Skill / Agent frontmatter、hooks wrapper、README 版本和路径可移植性。
+`run_behavior_evals.py` là kiểm tra nhanh hợp đồng hành vi; `validate_plugin_package.py` theo cách của plugin-dev để kiểm tra manifest, frontmatter của Skill / Agent, hooks wrapper, phiên bản trong README và tính di động của đường dẫn.
 
-### Hook 开关
+### Bật tắt hook
 
-插件级 hook 默认很轻：
+Hook cấp plugin mặc định rất nhẹ:
 
-- `SessionStart`：只运行 `project-status --format summary`，不写文件、不启动服务。
-- `PreToolUse`：对直接写主链 / read-model 文件和绕过 runtime 的危险命令做兜底阻断。
+- `SessionStart`: chỉ chạy `project-status --format summary`, không ghi tệp, không khởi động dịch vụ.
+- `PreToolUse`: chốt chặn cuối đối với việc ghi trực tiếp tệp mạch chính / read-model và các lệnh nguy hiểm đi vòng qua runtime.
 
-需要临时关闭时设置环境变量：
+Khi cần tắt tạm, đặt biến môi trường:
 
 ```bash
 WEBNOVEL_DISABLE_SESSION_STATUS_HOOK=1
 WEBNOVEL_DISABLE_RUNTIME_GUARD_HOOK=1
 ```
 
-## Story System 运维
+## Vận hành Story System
 
-### 健康检查
+### Kiểm tra sức khỏe
 
 ```bash
 python -X utf8 "${CLAUDE_PLUGIN_ROOT}/scripts/webnovel.py" --project-root "${PROJECT_ROOT}" story-events --health
 ```
 
-返回字段：`sqlite_rows` / `event_files` / `ok`
+Các trường trả về: `sqlite_rows` / `event_files` / `ok`
 
-重点关注：
+Cần chú ý:
 
-- `.story-system/commits/chapter_XXX.commit.json` 是否存在且为 accepted
-- `projection_status` 是否全部为 `done` / `skipped`
-- `.story-system/events/` 是否可读
-- `index.db` 中 `story_events` 表是否可查
-- `override_contracts` 是否能统计 `amend_proposal`
+- `.story-system/commits/chapter_XXX.commit.json` có tồn tại và là accepted không
+- `projection_status` có toàn bộ là `done` / `skipped` không
+- `.story-system/events/` có đọc được không
+- Bảng `story_events` trong `index.db` có truy vấn được không
+- `override_contracts` có thống kê được `amend_proposal` không
 
-### 备份
+### Sao lưu
 
-做 Story System 相关备份时，至少同时备份以下内容：
+Khi sao lưu liên quan tới Story System, ít nhất phải sao lưu cùng lúc các mục sau:
 
 ```text
 .story-system/
 .webnovel/index.db
 ```
 
-如果要做章节级回溯，建议连同 `.webnovel/summaries/` 一起备份。
+Nếu cần truy ngược ở cấp chương, nên sao lưu kèm cả `.webnovel/summaries/`.

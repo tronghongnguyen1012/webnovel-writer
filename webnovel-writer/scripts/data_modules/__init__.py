@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Data Modules - 数据链模块包。
+Data Modules - gói module của chuỗi dữ liệu.
 
-注意：
-- 这里采用延迟导入（lazy import），避免在执行 `python -m data_modules.xxx` 时，
-  因包级 __init__ 提前导入子模块而触发 runpy 的 RuntimeWarning。
-- 推荐用法永远安全：
+Lưu ý:
+- Ở đây dùng import trễ (lazy import), để khi chạy `python -m data_modules.xxx`
+  không bị RuntimeWarning của runpy do __init__ của gói import sớm các module con.
+- Cách dùng khuyến nghị, luôn an toàn:
     from data_modules.index_manager import IndexManager
-  但为了兼容历史代码，也保留：
+  Nhưng để tương thích mã cũ, vẫn giữ:
     from data_modules import IndexManager
 """
 

@@ -1,63 +1,63 @@
 ---
 name: naming-and-voice-gaps
-purpose: 跨 skill 通用缺陷补偿——命名同质化、口吻趋同、题材语汇漂移
+purpose: Bù đắp khuyết điểm dùng chung giữa các skill — đồng hóa tên gọi, đồng hóa giọng thoại, trôi ngữ vựng thể loại
 ---
 
-# Naming and Voice Gaps
+# Bù đắp lỗi đặt tên và giọng thoại (Naming and Voice Gaps)
 
-> 主服务 skill: `webnovel-write` Step 2（多角色对话、新角色命名）
-> 次服务 skill: `webnovel-init`（角色/书名设定）、`webnovel-plan`（章纲新角色）
-> 内容层级: 提醒层 / 缺陷补偿层 / 知识补充层
+> Skill phục vụ chính: `webnovel-write` Step 2 (đối thoại nhiều nhân vật, đặt tên nhân vật mới)
+> Skill phục vụ phụ: `webnovel-init` (thiết lập nhân vật / tên truyện), `webnovel-plan` (nhân vật mới trong dàn ý chương)
+> Tầng nội dung: Tầng nhắc nhở / Tầng bù đắp khuyết điểm / Tầng bổ sung tri thức
 
 ---
 
-## 提醒层
+## Tầng nhắc nhở
 
-- 新角色首次出场时，名字必须和当前活跃角色形成**可区分性**（声韵、字数、字形至少一项不同）
-- 三人以上对话必须让读者仅凭语气就能大致辨认说话人
-- 不同题材有不同的命名审美——玄幻可以古风，都市不能全员古风
+- Khi nhân vật mới xuất hiện lần đầu, tên gọi phải **dễ phân biệt** với các nhân vật đang hoạt động (khác ít nhất một yếu tố: thanh điệu/vần, số âm tiết hoặc chữ lót/hình thái tên).
+- Trong cảnh đối thoại từ ba người trở lên, độc giả phải nhận ra được đại khái ai đang nói chỉ qua giọng điệu mà không cần nhắc lại tên liên tục.
+- Mỗi thể loại có gu đặt tên riêng: huyền huyễn có thể dùng tên Hán Việt cổ phong, còn đô thị hiện đại thì không thể cả dàn nhân vật đều mang tên kiếm hiệp.
 
-## 缺陷补偿层
+## Tầng bù đắp khuyết điểm
 
-### 命名同质化
+### Đồng hóa tên gọi
 
-- ❌ 禁止同批角色共享高度相似的字形/声韵模式（如：萧炎、萧寒、萧尘同时出场）
-- ❌ 禁止全员使用冷峻古风字堆叠（如：凌寒、凌霜、凌月）
-- ✅ 必须在字数（双音节 vs 三音节）、声母/韵母、字义方向上形成差异
+- ❌ Cấm đặt cho cả nhóm nhân vật cùng lúc những cái tên giống hệt nhau về họ, vần hoặc chữ lót (ví dụ: *Tiêu Viêm*, *Tiêu Hàn*, *Tiêu Trần* cùng xuất hiện một lượt).
+- ❌ Cấm lạm dụng mô-típ chữ lạnh lẽo cổ phong cho mọi nhân vật (ví dụ: *Lăng Hàn*, *Lăng Sương*, *Lăng Nguyệt*).
+- ✅ Phải tạo khác biệt về độ dài âm tiết (2 chữ vs 3 chữ), thanh mẫu/vần và sắc thái nghĩa của tên.
 
-### 口吻趋同
+### Đồng hóa giọng thoại
 
-- ❌ 禁止多角色对话全员同一书面腔——每个角色至少有 1-2 个口语标记
-- ❌ 禁止所有角色都用完整句、标准语序——暴躁者用短句、学者用长句、孩子用口语
-- ✅ 三人以上对话至少给出两类句长或词汇偏好差异
+- ❌ Cấm cho mọi nhân vật trong cảnh đối thoại nói cùng một kiểu văn viết đều tăm tắp — mỗi nhân vật cần có ít nhất 1–2 dấu ấn khẩu ngữ riêng.
+- ❌ Cấm bắt mọi nhân vật đều nói tròn câu đúng ngữ pháp chuẩn — kẻ nóng nảy nói câu ngắn gãy gọn, học giả nói câu dài nhiều tầng, trẻ nhỏ dùng khẩu ngữ tự nhiên.
+- ✅ Cuộc đối thoại từ ba người trở lên phải thể hiện rõ ít nhất hai kiểu độ dài câu hoặc thói quen dùng từ khác nhau.
 
-### 题材语汇漂移
+### Trôi ngữ vựng thể loại
 
-- ❌ 都市题材禁止大量使用"汝/吾/且慢"等古风词汇
-- ❌ 玄幻题材禁止使用现代网络梗（"yyds"、"绝绝子"）除非角色设定如此
-- ✅ 每个题材保持词汇一致性，跨题材用词需有设定依据
+- ❌ Truyện đô thị hiện đại cấm lạm dụng từ cổ trang như `"nhữ"`, `"ngô"`, `"tại hạ"`, `"bổn tọa"` (trừ khi có thiết lập riêng).
+- ❌ Truyện huyền huyễn / tiên hiệp cấm dùng tiếng lóng mạng hiện đại kiểu `"đỉnh nóc kịch trần"`, `"tuyệt đối điện ảnh"` nếu nhân vật không phải người xuyên không.
+- ✅ Mỗi thể loại cần giữ sự đồng nhất về lớp từ vựng; nếu dùng từ xuyên thể loại phải có cơ sở trong thiết lập.
 
-### 情绪动词/副词套路化
+### Rập khuôn động từ / phó từ cảm xúc
 
-- ❌ 禁止高频使用"缓缓/淡淡/微微/轻轻"——同一章出现超过 3 次需替换
-- ❌ 禁止"嘴角微微上扬"作为唯一笑容表达
-- ✅ 用具体动作替代模糊副词：`他放下茶杯` 优于 `他缓缓放下茶杯`
+- ❌ Cấm lạm dụng các phó từ sáo rỗng (`từ từ` / `nhàn nhạt` / `khẽ` / `nhẹ nhàng`) — xuất hiện quá 3 lần trong một chương thì phải thay thế.
+- ❌ Cấm dùng `"khóe môi khẽ nhếch lên"` làm biểu đạt nụ cười duy nhất lặp đi lặp lại.
+- ✅ Dùng hành động cụ thể thay cho phó từ mờ nhạt: `Hắn đặt chén trà xuống` tốt hơn `Hắn từ từ đặt chén trà xuống`.
 
-## 知识补充层
+## Tầng bổ sung tri thức
 
-### 按题材命名风格示例
+### Ví dụ phong cách đặt tên theo thể loại
 
-| 题材 | 推荐风格 | 正例 | 反例 |
-|------|---------|------|------|
-| 玄幻 | 双/三音节，古风但不全员一个味 | 林烬、沈砚、顾停舟 | 凌寒、凌霜、凌月 |
-| 都市 | 常见中文名，区分年龄感 | 张远山、李小鹿、王铁柱 | 慕容玄霜、上官凌风 |
-| 仙侠 | 道号+俗名双轨 | 俗名陈三、道号清虚子 | 全员道号且风格雷同 |
-| 现言 | 日常化，区分社会阶层 | 顾辞、方小年、赵姐 | 全员三字古风名 |
+| Thể loại | Phong cách gợi ý | Ví dụ đạt | Ví dụ tránh |
+|---|---|---|---|
+| Huyền huyễn | 2–3 âm tiết Hán Việt, mang hơi hướng cổ phong nhưng không trùng lặp một khuôn | *Lâm Tẫn*, *Thẩm Nghiễn*, *Cố Đình Chu* | *Lăng Hàn*, *Lăng Sương*, *Lăng Nguyệt* |
+| Đô thị | Tên thường dùng, phân biệt rõ độ tuổi và tầng lớp | *Trương Viễn Sơn*, *Lý Tiểu Lộc*, *Vương Thiết Trụ* (hoặc tên Việt tự nhiên tương ứng bối cảnh) | *Mộ Dung Huyền Sương*, *Thượng Quan Lăng Phong* |
+| Tiên hiệp | Song hành đạo hiệu + tục danh | Tục danh *Trần Tam*, đạo hiệu *Thanh Hư Tử* | Cả môn phái toàn đạo hiệu giống nhau về kết cấu |
+| Ngôn tình hiện đại | Gần gũi đời sống, phân biệt địa vị xã hội | *Cố Từ*, *Phương Tiểu Niên*, *Chị Triệu* | Cả dàn nhân vật đều mang tên cổ trang ba chữ |
 
-### 口吻差异化示例
+### Ví dụ phân hóa giọng thoại
 
-| 角色类型 | 句长 | 词汇标记 | 示例 |
-|---------|------|---------|------|
-| 暴躁少年 | 短句，断句多 | 口语化，带语气词 | "滚！别废话！" |
-| 老学究 | 长句，从句多 | 文言痕迹，引经据典 | "此事……若依老夫所见，恐怕不妥。" |
-| 市井商人 | 中等，话术感 | 客套+算计 | "张爷您说笑了，小本生意，哪敢怠慢。" |
+| Kiểu nhân vật | Độ dài câu | Dấu ấn từ vựng | Ví dụ |
+|---|---|---|---|
+| Thiếu niên nóng nảy | Câu ngắn, ngắt nhịp nhiều | Khẩu ngữ, nhiều trợ từ ngữ khí | "Cút! Đừng có lải nhải nữa!" |
+| Lão học giả | Câu dài, nhiều mệnh đề phụ | Pha cổ phong, hay dẫn sách vở | "Chuyện này... nếu xét theo thiển kiến của lão phu, e rằng chưa thỏa đáng." |
+| Thương nhân chợ búa | Câu vừa phải, khéo léo đưa đẩy | Khách sáo pha tính toán | "Trương gia nói đùa rồi, tiệm nhỏ làm ăn cò con, nào dám thất lễ với ngài." |

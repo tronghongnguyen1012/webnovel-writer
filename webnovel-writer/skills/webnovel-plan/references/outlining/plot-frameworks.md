@@ -1,243 +1,243 @@
-# 剧情框架模板库 (Plot Frameworks)
+# Kho mẫu khung cốt truyện (Plot Frameworks)
 
-> 归档说明：本文件为历史方法论参考，不在 `/webnovel-plan` 主流程自动加载。
-> 如需接入，必须先在 `SKILL.md` 中补充明确的步骤触发条件与读取指令。
+> Ghi chú lưu trữ: Tệp này là tài liệu tham khảo phương pháp luận lịch sử, không tự động tải trong luồng chính `/webnovel-plan`.
+> Nếu muốn nối vào quy trình, bắt buộc phải bổ sung điều kiện kích hoạt bước và chỉ dẫn đọc rõ ràng trong `SKILL.md` trước.
 
-> **核心原则**: 不要重复造轮子。经典剧情框架已被验证有效，关键是如何包装出新意。
-
----
-
-## 1. 通用剧情框架
-
-### 框架 A: 英雄之旅（Hero's Journey）
-**适用**: 90% 的网文都可以套用
-
-#### 12个阶段
-```
-1. 平凡世界: 主角是普通人/废材
-2. 冒险召唤: 遭遇危机（退婚/亲人被杀/世界末日）
-3. 拒绝召唤: 主角一开始不想卷入（我只想安静修炼）
-4. 遇见导师: 获得金手指/师尊指点
-5. 跨越第一道门槛: 加入宗门/进入修仙界
-6. 试炼与盟友: 遇到死党、女主，经历小战斗
-7. 深入洞穴: 进入危险区域（秘境/敌对势力）
-8. 苦难考验: 遭遇最大危机（师尊被杀/被人陷害）
-9. 奖赏: 获得神器/顿悟/突破境界
-10. 返回之路: 带着收获回归
-11. 复活: 浴火重生，实力大涨
-12. 带着灵药回归: 成为传奇，改变世界
-```
-
-#### 网文简化版（3幕剧）
-```
-第一幕（前30%）: 建立世界观，主角遇到危机
-第二幕（中间40%）: 主角成长，多次试炼，积累实力
-第三幕（后30%）: 终极对决，打败大BOSS
-```
+> **Nguyên tắc cốt lõi**: Đừng phát minh lại bánh xe. Các khung cốt truyện kinh điển đều đã được thị trường kiểm chứng hiệu quả; điều then chốt là bạn biết cách đóng gói lại để tạo ra nét mới mẻ.
 
 ---
 
-## 2. 网文专属框架
+## 1. Khung cốt truyện phổ quát
 
-### 框架 B: 打脸爽文框架
-**公式**: 被嘲讽 → 隐忍 → 爆发 → 打脸 → 循环
+### Khung A: Hành trình Anh hùng (Hero's Journey)
+**Áp dụng**: Khoảng 90% truyện mạng đều có thể áp dụng
 
-#### 标准流程
+#### 12 giai đoạn
+```text
+1. Thế giới bình phàm: Nhân vật chính là người bình thường / phế vật
+2. Tiếng gọi phiêu lưu: Gặp biến cố (bị từ hôn / người thân bị hại / tận thế ập đến)
+3. Từ chối tiếng gọi: Ban đầu nhân vật chính không muốn bị cuốn vào ("Ta chỉ muốn yên tĩnh tu luyện")
+4. Gặp gỡ người dẫn đường: Có được bàn tay vàng / được sư tôn chỉ điểm
+5. Bước qua ngưỡng cửa đầu tiên: Gia nhập tông môn / bước chân vào giới tu tiên
+6. Thử luyện và đồng minh: Gặp bạn thân chí cốt, nữ chính, trải qua các trận chiến nhỏ
+7. Tiến sâu vào hang ổ: Bước vào vùng nguy hiểm (bí cảnh / thế lực thù địch)
+8. Khảo nghiệm khổ ải: Gặp đại kiếp nạn (sư tôn bị giết / bị kẻ khác hãm hại)
+9. Phần thưởng: Thu được thần khí / đốn ngộ / đột phá cảnh giới
+10. Đường trở về: Mang theo thành quả quay lại
+11. Tái sinh: Tắm lửa trùng sinh, thực lực tăng vọt
+12. Mang linh dược trở về: Trở thành huyền thoại, thay đổi trật tự thế giới
+```
+
+#### Bản rút gọn cho truyện mạng (Cấu trúc 3 hồi)
+```text
+Hồi 1 (30% đầu): Dựng thế giới quan, nhân vật chính gặp biến cố
+Hồi 2 (40% giữa): Nhân vật chính trưởng thành, qua nhiều lần thử luyện, tích lũy thực lực
+Hồi 3 (30% cuối): Quyết chiến tối hậu, hạ gục đại BOSS
+```
+
+---
+
+## 2. Khung cốt truyện đặc thù của truyện mạng
+
+### Khung B: Khung truyện sảng tát mặt
+**Công thức**: Bị chế nhạo → Nhẫn nhịn → Bùng nổ → Tát mặt → Lặp vòng mới
+
+#### Quy trình tiêu chuẩn
 ```markdown
-Step 1: 设置落差
-- 主角曾经是天才/豪门少爷
-- 因某种原因跌落（灵根被废/家族灭门）
+Step 1: Dựng độ chênh (lệch vị thế)
+- Nhân vật chính từng là thiên tài / thiếu gia hào môn
+- Vì biến cố nào đó mà rơi xuống đáy (phế linh căn / diệt môn)
 
-Step 2: 第一次嘲讽
-- 曾经的未婚妻退婚
-- 台词: "你这个废物，配不上我！"
+Step 2: Lần chế nhạo đầu tiên
+- Vị hôn thê cũ đến từ hôn
+- Lời thoại: "Thứ phế vật như ngươi, không xứng với ta!"
 
-Step 3: 隐忍阶段
-- 主角表面忍气吞声
-- 内心: "三十年河东，三十年河西，莫欺少年穷！"
-- 暗中努力（获得金手指/苦修）
+Step 3: Giai đoạn nhẫn nhịn
+- Ngoài mặt nhân vật chính nuốt giận làm thinh
+- Trong lòng: "Ba mươi năm Hà Đông, ba mươi năm Hà Tây, chớ khinh thiếu niên nghèo!"
+- Âm thầm nỗ lực (có được bàn tay vàng / khổ tu)
 
-Step 4: 小规模打脸
-- 在某个小场合展示实力（如：宗门考核第一）
-- 打脸对象: 曾经嘲笑他的龙套
-- 读者: "爽！"
+Step 4: Tát mặt quy mô nhỏ
+- Phô diễn thực lực ở một dịp nhỏ (như đứng đầu kỳ khảo hạch tông môn)
+- Đối tượng bị tát mặt: Kẻ qua đường từng cười nhạo mình
+- Cảm nhận độc giả: "Sảng!"
 
-Step 5: 大规模打脸
-- 在重要场合（宗门大比/家族会议）碾压敌人
-- 打脸对象: 曾经的未婚妻/敌对家族少主
-- 读者: "爽爽爽！"
+Step 5: Tát mặt quy mô lớn
+- Nghiền ép kẻ địch ở dịp trọng đại (đại hội tông môn / họp mặt gia tộc)
+- Đối tượng bị tát mặt: Vị hôn thê cũ / thiếu chủ gia tộc đối địch
+- Cảm nhận độc giả: "Quá sảng!"
 
-Step 6: 进入下一循环
-- 换更大的地图（从新手村到主城）
-- 遇到更强的嘲讽者（从家族少主到宗门天才）
+Step 6: Bước vào vòng lặp tiếp theo
+- Đổi sang bản đồ lớn hơn (từ Tân Thủ Thôn sang Chủ Thành)
+- Gặp những kẻ chế nhạo mạnh hơn (từ thiếu chủ gia tộc sang thiên tài tông môn)
 ```
 
-#### 打脸节奏控制
-- **频率**: 每10-20章至少有1次小打脸
-- **递增**: 打脸的爽感要逐渐升级（从口头打脸→实力打脸→碾压式打脸）
-- **避免重复**: 不能总是"未婚妻退婚"这一个梗
+#### Kiểm soát nhịp tát mặt
+- **Tần suất**: Mỗi 10–20 chương tối thiểu có 1 lần tát mặt nhỏ
+- **Tăng tiến**: Độ sảng của màn tát mặt phải leo thang dần (từ tát mặt bằng lời → tát mặt bằng thực lực → tát mặt kiểu nghiền ép tuyệt đối)
+- **Tránh lặp lại**: Không thể mãi dùng đi dùng lại đúng một mô-típ "vị hôn thê từ hôn"
 
 ---
 
-### 框架 C: 废材逆袭框架
-**公式**: 废材 → 奇遇 → 逆袭 → 称霸
-
-```markdown
-## 第一阶段：废材期（1-50章）
-- 主角是公认的废材（无灵根/天赋差/身体残疾）
-- 被欺负、被嘲笑、被抛弃
-- **关键**: 必须让读者同情主角
-
-## 第二阶段：奇遇期（51-100章）
-- 掉落悬崖/进入秘境/获得传承
-- 得到金手指（系统/神器/功法）
-- 开始逆袭
-
-## 第三阶段：崛起期（101-500章）
-- 在新手村称霸
-- 进入更大的舞台（宗门/圣地）
-- 不断打脸曾经看不起他的人
-
-## 第四阶段：称霸期（501章+）
-- 成为顶尖强者
-- 改变世界规则
-- 留续集接口（飞升/前往更高位面）
-```
-
----
-
-### 框架 D: 扮猪吃虎框架
-**公式**: 强者 → 隐藏实力 → 被小觑 → 爆发 → 震惊
+### Khung C: Khung phế vật nghịch tập
+**Công thức**: Phế vật → Kỳ ngộ → Nghịch tập → Xưng bá
 
 ```markdown
-## 设定
-- 主角其实很强（重生/夺舍/真身被封印）
-- 但选择低调（苟道/不想惹麻烦）
+## Giai đoạn 1: Thời kỳ phế vật (Chương 1–50)
+- Nhân vật chính là phế vật nổi tiếng khắp nơi (không linh căn / thiên phú kém / thân thể tàn phế)
+- Bị bắt nạt, bị cười nhạo, bị ruồng bỏ
+- **Điểm then chốt**: Phải khiến độc giả thấy thương cảm và đứng về phía nhân vật chính
 
-## 剧情推进
-1. 主角刻意表现平庸
-2. 反派/龙套因此轻视他
-3. 主角被逼无奈出手
-4. 一招秒杀，全场震惊
-5. 主角: "我只想低调，你们为什么逼我？"
+## Giai đoạn 2: Thời kỳ kỳ ngộ (Chương 51–100)
+- Rơi xuống vách đá / lạc vào bí cảnh / nhặt được truyền thừa
+- Có được bàn tay vàng (hệ thống / thần khí / công pháp)
+- Bắt đầu màn nghịch tập
 
-## 读者爽点
-- "装逼被雷劈"的反向运用
-- 主角明明很强，却被当成弱鸡（反差萌）
-- 爆发时的震撼感
+## Giai đoạn 3: Thời kỳ quật khởi (Chương 101–500)
+- Xưng hùng ở Tân Thủ Thôn
+- Bước lên sân khấu lớn hơn (tông môn / thánh địa)
+- Liên tục tát mặt những kẻ từng coi thường mình
+
+## Giai đoạn 4: Thời kỳ xưng bá (Chương 501+)
+- Trở thành cường giả đỉnh phong
+- Thay đổi quy tắc thế giới
+- Chừa đầu mối phần tiếp theo (phi thăng / tiến sang vị diện cao hơn)
 ```
 
 ---
 
-## 3. 类型化剧情框架
+### Khung D: Khung giả heo ăn thịt hổ
+**Công thức**: Cường giả → Giấu thực lực → Bị xem thường → Bùng nổ → Gây chấn động
 
-### 修仙类框架
-```
-炼气期（1-100章）: 新手村，建立基础设定
-筑基期（101-200章）: 加入宗门，站稳脚跟
-金丹期（201-400章）: 秘境夺宝，获得机缘
-元婴期（401-600章）: 宗门危机，成为救世主
-化神期（601-800章）: 跨域冒险，面对更强敌人
-飞升（801章+）: 飞升仙界，开启续集
-```
-
-### 都市异能类框架
-```
-觉醒期（1-50章）: 获得异能，适应能力
-成长期（51-200章）: 在异能者圈子崭露头角
-争霸期（201-500章）: 参与异能者大战/国际赛事
-巅峰期（501章+）: 成为最强异能者，守护地球
-```
-
-### 游戏竞技类框架
-```
-新手期（1-100章）: 进入游戏，熟悉机制
-升级期（101-300章）: 刷副本、打装备、建公会
-竞技期（301-600章）: 参加联赛/世界赛
-巅峰期（601章+）: 成为电竞传奇/游戏与现实融合
-```
-
----
-
-## 4. 剧情推进的万能引擎
-
-### 引擎 1: 时间限制
-- **三年之约**: "三年后，我会亲自上门提亲！"
-- **倒计时**: "秘境七天后关闭"/"血月三日后降临"
-- **作用**: 制造紧迫感，防止剧情拖沓
-
-### 引擎 2: 空间转移
-- **换地图**: 从新手村→主城→圣地→仙界
-- **作用**: 重置战力层级，避免膨胀；引入新角色、新势力
-
-### 引擎 3: 外部威胁
-- **兽潮来袭**: 迫使正邪两道联手
-- **异族入侵**: 提供共同敌人
-- **作用**: 制造大事件，推动剧情高潮
-
-### 引擎 4: 寻人/寻物
-- **救妹妹**: 主角的核心动机
-- **找齐七颗龙珠**: 收集类剧情
-- **作用**: 提供明确的阶段性目标
-
----
-
-## 5. 剧情框架组合拳
-
-单一框架容易单调，可以组合使用：
-
-### 组合案例 1: 废材逆袭 + 打脸爽文
-```
-1-50章: 废材被退婚（打脸框架的开局）
-51-100章: 获得系统（废材逆袭框架的奇遇）
-101-200章: 打脸前未婚妻（打脸框架的第一高潮）
-201-500章: 继续逆袭，打脸更强者（组合循环）
-```
-
-### 组合案例 2: 英雄之旅 + 扮猪吃虎
-```
-1-50章: 主角重生回到少年时期（英雄之旅的"召唤"）
-51-100章: 刻意隐藏实力（扮猪吃虎）
-101-200章: 被逼出手，震惊全场（扮猪吃虎的爆发）
-201章+: 按英雄之旅的"试炼→考验→回归"推进
-```
-
----
-
-## 🛠️ 框架选择指南
-
-### 选择标准
-| 读者群体 | 推荐框架 | 理由 |
-|---------|---------|------|
-| **小白读者** | 废材逆袭 + 打脸爽文 | 爽感直接，代入感强 |
-| **老白读者** | 英雄之旅 + 扮猪吃虎 | 有深度，反套路 |
-| **女性读者** | 宫斗/娱乐圈竞争框架 | 符合阅读习惯 |
-| **付费读者** | 修仙/都市异能框架 | 长线连载，易拉长 |
-
-### 框架检查清单
-- [ ] **是否有明确的三幕结构？**（开头/中间/结尾）
-- [ ] **是否有阶段性目标？**（让读者知道"下一步要干什么"）
-- [ ] **是否有节奏变化？**（高潮和过渡交替，不能一直紧张或一直平淡）
-- [ ] **是否符合类型特点？**（修仙文要有飞升，都市文要有装逼打脸）
-
----
-
-## 附录：框架速查表
-
-### 快速套用模板
 ```markdown
-## 我的小说框架选择
-**类型**: 修仙文
-**主框架**: 废材逆袭（吸引新读者）
-**辅助框架**: 打脸爽文（提升爽感）
-**剧情引擎**: 救妹妹（核心动机） + 三年之约（时间限制）
+## Thiết lập
+- Nhân vật chính thực chất rất mạnh (trọng sinh / đoạt xá / chân thân bị phong ấn)
+- Nhưng chủ động sống kín tiếng (cẩu đạo / không muốn chuốc phiền phức)
 
-## 分卷规划
-第一卷: 废材期（被退婚，获得系统）
-第二卷: 逆袭期（宗门大比，打脸前未婚妻）
-第三卷: 救妹期（追踪线索，与反派初次交锋）
-第四卷: 终极对决（击败血神教主，救回妹妹）
-第五卷: 飞升（成为传奇，飞升仙界）
+## Đẩy tiến cốt truyện
+1. Nhân vật chính cố ý tỏ ra tầm thường
+2. Phản diện / nhân vật phụ vì thế mà coi thường hắn
+3. Nhân vật chính bị ép tới mức bất đắc dĩ phải ra tay
+4. Một chiêu miểu sát, cả trường chết lặng
+5. Nhân vật chính: "Ta chỉ muốn sống yên ổn thôi, sao các ngươi cứ ép ta?"
+
+## Điểm sảng của độc giả
+- Vận dụng ngược kiểu "ra vẻ ăn đòn"
+- Nhân vật chính rõ ràng rất mạnh nhưng lại bị coi là gà mờ (hiệu ứng đối lập thú vị)
+- Cảm giác chấn động khi tung đòn bùng nổ
 ```
 
-使用此模板，可以快速搭建出一个结构完整的网文框架。
+---
+
+## 3. Khung cốt truyện phân theo thể loại
+
+### Khung dòng Tu tiên
+```text
+Kỳ Luyện Khí (Chương 1–100): Tân Thủ Thôn, dựng hệ thống thiết lập nền
+Kỳ Trúc Cơ (Chương 101–200): Gia nhập tông môn, đứng vững gót chân
+Kỳ Kim Đan (Chương 201–400): Đoạt bảo bí cảnh, thu hoạch cơ duyên
+Kỳ Nguyên Anh (Chương 401–600): Nguy cơ tông môn, trở thành cứu tinh
+Kỳ Hóa Thần (Chương 601–800): Phiêu lưu liên vực, đối mặt kẻ địch mạnh hơn
+Phi Thăng (Chương 801+): Phi thăng Tiên Giới, mở ra phần tiếp theo
+```
+
+### Khung dòng Đô thị dị năng
+```text
+Kỳ Thức Tỉnh (Chương 1–50): Có được dị năng, làm quen năng lực
+Kỳ Trưởng Thành (Chương 51–200): Tạo dựng tên tuổi trong giới dị năng giả
+Kỳ Tranh Bá (Chương 201–500): Tham gia đại chiến dị năng giả / giải đấu quốc tế
+Kỳ Đỉnh Phong (Chương 501+): Trở thành dị năng giả mạnh nhất, bảo vệ Trái Đất
+```
+
+### Khung dòng Trò chơi / Thể thao điện tử
+```text
+Kỳ Tân Thủ (Chương 1–100): Vào game, làm quen cơ chế
+Kỳ Thăng Cấp (Chương 101–300): Cày phó bản, săn trang bị, lập công hội
+Kỳ Thi Đấu (Chương 301–600): Tham gia giải đấu khu vực / giải vô địch thế giới
+Kỳ Đỉnh Phong (Chương 601+): Trở thành huyền thoại eSports / game dung hợp hiện thực
+```
+
+---
+
+## 4. Bốn động cơ vạn năng đẩy tiến cốt truyện
+
+### Động cơ 1: Giới hạn thời gian
+- **Lời hẹn ba năm**: "Ba năm sau, ta sẽ đích thân tới cửa!"
+- **Đếm ngược**: "Bí cảnh bảy ngày nữa sẽ đóng" / "Huyết Nguyệt ba ngày sau giáng lâm"
+- **Tác dụng**: Tạo cảm giác cấp bách, ngăn cốt truyện bị lê thê
+
+### Động cơ 2: Dịch chuyển không gian
+- **Đổi bản đồ**: Từ Tân Thủ Thôn → Chủ Thành → Thánh Địa → Tiên Giới
+- **Tác dụng**: Thiết lập lại tầng bậc chiến lực để tránh lạm phát; đưa thêm nhân vật mới và thế lực mới vào truyện
+
+### Động cơ 3: Mối đe dọa bên ngoài
+- **Thú triều ập tới**: Buộc hai phe chính tà phải tạm thời liên thủ
+- **Dị tộc xâm lăng**: Tạo ra kẻ thù chung
+- **Tác dụng**: Dựng đại sự kiện, đẩy cốt truyện lên cao trào
+
+### Động cơ 4: Tìm người / Tìm vật
+- **Cứu em gái**: Động cơ cốt lõi của nhân vật chính
+- **Tìm đủ bảy viên ngọc rồng**: Tuyến truyện thu thập
+- **Tác dụng**: Tạo ra các mục tiêu giai đoạn rành mạch
+
+---
+
+## 5. Phối hợp nhiều khung cốt truyện
+
+Dùng một khung đơn lẻ rất dễ bị nhàm chán, bạn có thể phối hợp nhiều khung cùng lúc:
+
+### Ví dụ phối hợp 1: Phế vật nghịch tập + Truyện sảng tát mặt
+```text
+Chương 1–50: Phế vật bị từ hôn (mở màn của khung tát mặt)
+Chương 51–100: Nhận được Hệ thống (kỳ ngộ của khung phế vật nghịch tập)
+Chương 101–200: Tát mặt vị hôn thê cũ (cao trào đầu tiên của khung tát mặt)
+Chương 201–500: Tiếp tục nghịch tập, tát mặt kẻ mạnh hơn (vòng lặp kết hợp)
+```
+
+### Ví dụ phối hợp 2: Hành trình Anh hùng + Giả heo ăn thịt hổ
+```text
+Chương 1–50: Nhân vật chính trọng sinh về thời niên thiếu ("Tiếng gọi" trong Hành trình Anh hùng)
+Chương 51–100: Cố ý giấu kín thực lực (Giả heo ăn thịt hổ)
+Chương 101–200: Bị ép ra tay, chấn động toàn trường (màn bùng nổ của Giả heo ăn thịt hổ)
+Chương 201+: Đẩy tiến theo mạch "Thử luyện → Khảo nghiệm → Trở về" của Hành trình Anh hùng
+```
+
+---
+
+## 🛠️ Hướng dẫn chọn khung cốt truyện
+
+### Tiêu chuẩn lựa chọn
+| Nhóm độc giả | Khung khuyến nghị | Lý do |
+|---|---|---|
+| **Độc giả mới (tiểu bạch)** | Phế vật nghịch tập + Truyện sảng tát mặt | Độ sảng trực diện, cảm giác nhập vai mạnh |
+| **Độc giả lâu năm (lão bạch)** | Hành trình Anh hùng + Giả heo ăn thịt hổ | Có chiều sâu, phá sáo lộ |
+| **Độc giả nữ** | Khung cung đấu / cạnh tranh giới giải trí | Hợp gu đọc và kỳ vọng cảm xúc |
+| **Độc giả trả phí** | Khung Tu tiên / Đô thị dị năng | Phù hợp kéo dài đường trường nhiều chương |
+
+### Danh sách kiểm tra khung cốt truyện
+- [ ] **Có cấu trúc 3 hồi rõ ràng chưa?** (Mở đầu / Giữa / Kết)
+- [ ] **Có mục tiêu theo từng giai đoạn chưa?** (Để độc giả luôn biết "tiếp theo phải làm gì")
+- [ ] **Có sự thay đổi nhịp độ chưa?** (Cao trào và chuyển tiếp đan xen, không thể căng mãi hoặc nhạt mãi)
+- [ ] **Có đúng đặc trưng thể loại chưa?** (Truyện tu tiên nên có phi thăng, truyện đô thị nên có màn ra vẻ tát mặt)
+
+---
+
+## Phụ lục: Bảng tra nhanh khung cốt truyện
+
+### Mẫu áp dụng nhanh
+```markdown
+## Lựa chọn khung cho tiểu thuyết của tôi
+**Thể loại**: Truyện tu tiên
+**Khung chính**: Phế vật nghịch tập (hút độc giả mới)
+**Khung phụ trợ**: Truyện sảng tát mặt (tăng độ sảng)
+**Động cơ cốt truyện**: Cứu em gái (động cơ cốt lõi) + Lời hẹn ba năm (giới hạn thời gian)
+
+## Quy hoạch phân quyển
+Quyển 1: Thời kỳ phế vật (bị từ hôn, nhận được Hệ thống)
+Quyển 2: Thời kỳ nghịch tập (đại hội tông môn, tát mặt vị hôn thê cũ)
+Quyển 3: Hành trình cứu muội (truy tìm manh mối, lần đầu chạm trán phản diện)
+Quyển 4: Quyết chiến tối hậu (đánh bại Giáo chủ Huyết Thần, cứu về em gái)
+Quyển 5: Phi thăng (trở thành huyền thoại, phi thăng Tiên Giới)
+```
+
+Dùng mẫu này giúp bạn dựng nhanh một bộ khung truyện mạng hoàn chỉnh và chặt chẽ.

@@ -33,27 +33,27 @@ def test_foreshadowing_analysis_uses_real_chapters_and_handles_missing_data():
             "plot_threads": {
                 "foreshadowing": [
                     {
-                        "content": "林家宝库铭文的秘密",
-                        "status": "未回收",
-                        "tier": "核心",
+                        "content":"bí mật minh văn trong bảo khố Lâm gia",
+                        "status": "chưa thu hồi",
+                        "tier": "cốt lõi",
                         "planted_chapter": 20,
                         "target_chapter": 100,
                     },
                     {
-                        "content": "神秘玉佩来历",
-                        "status": "待回收",
-                        "tier": "支线",
+                        "content":"lai lịch ngọc bội bí ẩn",
+                        "status": "chờ thu hồi",
+                        "tier": "tuyến phụ",
                         "added_chapter": 50,
                         "target": 150,
                     },
                     {
-                        "content": "旧日誓言",
-                        "status": "未回收",
-                        "tier": "装饰",
+                        "content":"lời thề ngày cũ",
+                        "status": "chưa thu hồi",
+                        "tier": "trang trí",
                     },
                     {
-                        "content": "已完成伏笔",
-                        "status": "已回收",
+                        "content":"phục bút đã hoàn thành",
+                        "status": "đã thu hồi",
                         "planted_chapter": 10,
                         "target_chapter": 20,
                     },
@@ -69,24 +69,24 @@ def test_foreshadowing_analysis_uses_real_chapters_and_handles_missing_data():
         assert len(foreshadowing) == 3
 
         records = {item["content"]: item for item in foreshadowing}
-        assert records["林家宝库铭文的秘密"]["planted_chapter"] == 20
-        assert records["林家宝库铭文的秘密"]["elapsed"] == 100
-        assert records["林家宝库铭文的秘密"]["status"] == "🔴 已超期"
+        assert records["bí mật minh văn trong bảo khố Lâm gia"]["planted_chapter"] == 20
+        assert records["bí mật minh văn trong bảo khố Lâm gia"]["elapsed"] == 100
+        assert records["bí mật minh văn trong bảo khố Lâm gia"]["status"] == "🔴 Đã quá hạn"
 
-        assert records["神秘玉佩来历"]["planted_chapter"] == 50
-        assert records["神秘玉佩来历"]["target_chapter"] == 150
-        assert records["神秘玉佩来历"]["status"] in {"🟡 轻度超时", "🟢 正常"}
+        assert records["lai lịch ngọc bội bí ẩn"]["planted_chapter"] == 50
+        assert records["lai lịch ngọc bội bí ẩn"]["target_chapter"] == 150
+        assert records["lai lịch ngọc bội bí ẩn"]["status"] in {"🟡 Quá hạn nhẹ","🟢 Bình thường"}
 
-        assert records["旧日誓言"]["planted_chapter"] is None
-        assert records["旧日誓言"]["status"] == "⚪ 数据不足"
+        assert records["lời thề ngày cũ"]["planted_chapter"] is None
+        assert records["lời thề ngày cũ"]["status"] == "⚪ Thiếu dữ liệu"
 
         urgency = reporter.analyze_foreshadowing_urgency()
         urgency_by_content = {item["content"]: item for item in urgency}
 
-        assert urgency_by_content["林家宝库铭文的秘密"]["urgency"] is not None
-        assert urgency_by_content["林家宝库铭文的秘密"]["status"] == "🔴 已超期"
-        assert urgency_by_content["旧日誓言"]["urgency"] is None
-        assert urgency_by_content["旧日誓言"]["status"] == "⚪ 数据不足"
+        assert urgency_by_content["bí mật minh văn trong bảo khố Lâm gia"]["urgency"] is not None
+        assert urgency_by_content["bí mật minh văn trong bảo khố Lâm gia"]["status"] == "🔴 Đã quá hạn"
+        assert urgency_by_content["lời thề ngày cũ"]["urgency"] is None
+        assert urgency_by_content["lời thề ngày cũ"]["status"] == "⚪ Thiếu dữ liệu"
 
 
 def test_pacing_analysis_prefers_real_coolpoint_metadata_over_estimation():
@@ -99,8 +99,8 @@ def test_pacing_analysis_prefers_real_coolpoint_metadata_over_estimation():
             "progress": {"current_chapter": 3, "total_words": 12000},
             "chapter_meta": {
                 "0003": {
-                    "hook": "下章有变",
-                    "coolpoint_patterns": ["身份掉马", "反派翻车"],
+                    "hook":"chương sau có biến",
+                    "coolpoint_patterns": ["lộ thân phận","phản diện lật xe"],
                 }
             },
         }
@@ -110,17 +110,17 @@ def test_pacing_analysis_prefers_real_coolpoint_metadata_over_estimation():
         idx.save_chapter_reading_power(
             ChapterReadingPowerMeta(
                 chapter=1,
-                hook_type="渴望钩",
+                hook_type="móc câu kỳ vọng",
                 hook_strength="strong",
-                coolpoint_patterns=["打脸权威", "身份掉马"],
+                coolpoint_patterns=["tát mặt kẻ quyền uy","lộ thân phận"],
             )
         )
         idx.save_chapter_reading_power(
             ChapterReadingPowerMeta(
                 chapter=2,
-                hook_type="悬念钩",
+                hook_type="móc câu huyền nghi",
                 hook_strength="medium",
-                coolpoint_patterns=["身份掉马"],
+                coolpoint_patterns=["lộ thân phận"],
             )
         )
 
@@ -163,7 +163,7 @@ def test_pacing_analysis_marks_missing_data_instead_of_assuming_one_point_per_ch
         seg = reporter.analyze_pacing()[0]
         assert seg["cool_points"] == 0
         assert seg["words_per_point"] is None
-        assert seg["rating"] == "数据不足"
+        assert seg["rating"] == "Thiếu dữ liệu"
         assert seg["missing_chapters"] == 1
 
 
@@ -175,8 +175,8 @@ def test_relationship_graph_prefers_index_db_data():
 
         state = {
             "progress": {"current_chapter": 12, "total_words": 24000},
-            "protagonist_state": {"name": "萧炎"},
-            "relationships": {"allies": [{"name": "旧盟友", "relation": "友好"}], "enemies": []},
+            "protagonist_state": {"name":"Tiêu Viêm"},
+            "relationships": {"allies": [{"name":"đồng minh cũ","relation":"hữu hảo"}],"enemies": []},
         }
         _write_state(project_root, state)
 
@@ -184,9 +184,9 @@ def test_relationship_graph_prefers_index_db_data():
         idx.upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
-                tier="核心",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
+                tier="cốt lõi",
                 current={},
                 first_appearance=1,
                 last_appearance=12,
@@ -196,9 +196,9 @@ def test_relationship_graph_prefers_index_db_data():
         idx.upsert_entity(
             EntityMeta(
                 id="yaolao",
-                type="角色",
-                canonical_name="药老",
-                tier="重要",
+                type="nhân vật",
+                canonical_name="Dược Lão",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=12,
@@ -208,8 +208,8 @@ def test_relationship_graph_prefers_index_db_data():
             RelationshipMeta(
                 from_entity="xiaoyan",
                 to_entity="yaolao",
-                type="师徒",
-                description="师徒关系",
+                type="thầy trò",
+                description="quan hệ sư đồ",
                 chapter=10,
             )
         )
@@ -217,13 +217,13 @@ def test_relationship_graph_prefers_index_db_data():
             RelationshipEventMeta(
                 from_entity="xiaoyan",
                 to_entity="yaolao",
-                type="师徒",
+                type="thầy trò",
                 chapter=10,
                 action="create",
                 polarity=1,
                 strength=0.9,
-                description="拜师",
-                evidence="萧炎拜药老为师",
+                description="bái sư",
+                evidence="Tiêu Viêm bái Dược Lão làm thầy",
             )
         )
 
@@ -231,5 +231,5 @@ def test_relationship_graph_prefers_index_db_data():
         assert reporter.load_state() is True
         graph = reporter.generate_relationship_graph()
         assert "mermaid" in graph
-        assert "药老" in graph
-        assert "师徒" in graph
+        assert "Dược Lão" in graph
+        assert "thầy trò" in graph

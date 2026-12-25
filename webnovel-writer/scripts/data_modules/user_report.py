@@ -14,9 +14,9 @@ if __package__ in {None, ""}:  # pragma: no cover - direct script entry
         sys.path.insert(0, str(scripts_dir))
 
 try:
-    from chapter_paths import find_chapter_file
+    from chapter_paths import find_chapter_file, iter_chapter_files
 except ImportError:  # pragma: no cover
-    from scripts.chapter_paths import find_chapter_file
+    from scripts.chapter_paths import find_chapter_file, iter_chapter_files
 
 if __package__ in {None, ""}:  # pragma: no cover - direct script entry
     from data_modules.artifact_validator import (
@@ -82,10 +82,10 @@ STATUS_NEEDS_USER = "needs_user"
 STATUS_FAILED = "failed"
 
 STATUS_TEXT = {
-    STATUS_COMPLETED: "已完成",
-    STATUS_PARTIAL: "部分完成",
-    STATUS_NEEDS_USER: "需要你处理",
-    STATUS_FAILED: "未完成",
+    STATUS_COMPLETED: "Đã hoàn thành",
+    STATUS_PARTIAL: "Hoàn thành một phần",
+    STATUS_NEEDS_USER: "Cần bạn xử lý",
+    STATUS_FAILED: "Chưa hoàn thành",
 }
 
 
@@ -258,8 +258,8 @@ def _validate_artifact_for_report(
         artifact=artifact,
         result=result,
         path=path,
-        ok_note="已生成",
-        error_note="缺失或格式不完整",
+        ok_note="Đã tạo",
+        error_note="Thiếu hoặc sai định dạng",
     )
 
 
@@ -277,8 +277,8 @@ def _validate_commit_artifact_for_report(
                 {
                     "type": "missing_artifact",
                     "message": f"chapter commit missing {artifact}",
-                    "impact": "commit 文件缺少提交 artifact 快照。",
-                    "repair": "重新执行 chapter-commit 生成完整 commit。",
+                    "impact": "Tệp commit thiếu bản chụp artifact đã nộp.",
+                    "repair": "Chạy lại chapter-commit để tạo commit đầy đủ.",
                 }
             ],
             "payload": None,
@@ -290,8 +290,8 @@ def _validate_commit_artifact_for_report(
         artifact=artifact,
         result=result,
         path=commit_path,
-        ok_note="已存入本章事实提交",
-        error_note="commit 内 artifact 格式不完整",
+        ok_note="Đã lưu vào bản nộp dữ kiện chương này",
+        error_note="Định dạng artifact trong commit chưa đầy đủ",
     )
 
 
@@ -353,16 +353,10 @@ def _find_review_report(project_root: Path, chapter: int) -> Path | None:
     path = _review_report_path_from_metrics(project_root, metrics)
     if path and path.is_file():
         return path
-    reports_dir = project_root / "审查报告"
+    reports_dir = project_root / "Báo-cáo-thẩm-định"
     if not reports_dir.is_dir():
         return None
-    patterns = (f"*第{chapter}章*.md", f"*第{chapter:02d}章*.md", f"*第{chapter:03d}章*.md")
-    for pattern in patterns:
-        matches = sorted(reports_dir.rglob(pattern))
-        for item in matches:
-            if item.is_file():
-                return item
-    return None
+    return next(iter_chapter_files(reports_dir, chapter, recursive=True), None)
 
 
 def _commit_path(project_root: Path, chapter: int) -> Path:
@@ -419,10 +413,10 @@ def _add_projection_issues(
             report,
             "auto_handled",
             code="projection retry",
-            title="故事资料更新已补跑成功",
-            reason="系统曾遇到资料同步失败或等待状态，随后已有成功的 projection 记录。",
-            impact="本章事实已经同步到可用的故事资料，不影响继续写下一章。",
-            next_action="本次无需处理；如果想核对，可查看 `.webnovel/projection_log.jsonl`。",
+            title="Đã chạy bù cập nhật tư liệu cốt truyện thành công",
+            reason="Hệ thống từng gặp lỗi hoặc trạng thái chờ khi đồng bộ tư liệu, nhưng sau đó đã có bản ghi projection thành công.",
+            impact="Dữ kiện chương này đã đồng bộ vào tư liệu cốt truyện khả dụng, không ảnh hưởng việc viết tiếp chương sau.",
+            next_action="Lần này bạn không cần xử lý; nếu muốn đối chiếu, hãy xem `.webnovel/projection_log.jsonl`.",
             source=status_source,
             path=".webnovel/projection_log.jsonl",
             auto_handle=True,
@@ -450,7 +444,7 @@ def _add_projection_issues(
 def _backup_evidence(project_root: Path, chapter: int) -> tuple[bool, str]:
     backup_dir = project_root / ".webnovel" / "backups"
     if backup_dir.is_dir():
-        patterns = (f"ch{chapter:04d}*", f"*{chapter:04d}*", f"*第{chapter}章*")
+        patterns = (f"ch{chapter:04d}*", f"*{chapter:04d}*", f"*Chương-{chapter}", f"*Chương-{chapter}[!0-9]*")
         for pattern in patterns:
             if any(backup_dir.glob(pattern)):
                 return True, _rel(project_root, backup_dir)
@@ -475,7 +469,7 @@ def _append_project_status_next_action(report: dict[str, Any], project_root: Pat
     if next_action:
         report["next_actions"].append(
             {
-                "label": "继续当前项目",
+                "label": "Tiếp tục dự án hiện tại",
                 "description": next_action,
                 "command": next_action if next_action.startswith("/") else "",
             }
@@ -491,26 +485,26 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
     chapter_file = find_chapter_file(project_root, chapter)
     if chapter_file:
         core_files += 1
-        _add_file(report, label="正文", path=_rel(project_root, chapter_file), status="completed", note="已生成")
+        _add_file(report, label="Chính văn", path=_rel(project_root, chapter_file), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="正文", path=_rel(project_root, project_root / "正文"), status="missing", note="未找到本章正文")
+        _add_file(report, label="Chính văn", path=_rel(project_root, project_root / "Chính-văn"), status="missing", note="Chưa tìm thấy chính văn chương này")
         _add_manual_issue(
             report,
             "must_handle",
             code="chapter_file_missing",
-            title="正文文件缺失",
-            reason="没有找到本章正文文件。",
-            impact="当前章节不能提交为故事事实。",
-            next_action="重新运行同一条写章命令，让系统从正文步骤继续。",
+            title="Thiếu tệp chính văn",
+            reason="Không tìm thấy tệp chính văn của chương này.",
+            impact="Chương hiện tại chưa thể lưu thành dữ kiện cốt truyện.",
+            next_action="Chạy lại đúng lệnh viết chương vừa dùng để hệ thống tiếp tục từ bước viết chính văn.",
             command=f"/webnovel-write {chapter}",
-            path="正文",
+            path="Chính-văn",
         )
 
     review_report = _find_review_report(project_root, chapter)
     if review_report:
-        _add_file(report, label="审查报告", path=_rel(project_root, review_report), status="completed", note="已生成")
+        _add_file(report, label="Báo cáo thẩm định", path=_rel(project_root, review_report), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="审查报告", path="审查报告", status="missing", note="未找到审查报告文件")
+        _add_file(report, label="Báo cáo thẩm định", path="Báo-cáo-thẩm-định", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
 
     artifact_results: dict[str, dict[str, Any]] = {}
     commit_has_artifact_snapshots = not commit_error and any(
@@ -534,17 +528,17 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
             report,
             "needs_confirmation",
             code="review_skipped",
-            title="写作检查已按 minimal 模式跳过",
-            reason="本轮写章使用了 no-review artifact，未经过完整 reviewer 审查。",
-            impact="正文可以继续保存，但质量风险需要你自行决定是否接受。",
-            next_action="如果想补审，运行 `/webnovel-review` 查看本章问题。",
+            title="Đã bỏ qua bước kiểm tra viết theo chế độ minimal",
+            reason="Lượt viết chương này dùng artifact no-review, chưa qua reviewer thẩm định đầy đủ.",
+            impact="Chính văn vẫn lưu được, nhưng bạn cần tự quyết định có chấp nhận rủi ro chất lượng hay không.",
+            next_action="Nếu muốn thẩm định bù, hãy chạy `/webnovel-review` để xem vấn đề của chương này.",
             command="/webnovel-review",
             source="review_result",
             path=COMMIT_ARTIFACT_FILES[0],
         )
 
     if commit_error:
-        _add_file(report, label="本章事实提交", path=_rel(project_root, commit_path), status="missing", note="未生成 commit")
+        _add_file(report, label="Lưu dữ kiện chương này", path=_rel(project_root, commit_path), status="missing", note="Chưa tạo commit")
         _add_classified_issue(
             report,
             {"code": "missing_artifact", "message": "chapter commit missing"},
@@ -556,8 +550,8 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
         core_files += 1
         status = str((commit_payload.get("meta") or {}).get("status") or "")
         file_status = "completed" if status == "accepted" else "failed"
-        note = f"status={status or 'missing'}"
-        _add_file(report, label="本章事实提交", path=_rel(project_root, commit_path), status=file_status, note=note)
+        note = {"accepted": "Đã được chấp nhận", "rejected": "Bị từ chối"}.get(status, f"Trạng thái: {status or 'chưa có'}")
+        _add_file(report, label="Lưu dữ kiện chương này", path=_rel(project_root, commit_path), status=file_status, note=note)
         if status == "rejected":
             _add_classified_issue(
                 report,
@@ -571,10 +565,10 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
                 report,
                 "must_handle",
                 code="commit_status_unknown",
-                title="本章事实提交状态不明确",
-                reason=f"commit 状态是 `{status or 'missing'}`，不是 accepted。",
-                impact="系统不能确认本章是否已正式进入故事主链。",
-                next_action="运行 `/webnovel-doctor` 查看详情，必要时重新提交本章事实。",
+                title="Trạng thái lưu dữ kiện chương chưa rõ ràng",
+                reason=f"Trạng thái commit đang là `{status or 'missing'}`, không phải accepted.",
+                impact="Hệ thống chưa thể xác nhận chương này đã vào mạch chính thức hay chưa.",
+                next_action="Chạy `/webnovel-doctor` để xem chi tiết, nếu cần hãy nộp lại dữ kiện chương này.",
                 command="/webnovel-doctor",
                 source="chapter_commit",
                 path=_rel(project_root, commit_path),
@@ -585,20 +579,20 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
     backup_ok, backup_path = _backup_evidence(project_root, chapter)
     _add_file(
         report,
-        label="备份",
+        label="Sao lưu",
         path=backup_path,
         status="completed" if backup_ok else "unknown",
-        note="已找到备份记录" if backup_ok else "未找到可确认的备份记录",
+        note="Đã thấy bản ghi sao lưu" if backup_ok else "Chưa thấy bản ghi sao lưu xác nhận được",
     )
     if commit_payload and str((commit_payload.get("meta") or {}).get("status") or "") == "accepted" and not backup_ok:
         _add_manual_issue(
             report,
             "needs_confirmation",
             code="backup_unconfirmed",
-            title="备份状态未确认",
-            reason="没有在 `.webnovel/backups` 找到本章备份证据。",
-            impact="本章事实已生成，但回滚保障需要再确认。",
-            next_action="运行备份命令或重新执行写章收尾步骤。",
+            title="Trạng thái sao lưu chưa được xác nhận",
+            reason="Không tìm thấy bằng chứng sao lưu của chương này trong `.webnovel/backups`.",
+            impact="Dữ kiện chương đã tạo, nhưng cần xác nhận lại khả năng khôi phục (rollback).",
+            next_action="Chạy lệnh sao lưu hoặc chạy lại bước khóa sổ cuối lượt viết chương.",
             command=f"/webnovel-write {chapter}",
             source="backup",
             path=backup_path,
@@ -608,16 +602,16 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
     if report["overall_status"] == STATUS_COMPLETED:
         report["next_actions"].append(
             {
-                "label": "写下一章",
-                "description": f"可以继续写第 {chapter + 1} 章。",
+                "label": "Viết chương tiếp theo",
+                "description": f"Có thể viết tiếp chương {chapter + 1}.",
                 "command": f"/webnovel-write {chapter + 1}",
             }
         )
     elif report["issues"]["must_handle"]:
         report["next_actions"].append(
             {
-                "label": "先处理阻断项",
-                "description": "先处理“必须处理”里的问题，再重新运行同一条写章命令。",
+                "label": "Xử lý mục gây chặn trước",
+                "description": "Xử lý các vấn đề trong mục \"Bắt buộc xử lý\" trước, rồi chạy lại đúng lệnh viết chương vừa dùng.",
                 "command": f"/webnovel-write {chapter}",
             }
         )
@@ -637,7 +631,7 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
     core_files = 0
     review_result, review_path, review_error = _load_review_result(project_root)
     if review_error:
-        _add_file(report, label="审查结果", path=_rel(project_root, review_path), status="missing", note="未找到 review_results.json")
+        _add_file(report, label="Kết quả thẩm định", path=_rel(project_root, review_path), status="missing", note="Chưa tìm thấy review_results.json")
         _add_classified_issue(
             report,
             {"code": "missing_artifact", "message": "review_results missing"},
@@ -648,7 +642,7 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
     else:
         core_files += 1
         blocking_count = int(review_result.get("blocking_count") or 0)
-        _add_file(report, label="审查结果", path=_rel(project_root, review_path), status="completed", note=f"blocking={blocking_count}")
+        _add_file(report, label="Kết quả thẩm định", path=_rel(project_root, review_path), status="completed", note=f"blocking={blocking_count}")
         view = build_review_author_view({"review_result": review_result})
         report["review_author_view"] = view.to_dict()
         if blocking_count > 0:
@@ -656,10 +650,10 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
                 report,
                 "must_handle",
                 code="blocking_review",
-                title="审查发现必须先处理的问题",
-                reason=f"本章有 {blocking_count} 个 blocking 问题。",
-                impact="不处理会影响继续写作、提交或事实一致性。",
-                next_action="先按审查报告处理阻断问题；如果要保留当前版本，需要用户明确裁决。",
+                title="Bước thẩm định phát hiện lỗi bắt buộc xử lý trước",
+                reason=f"Chương này có {blocking_count} vấn đề blocking.",
+                impact="Không xử lý sẽ ảnh hưởng tới việc viết tiếp, nộp dữ kiện hoặc tính nhất quán cốt truyện.",
+                next_action="Xử lý các vấn đề gây chặn theo báo cáo thẩm định trước; nếu muốn giữ bản hiện tại, cần có phán quyết rõ ràng của bạn.",
                 command="/webnovel-review",
                 source="review",
                 path=_rel(project_root, review_path),
@@ -668,58 +662,58 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
     metrics_path = _review_metrics_path(project_root)
     metrics, metrics_error = _read_json(metrics_path)
     if metrics_error:
-        _add_file(report, label="审查指标", path=_rel(project_root, metrics_path), status="missing", note="未找到 review_metrics.json")
+        _add_file(report, label="Chỉ số thẩm định", path=_rel(project_root, metrics_path), status="missing", note="Chưa tìm thấy review_metrics.json")
         _add_manual_issue(
             report,
             "needs_confirmation",
             code="review_metrics_missing",
-            title="审查指标未落盘",
-            reason="没有找到 `.webnovel/tmp/review_metrics.json`。",
-            impact="审查正文可读，但 dashboard 或趋势统计可能缺少本章记录。",
-            next_action="重新运行审查流程并保存 metrics。",
+            title="Chưa lưu chỉ số thẩm định ra đĩa",
+            reason="Không tìm thấy `.webnovel/tmp/review_metrics.json`.",
+            impact="Báo cáo chính văn vẫn đọc được, nhưng dashboard hoặc thống kê xu hướng có thể thiếu bản ghi của chương này.",
+            next_action="Chạy lại quy trình thẩm định và lưu metrics.",
             command="/webnovel-review",
             source="review",
             path=_rel(project_root, metrics_path),
         )
     else:
-        _add_file(report, label="审查指标", path=_rel(project_root, metrics_path), status="completed", note="已生成")
+        _add_file(report, label="Chỉ số thẩm định", path=_rel(project_root, metrics_path), status="completed", note="Đã tạo")
 
     report_path = _review_report_path_from_metrics(project_root, metrics) if metrics else None
     if report_path and report_path.is_file():
-        _add_file(report, label="审查报告文件", path=_rel(project_root, report_path), status="completed", note="已生成")
+        _add_file(report, label="Tệp báo cáo thẩm định", path=_rel(project_root, report_path), status="completed", note="Đã tạo")
     else:
         found = _find_review_report(project_root, chapter)
         if found:
-            _add_file(report, label="审查报告文件", path=_rel(project_root, found), status="completed", note="已生成")
+            _add_file(report, label="Tệp báo cáo thẩm định", path=_rel(project_root, found), status="completed", note="Đã tạo")
         else:
-            _add_file(report, label="审查报告文件", path="审查报告", status="missing", note="未找到审查报告文件")
+            _add_file(report, label="Tệp báo cáo thẩm định", path="Báo-cáo-thẩm-định", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
             _add_manual_issue(
                 report,
                 "needs_confirmation",
                 code="review_report_missing",
-                title="审查报告文件未找到",
-                reason="没有找到面向阅读的审查报告 Markdown 文件。",
-                impact="审查 JSON 仍可用，但你不方便直接阅读修改建议。",
-                next_action="重新运行审查流程并指定 report file。",
+                title="Chưa tìm thấy tệp báo cáo thẩm định",
+                reason="Không tìm thấy tệp Markdown báo cáo thẩm định dành cho người đọc.",
+                impact="JSON thẩm định vẫn dùng được, nhưng bạn sẽ khó đọc trực tiếp các gợi ý chỉnh sửa.",
+                next_action="Chạy lại quy trình thẩm định và chỉ định report file.",
                 command="/webnovel-review",
                 source="review",
-                path="审查报告",
+                path="Báo-cáo-thẩm-định",
             )
 
     report["overall_status"] = _status_from_issues(report, core_file_count=core_files)
     if report["issues"]["must_handle"]:
         report["next_actions"].append(
             {
-                "label": "处理审查问题",
-                "description": "先处理审查报告中的阻断问题，再继续写作或提交。",
+                "label": "Xử lý vấn đề thẩm định",
+                "description": "Xử lý các vấn đề gây chặn trong báo cáo thẩm định trước khi viết tiếp hoặc nộp dữ kiện.",
                 "command": "/webnovel-review",
             }
         )
     else:
         report["next_actions"].append(
             {
-                "label": "继续写作",
-                "description": f"如果本章已满意，可以继续写第 {chapter + 1} 章。",
+                "label": "Viết tiếp",
+                "description": f"Nếu đã hài lòng với chương này, bạn có thể viết tiếp chương {chapter + 1}.",
                 "command": f"/webnovel-write {chapter + 1}",
             }
         )
@@ -733,17 +727,17 @@ def build_init_report(project_root: Path, *, chapter: int | None = None, volume:
         path = project_root / rel
         if path.is_dir():
             core_files += 1
-            _add_file(report, label=rel, path=rel, status="completed", note="已创建")
+            _add_file(report, label=rel, path=rel, status="completed", note="Đã tạo")
         else:
-            _add_file(report, label=rel, path=rel, status="missing", note="缺少目录")
+            _add_file(report, label=rel, path=rel, status="missing", note="Thiếu thư mục")
             _add_classified_issue(report, {"code": "mainline_ready=false", "message": rel}, source="init", path=rel)
     for rel in INIT_REQUIRED_FILES:
         path = project_root / rel
         if path.is_file():
             core_files += 1
-            _add_file(report, label=rel, path=rel, status="completed", note="已生成")
+            _add_file(report, label=rel, path=rel, status="completed", note="Đã tạo")
         else:
-            _add_file(report, label=rel, path=rel, status="missing", note="缺少文件")
+            _add_file(report, label=rel, path=rel, status="missing", note="Thiếu tệp")
             _add_classified_issue(report, {"code": "mainline_ready=false", "message": rel}, source="init", path=rel)
     report["overall_status"] = _status_from_issues(report, core_file_count=core_files)
     _append_project_status_next_action(report, project_root, chapter)
@@ -754,20 +748,20 @@ def build_plan_report(project_root: Path, *, chapter: int | None = None, volume:
     target_chapter = int(chapter or 1)
     report = _new_report(project_root, stage="plan", chapter=target_chapter, volume=volume)
     core_files = 0
-    outline_path = project_root / "大纲" / "总纲.md"
+    outline_path = project_root / "Dàn-ý" / "Tổng-cương.md"
     if outline_path.is_file():
         core_files += 1
-        _add_file(report, label="总纲", path=_rel(project_root, outline_path), status="completed", note="已生成")
+        _add_file(report, label="Tổng cương", path=_rel(project_root, outline_path), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="总纲", path="大纲/总纲.md", status="missing", note="缺少总纲")
-        _add_classified_issue(report, {"code": "mainline_ready=false", "message": "missing outline"}, source="plan", path="大纲/总纲.md")
+        _add_file(report, label="Tổng cương", path="Dàn-ý/Tổng-cương.md", status="missing", note="Thiếu tổng cương")
+        _add_classified_issue(report, {"code": "mainline_ready=false", "message": "missing outline"}, source="plan", path="Dàn-ý/Tổng-cương.md")
 
     for label, path in contract_files_for_chapter(project_root, target_chapter).items():
         if path.is_file():
             core_files += 1
-            _add_file(report, label=f"Story System {label}", path=_rel(project_root, path), status="completed", note="合同已生成")
+            _add_file(report, label=f"Story System {label}", path=_rel(project_root, path), status="completed", note="Đã tạo contract")
         else:
-            _add_file(report, label=f"Story System {label}", path=_rel(project_root, path), status="missing", note="合同缺失")
+            _add_file(report, label=f"Story System {label}", path=_rel(project_root, path), status="missing", note="Thiếu contract")
             _add_classified_issue(report, {"code": "mainline_ready=false", "message": f"missing {label} contract"}, source="plan", path=_rel(project_root, path))
 
     report["overall_status"] = _status_from_issues(report, core_file_count=core_files)
@@ -803,72 +797,88 @@ def build_user_report(
 
 
 def _format_issue_item(item: dict[str, Any]) -> str:
-    title = str(item.get("title") or item.get("code") or "问题")
+    title = str(item.get("title") or item.get("code") or "Vấn đề")
     impact = str(item.get("impact") or "").strip()
     action = str(item.get("next_action") or "").strip()
     command = str(item.get("command") or "").strip()
     parts = [title]
     if impact:
-        parts.append(f"影响：{impact}")
+        parts.append(f"Ảnh hưởng: {impact}")
     if action:
-        parts.append(f"下一步：{action}")
+        parts.append(f"Bước tiếp theo: {action}")
     if command:
-        parts.append(f"命令：{command}")
-    return "；".join(parts)
+        parts.append(f"Lệnh: {command}")
+    return "; ".join(parts)
 
 
 def _render_issue_bucket(title: str, items: list[dict[str, Any]]) -> list[str]:
     if not items:
-        return [f"- {title}：无。"]
-    return [f"- {title}：{_format_issue_item(item)}" for item in items]
+        return [f"- {title}: Không có."]
+    return [f"- {title}: {_format_issue_item(item)}" for item in items]
+
+
+_FILE_STATUS_TEXT = {
+    "completed": "Hoàn thành",
+    "failed": "Lỗi",
+    "missing": "Còn thiếu",
+    "unknown": "Chưa xác nhận",
+}
+_FILE_LABEL_TEXT = {
+    "review_result": "Kết quả thẩm định",
+    "fulfillment_result": "Kết quả đối chiếu dàn ý",
+    "disambiguation_result": "Kết quả khử nhập nhằng",
+    "extraction_result": "Dữ kiện trích xuất",
+}
 
 
 def render_user_report_text(report: dict[str, Any]) -> str:
-    status = STATUS_TEXT.get(str(report.get("overall_status") or ""), "未完成")
+    status = STATUS_TEXT.get(str(report.get("overall_status") or ""), "Chưa hoàn thành")
     lines = [
-        f"总状态：{status}。",
+        f"Trạng thái chung: {status}.",
         "",
-        "一、产生的文件与完成情况",
+        "I. Tệp đã tạo và tình trạng hoàn thành",
     ]
     files = report.get("files") or []
     if files:
         for item in files:
-            label = str(item.get("label") or "文件")
-            status_text = str(item.get("status") or "unknown")
+            label = str(item.get("label") or "Tệp")
+            label = _FILE_LABEL_TEXT.get(label, label)
+            file_status = str(item.get("status") or "unknown")
+            status_text = _FILE_STATUS_TEXT.get(file_status, file_status)
             path = str(item.get("path") or "")
             note = str(item.get("note") or "")
-            suffix = f"（{note}）" if note else ""
-            path_part = f"{path}：" if path else ""
-            lines.append(f"- {label}：{path_part}{status_text}{suffix}")
+            suffix = f" ({note})" if note else ""
+            path_part = f"{path}: " if path else ""
+            lines.append(f"- {label}: {path_part}{status_text}{suffix}")
     else:
-        lines.append("- 暂无可确认的产物。")
+        lines.append("- Hiện chưa có kết quả đầu ra để xác nhận.")
 
     issues = report.get("issues") or {}
-    lines.extend(["", "二、过程中遇到的问题与异常耗时"])
-    lines.extend(_render_issue_bucket("已自动处理", list(issues.get("auto_handled") or [])))
-    lines.extend(_render_issue_bucket("建议确认", list(issues.get("needs_confirmation") or [])))
-    lines.extend(_render_issue_bucket("必须处理", list(issues.get("must_handle") or [])))
+    lines.extend(["", "II. Vấn đề gặp phải và thời gian xử lý bất thường"])
+    lines.extend(_render_issue_bucket("Đã tự động xử lý", list(issues.get("auto_handled") or [])))
+    lines.extend(_render_issue_bucket("Đề xuất xác nhận", list(issues.get("needs_confirmation") or [])))
+    lines.extend(_render_issue_bucket("Bắt buộc xử lý", list(issues.get("must_handle") or [])))
     timing = report.get("timing") or {}
     total_ms = int(timing.get("total_ms") or 0)
     if total_ms > 0:
-        lines.append(f"- 耗时异常：本次记录耗时约 {total_ms // 1000} 秒。")
+        lines.append(f"- Thời gian bất thường: lượt này ghi nhận khoảng {total_ms // 1000} giây.")
     else:
-        lines.append("- 耗时异常：无记录。")
+        lines.append("- Thời gian bất thường: Không ghi nhận.")
     if str(report.get("overall_status") or "") == STATUS_FAILED:
-        lines.append("- 技术详情：如需反馈故障，可附上 `.webnovel/logs/run_last.log`。")
+        lines.append("- Chi tiết kỹ thuật: nếu cần báo lỗi, hãy đính kèm `.webnovel/logs/run_last.log`.")
 
-    lines.extend(["", "三、下一步建议"])
+    lines.extend(["", "III. Đề xuất bước tiếp theo"])
     next_actions = report.get("next_actions") or []
     if next_actions:
         for item in next_actions:
             description = str(item.get("description") or item.get("label") or "").strip()
             command = str(item.get("command") or "").strip()
             if command and command != description:
-                lines.append(f"- {description} 可执行：{command}")
+                lines.append(f"- {description} Có thể chạy: {command}")
             else:
                 lines.append(f"- {description}")
     else:
-        lines.append("- 暂无下一步建议；可以运行 `/webnovel-doctor` 查看项目状态。")
+        lines.append("- Chưa có đề xuất tiếp theo; bạn có thể chạy `/webnovel-doctor` để xem trạng thái dự án.")
     return "\n".join(lines).rstrip() + "\n"
 
 
@@ -880,11 +890,11 @@ def format_user_report(report: dict[str, Any], output_format: str = "text") -> s
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Render author-friendly webnovel run report")
-    parser.add_argument("--project-root", required=True, help="书项目根目录")
-    parser.add_argument("--stage", choices=VALID_STAGES, required=True, help="报告阶段")
-    parser.add_argument("--chapter", type=int, default=None, help="目标章节号")
-    parser.add_argument("--volume", type=int, default=None, help="目标卷号")
-    parser.add_argument("--format", choices=VALID_FORMATS, default="text", help="输出格式")
+    parser.add_argument("--project-root", required=True, help="Thư mục gốc dự án truyện")
+    parser.add_argument("--stage", choices=VALID_STAGES, required=True, help="Giai đoạn báo cáo")
+    parser.add_argument("--chapter", type=int, default=None, help="Số chương mục tiêu")
+    parser.add_argument("--volume", type=int, default=None, help="Số quyển mục tiêu")
+    parser.add_argument("--format", choices=VALID_FORMATS, default="text", help="Định dạng đầu ra")
     args = parser.parse_args()
 
     report = build_user_report(

@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-webnovel 统一入口（面向 skills / agents 的稳定 CLI）
+Cửa vào thống nhất của webnovel (CLI ổn định dành cho skills / agents)
 
-设计目标：
-- 只有一个入口命令，避免到处拼 `python -m data_modules.xxx ...` 导致参数位置/引号/路径炸裂。
-- 自动解析正确的 book project_root（包含 `.webnovel/state.json` 的目录）。
-- 所有写入类命令在解析到 project_root 后，统一前置 `--project-root` 传给具体模块。
+Mục tiêu thiết kế:
+- Chỉ có một lệnh vào, tránh phải ghép `python -m data_modules.xxx ...` khắp nơi rồi hỏng vì vị trí tham số/dấu nháy/đường dẫn.
+- Tự phân giải đúng project_root của truyện (thư mục chứa `.webnovel/state.json`).
+- Mọi lệnh ghi, sau khi phân giải được project_root, đều đặt `--project-root` lên đầu rồi truyền cho module cụ thể.
 
-典型用法（推荐，不依赖 PYTHONPATH / 不要求 cd）：
+Cách dùng điển hình (khuyến nghị, không phụ thuộc PYTHONPATH / không cần cd):
   python "<SCRIPTS_DIR>/webnovel.py" preflight
   python "<SCRIPTS_DIR>/webnovel.py" where
   python "<SCRIPTS_DIR>/webnovel.py" use "<PROJECT_ROOT>"
@@ -16,7 +16,7 @@ webnovel 统一入口（面向 skills / agents 的稳定 CLI）
   python "<SCRIPTS_DIR>/webnovel.py" --project-root "<PROJECT_ROOT>" state process-chapter --chapter 100 --data @payload.json
   python "<SCRIPTS_DIR>/webnovel.py" --project-root "<PROJECT_ROOT>" extract-context --chapter 100 --format json
 
-也支持（不推荐，容易踩 PYTHONPATH/cd/参数顺序坑）：
+Cũng hỗ trợ (không khuyến nghị, dễ vướng PYTHONPATH/cd/thứ tự tham số):
   python -m data_modules.webnovel where
 """
 
@@ -33,6 +33,7 @@ from typing import Optional
 from runtime_compat import enable_windows_utf8_stdio, normalize_windows_path
 from project_locator import resolve_project_root, write_current_project_pointer, update_global_registry_current_project
 
+from .legacy_zh import find_legacy_markers, legacy_project_message
 from .story_runtime_health import build_story_runtime_health
 
 
@@ -46,7 +47,7 @@ def _scripts_dir() -> Path:
 
 
 def _resolve_root(explicit_project_root: Optional[str]) -> Path:
-    # 允许显式传入工作区根目录或书项目根目录
+    # Cho phép truyền rõ thư mục gốc không gian làm việc hoặc thư mục gốc dự án truyện
     raw = explicit_project_root
     if raw:
         return resolve_project_root(raw)
@@ -55,7 +56,7 @@ def _resolve_root(explicit_project_root: Optional[str]) -> Path:
 
 def _strip_project_root_args(argv: list[str]) -> list[str]:
     """
-    下游工具统一由本入口注入 `--project-root`，避免重复传参导致 argparse 报错/歧义。
+    Công cụ phía sau đều do cửa vào này chèn `--project-root`, tránh truyền trùng khiến argparse báo lỗi/nhập nhằng.
     """
     out: list[str] = []
     i = 0
@@ -115,7 +116,7 @@ def _run_data_module(module: str, argv: list[str]) -> int:
     mod = importlib.import_module(f"data_modules.{module}")
     main = getattr(mod, "main", None)
     if not callable(main):
-        raise RuntimeError(f"data_modules.{module} 缺少可调用的 main()")
+        raise RuntimeError(f"data_modules.{module} thiếu hàm main() có thể gọi")
 
     old_argv = sys.argv
     try:
@@ -133,11 +134,11 @@ def _run_script(script_name: str, argv: list[str]) -> int:
     """
     Run a script under `.claude/scripts/` via a subprocess.
 
-    用途：兼容没有 main() 的脚本。
+    Mục đích: tương thích với script không có main().
     """
     script_path = _scripts_dir() / script_name
     if not script_path.is_file():
-        raise FileNotFoundError(f"未找到脚本: {script_path}")
+        raise FileNotFoundError(f"Không tìm thấy script: {script_path}")
     proc = subprocess.run([sys.executable, str(script_path), *argv])
     return int(proc.returncode or 0)
 
@@ -157,13 +158,13 @@ def _project_root_diagnostic(
 ) -> str:
     if explicit_project_root:
         return (
-            "未找到有效书项目根目录（需要包含 .webnovel/state.json）: "
+            "Không tìm thấy thư mục gốc dự án truyện hợp lệ (cần chứa .webnovel/state.json): "
             f"{explicit_project_root}\n"
             f"detail: {exc}"
         )
     return (
-        "当前工作区还没有激活的书项目（未找到 .webnovel/state.json）。\n"
-        "请先运行 webnovel init 创建项目，或运行 webnovel use <project_root> 绑定已有书项目。\n"
+        "Không gian làm việc hiện tại chưa có dự án truyện đang kích hoạt (không tìm thấy .webnovel/state.json).\n"
+        "Hãy chạy webnovel init để tạo dự án trước, hoặc chạy webnovel use <project_root> để gắn dự án truyện có sẵn.\n"
         f"detail: {exc}"
     )
 
@@ -189,6 +190,16 @@ def _build_preflight_report(explicit_project_root: Optional[str]) -> dict:
         resolved_root = _resolve_root(explicit_project_root)
         project_root = str(resolved_root)
         checks.append({"name": "project_root", "ok": True, "path": project_root})
+        legacy_markers = find_legacy_markers(resolved_root)
+        if legacy_markers:
+            checks.append(
+                {
+                    "name": "project_layout",
+                    "ok": False,
+                    "path": project_root,
+                    "error": legacy_project_message(resolved_root, legacy_markers),
+                }
+            )
         story_runtime = build_story_runtime_health(resolved_root)
     except FileNotFoundError as exc:
         project_root_error = _project_root_diagnostic(explicit_project_root, exc)
@@ -235,6 +246,18 @@ def cmd_preflight(args: argparse.Namespace) -> int:
                 f"latest_commit_status={story_runtime.get('latest_commit_status')}"
             )
     return 0 if report["ok"] else 1
+
+
+def cmd_localize_project(args: argparse.Namespace) -> int:
+    from .localize_project import LocalizeError, format_report, localize_project
+
+    try:
+        result = localize_project(_resolve_root(args.project_root), apply=bool(args.apply))
+    except (FileNotFoundError, LocalizeError) as exc:
+        print(f"Không thể chuyển: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.format == "json" else format_report(result))
+    return 0
 
 
 def cmd_project_status(args: argparse.Namespace) -> int:
@@ -318,13 +341,13 @@ def cmd_run_ledger(args: argparse.Namespace) -> int:
             problems = json.loads(args.problems_json)
             auto_handled = json.loads(args.auto_handled_json)
         except json.JSONDecodeError as exc:
-            print(f"ledger JSON 参数不合法: {exc}", file=sys.stderr)
+            print(f"Tham số ledger JSON không hợp lệ: {exc}", file=sys.stderr)
             return 2
         if not isinstance(inputs, dict) or not isinstance(outputs, dict):
-            print("inputs-json / outputs-json 必须是 JSON object", file=sys.stderr)
+            print("inputs-json / outputs-json phải là JSON object", file=sys.stderr)
             return 2
         if not isinstance(problems, list) or not isinstance(auto_handled, list):
-            print("problems-json / auto-handled-json 必须是 JSON list", file=sys.stderr)
+            print("problems-json / auto-handled-json phải là JSON list", file=sys.stderr)
             return 2
         entry = record_write_step(
             root,
@@ -368,10 +391,10 @@ def cmd_run_log(args: argparse.Namespace) -> int:
     try:
         payload = json.loads(args.payload_json)
     except json.JSONDecodeError as exc:
-        print(f"payload-json 不是合法 JSON: {exc}", file=sys.stderr)
+        print(f"payload-json không phải JSON hợp lệ: {exc}", file=sys.stderr)
         return 2
     if not isinstance(payload, dict):
-        print("payload-json 必须是 JSON object", file=sys.stderr)
+        print("payload-json phải là JSON object", file=sys.stderr)
         return 2
     result = write_run_log(root, event=args.event, payload=payload, append=args.append)
     if args.format == "json":
@@ -387,7 +410,7 @@ def cmd_use(args: argparse.Namespace) -> int:
         project_root = project_root.resolve()
     except Exception as exc:
         import sys
-        print(f"⚠️ path.resolve() 失败 ({project_root}): {exc}", file=sys.stderr)
+        print(f"⚠️ path.resolve() thất bại ({project_root}): {exc}", file=sys.stderr)
         project_root = project_root
 
     workspace_root: Optional[Path] = None
@@ -397,17 +420,17 @@ def cmd_use(args: argparse.Namespace) -> int:
             workspace_root = workspace_root.resolve()
         except Exception as exc:
             import sys
-            print(f"⚠️ path.resolve() 失败 ({workspace_root}): {exc}", file=sys.stderr)
+            print(f"⚠️ path.resolve() thất bại ({workspace_root}): {exc}", file=sys.stderr)
             workspace_root = workspace_root
 
-    # 1) 写入工作区指针（若工作区内存在 `.claude/`）
+    # 1) Ghi con trỏ không gian làm việc (nếu trong đó có `.claude/`)
     pointer_file = write_current_project_pointer(project_root, workspace_root=workspace_root)
     if pointer_file is not None:
         print(f"workspace pointer: {pointer_file}")
     else:
         print("workspace pointer: (skipped)")
 
-    # 2) 写入用户级 registry（保证全局安装/空上下文可恢复）
+    # 2) Ghi registry cấp người dùng (để cài toàn cục/ngữ cảnh trống vẫn khôi phục được)
     reg_path = update_global_registry_current_project(workspace_root=workspace_root, project_root=project_root)
     if reg_path is not None:
         print(f"global registry: {reg_path}")
@@ -419,57 +442,64 @@ def cmd_use(args: argparse.Namespace) -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="webnovel unified CLI")
-    parser.add_argument("--project-root", help="书项目根目录或工作区根目录（可选，默认自动检测）")
+    parser.add_argument("--project-root", help="Thư mục gốc dự án truyện hoặc thư mục gốc không gian làm việc (tùy chọn, mặc định tự động nhận diện)")
 
     sub = parser.add_subparsers(dest="tool", required=True)
 
-    p_where = sub.add_parser("where", help="打印解析出的 project_root")
+    p_where = sub.add_parser("where", help="In ra project_root đã phân giải")
     p_where.set_defaults(func=cmd_where)
 
-    p_preflight = sub.add_parser("preflight", help="校验统一 CLI 运行环境与 project_root")
-    p_preflight.add_argument("--format", choices=["text", "json"], default="text", help="输出格式")
+    p_preflight = sub.add_parser("preflight", help="Kiểm tra môi trường chạy CLI hợp nhất và project_root")
+    p_preflight.add_argument("--format", choices=["text", "json"], default="text", help="Định dạng đầu ra")
     p_preflight.set_defaults(func=cmd_preflight)
 
-    p_project_status = sub.add_parser("project-status", help="输出机器可读的项目短状态")
-    p_project_status.add_argument("--chapter", type=int, default=None, help="目标章节号")
-    p_project_status.add_argument("--format", choices=["summary", "json"], default="summary", help="输出格式")
+    p_localize = sub.add_parser(
+        "localize-project", help="Chuyển dự án tạo bằng bản tiếng Trung sang cấu trúc tiếng Việt (mặc định chỉ xem trước)"
+    )
+    p_localize.add_argument("--apply", action="store_true", help="Thực hiện chuyển; tự sao lưu trước khi sửa")
+    p_localize.add_argument("--format", choices=["json", "text"], default="text", help="Định dạng đầu ra")
+    p_localize.set_defaults(func=cmd_localize_project)
+
+    p_project_status = sub.add_parser("project-status", help="Xuất trạng thái ngắn gọn của dự án ở dạng máy đọc được")
+    p_project_status.add_argument("--chapter", type=int, default=None, help="Số chương mục tiêu")
+    p_project_status.add_argument("--format", choices=["summary", "json"], default="summary", help="Định dạng đầu ra")
     p_project_status.set_defaults(func=cmd_project_status)
 
-    p_doctor = sub.add_parser("doctor", help="阶段感知的只读项目体检")
-    p_doctor.add_argument("--chapter", type=int, default=None, help="目标章节号")
-    p_doctor.add_argument("--deep", action="store_true", help="包含 dashboard 等较深检查")
-    p_doctor.add_argument("--format", choices=["text", "json"], default="text", help="输出格式")
+    p_doctor = sub.add_parser("doctor", help="Kiểm tra sức khỏe dự án chỉ đọc theo giai đoạn")
+    p_doctor.add_argument("--chapter", type=int, default=None, help="Số chương mục tiêu")
+    p_doctor.add_argument("--deep", action="store_true", help="Bao gồm các kiểm tra sâu hơn như dashboard")
+    p_doctor.add_argument("--format", choices=["text", "json"], default="text", help="Định dạng đầu ra")
     p_doctor.set_defaults(func=cmd_doctor)
 
-    p_write_gate = sub.add_parser("write-gate", help="写章自然边界校验")
-    p_write_gate.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_write_gate.add_argument("--stage", choices=["prewrite", "precommit", "postcommit"], required=True, help="校验阶段")
-    p_write_gate.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_write_gate = sub.add_parser("write-gate", help="Kiểm tra ranh giới tự nhiên khi viết chương")
+    p_write_gate.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_write_gate.add_argument("--stage", choices=["prewrite", "precommit", "postcommit"], required=True, help="Giai đoạn kiểm tra")
+    p_write_gate.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_write_gate.set_defaults(func=cmd_write_gate)
 
-    p_projections = sub.add_parser("projections", help="从已有 commit 补跑或重放 projection")
+    p_projections = sub.add_parser("projections", help="Chạy bù hoặc phát lại projection từ commit đã có")
     projections_sub = p_projections.add_subparsers(dest="projection_action", required=True)
-    p_projection_retry = projections_sub.add_parser("retry", help="补跑单章 projection")
-    p_projection_retry.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_projection_retry.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_projection_retry = projections_sub.add_parser("retry", help="Chạy bù projection cho một chương")
+    p_projection_retry.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_projection_retry.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_projection_retry.set_defaults(func=cmd_projections)
-    p_projection_replay = projections_sub.add_parser("replay", help="按章节范围重放 projection")
-    p_projection_replay.add_argument("--from-chapter", type=int, required=True, help="起始章节号")
-    p_projection_replay.add_argument("--to-chapter", type=int, required=True, help="结束章节号")
-    p_projection_replay.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_projection_replay = projections_sub.add_parser("replay", help="Phát lại projection theo khoảng chương")
+    p_projection_replay.add_argument("--from-chapter", type=int, required=True, help="Số chương bắt đầu")
+    p_projection_replay.add_argument("--to-chapter", type=int, required=True, help="Số chương kết thúc")
+    p_projection_replay.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_projection_replay.set_defaults(func=cmd_projections)
 
-    p_user_report = sub.add_parser("user-report", help="渲染作者友好的最终报告")
-    p_user_report.add_argument("--stage", choices=["init", "plan", "write", "review"], required=True, help="报告阶段")
-    p_user_report.add_argument("--chapter", type=int, default=None, help="目标章节号")
-    p_user_report.add_argument("--volume", type=int, default=None, help="目标卷号")
-    p_user_report.add_argument("--format", choices=["text", "json"], default="text", help="输出格式")
+    p_user_report = sub.add_parser("user-report", help="Kết xuất báo cáo cuối cùng thân thiện với tác giả")
+    p_user_report.add_argument("--stage", choices=["init", "plan", "write", "review"], required=True, help="Giai đoạn báo cáo")
+    p_user_report.add_argument("--chapter", type=int, default=None, help="Số chương mục tiêu")
+    p_user_report.add_argument("--volume", type=int, default=None, help="Số quyển mục tiêu")
+    p_user_report.add_argument("--format", choices=["text", "json"], default="text", help="Định dạng đầu ra")
     p_user_report.set_defaults(func=cmd_user_report)
 
-    p_run_ledger = sub.add_parser("run-ledger", help="记录或查询写章断点续跑状态")
+    p_run_ledger = sub.add_parser("run-ledger", help="Ghi hoặc tra cứu trạng thái tiếp tục viết chương từ điểm dừng")
     run_ledger_sub = p_run_ledger.add_subparsers(dest="ledger_action", required=True)
-    p_record_write_step = run_ledger_sub.add_parser("record-write-step", help="记录写章步骤状态")
-    p_record_write_step.add_argument("--chapter", type=int, required=True, help="目标章节号")
+    p_record_write_step = run_ledger_sub.add_parser("record-write-step", help="Ghi trạng thái bước viết chương")
+    p_record_write_step.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
     p_record_write_step.add_argument("--step", choices=["draft", "review", "data", "commit", "projection", "backup"], required=True)
     p_record_write_step.add_argument("--status", required=True)
     p_record_write_step.add_argument("--mode", default="default")
@@ -478,125 +508,125 @@ def main() -> None:
     p_record_write_step.add_argument("--problems-json", default="[]")
     p_record_write_step.add_argument("--auto-handled-json", default="[]")
     p_record_write_step.add_argument("--duration-ms", type=int, default=0)
-    p_record_write_step.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_record_write_step.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_record_write_step.set_defaults(func=cmd_run_ledger)
-    p_write_resume = run_ledger_sub.add_parser("write-resume", help="输出写章断点续跑建议")
-    p_write_resume.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_write_resume.add_argument("--mode", default="default", help="写章模式")
-    p_write_resume.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_write_resume = run_ledger_sub.add_parser("write-resume", help="Xuất gợi ý tiếp tục viết chương từ điểm dừng")
+    p_write_resume.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_write_resume.add_argument("--mode", default="default", help="Chế độ viết chương")
+    p_write_resume.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_write_resume.set_defaults(func=cmd_run_ledger)
 
-    p_run_log = sub.add_parser("run-log", help="写入脱敏运行日志")
-    p_run_log.add_argument("--event", required=True, help="事件名")
-    p_run_log.add_argument("--payload-json", default="{}", help="要写入日志的 JSON 对象")
-    p_run_log.add_argument("--append", action="store_true", help="追加而不是覆盖 run_last.log")
-    p_run_log.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_run_log = sub.add_parser("run-log", help="Ghi nhật ký chạy đã khử dữ liệu nhạy cảm")
+    p_run_log.add_argument("--event", required=True, help="Tên sự kiện")
+    p_run_log.add_argument("--payload-json", default="{}", help="JSON object cần ghi vào nhật ký")
+    p_run_log.add_argument("--append", action="store_true", help="Ghi nối tiếp thay vì ghi đè run_last.log")
+    p_run_log.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
     p_run_log.set_defaults(func=cmd_run_log)
 
-    p_use = sub.add_parser("use", help="绑定当前工作区使用的书项目（写入指针/registry）")
-    p_use.add_argument("project_root", help="书项目根目录（必须包含 .webnovel/state.json）")
-    p_use.add_argument("--workspace-root", help="工作区根目录（可选；默认由运行环境推断）")
+    p_use = sub.add_parser("use", help="Gắn dự án truyện đang dùng cho không gian làm việc hiện tại (ghi con trỏ/registry)")
+    p_use.add_argument("project_root", help="Thư mục gốc dự án truyện (bắt buộc chứa .webnovel/state.json)")
+    p_use.add_argument("--workspace-root", help="Thư mục gốc không gian làm việc (tùy chọn; mặc định suy ra từ môi trường chạy)")
     p_use.set_defaults(func=cmd_use)
 
     # Pass-through to data modules
-    p_index = sub.add_parser("index", help="转发到 index_manager")
+    p_index = sub.add_parser("index", help="Chuyển tiếp tới index_manager")
     p_index.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_state = sub.add_parser("state", help="转发到 state_manager")
+    p_state = sub.add_parser("state", help="Chuyển tiếp tới state_manager")
     p_state.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_rag = sub.add_parser("rag", help="转发到 rag_adapter")
+    p_rag = sub.add_parser("rag", help="Chuyển tiếp tới rag_adapter")
     p_rag.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_style = sub.add_parser("style", help="转发到 style_sampler")
+    p_style = sub.add_parser("style", help="Chuyển tiếp tới style_sampler")
     p_style.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_entity = sub.add_parser("entity", help="转发到 entity_linker")
+    p_entity = sub.add_parser("entity", help="Chuyển tiếp tới entity_linker")
     p_entity.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_context = sub.add_parser("context", help="转发到 context_manager")
+    p_context = sub.add_parser("context", help="Chuyển tiếp tới context_manager")
     p_context.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_memory = sub.add_parser("memory", help="转发到 memory.store")
+    p_memory = sub.add_parser("memory", help="Chuyển tiếp tới memory.store")
     p_memory.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_migrate = sub.add_parser("migrate", help="转发到 migrate_state_to_sqlite")
+    p_migrate = sub.add_parser("migrate", help="Chuyển tiếp tới migrate_state_to_sqlite")
     p_migrate.add_argument("args", nargs=argparse.REMAINDER)
 
     # Pass-through to scripts
-    p_status = sub.add_parser("status", help="转发到 status_reporter.py")
+    p_status = sub.add_parser("status", help="Chuyển tiếp tới status_reporter.py")
     p_status.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_update_state = sub.add_parser("update-state", help="转发到 update_state.py")
+    p_update_state = sub.add_parser("update-state", help="Chuyển tiếp tới update_state.py")
     p_update_state.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_backup = sub.add_parser("backup", help="转发到 backup_manager.py")
+    p_backup = sub.add_parser("backup", help="Chuyển tiếp tới backup_manager.py")
     p_backup.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_archive = sub.add_parser("archive", help="转发到 archive_manager.py")
+    p_archive = sub.add_parser("archive", help="Chuyển tiếp tới archive_manager.py")
     p_archive.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_init = sub.add_parser("init", help="转发到 init_project.py（初始化项目）")
+    p_init = sub.add_parser("init", help="Chuyển tiếp tới init_project.py (khởi tạo dự án)")
     p_init.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_extract_context = sub.add_parser("extract-context", help="转发到 extract_chapter_context.py")
-    p_extract_context.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_extract_context.add_argument("--format", choices=["text", "json"], default="text", help="输出格式")
+    p_extract_context = sub.add_parser("extract-context", help="Chuyển tiếp tới extract_chapter_context.py")
+    p_extract_context.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_extract_context.add_argument("--format", choices=["text", "json"], default="text", help="Định dạng đầu ra")
 
-    p_story_system = sub.add_parser("story-system", help="转发到 story_system.py")
+    p_story_system = sub.add_parser("story-system", help="Chuyển tiếp tới story_system.py")
     p_story_system.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_story_events = sub.add_parser("story-events", help="转发到 story_events.py")
-    p_story_events.add_argument("--chapter", type=int, default=0, help="目标章节号")
-    p_story_events.add_argument("--limit", type=int, default=200, help="查询条数")
-    p_story_events.add_argument("--health", action="store_true", help="输出事件链健康信息")
+    p_story_events = sub.add_parser("story-events", help="Chuyển tiếp tới story_events.py")
+    p_story_events.add_argument("--chapter", type=int, default=0, help="Số chương mục tiêu")
+    p_story_events.add_argument("--limit", type=int, default=200, help="Số bản ghi cần tra cứu")
+    p_story_events.add_argument("--health", action="store_true", help="Xuất thông tin tình trạng chuỗi sự kiện")
 
-    p_commit = sub.add_parser("chapter-commit", help="转发到 chapter_commit.py")
-    p_commit.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_commit.add_argument("--review-result", default="", help="review_result JSON 文件")
-    p_commit.add_argument("--fulfillment-result", default="", help="fulfillment_result JSON 文件")
-    p_commit.add_argument("--disambiguation-result", default="", help="disambiguation_result JSON 文件")
-    p_commit.add_argument("--extraction-result", default="", help="extraction_result JSON 文件")
+    p_commit = sub.add_parser("chapter-commit", help="Chuyển tiếp tới chapter_commit.py")
+    p_commit.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_commit.add_argument("--review-result", default="", help="Tệp JSON review_result")
+    p_commit.add_argument("--fulfillment-result", default="", help="Tệp JSON fulfillment_result")
+    p_commit.add_argument("--disambiguation-result", default="", help="Tệp JSON disambiguation_result")
+    p_commit.add_argument("--extraction-result", default="", help="Tệp JSON extraction_result")
 
-    p_memory_contract = sub.add_parser("memory-contract", help="转发到 memory_cli.py")
+    p_memory_contract = sub.add_parser("memory-contract", help="Chuyển tiếp tới memory_cli.py")
     p_memory_contract.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_project_memory = sub.add_parser("project-memory", help="转发到 project_memory.py")
+    p_project_memory = sub.add_parser("project-memory", help="Chuyển tiếp tới project_memory.py")
     p_project_memory.add_argument("args", nargs=argparse.REMAINDER)
 
-    p_review_pipeline = sub.add_parser("review-pipeline", help="转发到 review_pipeline.py")
-    p_review_pipeline.add_argument("--chapter", type=int, required=True, help="目标章节号")
-    p_review_pipeline.add_argument("--review-results", required=True, help="reviewer 原始结果 JSON 文件")
-    p_review_pipeline.add_argument("--metrics-out", default="", help="metrics 输出文件")
-    p_review_pipeline.add_argument("--report-file", default="", help="审查报告路径")
-    p_review_pipeline.add_argument("--save-metrics", action="store_true", help="直接写入 index.db")
+    p_review_pipeline = sub.add_parser("review-pipeline", help="Chuyển tiếp tới review_pipeline.py")
+    p_review_pipeline.add_argument("--chapter", type=int, required=True, help="Số chương mục tiêu")
+    p_review_pipeline.add_argument("--review-results", required=True, help="Tệp JSON kết quả thô của reviewer")
+    p_review_pipeline.add_argument("--metrics-out", default="", help="Tệp đầu ra metrics")
+    p_review_pipeline.add_argument("--report-file", default="", help="Đường dẫn báo cáo thẩm định")
+    p_review_pipeline.add_argument("--save-metrics", action="store_true", help="Ghi trực tiếp vào index.db")
 
-    p_placeholder_scan = sub.add_parser("placeholder-scan", help="扫描大纲/设定集未补齐占位")
-    p_placeholder_scan.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_placeholder_scan = sub.add_parser("placeholder-scan", help="Quét các vị trí giữ chỗ chưa điền trong dàn ý/bộ thiết lập")
+    p_placeholder_scan.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
 
-    p_master_outline_sync = sub.add_parser("master-outline-sync", help="当前卷规划完成后写回 V+1 最小总纲锚点")
-    p_master_outline_sync.add_argument("--volume", type=int, required=True, help="当前已完成规划的卷号")
-    p_master_outline_sync.add_argument("--writeback-file", default="", help="显式结构化写回 JSON")
-    p_master_outline_sync.add_argument("--format", choices=["json", "text"], default="json", help="输出格式")
+    p_master_outline_sync = sub.add_parser("master-outline-sync", help="Sau khi lập kế hoạch quyển hiện tại xong, ghi lại điểm neo tổng cương tối thiểu cho V+1")
+    p_master_outline_sync.add_argument("--volume", type=int, required=True, help="Số quyển vừa lập kế hoạch xong")
+    p_master_outline_sync.add_argument("--writeback-file", default="", help="JSON ghi ngược có cấu trúc tường minh")
+    p_master_outline_sync.add_argument("--format", choices=["json", "text"], default="json", help="Định dạng đầu ra")
 
-    knowledge_parser = sub.add_parser("knowledge", help="时序知识查询")
+    knowledge_parser = sub.add_parser("knowledge", help="Truy vấn tri thức theo thời gian")
     knowledge_sub = knowledge_parser.add_subparsers(dest="knowledge_action")
 
-    qs_parser = knowledge_sub.add_parser("query-entity-state", help="查询实体在指定章节的状态")
-    qs_parser.add_argument("--entity", required=True, help="实体 ID")
-    qs_parser.add_argument("--at-chapter", type=int, required=True, help="目标章节号")
+    qs_parser = knowledge_sub.add_parser("query-entity-state", help="Truy vấn trạng thái của thực thể tại chương chỉ định")
+    qs_parser.add_argument("--entity", required=True, help="ID thực thể")
+    qs_parser.add_argument("--at-chapter", type=int, required=True, help="Số chương mục tiêu")
 
-    qr_parser = knowledge_sub.add_parser("query-relationships", help="查询实体在指定章节的关系")
-    qr_parser.add_argument("--entity", required=True, help="实体 ID")
-    qr_parser.add_argument("--at-chapter", type=int, required=True, help="目标章节号")
+    qr_parser = knowledge_sub.add_parser("query-relationships", help="Truy vấn quan hệ của thực thể tại chương chỉ định")
+    qr_parser.add_argument("--entity", required=True, help="ID thực thể")
+    qr_parser.add_argument("--at-chapter", type=int, required=True, help="Số chương mục tiêu")
 
-    # 兼容：允许 `--project-root` 出现在任意位置（减少 agents/skills 拼命令的出错率）
+    # Tương thích: cho phép `--project-root` nằm ở vị trí bất kỳ (giảm lỗi khi agents/skills ghép lệnh)
     from .cli_args import normalize_global_project_root
 
     argv = normalize_global_project_root(sys.argv[1:])
     args, unknown_args = parser.parse_known_args(argv)
 
-    # where/use 直接执行
+    # where/use chạy trực tiếp
     if hasattr(args, "func"):
         if unknown_args:
             parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
@@ -608,17 +638,21 @@ def main() -> None:
         parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
 
     rest = _passthrough_tail(argv, tool) if tool in PASSTHROUGH_TOOLS else list(getattr(args, "args", []) or [])
-    # argparse.REMAINDER 可能以 `--` 开头占位，这里去掉
+    # argparse.REMAINDER có thể có `--` giữ chỗ ở đầu, bỏ đi ở đây
     if rest[:1] == ["--"]:
         rest = rest[1:]
     rest = _strip_project_root_args(rest)
 
-    # init 是创建项目，不应该依赖/注入已存在 project_root
+    # init là tạo dự án, không nên phụ thuộc/chèn project_root đã có
     if tool == "init":
         raise SystemExit(_run_script("init_project.py", rest))
 
-    # 其余工具：统一解析 project_root 后前置给下游
+    # Các công cụ còn lại: phân giải project_root chung rồi đặt lên đầu cho phía sau
     project_root = _resolve_root(args.project_root)
+    legacy_markers = find_legacy_markers(project_root)
+    if legacy_markers:
+        print(legacy_project_message(project_root, legacy_markers), file=sys.stderr)
+        raise SystemExit(2)
     forward_args = ["--project-root", str(project_root)]
 
     if tool == "index":

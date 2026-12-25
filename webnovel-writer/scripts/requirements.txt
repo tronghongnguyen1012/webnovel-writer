@@ -1,13 +1,13 @@
 # Webnovel Writer - Python Dependencies
 # Python >= 3.10 required
 
-# 核心依赖
-aiohttp>=3.8.0          # 异步 HTTP 客户端（API 调用）
-filelock>=3.0.0         # 文件锁（状态文件并发控制）
-pydantic>=2.0.0         # Schema 校验
+# Phụ thuộc cốt lõi
+aiohttp>=3.8.0          # Máy khách HTTP bất đồng bộ (gọi API)
+filelock>=3.0.0         # Khóa tệp (kiểm soát ghi đồng thời tệp trạng thái)
+pydantic>=2.0.0         # Kiểm tra schema
 
-# 可选依赖（开发/测试）
-pytest>=7.0.0           # 单元测试
-pytest-cov>=4.1.0       # 覆盖率统计
-pytest-asyncio>=0.23.0  # 异步测试支持
-pytest-timeout>=2.3.0   # 测试超时保护
+# Phụ thuộc tùy chọn (phát triển/kiểm thử)
+pytest>=7.0.0           # Kiểm thử đơn vị
+pytest-cov>=4.1.0       # Thống kê độ phủ
+pytest-asyncio>=0.23.0  # Hỗ trợ kiểm thử bất đồng bộ
+pytest-timeout>=2.3.0   # Giới hạn thời gian kiểm thử

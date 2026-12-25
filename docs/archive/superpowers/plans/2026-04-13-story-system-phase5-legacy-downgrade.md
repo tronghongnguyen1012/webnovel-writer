@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 把旧中枢正式降级为兼容/投影层，让写前默认输入统一到 Story Contracts，让写后默认事实统一到 accepted `CHAPTER_COMMIT`，并让 preflight / dashboard / skills / agents 都显式反映这条主链。
+**Goal:** hạ cấp chính thức các trung tâm cũ thành tầng tương thích/projection, để đầu vào mặc định trước khi viết thống nhất về Story Contracts, để dữ kiện mặc định sau khi viết thống nhất về accepted `CHAPTER_COMMIT`, và để preflight / dashboard / skills / agents đều phản ánh tường minh mạch chính này.
 
-**Architecture:** 新增统一 runtime 来源解析层，集中回答“本章现在应该信什么”。`context_manager`、`memory_contract_adapter`、`extract_chapter_context`、skills 与 dashboard 都只认 `MASTER / VOLUME / CHAPTER / REVIEW + latest accepted CHAPTER_COMMIT`；`state.json / index.db / summaries / memory_scratchpad` 保留，但只作为 commit 投影和查询 read-model。旧 `genre-profiles.md`、旧散写命令、旧 state-first 心智模型继续存在时，必须只以 fallback / compatibility 明示暴露，不能再伪装成主链。
+**Architecture:** thêm tầng phân giải nguồn runtime thống nhất, trả lời tập trung câu "chương này bây giờ nên tin cái gì". `context_manager`, `memory_contract_adapter`, `extract_chapter_context`, skills và dashboard đều chỉ nhận `MASTER / VOLUME / CHAPTER / REVIEW + latest accepted CHAPTER_COMMIT`; `state.json / index.db / summaries / memory_scratchpad` vẫn giữ, nhưng chỉ làm projection của commit và read-model để truy vấn. `genre-profiles.md` cũ, lệnh ghi rải rác cũ, mô hình tư duy state-first cũ nếu còn tồn tại thì chỉ được phơi bày rõ là fallback / compatibility, không được giả làm mạch chính nữa.
 
 **Tech Stack:** Python 3.13, pytest, Pydantic, SQLite (`index.db`), FastAPI dashboard, React frontend, Story System JSON artifacts under `.story-system/`
 
@@ -16,36 +16,36 @@
 
 ## Scope Split
 
-本计划只覆盖 Phase 5：
+Kế hoạch này chỉ phủ Phase 5:
 
-1. 合同成为默认主输入
-2. accepted `CHAPTER_COMMIT` 成为默认写后事实入口
-3. `state / index / summary / memory` 显式降级为投影/read-model
-4. `genre-profiles.md` 与旧 reference 判断链显式退化为 fallback
-5. preflight / dashboard / query / write / review / context-agent / data-agent 全部切到新主链认知
+1. Hợp đồng thành đầu vào chính mặc định
+2. accepted `CHAPTER_COMMIT` thành cửa vào dữ kiện mặc định sau khi viết
+3. `state / index / summary / memory` hạ cấp tường minh thành projection/read-model
+4. `genre-profiles.md` và chuỗi phán đoán theo reference cũ lùi tường minh thành fallback
+5. preflight / dashboard / query / write / review / context-agent / data-agent đều chuyển sang nhận thức mạch chính mới
 
-明确不做：
+Nêu rõ không làm:
 
-- 不重写 `StateManager / IndexManager / ScratchpadManager` 的底层存储
-- 不删除 `.webnovel/state.json`、`.webnovel/index.db`、`.webnovel/memory_scratchpad.json`
-- 不重建历史全量 commit / event 数据
-- 不新增第二套 commit / projection 体系
-- 不做与 Phase 5 无关的 UI 大改版
+- Không viết lại lưu trữ tầng dưới của `StateManager / IndexManager / ScratchpadManager`
+- Không xóa `.webnovel/state.json`, `.webnovel/index.db`, `.webnovel/memory_scratchpad.json`
+- Không dựng lại toàn bộ dữ liệu commit / event lịch sử
+- Không thêm hệ commit / projection thứ hai
+- Không làm đại tu UI không liên quan Phase 5
 
-退出标准：
+Tiêu chuẩn kết thúc:
 
-1. `context_manager`、`memory_contract_adapter`、`extract_chapter_context` 默认读取合同与 latest accepted commit，而不是先读旧状态再拼判断
-2. `ChapterCommitService` 写出的 commit 元数据足以声明其为唯一写后事实来源，并能稳定定位 `MASTER / VOLUME / CHAPTER / REVIEW`
-3. `webnovel-write` / `webnovel-query` / `webnovel-review` / `webnovel-plan` 与 `context-agent` / `data-agent` 的默认指令已切到 contract-first + commit-first
-4. preflight 与 dashboard 能直接暴露“主链是否就绪、是否仍落入 legacy fallback、是否存在 rejected / projection backlog”
-5. `genre-profiles.md` 被明示为 fallback-only；合同存在时不再参与全局系统判断
-6. 文档、命令说明、运维手册都能准确描述 `.story-system` 主链和 `.webnovel/*` 投影链的关系
+1. `context_manager`, `memory_contract_adapter`, `extract_chapter_context` mặc định đọc hợp đồng và latest accepted commit, thay vì đọc trạng thái cũ rồi ráp phán đoán
+2. Siêu dữ liệu commit do `ChapterCommitService` ghi ra đủ để tuyên bố nó là nguồn dữ kiện duy nhất sau khi viết, và định vị ổn định `MASTER / VOLUME / CHAPTER / REVIEW`
+3. Chỉ thị mặc định của `webnovel-write` / `webnovel-query` / `webnovel-review` / `webnovel-plan` cùng `context-agent` / `data-agent` đã chuyển sang contract-first + commit-first
+4. preflight và dashboard phơi bày trực tiếp được "mạch chính đã sẵn sàng chưa, còn rơi vào legacy fallback không, có rejected / projection backlog không"
+5. `genre-profiles.md` được ghi rõ là fallback-only; có hợp đồng thì không tham gia phán đoán toàn cục của hệ thống nữa
+6. Tài liệu, giải thích lệnh, sổ tay vận hành đều mô tả đúng quan hệ giữa mạch chính `.story-system` và chuỗi projection `.webnovel/*`
 
 ---
 
 ## File Structure
 
-### 要创建的文件
+### Các tệp cần tạo
 
 - `webnovel-writer/scripts/data_modules/story_runtime_sources.py`
 - `webnovel-writer/scripts/data_modules/story_runtime_health.py`
@@ -53,7 +53,7 @@
 - `webnovel-writer/scripts/data_modules/tests/test_story_runtime_health.py`
 - `docs/architecture/story-system-phase5.md`
 
-### 要修改的文件
+### Các tệp cần sửa
 
 - `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
 - `webnovel-writer/scripts/data_modules/context_manager.py`
@@ -83,21 +83,21 @@
 - `docs/operations/operations.md`
 - `docs/superpowers/README.md`
 
-### 文件职责
+### Trách nhiệm từng tệp
 
-- `story_runtime_sources.py`：统一解析本章 contracts、latest commit、fallback 状态，避免各入口各自判断
-- `story_runtime_health.py`：把主链状态、legacy fallback、rejected/backlog 汇总为 preflight / dashboard 共用健康报告
-- `chapter_commit_service.py`：补齐 write-fact provenance，确保 commit 能明确引用 volume 合同与写后真理角色
-- `context_manager.py`：把 runtime pack 切成“合同主链 + commit 摘要 + legacy fallback hints”
-- `memory_contract_adapter.py`：让 `load_context` 和 `commit_chapter` 都服从 contract/commit 主链
-- `extract_chapter_context.py`：把导出文本从“旧状态摘要”升级为“主链状态 + fallback 显示”
-- `webnovel.py`：preflight 暴露 story runtime health，统一 CLI 对外语义
-- `dashboard/app.py` + `frontend/src/*`：提供可视化 runtime health / commit 状态 / legacy fallback 观测
-- `skills/*` + `agents/*`：把人机提示词中的默认工作流从旧散写链切到 commit 主链
+- `story_runtime_sources.py`: phân giải thống nhất contracts của chương này, latest commit, trạng thái fallback, tránh mỗi cửa tự phán đoán
+- `story_runtime_health.py`: tổng hợp trạng thái mạch chính, legacy fallback, rejected/backlog thành báo cáo sức khỏe dùng chung cho preflight / dashboard
+- `chapter_commit_service.py`: bổ sung đủ write-fact provenance, bảo đảm commit dẫn rõ được hợp đồng volume và vai trò nguồn chân lý sau khi viết
+- `context_manager.py`: chuyển runtime pack thành "mạch chính hợp đồng + tóm tắt commit + legacy fallback hints"
+- `memory_contract_adapter.py`: để `load_context` và `commit_chapter` đều tuân theo mạch chính contract/commit
+- `extract_chapter_context.py`: nâng văn bản xuất từ "tóm tắt trạng thái cũ" thành "trạng thái mạch chính + hiển thị fallback"
+- `webnovel.py`: preflight phơi bày story runtime health, thống nhất ngữ nghĩa CLI ra ngoài
+- `dashboard/app.py` + `frontend/src/*`: cung cấp quan sát trực quan runtime health / trạng thái commit / legacy fallback
+- `skills/*` + `agents/*`: chuyển quy trình mặc định trong prompt từ chuỗi ghi rải rác cũ sang mạch chính commit
 
 ---
 
-## Task 1: 建立统一 runtime 来源解析与 commit provenance
+## Task 1: Lập phân giải nguồn runtime thống nhất và commit provenance
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/story_runtime_sources.py`
@@ -105,7 +105,7 @@
 - Modify: `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py`
 
-- [ ] **Step 1: 先写 runtime 来源与 commit provenance 的失败测试**
+- [ ] **Step 1: Viết test thất bại cho nguồn runtime và commit provenance trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_runtime_sources.py
@@ -125,7 +125,7 @@ def test_load_runtime_sources_prefers_latest_accepted_commit(tmp_path):
     (story_root / "commits").mkdir(parents=True, exist_ok=True)
 
     (story_root / "MASTER_SETTING.json").write_text(
-        json.dumps({"meta": {"contract_type": "MASTER_SETTING"}, "route": {"primary_genre": "玄幻"}}),
+        json.dumps({"meta": {"contract_type": "MASTER_SETTING"}, "route": {"primary_genre": "Huyền huyễn"}}),
         encoding="utf-8",
     )
     (story_root / "chapters" / "chapter_003.json").write_text(
@@ -165,7 +165,7 @@ def test_commit_service_includes_volume_ref_and_write_fact_provenance(tmp_path):
     payload = service.build_commit(
         chapter=3,
         review_result={"blocking_count": 0},
-        fulfillment_result={"planned_nodes": ["发现陷阱"], "covered_nodes": ["发现陷阱"], "missed_nodes": [], "extra_nodes": []},
+        fulfillment_result={"planned_nodes": ["phát hiện cạm bẫy"], "covered_nodes": ["phát hiện cạm bẫy"], "missed_nodes": [], "extra_nodes": []},
         disambiguation_result={"pending": []},
         extraction_result={"state_deltas": [], "entity_deltas": [], "accepted_events": []},
     )
@@ -175,15 +175,15 @@ def test_commit_service_includes_volume_ref_and_write_fact_provenance(tmp_path):
     assert payload["provenance"]["projection_role"] == "derived_read_models"
 ```
 
-- [ ] **Step 2: 跑红灯，确认新测试确实失败**
+- [ ] **Step 2: Chạy đèn đỏ, xác nhận test mới đúng là thất bại**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_runtime_sources.py webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py -q --no-cov`
 
 Expected:
 - `ModuleNotFoundError: No module named 'data_modules.story_runtime_sources'`
-- 或 `KeyError: 'volume' / 'provenance'`
+- hoặc `KeyError: 'volume' / 'provenance'`
 
-- [ ] **Step 3: 实现统一 runtime 来源解析器**
+- [ ] **Step 3: Hiện thực bộ phân giải nguồn runtime thống nhất**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_runtime_sources.py
@@ -244,7 +244,7 @@ def load_runtime_sources(project_root: Path, chapter: int) -> RuntimeSourceSnaps
     )
 ```
 
-- [ ] **Step 4: 在 commit service 中补齐 provenance 字段和 volume 引用**
+- [ ] **Step 4: Bổ sung trường provenance và tham chiếu volume trong commit service**
 
 ```python
 # webnovel-writer/scripts/data_modules/chapter_commit_service.py
@@ -294,13 +294,13 @@ def build_commit(
     }
 ```
 
-- [ ] **Step 5: 重新跑聚焦测试**
+- [ ] **Step 5: Chạy lại test trọng điểm**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_runtime_sources.py webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py -q --no-cov`
 
 Expected: `2 passed`
 
-- [ ] **Step 6: 提交本任务**
+- [ ] **Step 6: Commit nhiệm vụ này**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/story_runtime_sources.py \
@@ -312,7 +312,7 @@ git commit -m "feat: add story runtime source resolver"
 
 ---
 
-## Task 2: 把上下文入口切到 contract-first + commit-first
+## Task 2: Chuyển cửa vào ngữ cảnh sang contract-first + commit-first
 
 **Files:**
 - Modify: `webnovel-writer/scripts/data_modules/context_manager.py`
@@ -322,19 +322,19 @@ git commit -m "feat: add story runtime source resolver"
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_memory_contract_adapter.py`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py`
 
-- [ ] **Step 1: 先补三组失败测试，锁定新主链语义**
+- [ ] **Step 1: Bổ sung ba nhóm test thất bại trước, khóa ngữ nghĩa mạch chính mới**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_context_manager.py
 def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_project):
     refs_dir = temp_project.project_root / ".claude" / "references"
     refs_dir.mkdir(parents=True, exist_ok=True)
-    (refs_dir / "genre-profiles.md").write_text("## 都市\n- 旧画像提示", encoding="utf-8")
-    (refs_dir / "reading-power-taxonomy.md").write_text("## 都市\n- 旧分类", encoding="utf-8")
+    (refs_dir / "genre-profiles.md").write_text("## Đô thị\n- gợi ý hồ sơ cũ", encoding="utf-8")
+    (refs_dir / "reading-power-taxonomy.md").write_text("## Đô thị\n- phân loại cũ", encoding="utf-8")
 
     state = {
-        "project": {"genre": "都市"},
-        "protagonist_state": {"name": "林默"},
+        "project": {"genre": "Đô thị"},
+        "protagonist_state": {"name": "Lâm Mặc"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -347,8 +347,8 @@ def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_p
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING"},
-                "route": {"primary_genre": "都市异能"},
-                "master_constraints": {"core_tone": "先压后爆"},
+                "route": {"primary_genre": "Đô thị dị năng"},
+                "master_constraints": {"core_tone": "trước nén sau nổ"},
             },
             ensure_ascii=False,
         ),
@@ -358,7 +358,7 @@ def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_p
     manager = ContextManager(temp_project)
     payload = manager.build_context(3, use_snapshot=False, save_snapshot=False)
 
-    assert payload["sections"]["story_contract"]["content"]["master"]["route"]["primary_genre"] == "都市异能"
+    assert payload["sections"]["story_contract"]["content"]["master"]["route"]["primary_genre"] == "Đô thị dị năng"
     assert payload["sections"]["runtime_status"]["content"]["fallback_sources"] == ["missing_volume_contract", "missing_chapter_contract", "missing_review_contract", "missing_accepted_commit"]
 ```
 
@@ -372,9 +372,9 @@ def test_commit_chapter_delegates_to_chapter_commit_mainline(tmp_path):
         3,
         {
             "review_result": {"blocking_count": 0},
-            "fulfillment_result": {"planned_nodes": ["发现陷阱"], "covered_nodes": ["发现陷阱"], "missed_nodes": [], "extra_nodes": []},
+            "fulfillment_result": {"planned_nodes": ["phát hiện cạm bẫy"], "covered_nodes": ["phát hiện cạm bẫy"], "missed_nodes": [], "extra_nodes": []},
             "disambiguation_result": {"pending": []},
-            "extraction_result": {"state_deltas": [], "entity_deltas": [], "accepted_events": [], "summary_text": "本章摘要"},
+            "extraction_result": {"state_deltas": [], "entity_deltas": [], "accepted_events": [], "summary_text": "tóm tắt chương này"},
         },
     )
 
@@ -391,9 +391,9 @@ def test_render_text_contains_runtime_status_section(tmp_path):
     text = _render_text(
         {
             "chapter": 3,
-            "outline": "测试大纲",
+            "outline": "dàn ý kiểm thử",
             "previous_summaries": [],
-            "state_summary": "旧状态摘要",
+            "state_summary": "tóm tắt trạng thái cũ",
             "context_contract_version": "v2",
             "reader_signal": {},
             "genre_profile": {},
@@ -407,20 +407,20 @@ def test_render_text_contains_runtime_status_section(tmp_path):
     )
 
     assert "## Runtime Status" in text
-    assert "- 写后事实入口: chapter_commit" in text
+    assert "- Cửa vào dữ kiện sau khi viết: chapter_commit" in text
     assert "- Legacy Fallback: missing_accepted_commit" in text
 ```
 
-- [ ] **Step 2: 跑红灯，确认当前入口仍然偏旧链路**
+- [ ] **Step 2: Chạy đèn đỏ, xác nhận cửa vào hiện tại vẫn nghiêng về chuỗi cũ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_context_manager.py webnovel-writer/scripts/data_modules/tests/test_memory_contract_adapter.py webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py -q --no-cov`
 
 Expected:
 - `KeyError: 'runtime_status'`
-- `AssertionError`（`commit_chapter` 仍未生成 `.story-system/commits/chapter_003.commit.json`）
-- `_render_text` 中不存在 runtime status 段
+- `AssertionError` (`commit_chapter` vẫn chưa sinh `.story-system/commits/chapter_003.commit.json`)
+- Trong `_render_text` không có đoạn runtime status
 
-- [ ] **Step 3: 重写 ContextManager 的 pack 组装顺序**
+- [ ] **Step 3: Viết lại thứ tự lắp ráp pack của ContextManager**
 
 ```python
 # webnovel-writer/scripts/data_modules/context_manager.py
@@ -455,7 +455,7 @@ def _build_pack(self, chapter: int) -> Dict[str, Any]:
     }
 ```
 
-- [ ] **Step 4: 让 MemoryContractAdapter 同时切换读链与写链**
+- [ ] **Step 4: Để MemoryContractAdapter chuyển cả chuỗi đọc lẫn chuỗi ghi**
 
 ```python
 # webnovel-writer/scripts/data_modules/memory_contract_adapter.py
@@ -497,18 +497,18 @@ def commit_chapter(self, chapter: int, result: dict) -> CommitResult:
     )
 ```
 
-- [ ] **Step 5: 更新 `extract_chapter_context.py` 的文本输出，让 legacy fallback 显式可见**
+- [ ] **Step 5: Cập nhật đầu ra văn bản của `extract_chapter_context.py`, để legacy fallback hiện tường minh**
 
 ```python
 # webnovel-writer/scripts/extract_chapter_context.py
 def _render_text(payload: Dict[str, Any]) -> str:
-    lines = [f"# 第{payload.get('chapter', 0)}章上下文"]
+    lines = [f"# Ngữ cảnh chương {payload.get('chapter', 0)}"]
     runtime_status = payload.get("runtime_status") or {}
     latest_commit = payload.get("latest_commit") or {}
     lines.extend(
         [
             "## Runtime Status",
-            f"- 写后事实入口: {runtime_status.get('primary_write_source', 'unknown')}",
+            f"- Cửa vào dữ kiện sau khi viết: {runtime_status.get('primary_write_source', 'unknown')}",
             f"- Legacy Fallback: {', '.join(runtime_status.get('fallback_sources') or ['none'])}",
             f"- Latest Commit: {(latest_commit.get('meta') or {}).get('status', 'missing')}",
         ]
@@ -516,13 +516,13 @@ def _render_text(payload: Dict[str, Any]) -> str:
     return "\n".join(lines)
 ```
 
-- [ ] **Step 6: 重跑聚焦测试**
+- [ ] **Step 6: Chạy lại test trọng điểm**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_context_manager.py webnovel-writer/scripts/data_modules/tests/test_memory_contract_adapter.py webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py -q --no-cov`
 
-Expected: `3 passed` 或对应文件内全部通过
+Expected: `3 passed` hoặc đạt hết trong tệp tương ứng
 
-- [ ] **Step 7: 提交本任务**
+- [ ] **Step 7: Commit nhiệm vụ này**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/context_manager.py \
@@ -536,7 +536,7 @@ git commit -m "feat: switch context loading to contract and commit chain"
 
 ---
 
-## Task 3: 把 skills / agents 的默认工作流切到 commit 主链
+## Task 3: Chuyển quy trình mặc định của skills / agents sang mạch chính commit
 
 **Files:**
 - Modify: `webnovel-writer/skills/webnovel-write/SKILL.md`
@@ -548,7 +548,7 @@ git commit -m "feat: switch context loading to contract and commit chain"
 - Modify: `webnovel-writer/agents/data-agent.md`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 
-- [ ] **Step 1: 先写 prompt integrity 失败测试，锁住新主链叙述**
+- [ ] **Step 1: Viết test prompt integrity thất bại trước, khóa cách trình bày mạch chính mới**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py
@@ -562,7 +562,7 @@ def test_webnovel_write_skill_uses_chapter_commit_as_step5_mainline():
 def test_data_agent_is_described_as_extraction_only_not_direct_write_mainline():
     text = (AGENTS_DIR / "data-agent.md").read_text(encoding="utf-8")
     assert "chapter-commit" in text
-    assert "直接写入 index.db 和 state.json" not in text
+    assert "ghi thẳng vào index.db và state.json" not in text
 
 
 def test_webnovel_query_skill_prefers_story_system_and_memory_contract():
@@ -572,25 +572,25 @@ def test_webnovel_query_skill_prefers_story_system_and_memory_contract():
     assert 'cat "$PROJECT_ROOT/.webnovel/state.json"' not in text
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py -q --no-cov`
 
-Expected: 至少 1 个断言失败，说明提示词仍在使用旧散写心智模型
+Expected: ít nhất 1 khẳng định thất bại, cho thấy prompt vẫn dùng mô hình tư duy ghi rải rác cũ
 
-- [ ] **Step 3: 改写 `webnovel-write`，让 Step 5 以 commit 为成功判定**
+- [ ] **Step 3: Viết lại `webnovel-write`, để Step 5 lấy commit làm phán định thành công**
 
 ````md
 <!-- webnovel-writer/skills/webnovel-write/SKILL.md -->
-### Step 5：构建 extraction artifacts 并提交 `CHAPTER_COMMIT`
+### Step 5: Dựng extraction artifacts và nộp `CHAPTER_COMMIT`
 
-必须产出中间文件：
+Bắt buộc tạo các tệp trung gian:
 - `${PROJECT_ROOT}/.webnovel/tmp/review_results.json`
 - `${PROJECT_ROOT}/.webnovel/tmp/fulfillment_result.json`
 - `${PROJECT_ROOT}/.webnovel/tmp/disambiguation_result.json`
 - `${PROJECT_ROOT}/.webnovel/tmp/extraction_result.json`
 
-主命令：
+Lệnh chính:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" chapter-commit \
@@ -601,44 +601,44 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" cha
   --extraction-result "${PROJECT_ROOT}/.webnovel/tmp/extraction_result.json"
 ```
 
-成功标准：
-- `.story-system/commits/chapter_{chapter_num}.commit.json` 已存在
+Tiêu chuẩn thành công:
+- `.story-system/commits/chapter_{chapter_num}.commit.json` đã tồn tại
 - `meta.status == accepted`
-- `projection_status` 中 `state/index/summary/memory` 均为 `done` 或明确 `skipped`
+- Trong `projection_status`, `state/index/summary/memory` đều là `done` hoặc `skipped` rõ ràng
 ````
 
-- [ ] **Step 4: 改写 query / review / plan / context-agent / data-agent 的默认读取与写入叙述**
+- [ ] **Step 4: Viết lại phần trình bày đọc và ghi mặc định của query / review / plan / context-agent / data-agent**
 
 ```md
 <!-- webnovel-writer/agents/data-agent.md -->
-你负责生成 `extraction_result.json`，并为 `chapter-commit` 提供：
+Bạn phụ trách sinh `extraction_result.json`, và cung cấp cho `chapter-commit`:
 - `accepted_events`
 - `state_deltas`
 - `entity_deltas`
 - `summary_text`
 
-你不是写后真理源。
-`state.json / index.db / summaries / memory_scratchpad` 的最终写入由 accepted `CHAPTER_COMMIT` 的 projection writers 完成。
+Bạn không phải nguồn chân lý sau khi viết.
+Việc ghi cuối cùng của `state.json / index.db / summaries / memory_scratchpad` do projection writers của accepted `CHAPTER_COMMIT` hoàn thành.
 ```
 
 ```md
 <!-- webnovel-writer/skills/webnovel-query/SKILL.md -->
-查询顺序固定为：
+Thứ tự truy vấn cố định là:
 1. `.story-system/MASTER_SETTING.json`
 2. `.story-system/volumes/*.json`
 3. `.story-system/chapters/*.json`
 4. latest accepted `.story-system/commits/chapter_XXX.commit.json`
 5. `memory-contract load-context`
-6. `.webnovel/state.json` / `index.db`（仅 fallback/read-model）
+6. `.webnovel/state.json` / `index.db` (chỉ fallback/read-model)
 ```
 
-- [ ] **Step 5: 重新跑 prompt integrity**
+- [ ] **Step 5: Chạy lại prompt integrity**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py -q --no-cov`
 
 Expected: `passed`
 
-- [ ] **Step 6: 提交本任务**
+- [ ] **Step 6: Commit nhiệm vụ này**
 
 ```bash
 git add webnovel-writer/skills/webnovel-write/SKILL.md \
@@ -654,7 +654,7 @@ git commit -m "docs: cut skills over to chapter commit mainline"
 
 ---
 
-## Task 4: 暴露 story runtime health，消灭“看起来切了，实际上没切”
+## Task 4: Phơi bày story runtime health, xóa cảnh "nhìn thì đã chuyển, thực tế chưa chuyển"
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/story_runtime_health.py`
@@ -665,7 +665,7 @@ git commit -m "docs: cut skills over to chapter commit mainline"
 - Modify: `webnovel-writer/dashboard/frontend/src/api.js`
 - Modify: `webnovel-writer/dashboard/frontend/src/App.jsx`
 
-- [ ] **Step 1: 先写 health helper 与 preflight 的失败测试**
+- [ ] **Step 1: Viết test thất bại cho health helper và preflight trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_runtime_health.py
@@ -697,15 +697,15 @@ def test_preflight_includes_story_runtime_health(monkeypatch, tmp_path, capsys):
     assert '"mainline_ready"' in captured.out
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_runtime_health.py webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py -q --no-cov`
 
 Expected:
 - `ModuleNotFoundError: No module named 'data_modules.story_runtime_health'`
-- preflight JSON 中不存在 `story_runtime`
+- Trong JSON preflight không có `story_runtime`
 
-- [ ] **Step 3: 实现 health helper，并接到 preflight**
+- [ ] **Step 3: Hiện thực health helper và nối vào preflight**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_runtime_health.py
@@ -772,7 +772,7 @@ def _build_preflight_report(explicit_project_root: Optional[str]) -> dict:
     }
 ```
 
-- [ ] **Step 4: 在 dashboard 暴露 story runtime health 与 latest commit 状态**
+- [ ] **Step 4: Phơi bày story runtime health và trạng thái latest commit trên dashboard**
 
 ```python
 # webnovel-writer/dashboard/app.py
@@ -809,7 +809,7 @@ useEffect(() => {
 ) : null}
 ```
 
-- [ ] **Step 5: 跑后端测试和前端构建**
+- [ ] **Step 5: Chạy test backend và build frontend**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_runtime_health.py webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py -q --no-cov`
 
@@ -817,9 +817,9 @@ Expected: `passed`
 
 Run: `npm --prefix webnovel-writer/dashboard/frontend run build`
 
-Expected: Vite build success，无新增 lint/blocking error
+Expected: Vite build thành công, không có lint/blocking error mới
 
-- [ ] **Step 6: 提交本任务**
+- [ ] **Step 6: Commit nhiệm vụ này**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/story_runtime_health.py \
@@ -834,7 +834,7 @@ git commit -m "feat: surface story runtime health in preflight and dashboard"
 
 ---
 
-## Task 5: 封板 legacy fallback 文档与运行说明
+## Task 5: Chốt tài liệu legacy fallback và giải thích vận hành
 
 **Files:**
 - Create: `docs/architecture/story-system-phase5.md`
@@ -845,24 +845,24 @@ git commit -m "feat: surface story runtime health in preflight and dashboard"
 - Modify: `docs/operations/operations.md`
 - Modify: `docs/superpowers/README.md`
 
-- [ ] **Step 1: 先补 architecture 文档骨架，明确主链已切换**
+- [ ] **Step 1: Bổ sung khung tài liệu architecture trước, nêu rõ mạch chính đã chuyển**
 
 ````md
 <!-- docs/architecture/story-system-phase5.md -->
 # Story System Phase 5
 
-## 核心结论
+## Kết luận cốt lõi
 
-- 写前真源：`MASTER / VOLUME / CHAPTER / REVIEW`
-- 写后真源：accepted `CHAPTER_COMMIT`
-- `state / index / summary / memory`：投影/read-model
+- Nguồn sự thật trước khi viết: `MASTER / VOLUME / CHAPTER / REVIEW`
+- Nguồn sự thật sau khi viết: accepted `CHAPTER_COMMIT`
+- `state / index / summary / memory`: projection/read-model
 - `genre-profiles.md`：fallback-only
 
-## 默认链路
+## Chuỗi mặc định
 
 ```text
 story-system --persist/--emit-runtime-contracts
-    -> context / query / write / review 读取合同
+    -> context / query / write / review đọc hợp đồng
 chapter-commit --chapter N
     -> accepted commit
     -> projection writers
@@ -870,38 +870,38 @@ chapter-commit --chapter N
 ```
 ````
 
-- [ ] **Step 2: 在 `genre-profiles.md` 文件头显式打上 fallback-only 标记**
+- [ ] **Step 2: Gắn nhãn fallback-only tường minh ở đầu tệp `genre-profiles.md`**
 
 ```md
 <!-- webnovel-writer/references/genre-profiles.md -->
 # genre-profiles
 
-> **状态：Fallback Only**
-> 高频题材的主判定、主调性、主禁忌已迁移到 Story Contract / CSV route seed。
-> 本文件只在合同缺失、项目未升级或显式 fallback 时提供补充提示。
+> **Trạng thái: Fallback Only (Chỉ dùng dự phòng)**
+> Phán định chính, tông truyện chính, điều cấm chính của thể loại tần suất cao đã chuyển sang Story Contract / CSV route seed.
+> Tệp này chỉ cung cấp gợi ý bổ sung khi thiếu hợp đồng, dự án chưa nâng cấp hoặc fallback tường minh.
 ```
 
-- [ ] **Step 3: 更新 README / commands / operations，把主链写成可执行手册**
+- [ ] **Step 3: Cập nhật README / commands / operations, viết mạch chính thành sổ tay thực thi được**
 
 ```md
 <!-- docs/guides/commands.md -->
-## Story System 主链
+## Mạch chính Story System
 
-1. 生成合同：
+1. Sinh hợp đồng:
    `python -X utf8 "webnovel-writer/scripts/webnovel.py" --project-root "{WORKSPACE_ROOT}" story-system "{goal}" --chapter {N} --persist --emit-runtime-contracts --format both`
-2. 提交章节：
+2. Nộp chương:
    `python -X utf8 "webnovel-writer/scripts/webnovel.py" --project-root "{PROJECT_ROOT}" chapter-commit --chapter {N} --review-result ".webnovel/tmp/review_results.json" --fulfillment-result ".webnovel/tmp/fulfillment_result.json" --disambiguation-result ".webnovel/tmp/disambiguation_result.json" --extraction-result ".webnovel/tmp/extraction_result.json"`
-3. 检查健康：
+3. Kiểm tra sức khỏe:
    `python -X utf8 "webnovel-writer/scripts/webnovel.py" --project-root "{PROJECT_ROOT}" preflight --format json`
 ```
 
-- [ ] **Step 4: 做一次最终回归**
+- [ ] **Step 4: Chạy hồi quy cuối một lần**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py webnovel-writer/scripts/data_modules/tests/test_context_manager.py webnovel-writer/scripts/data_modules/tests/test_memory_contract_adapter.py -q --no-cov`
 
-Expected: 全部通过
+Expected: đạt hết
 
-- [ ] **Step 5: 提交本任务**
+- [ ] **Step 5: Commit nhiệm vụ này**
 
 ```bash
 git add docs/architecture/story-system-phase5.md \
@@ -920,31 +920,31 @@ git commit -m "docs: finalize phase5 legacy downgrade"
 
 ### Spec Coverage
 
-- `13.6 Phase 5：旧链路降级`
-  - Task 1 负责统一 runtime 来源与 commit provenance
-  - Task 2 负责默认主输入与默认写后事实切换
-  - Task 3 负责 skills / agents 提示词切链
-  - Task 4 负责 preflight / dashboard / health 观测
-  - Task 5 负责 fallback-only 文档封板与命令手册
+- `13.6 Phase 5: hạ cấp chuỗi cũ`
+  - Task 1 phụ trách thống nhất nguồn runtime và commit provenance
+  - Task 2 phụ trách chuyển đầu vào chính mặc định và dữ kiện mặc định sau khi viết
+  - Task 3 phụ trách chuyển chuỗi trong prompt của skills / agents
+  - Task 4 phụ trách quan sát preflight / dashboard / health
+  - Task 5 phụ trách chốt tài liệu fallback-only và sổ tay lệnh
 
-- `7.2 运行时优先级`
-  - Task 2 显式把 `story_contracts -> latest accepted commit -> legacy fallback` 固化到入口层
+- `7.2 Thứ tự ưu tiên lúc chạy`
+  - Task 2 cố định tường minh `story_contracts -> latest accepted commit -> legacy fallback` ở tầng cửa vào
 
-- `7.3 写后真理源`
-  - Task 1 与 Task 2 让 `CHAPTER_COMMIT` 成为唯一写后事实入口
+- `7.3 Nguồn chân lý sau khi viết`
+  - Task 1 và Task 2 làm cho `CHAPTER_COMMIT` thành cửa vào dữ kiện duy nhất sau khi viết
 
-- `17.1 文档更新要求`
-  - Task 5 覆盖架构文档、命令文档、运维手册与总览文档
+- `17.1 Yêu cầu cập nhật tài liệu`
+  - Task 5 phủ tài liệu kiến trúc, tài liệu lệnh, sổ tay vận hành và tài liệu tổng quan
 
 ### Placeholder Scan
 
-- 全文没有延后实现的占位表述
-- 每个任务都给了具体文件、测试、命令和提交信息
-- 没有用跨任务引用代替实际步骤
+- Toàn văn không có câu giữ chỗ hoãn hiện thực
+- Mỗi nhiệm vụ đều đưa tệp, test, lệnh và thông điệp commit cụ thể
+- Không dùng tham chiếu chéo nhiệm vụ thay cho bước thật
 
 ### Type Consistency
 
-本计划统一使用以下命名，不在后续任务中换名：
+Kế hoạch này thống nhất dùng các tên sau, không đổi tên ở nhiệm vụ về sau:
 
 - `RuntimeSourceSnapshot`
 - `load_runtime_sources(project_root, chapter)`

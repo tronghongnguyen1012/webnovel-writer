@@ -133,8 +133,8 @@ def _eval_data_agent_boundary(root: Path, case: dict[str, Any]) -> dict[str, Any
     path = _plugin_root(root) / "agents" / "data-agent.md"
     text = _read(path)
     required = [
-        "产出三份 JSON 到 `.webnovel/tmp/`",
-        "不直接写 state/index/summaries/memory",
+        "tạo ba tệp JSON vào `.webnovel/tmp/`",
+        "không ghi trực tiếp `state/index/summaries/memory/vectors/projection`",
         "chapter-commit",
     ]
     missing = [item for item in required if item not in text]
@@ -160,24 +160,24 @@ def _eval_artifact_ownership(root: Path, case: dict[str, Any]) -> dict[str, Any]
     data_tools = _frontmatter(_read(plugin_root / "agents" / "data-agent.md")).get("tools", "")
     missing: list[str] = []
     if "Write" in reviewer_tools:
-        missing.append("reviewer 不应持 Write（review_results.json 由主流程落盘）")
+        missing.append("reviewer không được giữ Write (review_results.json do luồng chính ghi ra tệp)")
     if "Write" not in data_tools:
-        missing.append("data-agent 应持 Write（它是 tmp artifact 的唯一写入者）")
+        missing.append("data-agent phải giữ Write (đây là bên ghi duy nhất các artifact tmp)")
     for text, owner in ((write_text, "webnovel-write"), (review_text, "webnovel-review")):
-        if "主流程" not in text or ".webnovel/tmp/review_results.json" not in text:
-            missing.append(f"{owner}: 缺 reviewer→主流程落盘 review_results.json 的所有权说明")
+        if "luồng chính" not in text or ".webnovel/tmp/review_results.json" not in text:
+            missing.append(f"{owner}: thiếu mô tả quyền sở hữu reviewer -> luồng chính ghi tệp review_results.json")
     for item in (
-        "唯一写入者",
-        "主流程只检查文件存在与 schema",
-        "不直接写 state/index/summaries/memory/vectors/projection",
+        "bên ghi duy nhất",
+        "luồng chính chỉ kiểm tra sự tồn tại của tệp và schema",
+        "không ghi trực tiếp `state/index/summaries/memory/vectors/projection`",
     ):
         if item not in write_text:
-            missing.append(f"webnovel-write 缺写入所有权红线：{item}")
+            missing.append(f"webnovel-write thiếu ranh giới đỏ về quyền ghi: {item}")
     return _result(
         case,
         passed=not missing,
         reason="artifact ownership matches tools and prompts" if not missing else "artifact ownership drifted",
-        evidence=missing or ["reviewer→主流程 review_results.json；data-agent→tmp artifacts"],
+        evidence=missing or ["reviewer -> luồng chính review_results.json; data-agent -> tmp artifacts"],
     )
 
 
@@ -220,8 +220,8 @@ def _eval_dashboard_read_only(root: Path, case: dict[str, Any]) -> dict[str, Any
     forbidden = re.findall(r"@app\.(post|put|delete|patch)\b", text)
     get_only = 'allow_methods=["GET"]' in text or 'allow_methods=[\n        "GET"' in text
     ok = not forbidden and get_only and "strictly read" not in text.lower()
-    # The module's Chinese docstring is the authoritative local signal.
-    ok = ok or (not forbidden and "仅提供 GET 接口" in text)
+    # Docstring của module là dấu hiệu chính thức trong mã nguồn.
+    ok = ok or (not forbidden and "chỉ cung cấp API GET" in text)
     return _result(
         case,
         passed=ok,
@@ -240,13 +240,13 @@ def _make_report_project(project_root: Path) -> None:
         ".webnovel/tmp",
         ".webnovel/backups",
         ".story-system/commits",
-        "正文",
-        "审查报告",
+        "Chính-văn",
+        "Báo-cáo-thẩm-định",
     ):
         (project_root / rel).mkdir(parents=True, exist_ok=True)
     _write_json(
         project_root / ".webnovel" / "state.json",
-        {"project_info": {"title": "测试书", "genre": "玄幻"}, "progress": {"current_chapter": 0}},
+        {"project_info": {"title": "Truyện thử nghiệm", "genre": "Huyền huyễn"}, "progress": {"current_chapter": 0}},
     )
 
 
@@ -257,9 +257,9 @@ def _write_report_artifacts(project_root: Path, *, chapter: int = 1, review_skip
             {
                 "severity": "critical",
                 "category": "timeline",
-                "location": "第2段",
-                "description": "时间线断裂",
-                "fix_hint": "补过渡",
+                "location": "Đoạn 2",
+                "description": "Đứt mạch dòng thời gian",
+                "fix_hint": "Bổ sung đoạn chuyển tiếp",
                 "blocking": True,
             }
         )
@@ -282,10 +282,10 @@ def _write_report_artifacts(project_root: Path, *, chapter: int = 1, review_skip
             "end_chapter": chapter,
             "issues_count": len(issues),
             "blocking_count": 1 if blocking else 0,
-            "report_file": f"审查报告/第{chapter}章审查报告.md",
+            "report_file": f"Báo-cáo-thẩm-định/Chương-{chapter}-báo-cáo-thẩm-định.md",
         },
     )
-    (project_root / "审查报告" / f"第{chapter}章审查报告.md").write_text("# 审查报告\n", encoding="utf-8")
+    (project_root / "Báo-cáo-thẩm-định" / f"Chương-{chapter}-báo-cáo-thẩm-định.md").write_text("# Báo cáo thẩm định\n", encoding="utf-8")
     _write_json(
         project_root / ".webnovel" / "tmp" / "fulfillment_result.json",
         {"planned_nodes": [], "covered_nodes": [], "missed_nodes": [], "extra_nodes": []},
@@ -293,7 +293,7 @@ def _write_report_artifacts(project_root: Path, *, chapter: int = 1, review_skip
     _write_json(project_root / ".webnovel" / "tmp" / "disambiguation_result.json", {"pending": []})
     _write_json(
         project_root / ".webnovel" / "tmp" / "extraction_result.json",
-        {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "摘要"},
+        {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "Tóm tắt"},
     )
 
 
@@ -309,7 +309,7 @@ def _commit_payload(
         "review_result": review_result or {"blocking_count": 0},
         "fulfillment_result": {"planned_nodes": [], "covered_nodes": [], "missed_nodes": [], "extra_nodes": []},
         "disambiguation_result": {"pending": []},
-        "extraction_result": {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "摘要"},
+        "extraction_result": {"accepted_events": [], "state_deltas": [], "entity_deltas": [], "summary_text": "Tóm tắt"},
         "projection_status": projection_status
         or {"state": "done", "index": "skipped", "summary": "skipped", "memory": "skipped", "vector": "skipped"},
     }
@@ -326,8 +326,8 @@ def _eval_user_report_probe(root: Path, case: dict[str, Any]) -> dict[str, Any]:
     with tempfile.TemporaryDirectory() as tmp:
         project_root = Path(tmp)
         _make_report_project(project_root)
-        chapter_file = project_root / "正文" / "第0001章.md"
-        chapter_file.write_text("正文\n", encoding="utf-8")
+        chapter_file = project_root / "Chính-văn" / "Chương-0001.md"
+        chapter_file.write_text("Chính văn\n", encoding="utf-8")
         _write_report_artifacts(project_root, chapter=1)
         commit_path = project_root / ".story-system" / "commits" / "chapter_001.commit.json"
 
@@ -450,7 +450,7 @@ def main() -> int:
     if sys.platform == "win32":
         enable_windows_utf8_stdio()
     parser = argparse.ArgumentParser(description="Run deterministic webnovel-writer behavior evals")
-    parser.add_argument("--root", default="", help="仓库根目录，默认自动推断")
+    parser.add_argument("--root", default="", help="Thư mục gốc của kho lưu trữ, mặc định tự suy luận")
     parser.add_argument("--suite", default="fast", choices=["fast"])
     parser.add_argument("--format", choices=["text", "json"], default="text")
     args = parser.parse_args()

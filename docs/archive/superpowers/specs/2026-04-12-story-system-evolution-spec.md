@@ -1,339 +1,339 @@
-# Webnovel Writer Story System 渐进演进 Spec
+# Spec tiến hóa dần của Story System trong Webnovel Writer
 
-> **日期**: 2026-04-12
-> **状态**: 草案 v1
-> **定位**: 基于当前系统真实状态的 superpowers 架构收敛 spec
+> **Ngày**: 2026-04-12
+> **Trạng thái**: bản thảo v1
+> **Định vị**: spec gom kiến trúc superpowers dựa trên trạng thái thật của hệ thống hiện tại
 
 ---
 
-## 1. 文档定位
+## 1. Định vị tài liệu
 
-### 1.1 这份 spec 解决什么问题
+### 1.1 Spec này giải quyết vấn đề gì
 
-[`current-system-diagnosis.md`](../../architecture/current-system-diagnosis.md) 已经明确指出：当前系统的主要问题，不是模型能力不够，而是：
+[`current-system-diagnosis.md`](../../architecture/current-system-diagnosis.md) đã chỉ rõ: vấn đề chính của hệ thống hiện tại không phải năng lực mô hình chưa đủ, mà là:
 
-1. 真理源分散
-2. 缺少统一故事合同
-3. 缺少统一章节提交主链
-4. 上下文装配与数据回写都存在结构性缺口
+1. Nguồn chân lý phân tán
+2. Thiếu hợp đồng truyện thống nhất
+3. Thiếu mạch chính nộp chương thống nhất
+4. Việc lắp ngữ cảnh và ghi ngược dữ liệu đều có khiếm khuyết cấu trúc
 
-但诊断报告只回答了“哪里有问题”，没有回答“如何从当前系统稳态演进到新系统”。
+Nhưng báo cáo chẩn đoán chỉ trả lời "chỗ nào có vấn đề", chưa trả lời "tiến hóa ổn định từ hệ thống hiện tại sang hệ thống mới thế nào".
 
-这份 spec 补的就是中间层：
+Spec này bổ sung đúng tầng ở giữa:
 
-- 不重写现有项目历史
-- 不假装当前系统一无所有
-- 不直接把理想态蓝图当实施方案
-- 而是定义一条**从现状出发、逐步收束为 Story Contract 主链**的演进路线
+- Không viết lại lịch sử dự án hiện có
+- Không giả vờ hệ thống hiện tại chưa có gì
+- Không lấy thẳng bản thiết kế lý tưởng làm phương án thực hiện
+- Mà định nghĩa một lộ trình tiến hóa **xuất phát từ hiện trạng, gom dần thành mạch chính Story Contract**
 
-### 1.2 与其他文档的关系
+### 1.2 Quan hệ với các tài liệu khác
 
-这份文档与现有文档的关系如下：
+Quan hệ của tài liệu này với các tài liệu hiện có như sau:
 
 - [`current-system-diagnosis.md`](../../architecture/current-system-diagnosis.md)
-  - 负责诊断当前系统的结构性问题
+  - Phụ trách chẩn đoán vấn đề cấu trúc của hệ thống hiện tại
 - [`2026-04-12-story-system-pro-max-retrofit-spec.md`](./2026-04-12-story-system-pro-max-retrofit-spec.md)
-  - 负责保守改造思路
+  - Phụ trách hướng cải tạo dè dặt
 - [`2026-04-12-webnovel-story-intelligence-system-spec.md`](./2026-04-12-webnovel-story-intelligence-system-spec.md)
-  - 负责理想态目标架构
+  - Phụ trách kiến trúc mục tiêu ở trạng thái lý tưởng
 
-这份 spec 的定位是：
+Định vị của spec này là:
 
-- **以上三者之间的桥**
-- 用“现状基线 -> 阶段性收束 -> 最终合同系统”的方式，把诊断、retrofit、理想态串起来
+- **Chiếc cầu giữa ba tài liệu trên**
+- Nối chẩn đoán, retrofit và trạng thái lý tưởng bằng cách "đường cơ sở hiện trạng -> gom theo giai đoạn -> hệ thống hợp đồng cuối cùng"
 
-### 1.2.1 与 diagnosis / retrofit / ideal spec 的边界
+### 1.2.1 Ranh giới với diagnosis / retrofit / ideal spec
 
-为避免这份文档与另外两份 story system spec 打架，这里明确边界：
+Để tài liệu này không đánh nhau với hai spec story system còn lại, ở đây nêu rõ ranh giới:
 
 #### `current-system-diagnosis`
 
-负责回答：
+Phụ trách trả lời:
 
-- 当前系统到底哪里有结构性缺口
-- 哪些问题是真问题
-- 哪些地方其实已经有半成品底座
+- Rốt cuộc hệ thống hiện tại khiếm khuyết cấu trúc ở đâu
+- Vấn đề nào là vấn đề thật
+- Chỗ nào thật ra đã có đế bán thành phẩm
 
-它不负责给出演进实施路径。
+Nó không phụ trách đưa ra lộ trình thực hiện tiến hóa.
 
 #### `retrofit spec`
 
-负责回答：
+Phụ trách trả lời:
 
-- 如何在尽量不破坏现有主链的前提下，补出最小可用的 `story_system`
+- Làm sao bổ sung `story_system` tối thiểu dùng được mà cố gắng không phá mạch chính hiện có
 
-它偏向：
+Nó thiên về:
 
 - phase 1
-- 保守落地
-- 最小侵入
+- Triển khai dè dặt
+- Xâm lấn tối thiểu
 
-#### `理想态 spec`
+#### `Spec trạng thái lý tưởng`
 
-负责回答：
+Phụ trách trả lời:
 
-- 如果不考虑最小改动原则，最终最佳架构应该长什么样
+- Nếu không xét nguyên tắc thay đổi tối thiểu, kiến trúc tốt nhất cuối cùng phải trông thế nào
 
-它偏向：
+Nó thiên về:
 
-- phase 2 以后
-- 最终目标
-- 完整合同系统
+- Từ phase 2 về sau
+- Mục tiêu cuối cùng
+- Hệ thống hợp đồng đầy đủ
 
-#### 本 spec
+#### Spec này
 
-负责回答：
+Phụ trách trả lời:
 
-- 如何从真实现状出发，把半成品中枢逐步收束成合同主链
-- 哪些旧链路先接入、哪些后降级、哪些最后替换
+- Làm sao xuất phát từ hiện trạng thật, gom dần các trung tâm bán thành phẩm thành mạch chính hợp đồng
+- Chuỗi cũ nào nối vào trước, chuỗi nào hạ cấp sau, chuỗi nào thay thế cuối cùng
 
-换句话说：
+Nói cách khác:
 
-- 诊断文档定义问题
-- retrofit spec 定义保守补法
-- 理想态 spec 定义终局目标
-- **本 spec 定义从现状走到终局的渐进路径**
+- Tài liệu chẩn đoán định nghĩa vấn đề
+- retrofit spec định nghĩa cách vá dè dặt
+- Spec trạng thái lý tưởng định nghĩa mục tiêu chung cuộc
+- **Spec này định nghĩa con đường đi dần từ hiện trạng tới chung cuộc**
 
-### 1.3 一句话结论
+### 1.3 Kết luận một câu
 
-当前系统不是“推倒重来”型问题，而是“多个半成品中枢需要收束成一个主链”型问题。
+Hệ thống hiện tại không phải loại vấn đề "đập đi làm lại", mà là loại "nhiều trung tâm bán thành phẩm cần gom thành một mạch chính".
 
-因此最优策略不是：
+Vì vậy chiến lược tối ưu không phải:
 
-- 再堆一个新脚本
-- 再加一层提示词补丁
-- 再给 `context_manager` 增加几条预算规则
+- Chồng thêm một script mới
+- Thêm một lớp vá prompt
+- Thêm vài quy tắc ngân sách cho `context_manager`
 
-而是建立：
+Mà là lập:
 
-- **统一故事合同层**
-- **统一章节提交主链**
-- **统一覆盖账本**
-- **统一事件主链**
+- **Tầng hợp đồng truyện thống nhất**
+- **Mạch chính nộp chương thống nhất**
+- **Sổ cái ghi đè thống nhất**
+- **Mạch chính sự kiện thống nhất**
 
-再把 `state / index / summary / memory / RAG` 统统降级为合同提交后的投影层。
+Rồi hạ cấp tất cả `state / index / summary / memory / RAG` thành tầng projection sau khi nộp hợp đồng.
 
 ---
 
-## 2. 当前基线
+## 2. Đường cơ sở hiện tại
 
-### 2.1 当前系统已经存在的半成品中枢
+### 2.1 Các trung tâm bán thành phẩm hệ thống hiện đã có
 
-根据现状诊断，当前系统并不是完全无结构，而是已经存在以下可复用底座：
+Theo chẩn đoán hiện trạng, hệ thống hiện tại không hoàn toàn thiếu cấu trúc, mà đã có các đế tái dùng được sau:
 
 1. `context_manager + context_ranker`
-   - 已能做上下文聚合、预算控制、优先级排序
+   - Đã làm được tổng hợp ngữ cảnh, kiểm soát ngân sách, xếp ưu tiên
 2. `genre_aliases.py + genre_profile_builder.py + genre-profiles.md`
-   - 已能做题材归一化、题材 hints 生成、题材画像构建
+   - Đã làm được chuẩn hóa thể loại, sinh hints thể loại, dựng chân dung thể loại
 3. `reference_search.py + references/csv`
-   - 已能做条目检索与轻量打分
+   - Đã làm được tìm kiếm mục và chấm điểm nhẹ
 4. `state_manager`
-   - 已能做结构化状态回写，并承担 `state.json + SQLite` 的双写同步
+   - Đã làm được ghi ngược trạng thái có cấu trúc, và gánh việc đồng bộ ghi đôi `state.json + SQLite`
 5. `index.db`
-   - 已承载实体、关系、事件、索引等结构化事实
+   - Đã chở các dữ kiện có cấu trúc như thực thể, quan hệ, sự kiện, chỉ mục
 6. `memory writer / orchestrator / summaries`
-   - 已承担长期事实沉淀与章节摘要
+   - Đã gánh việc lắng đọng dữ kiện dài hạn và tóm tắt chương
 7. `override_contracts`
-   - 已经存在“违背记录”的雏形机制
+   - Đã có cơ chế sơ khai của "bản ghi vi phạm"
 
-### 2.2 当前系统最根本的缺失
+### 2.2 Phần thiếu căn bản nhất của hệ thống hiện tại
 
-真正缺失的不是某一个模块，而是四个主链能力：
+Thứ thật sự thiếu không phải một module nào, mà là bốn năng lực mạch chính:
 
-1. **统一故事真理源**
-   - 当前没有 `MASTER / VOLUME / CHAPTER` 合同家族作为单一真理源
-2. **统一章节提交主链**
-   - 写作后的状态回写仍是多处散写，不是一次章节提交、再多投影分发
-3. **统一设定演进账本**
-   - 当前只有追读力债务的 override 雏形，没有全局设定演进账本
-4. **统一事件主链**
-   - 当前已有很多 Delta 事件痕迹，但没有 canonical event log
+1. **Nguồn chân lý truyện thống nhất**
+   - Hiện chưa có họ hợp đồng `MASTER / VOLUME / CHAPTER` làm nguồn chân lý duy nhất
+2. **Mạch chính nộp chương thống nhất**
+   - Việc ghi ngược trạng thái sau khi viết vẫn rải nhiều chỗ, không phải một lần nộp chương rồi phân phối nhiều projection
+3. **Sổ cái tiến hóa thiết lập thống nhất**
+   - Hiện chỉ có override sơ khai cho nợ sức hút đọc tiếp, chưa có sổ cái tiến hóa thiết lập toàn cục
+4. **Mạch chính sự kiện thống nhất**
+   - Hiện đã có nhiều dấu vết sự kiện Delta, nhưng chưa có canonical event log
 
-### 2.3 演进判断
+### 2.3 Phán đoán tiến hóa
 
-这意味着演进不能按“新增一个大模块，旧链路先不管”的方式做。
+Điều này nghĩa là tiến hóa không thể làm theo kiểu "thêm một module lớn, chuỗi cũ tạm mặc kệ".
 
-必须遵守：
+Bắt buộc tuân thủ:
 
-1. 先建立统一合同
-2. 再让运行时消费合同
-3. 再让章节提交变成主链
-4. 最后把旧链路降级为投影与回退
+1. Lập hợp đồng thống nhất trước
+2. Rồi để runtime tiêu dùng hợp đồng
+3. Rồi biến việc nộp chương thành mạch chính
+4. Cuối cùng hạ cấp chuỗi cũ thành projection và nguồn lùi
 
-如果顺序反过来，系统只会多一个并行中枢，而不是更收敛。
-
----
-
-## 3. 设计目标与非目标
-
-### 3.1 目标
-
-本演进 spec 要达成 8 个目标：
-
-1. 建立基于当前系统的统一故事合同体系
-2. 建立合同优先的上下文装配顺序
-3. 建立写前而不是写后的强约束输入
-4. 建立大纲履约校验与 review contract
-5. 建立统一章节提交主链
-6. 建立统一 override ledger
-7. 建立统一 canonical event log
-8. 把现有模块重定位为合同系统的底盘和投影层
-
-### 3.2 非目标
-
-本 spec 明确不做以下承诺：
-
-1. 不要求一次性替换全部旧链路
-2. 不要求一次性废弃 `context_manager`、`genre_*`、`reference_search.py`
-3. 不要求知识内容自动从 md 迁移到 csv
-4. 不要求对每个 CSV 条目编写测试
-5. 不要求在第一阶段就实现完全事件驱动架构
-
-### 3.3 硬约束
-
-整个演进过程必须持续遵守以下约束：
-
-1. `AI味`、anti-AI、润色替换规则继续保留在 md，不进入 CSV
-2. CSV 知识迁移只允许人工整理与人工录入
-3. 演进不得制造新的双真理源
-4. 任一阶段的 implementation plan 都必须把**文档更新**作为显式任务
+Nếu đảo thứ tự, hệ thống chỉ có thêm một trung tâm song song, chứ không gom gọn hơn.
 
 ---
 
-## 4. 核心设计原则
+## 3. Mục tiêu và phi mục tiêu thiết kế
 
-### 4.1 收束，不并列
+### 3.1 Mục tiêu
 
-新系统的职责必须是**收束旧中枢**，不是与旧中枢并列竞争。
+Spec tiến hóa này đạt 8 mục tiêu:
 
-反模式：
+1. Lập hệ hợp đồng truyện thống nhất dựa trên hệ thống hiện tại
+2. Lập thứ tự lắp ngữ cảnh ưu tiên hợp đồng
+3. Lập đầu vào ràng buộc mạnh trước khi viết chứ không phải sau khi viết
+4. Lập kiểm tra thực hiện dàn ý và review contract
+5. Lập mạch chính nộp chương thống nhất
+6. Lập override ledger thống nhất
+7. Lập canonical event log thống nhất
+8. Định vị lại các module hiện có thành khung gầm và tầng projection của hệ thống hợp đồng
 
-- 新增 `story_system`，但 `context_manager` 仍单独输出另一套题材判断
-- 新增合同文件，但 `genre-profiles.md` 仍作为同级真源参与写作输入
-- 新增章节提交对象，但状态回写仍绕过它直接散写
+### 3.2 Phi mục tiêu
 
-### 4.2 合同优先，运行时补充
+Spec này nêu rõ không cam kết các điều sau:
 
-运行时输入应拆成两层：
+1. Không đòi thay toàn bộ chuỗi cũ một lần
+2. Không đòi bỏ một lần `context_manager`, `genre_*`, `reference_search.py`
+3. Không đòi nội dung tri thức tự động chuyển từ md sang csv
+4. Không đòi viết test cho từng mục CSV
+5. Không đòi hiện thực kiến trúc hoàn toàn dẫn dắt bằng sự kiện ngay giai đoạn đầu
 
-1. **合同层**
-   - 题材调性、毒点红线、系统边界、卷章目标
-2. **事实层**
+### 3.3 Ràng buộc cứng
+
+Suốt quá trình tiến hóa phải liên tục tuân thủ các ràng buộc sau:
+
+1. Quy tắc `mùi AI`, anti-AI, thay thế khi trau chuốt tiếp tục giữ ở md, không vào CSV
+2. Việc chuyển tri thức sang CSV chỉ cho phép người sắp xếp và nhập tay
+3. Tiến hóa không được tạo ra hai nguồn chân lý mới
+4. Implementation plan của bất kỳ giai đoạn nào cũng phải có **cập nhật tài liệu** làm nhiệm vụ tường minh
+
+---
+
+## 4. Nguyên tắc thiết kế cốt lõi
+
+### 4.1 Gom lại, không đứng ngang hàng
+
+Trách nhiệm của hệ thống mới phải là **gom các trung tâm cũ**, không phải đứng ngang hàng cạnh tranh với chúng.
+
+Anti-pattern:
+
+- Thêm `story_system`, nhưng `context_manager` vẫn xuất riêng một bộ phán đoán thể loại khác
+- Thêm tệp hợp đồng, nhưng `genre-profiles.md` vẫn tham gia đầu vào viết như nguồn sự thật cùng cấp
+- Thêm đối tượng nộp chương, nhưng việc ghi ngược trạng thái vẫn đi vòng qua nó để ghi rải rác thẳng
+
+### 4.2 Hợp đồng ưu tiên, runtime bổ sung
+
+Đầu vào lúc chạy nên tách hai tầng:
+
+1. **Tầng hợp đồng**
+   - Tông truyện của thể loại, lằn ranh đỏ độc điểm, ranh giới hệ thống, mục tiêu quyển/chương
+2. **Tầng dữ kiện**
    - state、recent summaries、entity facts、reader signals
 
-原则上：
+Về nguyên tắc:
 
-- 合同负责“应该怎么写”
-- 事实负责“已经发生了什么”
+- Hợp đồng lo "phải viết thế nào"
+- Dữ kiện lo "đã xảy ra chuyện gì"
 
-### 4.3 提交优先，投影随后
+### 4.3 Nộp trước, projection sau
 
-章节完成后的正确顺序必须是：
+Thứ tự đúng sau khi xong chương phải là:
 
-1. 形成结构化章节提交对象
-2. 校验其是否满足合同和大纲
-3. 只有提交通过，才向 `state / index / summary / memory` 投影
+1. Hình thành đối tượng nộp chương có cấu trúc
+2. Kiểm tra nó có thỏa hợp đồng và dàn ý không
+3. Chỉ khi nộp qua mới chiếu sang `state / index / summary / memory`
 
-而不是：
+Chứ không phải:
 
-- 先散写
-- 再在各模块里尽量圆回来
+- Ghi rải rác trước
+- Rồi mỗi module tự cố chống chế cho khớp lại
 
-### 4.4 显式覆盖，禁止静默漂移
+### 4.4 Ghi đè tường minh, cấm trôi dạt âm thầm
 
-任何设定变化必须回答四个问题：
+Mọi thay đổi thiết lập phải trả lời bốn câu hỏi:
 
-1. 变了什么
-2. 基于哪一层改的
-3. 为什么改
-4. 是否影响上层合同
+1. Đã đổi gì
+2. Đổi dựa trên tầng nào
+3. Vì sao đổi
+4. Có ảnh hưởng hợp đồng tầng trên không
 
-如果回答不了，就不允许把它当作合法设定演进。
+Không trả lời được thì không được coi đó là tiến hóa thiết lập hợp lệ.
 
-### 4.5 先补主链，再补精度
+### 4.5 Bổ sung mạch chính trước, rồi mới bổ sung độ chính xác
 
-本项目当前最缺的是主链，不是精度。
+Dự án này hiện thiếu nhất là mạch chính, không phải độ chính xác.
 
-因此演进顺序必须是：
+Vì vậy thứ tự tiến hóa phải là:
 
-1. 先补合同主链
-2. 再补提交主链
-3. 再补事件主链
-4. 最后再提升检索、推理、多标签融合精度
-
----
-
-## 5. 诊断问题到演进工作流的映射
-
-现状诊断中的 10 个问题，可以归并为 5 条演进工作流。
-
-### 5.1 真理源收束工作流
-
-对应问题：
-
-- 1. 多头真理
-- 2. Override Ledger 缺口
-
-要解决的事：
-
-- 引入合同家族作为唯一故事真理源
-- 把 `override_contracts` 从追读力债务专用，扩展为故事设定演进账本
-
-### 5.2 上下文合同化工作流
-
-对应问题：
-
-- 3. 上下文截断黑洞
-- 4. 知识延迟绑定与泛化割裂
-
-要解决的事：
-
-- 让 `context_manager` 合同优先
-- 把通用知识预聚合为当前书的专属合同，而不是让写作时临时散查
-
-### 5.3 写前校验工作流
-
-对应问题：
-
-- 5. 事后验尸
-- 6. 缺乏大纲履约校验
-
-要解决的事：
-
-- 建立 review contract
-- 建立写前禁区、写前消歧域、写后履约 diff
-
-### 5.4 章节提交工作流
-
-对应问题：
-
-- 7. 跨存储事务割裂
-- 8. 后置消歧污染风险
-- 9. 消歧警告向后传染
-
-要解决的事：
-
-- 引入统一章节提交对象
-- 把消歧和事实提取前移到提交校验链，而不是回写尾部兜底
-
-### 5.5 事件主链工作流
-
-对应问题：
-
-- 10. 事件只有痕迹没有主链
-
-要解决的事：
-
-- 定义 canonical event log
-- 让“事件”而不是“覆盖后的状态”成为演进触发器
+1. Bổ sung mạch chính hợp đồng trước
+2. Rồi bổ sung mạch chính nộp chương
+3. Rồi bổ sung mạch chính sự kiện
+4. Cuối cùng mới nâng độ chính xác của tìm kiếm, suy luận, dung hợp nhiều nhãn
 
 ---
 
-## 6. 演进后的总体架构
+## 5. Ánh xạ từ vấn đề chẩn đoán sang luồng công việc tiến hóa
 
-### 6.1 总体分层
+10 vấn đề trong chẩn đoán hiện trạng gom được thành 5 luồng công việc tiến hóa.
 
-演进后的系统分为六层：
+### 5.1 Luồng gom nguồn chân lý
+
+Vấn đề tương ứng:
+
+- 1. Chân lý nhiều đầu
+- 2. Khoảng thiếu Override Ledger
+
+Việc cần giải quyết:
+
+- Đưa họ hợp đồng vào làm nguồn chân lý truyện duy nhất
+- Mở rộng `override_contracts` từ chuyên cho nợ sức hút đọc tiếp thành sổ cái tiến hóa thiết lập truyện
+
+### 5.2 Luồng hợp đồng hóa ngữ cảnh
+
+Vấn đề tương ứng:
+
+- 3. Hố đen cắt ngữ cảnh
+- 4. Tri thức gắn kết trễ và đứt gãy khái quát hóa
+
+Việc cần giải quyết:
+
+- Để `context_manager` ưu tiên hợp đồng
+- Tổng hợp sẵn tri thức chung thành hợp đồng riêng của truyện hiện tại, thay vì để lúc viết tra rải rác tạm thời
+
+### 5.3 Luồng kiểm tra trước khi viết
+
+Vấn đề tương ứng:
+
+- 5. Khám nghiệm sau sự việc
+- 6. Thiếu kiểm tra thực hiện dàn ý
+
+Việc cần giải quyết:
+
+- Lập review contract
+- Lập vùng cấm trước khi viết, miền khử nhập nhằng trước khi viết, diff thực hiện sau khi viết
+
+### 5.4 Luồng nộp chương
+
+Vấn đề tương ứng:
+
+- 7. Giao dịch xuyên kho lưu trữ bị đứt gãy
+- 8. Rủi ro ô nhiễm do khử nhập nhằng đặt sau
+- 9. Cảnh báo khử nhập nhằng lây về sau
+
+Việc cần giải quyết:
+
+- Đưa vào đối tượng nộp chương thống nhất
+- Dời khử nhập nhằng và trích dữ kiện lên chuỗi kiểm tra khi nộp, thay vì đỡ ở đuôi ghi ngược
+
+### 5.5 Luồng mạch chính sự kiện
+
+Vấn đề tương ứng:
+
+- 10. Sự kiện chỉ có dấu vết, không có mạch chính
+
+Việc cần giải quyết:
+
+- Định nghĩa canonical event log
+- Để "sự kiện" chứ không phải "trạng thái sau khi ghi đè" làm bộ kích hoạt tiến hóa
+
+---
+
+## 6. Kiến trúc tổng thể sau tiến hóa
+
+### 6.1 Phân tầng tổng thể
+
+Hệ thống sau tiến hóa chia sáu tầng:
 
 1. `Knowledge Layer`
 2. `Reasoning Layer`
@@ -342,10 +342,10 @@
 5. `Chapter Commit Layer`
 6. `Projection Layer`
 
-### 6.2 总体链路
+### 6.2 Chuỗi tổng thể
 
 ```text
-用户意图 / 书籍题材诉求
+Ý định người dùng / đòi hỏi thể loại của truyện
         ↓
 Reasoning Layer
         ↓
@@ -355,7 +355,7 @@ MASTER / VOLUME / CHAPTER / REVIEW / ANTI_PATTERNS
         ↓
 context_manager(contract-first)
         ↓
-规划 / 写作 / 审查
+Quy hoạch / viết / thẩm định
         ↓
 CHAPTER_COMMIT
         ↓
@@ -364,23 +364,23 @@ Projection Writers
 state / index / summaries / memory / rag
 ```
 
-### 6.3 最终判断
+### 6.3 Phán đoán cuối cùng
 
-未来系统的主链不应是：
+Mạch chính của hệ thống tương lai không nên là:
 
 - `reference_search -> prompt -> reviewer -> data agent -> state`
 
-而应是：
+mà nên là:
 
 - `knowledge -> reasoning -> contract -> runtime pack -> chapter commit -> projections`
 
 ---
 
-## 7. 单一真理源与优先级规则
+## 7. Nguồn chân lý duy nhất và quy tắc ưu tiên
 
-### 7.1 故事真理源
+### 7.1 Nguồn chân lý của truyện
 
-故事系统的唯一真理源应为合同家族：
+Nguồn chân lý duy nhất của hệ thống truyện nên là họ hợp đồng:
 
 1. `MASTER_SETTING.json`
 2. `VOLUME_BRIEF.json`
@@ -388,55 +388,55 @@ state / index / summaries / memory / rag
 4. `REVIEW_CONTRACT.json`
 5. `anti_patterns.json`
 
-其中：
+Trong đó:
 
-- 分层真源是 `MASTER / VOLUME / CHAPTER`
-- `anti_patterns.json` 是派生视图，不反向成为真源
-- `REVIEW_CONTRACT.json` 是审查用派生合同
+- Nguồn sự thật phân tầng là `MASTER / VOLUME / CHAPTER`
+- `anti_patterns.json` là góc nhìn phái sinh, không ngược lại thành nguồn sự thật
+- `REVIEW_CONTRACT.json` là hợp đồng phái sinh dùng cho thẩm định
 
-### 7.2 运行时优先级
+### 7.2 Thứ tự ưu tiên lúc chạy
 
-运行时拼上下文时，优先级固定为：
+Khi ráp ngữ cảnh lúc chạy, thứ tự ưu tiên cố định là:
 
 1. `chapter contract`
 2. `volume contract`
 3. `master contract`
-4. `题材与调性推理.csv`
+4. `Suy-luận-thể-loại-và-tông-truyện.csv`
 5. `genre-profiles.md`
 6. `templates/genres/*.md`
-7. 其他局部 reference
+7. Các reference cục bộ khác
 
-一旦合同存在：
+Một khi hợp đồng tồn tại:
 
 - `context_manager`
 - `webnovel-plan`
 - `webnovel-write`
 - `webnovel-review`
 
-都不得再输出与合同冲突的全局系统判断。
+đều không được xuất phán đoán toàn cục của hệ thống mâu thuẫn với hợp đồng nữa.
 
-### 7.3 写后真理源
+### 7.3 Nguồn chân lý sau khi viết
 
-章节完成后，真理链固定为：
+Sau khi xong chương, chuỗi chân lý cố định là:
 
 1. `CHAPTER_COMMIT`
-2. 投影到 `state`
-3. 投影到 `index`
-4. 投影到 `summaries`
-5. 投影到 `memory`
+2. Chiếu sang `state`
+3. Chiếu sang `index`
+4. Chiếu sang `summaries`
+5. Chiếu sang `memory`
 
-也就是说：
+Tức là:
 
-- `state / index / summary / memory` 不再是章节事实的并列真源
-- 它们是 `CHAPTER_COMMIT` 的派生投影
+- `state / index / summary / memory` không còn là các nguồn sự thật ngang hàng của dữ kiện chương
+- Chúng là projection phái sinh từ `CHAPTER_COMMIT`
 
 ---
 
-## 8. 合同体系设计
+## 8. Thiết kế hệ hợp đồng
 
-### 8.1 合同家族
+### 8.1 Họ hợp đồng
 
-完整合同家族定义如下：
+Họ hợp đồng đầy đủ định nghĩa như sau:
 
 1. `MASTER_SETTING`
 2. `VOLUME_BRIEF`
@@ -445,96 +445,96 @@ state / index / summaries / memory / rag
 5. `ANTI_PATTERNS`
 6. `CHAPTER_COMMIT`
 
-这里新增 `CHAPTER_COMMIT`，原因很简单：
+Ở đây thêm `CHAPTER_COMMIT`, lý do rất đơn giản:
 
-- 前五类合同负责“写之前”
-- `CHAPTER_COMMIT` 负责“写之后”
+- Năm loại hợp đồng đầu lo "trước khi viết"
+- `CHAPTER_COMMIT` lo "sau khi viết"
 
-如果没有它，系统就无法真正修复诊断里关于回写割裂、履约丢失、事件断链的问题。
+Nếu không có nó, hệ thống không thể thật sự sửa các vấn đề trong chẩn đoán về ghi ngược đứt gãy, mất theo dõi thực hiện, đứt chuỗi sự kiện.
 
-### 8.2 合同职责
+### 8.2 Trách nhiệm của hợp đồng
 
 #### `MASTER_SETTING`
 
-负责全书级稳定系统：
+Phụ trách hệ thống ổn định cấp toàn truyện:
 
-- 题材与调性
-- 世界规则
-- 核心人设
-- 金手指边界
-- 全局毒点
-- 全局 override policy
+- Thể loại và tông truyện
+- Quy tắc thế giới
+- Thiết lập nhân vật cốt lõi
+- Ranh giới bàn tay vàng
+- Độc điểm toàn cục
+- Override policy toàn cục
 
 #### `VOLUME_BRIEF`
 
-负责卷级系统：
+Phụ trách hệ thống cấp quyển:
 
-- 本卷冲突轴
-- 本卷兑现目标
-- 本卷阶段性角色关系
-- 本卷节奏波形
-- 本卷补充红线
+- Trục xung đột của quyển
+- Mục tiêu trả thưởng của quyển
+- Quan hệ nhân vật mang tính giai đoạn của quyển
+- Dạng sóng nhịp của quyển
+- Lằn ranh đỏ bổ sung của quyển
 
 #### `CHAPTER_BRIEF`
 
-负责本章执行：
+Phụ trách thực thi chương này:
 
-- 本章目标
-- 本章场景策略
-- 本章 hook
-- must cover 节点
-- 本章禁区
-- 本章局部 override
+- Mục tiêu chương này
+- Chiến lược cảnh của chương này
+- Hook của chương này
+- Nút must cover
+- Vùng cấm của chương này
+- Override cục bộ của chương này
 
 #### `REVIEW_CONTRACT`
 
-负责本次审查必须检查的事项：
+Phụ trách các hạng mục lần thẩm định này bắt buộc kiểm:
 
 - blocking rules
-- 题材特定风险
-- 大纲履约检查项
-- 消歧检查项
-- 高风险事实校验项
+- Rủi ro riêng của thể loại
+- Hạng mục kiểm tra thực hiện dàn ý
+- Hạng mục kiểm tra khử nhập nhằng
+- Hạng mục kiểm tra dữ kiện rủi ro cao
 
 #### `ANTI_PATTERNS`
 
-负责将可见层级的所有红线聚合为运行时平面视图。
+Phụ trách tổng hợp mọi lằn ranh đỏ của các tầng nhìn thấy được thành góc nhìn phẳng lúc chạy.
 
 #### `CHAPTER_COMMIT`
 
-负责承载本章最终提交结果：
+Phụ trách chở kết quả nộp cuối cùng của chương này:
 
-- 使用了哪些合同
-- 实际发生了哪些事实
-- 实际产生了哪些事件
-- 是否完成了 outline/mandatory nodes
-- 消歧是否通过
-- review 是否通过
-- 哪些投影已完成
+- Đã dùng những hợp đồng nào
+- Thực tế xảy ra những dữ kiện nào
+- Thực tế sinh ra những sự kiện nào
+- Đã hoàn thành outline/mandatory nodes chưa
+- Khử nhập nhằng có đạt không
+- Review có đạt không
+- Những projection nào đã hoàn thành
 
-### 8.3 字段类型
+### 8.3 Loại trường
 
-仍采用三类字段策略：
+Vẫn dùng chiến lược ba loại trường:
 
 1. `locked`
 2. `append_only`
 3. `override_allowed`
 
-并保留 `lock_policy`：
+Và giữ `lock_policy`:
 
 1. `system_locked`
 2. `user_locked`
 3. `story_locked`
 
-### 8.4 覆盖规则
+### 8.4 Quy tắc ghi đè
 
-优先级固定为：
+Thứ tự ưu tiên cố định là:
 
 1. `chapter`
 2. `volume`
 3. `master`
 
-但这不是静默覆盖，而是必须记录：
+Nhưng đây không phải ghi đè âm thầm, mà bắt buộc ghi lại:
 
 - `field`
 - `base_value`
@@ -544,17 +544,17 @@ state / index / summaries / memory / rag
 - `reason_tag`
 - `approved_by`
 
-### 8.5 override ledger 的新定位
+### 8.5 Định vị mới của override ledger
 
-当前 `override_contracts` 不能废弃，而应演进为统一 override ledger 的底座。
+`override_contracts` hiện tại không được bỏ, mà phải tiến hóa thành đế của override ledger thống nhất.
 
-演进后的职责：
+Trách nhiệm sau tiến hóa:
 
-1. 记录追读力债务层面的软违背
-2. 记录卷章对上层故事合同的受控覆盖
-3. 记录需要上提到 `amend-master / amend-volume` 的提案
+1. Ghi các vi phạm mềm ở tầng nợ sức hút đọc tiếp
+2. Ghi việc quyển/chương ghi đè có kiểm soát lên hợp đồng truyện tầng trên
+3. Ghi các đề xuất cần đưa lên `amend-master / amend-volume`
 
-最终应区分三类记录：
+Cuối cùng phải phân biệt ba loại bản ghi:
 
 1. `soft_deviation`
 2. `contract_override`
@@ -562,27 +562,27 @@ state / index / summaries / memory / rag
 
 ---
 
-## 9. 章节提交主链设计
+## 9. Thiết kế mạch chính nộp chương
 
-### 9.1 为什么必须新增提交主链
+### 9.1 Vì sao bắt buộc thêm mạch chính nộp chương
 
-当前系统的问题不是“写完后没保存”，而是“写完后被拆成多处异步散写”。
+Vấn đề của hệ thống hiện tại không phải "viết xong không lưu", mà là "viết xong bị tách ra ghi rải rác bất đồng bộ nhiều chỗ".
 
-这会导致：
+Điều này dẫn tới:
 
-- 状态不同步
-- 消歧后置污染
-- 履约丢失
-- 事件断链
+- Trạng thái không đồng bộ
+- Ô nhiễm do khử nhập nhằng đặt sau
+- Mất theo dõi thực hiện dàn ý
+- Đứt chuỗi sự kiện
 
-所以必须把章节完成后的提交改为：
+Nên bắt buộc đổi việc nộp sau khi xong chương thành:
 
-- 先形成一个统一提交对象
-- 再由投影器把它分发到各存储
+- Hình thành một đối tượng nộp thống nhất trước
+- Rồi bộ chiếu phân phối nó tới từng kho lưu trữ
 
-### 9.2 `CHAPTER_COMMIT` 最小结构
+### 9.2 Cấu trúc tối thiểu của `CHAPTER_COMMIT`
 
-最小应包含：
+Tối thiểu phải gồm:
 
 - `meta`
 - `contract_refs`
@@ -595,53 +595,53 @@ state / index / summaries / memory / rag
 - `entity_deltas`
 - `projection_status`
 
-### 9.3 提交流程
+### 9.3 Quy trình nộp
 
-标准链路应为：
+Chuỗi tiêu chuẩn phải là:
 
-1. 读取 `CHAPTER_BRIEF`
-2. 写作完成
-3. 生成 `REVIEW_CONTRACT`
-4. 完成审查
-5. 生成 `CHAPTER_COMMIT` 草案
-6. 校验履约、消歧、blocking rules
-7. 通过后标记 commit accepted
-8. 投影到各存储
+1. Đọc `CHAPTER_BRIEF`
+2. Viết xong
+3. Sinh `REVIEW_CONTRACT`
+4. Thẩm định xong
+5. Sinh bản thảo `CHAPTER_COMMIT`
+6. Kiểm tra thực hiện dàn ý, khử nhập nhằng, blocking rules
+7. Qua thì đánh dấu commit accepted
+8. Chiếu sang từng kho lưu trữ
 
-### 9.4 投影层职责
+### 9.4 Trách nhiệm tầng projection
 
-投影层至少分成四个 writer：
+Tầng projection ít nhất chia bốn writer:
 
 1. `state_projection_writer`
 2. `index_projection_writer`
 3. `summary_projection_writer`
 4. `memory_projection_writer`
 
-未来可选：
+Tùy chọn trong tương lai:
 
 5. `rag_projection_writer`
 
-### 9.5 失败语义
+### 9.5 Ngữ nghĩa thất bại
 
-一旦 `CHAPTER_COMMIT` 未通过，不允许：
+Một khi `CHAPTER_COMMIT` chưa qua, không cho phép:
 
-1. 部分写入 `state`
-2. 部分写入 `index`
-3. 先写摘要再回头补状态
-4. 让下一章读取未确认事实
+1. Ghi một phần vào `state`
+2. Ghi một phần vào `index`
+3. Viết tóm tắt trước rồi quay lại bù trạng thái
+4. Để chương sau đọc dữ kiện chưa xác nhận
 
-也就是说：
+Tức là:
 
-- “章节已生成”不等于“章节已提交”
-- 只有 `commit accepted` 才能进入事实主链
+- "Đã sinh chương" không bằng "đã nộp chương"
+- Chỉ `commit accepted` mới được vào mạch chính dữ kiện
 
 ---
 
-## 10. canonical event log 设计
+## 10. Thiết kế canonical event log
 
-### 10.1 当前问题
+### 10.1 Vấn đề hiện tại
 
-当前系统已经有：
+Hệ thống hiện đã có:
 
 - `state_changes`
 - `relationship_events`
@@ -650,18 +650,18 @@ state / index / summaries / memory / rag
 - `open_loops`
 - `reader_promises`
 
-但这些都还是局部事件，没有统一事件主链。
+Nhưng tất cả vẫn là sự kiện cục bộ, chưa có mạch chính sự kiện thống nhất.
 
-### 10.2 演进目标
+### 10.2 Mục tiêu tiến hóa
 
-应新增统一事件视角：
+Nên thêm góc nhìn sự kiện thống nhất:
 
-- 所有章节提交都必须产出 `accepted_events`
-- 投影层基于事件更新状态，而不是只根据最终值覆盖
+- Mọi lần nộp chương đều phải cho ra `accepted_events`
+- Tầng projection cập nhật trạng thái dựa trên sự kiện, không chỉ ghi đè theo giá trị cuối cùng
 
-### 10.3 事件类型
+### 10.3 Loại sự kiện
 
-最小事件族建议包括：
+Họ sự kiện tối thiểu đề nghị gồm:
 
 1. `character_state_changed`
 2. `relationship_changed`
@@ -674,330 +674,330 @@ state / index / summaries / memory / rag
 9. `open_loop_created`
 10. `open_loop_closed`
 
-### 10.4 事件与合同的关系
+### 10.4 Quan hệ giữa sự kiện và hợp đồng
 
-事件不直接修改 `MASTER / VOLUME / CHAPTER`。
+Sự kiện không sửa trực tiếp `MASTER / VOLUME / CHAPTER`.
 
-正确做法是：
+Cách đúng là:
 
-1. 事件先进入 `CHAPTER_COMMIT.accepted_events`
-2. 若事件触发上层设定变更条件，则生成 `amend proposal`
-3. 人工确认后再更新上层合同
+1. Sự kiện vào `CHAPTER_COMMIT.accepted_events` trước
+2. Nếu sự kiện kích hoạt điều kiện thay đổi thiết lập tầng trên thì sinh `amend proposal`
+3. Người xác nhận xong mới cập nhật hợp đồng tầng trên
 
-这样才能兼顾：
+Như vậy mới vẹn được cả hai:
 
-- 文学反转的灵活性
-- 合同系统的稳定性
+- Độ linh hoạt của cú lật văn chương
+- Độ ổn định của hệ thống hợp đồng
 
 ---
 
-## 11. 写前校验与写后校验
+## 11. Kiểm tra trước khi viết và sau khi viết
 
-### 11.1 写前校验
+### 11.1 Kiểm tra trước khi viết
 
-写前必须显式检查：
+Trước khi viết bắt buộc kiểm tường minh:
 
-1. 当前章可见合同是否存在
-2. 本章禁区是否完整
-3. 是否存在高优先级消歧 pending
-4. must cover 是否明确
-5. 当前章是否需要局部 override 摘要
+1. Hợp đồng nhìn thấy được của chương hiện tại có tồn tại không
+2. Vùng cấm của chương này có đầy đủ không
+3. Có mục khử nhập nhằng pending ưu tiên cao không
+4. must cover có rõ không
+5. Chương hiện tại có cần tóm tắt override cục bộ không
 
-### 11.2 写后校验
+### 11.2 Kiểm tra sau khi viết
 
-写后必须显式检查：
+Sau khi viết bắt buộc kiểm tường minh:
 
 1. `blocking rules`
-2. `mandatory_nodes` 是否履约
-3. `anti_patterns` 是否命中
-4. 关键实体命名是否稳定
-5. 是否产生需要上提的设定修改
+2. `mandatory_nodes` có được thực hiện không
+3. `anti_patterns` có bị trúng không
+4. Tên thực thể then chốt có ổn định không
+5. Có sinh ra sửa đổi thiết lập cần đưa lên tầng trên không
 
-### 11.3 大纲履约机制
+### 11.3 Cơ chế thực hiện dàn ý
 
-当前系统的缺口之一，是只记录“写了什么”，不校验“该写的写了没有”。
+Một khoảng thiếu của hệ thống hiện tại là chỉ ghi "đã viết gì", không kiểm "thứ phải viết đã viết chưa".
 
-因此 `CHAPTER_COMMIT` 必须新增：
+Vì vậy `CHAPTER_COMMIT` bắt buộc thêm:
 
 - `planned_nodes`
 - `covered_nodes`
 - `missed_nodes`
 - `extra_nodes`
 
-最低要求：
+Yêu cầu tối thiểu:
 
-- `missed_nodes` 非空时，不允许静默提交成功
+- Khi `missed_nodes` không rỗng thì không cho nộp thành công một cách âm thầm
 
-### 11.4 消歧机制前移
+### 11.4 Dời cơ chế khử nhập nhằng lên trước
 
-消歧不能只在尾部回写阶段兜底。
+Khử nhập nhằng không thể chỉ đỡ ở giai đoạn ghi ngược phần đuôi.
 
-应拆成两段：
+Phải tách hai đoạn:
 
-1. 写前提供 `disambiguation domain`
-   - 当前章允许出现的高频实体、别名、称谓集合
-2. 写后在 `CHAPTER_COMMIT` 阶段再做提交校验
+1. Trước khi viết cung cấp `disambiguation domain`
+   - Tập thực thể, biệt danh, xưng hô tần suất cao được phép xuất hiện ở chương hiện tại
+2. Sau khi viết, ở giai đoạn `CHAPTER_COMMIT` kiểm tra khi nộp lần nữa
 
-只有无法通过两段机制解决时，才进入 `disambiguation_pending`。
+Chỉ khi hai đoạn cơ chế không giải quyết được mới vào `disambiguation_pending`.
 
 ---
 
-## 12. 现有模块的演进路径
+## 12. Lộ trình tiến hóa của các module hiện có
 
 ### 12.1 `reference_search.py`
 
-新定位：
+Định vị mới:
 
-- 底层 primitive
-- CSV 搜索内核
-- 不再承担系统聚合职责
+- Primitive tầng dưới
+- Lõi tìm kiếm CSV
+- Không gánh trách nhiệm tổng hợp hệ thống nữa
 
 ### 12.2 `context_manager.py`
 
-新定位：
+Định vị mới:
 
-- 合同优先的运行时装配器
+- Bộ lắp ráp runtime ưu tiên hợp đồng
 
-演进顺序：
+Thứ tự tiến hóa:
 
-1. phase 1 保留原有结构
-2. phase 1 新增 `story_contract` section
-3. phase 2 固定 pack 优先级为 `chapter -> volume -> master -> old profile`
-4. phase 3 移除与“全局系统生成”重叠的逻辑
+1. phase 1 giữ cấu trúc cũ
+2. phase 1 thêm section `story_contract`
+3. phase 2 cố định thứ tự ưu tiên của pack là `chapter -> volume -> master -> old profile`
+4. phase 3 gỡ logic chồng lấn với "sinh hệ thống toàn cục"
 
 ### 12.3 `genre_aliases.py / genre_profile_builder.py / genre-profiles.md`
 
-新定位：
+Định vị mới:
 
-- route table 建设期间的活跃种子源
+- Nguồn hạt giống còn hoạt động trong thời gian xây route table
 
-演进顺序：
+Thứ tự tiến hóa:
 
-1. 人工把稳定字段迁入 `题材与调性推理.csv`
-2. `story_system` 优先读 CSV
-3. `genre-profiles.md` 退化为回退源和参考源
+1. Người chuyển tay các trường ổn định vào `Suy-luận-thể-loại-và-tông-truyện.csv`
+2. `story_system` ưu tiên đọc CSV
+3. `genre-profiles.md` lùi thành nguồn lùi và nguồn tham khảo
 
 ### 12.4 `state_manager`
 
-新定位：
+Định vị mới:
 
-- `CHAPTER_COMMIT` 的投影写入器协调层
+- Tầng điều phối bộ ghi projection của `CHAPTER_COMMIT`
 
-它不再承担“章节事实真源”的角色，而只负责：
+Nó không còn đóng vai "nguồn sự thật của dữ kiện chương", mà chỉ lo:
 
-- 把已接受 commit 的状态投影写入 `state.json`
-- 与 SQLite 同步
-- 维护局部原子写和恢复机制
+- Ghi projection trạng thái của commit đã nhận vào `state.json`
+- Đồng bộ với SQLite
+- Bảo trì ghi nguyên tử cục bộ và cơ chế khôi phục
 
 ### 12.5 `index.db`
 
-新定位：
+Định vị mới:
 
-- 事实检索层
-- 事件索引层
-- 审计回溯层
+- Tầng tìm kiếm dữ kiện
+- Tầng chỉ mục sự kiện
+- Tầng kiểm toán truy vết
 
-不再承担“故事规则主源”职责。
+Không còn gánh trách nhiệm "nguồn chính của quy tắc truyện".
 
 ### 12.6 `memory writer / orchestrator / summaries`
 
-新定位：
+Định vị mới:
 
-- 事实补充层
-- 历史回顾层
-- 伏笔回收层
+- Tầng bổ sung dữ kiện
+- Tầng nhìn lại lịch sử
+- Tầng thu hồi phục bút
 
-阶段要求：
+Yêu cầu theo giai đoạn:
 
-1. phase 1 可继续沿用现状
-2. phase 2 开始只消费已 accepted 的 `CHAPTER_COMMIT`
-3. phase 3 与 canonical event log 对齐
+1. phase 1 được tiếp tục như hiện trạng
+2. Từ phase 2 chỉ tiêu dùng `CHAPTER_COMMIT` đã accepted
+3. phase 3 khớp với canonical event log
 
 ### 12.7 `override_contracts`
 
-新定位：
+Định vị mới:
 
-- 统一 override ledger 的底座
+- Đế của override ledger thống nhất
 
-不能继续只服务追读力债务。
+Không được tiếp tục chỉ phục vụ nợ sức hút đọc tiếp.
 
 ### 12.8 `scripts/data_modules/config.py`
 
-新定位：
+Định vị mới:
 
-- 继续作为项目级统一配置入口
+- Tiếp tục làm cửa cấu hình thống nhất cấp dự án
 
-演进约束：
+Ràng buộc tiến hóa:
 
-1. phase 1 直接复用现有 `DataModulesConfig`
-2. `story_system` 新增配置必须挂在明确命名空间下
-3. 禁止为 `story_system` 平行再造一套完全独立的配置树
+1. phase 1 tái dùng thẳng `DataModulesConfig` hiện có
+2. Cấu hình mới của `story_system` phải treo dưới không gian tên rõ ràng
+3. Cấm dựng song song cho `story_system` một cây cấu hình hoàn toàn độc lập
 
-否则后果会非常直接：
+Nếu không hậu quả sẽ rất trực tiếp:
 
-- runtime 一套预算
-- contract 一套预算
-- projection 一套路径
+- runtime một bộ ngân sách
+- contract một bộ ngân sách
+- projection một bộ đường dẫn
 
-三套配置分叉后，合同系统会在工程层面重新失真。
+Ba bộ cấu hình rẽ nhánh xong, hệ thống hợp đồng sẽ lại méo mó ở tầng kỹ thuật.
 
 ---
 
-## 13. 分阶段演进计划
+## 13. Kế hoạch tiến hóa theo giai đoạn
 
-### 13.1 Phase 0：现状收束准备
+### 13.1 Phase 0: chuẩn bị gom hiện trạng
 
-目标：
+Mục tiêu:
 
-- 不改主流程，只明确真源和优先级
+- Không đổi quy trình chính, chỉ nêu rõ nguồn sự thật và thứ tự ưu tiên
 
-交付：
+Sản phẩm giao:
 
-1. 统一文档化当前真源优先级
-2. 明确 `context_manager` 的 contract 注入口
-3. 明确 `genre-profiles.md` 的过渡期定位
-4. 明确 `override_contracts` 的扩展方向
+1. Thống nhất ghi tài liệu thứ tự ưu tiên nguồn sự thật hiện tại
+2. Nêu rõ cửa chèn contract của `context_manager`
+3. Nêu rõ định vị thời kỳ chuyển tiếp của `genre-profiles.md`
+4. Nêu rõ hướng mở rộng `override_contracts`
 
-### 13.2 Phase 1：合同种子层
+### 13.2 Phase 1: tầng hạt giống hợp đồng
 
-目标：
+Mục tiêu:
 
-- 让系统第一次拥有稳定合同
+- Để hệ thống lần đầu có hợp đồng ổn định
 
-交付：
+Sản phẩm giao:
 
-1. `题材与调性推理.csv`
-2. 最小 `MASTER_SETTING`
-3. 最小 `CHAPTER_BRIEF`
+1. `Suy-luận-thể-loại-và-tông-truyện.csv`
+2. `MASTER_SETTING` tối thiểu
+3. `CHAPTER_BRIEF` tối thiểu
 4. `anti_patterns.json`
-5. `context_manager` 读取合同
+5. `context_manager` đọc hợp đồng
 
-此阶段仍允许：
+Giai đoạn này vẫn cho phép:
 
-- 保留旧写作链
-- 保留 `genre-profiles.md` 回退
-- 不引入 `VOLUME_BRIEF`
+- Giữ chuỗi viết cũ
+- Giữ đường lùi `genre-profiles.md`
+- Không đưa vào `VOLUME_BRIEF`
 
-### 13.3 Phase 2：合同优先运行时
+### 13.3 Phase 2: runtime ưu tiên hợp đồng
 
-目标：
+Mục tiêu:
 
-- 让写作、规划、审查都以合同为主输入
+- Để viết, quy hoạch, thẩm định đều lấy hợp đồng làm đầu vào chính
 
-交付：
+Sản phẩm giao:
 
 1. `VOLUME_BRIEF`
 2. `REVIEW_CONTRACT`
-3. 写前禁区与消歧域
-4. 大纲履约 diff
+3. Vùng cấm và miền khử nhập nhằng trước khi viết
+4. Diff thực hiện dàn ý
 5. `context_manager` contract-first pack
 
-此阶段的关键变化：
+Thay đổi then chốt của giai đoạn này:
 
-- “临时拼资料”不再是默认路径
-- “合同优先 + 局部 reference 按需加载”成为默认路径
+- "Ráp tư liệu tạm thời" không còn là đường mặc định
+- "Hợp đồng ưu tiên + reference cục bộ nạp khi cần" thành đường mặc định
 
-### 13.4 Phase 3：章节提交主链
+### 13.4 Phase 3: mạch chính nộp chương
 
-目标：
+Mục tiêu:
 
-- 让所有事实回写经过统一章节提交对象
+- Để mọi việc ghi ngược dữ kiện đi qua đối tượng nộp chương thống nhất
 
-交付：
+Sản phẩm giao:
 
 1. `CHAPTER_COMMIT`
-2. 四类 projection writers
-3. accepted / rejected commit 语义
-4. 写后回写改为 commit 驱动
+2. Bốn loại projection writers
+3. Ngữ nghĩa accepted / rejected commit
+4. Ghi ngược sau khi viết đổi sang dẫn dắt bằng commit
 
-此阶段完成后：
+Xong giai đoạn này:
 
-- 章节事实真源将从散写转为统一提交对象
+- Nguồn sự thật của dữ kiện chương chuyển từ ghi rải rác sang đối tượng nộp thống nhất
 
-### 13.5 Phase 4：统一事件主链
+### 13.5 Phase 4: mạch chính sự kiện thống nhất
 
-目标：
+Mục tiêu:
 
-- 让事件成为系统演进的正式输入
+- Để sự kiện thành đầu vào chính thức cho tiến hóa hệ thống
 
-交付：
+Sản phẩm giao:
 
 1. canonical event log
-2. 事件到投影的稳定映射
-3. 事件到 amend proposal 的触发规则
+2. Ánh xạ ổn định từ sự kiện sang projection
+3. Quy tắc kích hoạt từ sự kiện sang amend proposal
 
-### 13.6 Phase 5：旧链路降级
+### 13.6 Phase 5: hạ cấp chuỗi cũ
 
-目标：
+Mục tiêu:
 
-- 把旧中枢从主链降级为回退或投影层
+- Hạ các trung tâm cũ từ mạch chính xuống tầng lùi hoặc tầng projection
 
-退出条件：
+Điều kiện kết thúc:
 
-1. 合同已成为默认主输入
-2. `CHAPTER_COMMIT` 已成为默认提交主链
-3. `genre-profiles.md` 已完成高频题材迁移
-4. `context_manager` 不再独立生成与合同冲突的全局系统判断
+1. Hợp đồng đã thành đầu vào chính mặc định
+2. `CHAPTER_COMMIT` đã thành mạch chính nộp mặc định
+3. `genre-profiles.md` đã chuyển xong thể loại tần suất cao
+4. `context_manager` không còn tự sinh phán đoán toàn cục mâu thuẫn với hợp đồng
 
 ---
 
-## 14. 数据与目录建议
+## 14. Đề nghị về dữ liệu và thư mục
 
-### 14.1 合同目录
+### 14.1 Thư mục hợp đồng
 
-本项目已有权威**运行时**目录术语，后续 story system 必须复用，不得自造新说法。
+Dự án này đã có thuật ngữ thư mục **lúc chạy** chính thức, story system về sau bắt buộc tái dùng, không được tự đặt cách gọi mới.
 
-需要先明确一件事：
+Cần nêu rõ một điều trước:
 
-- 当前这个仓库只是**插件源码开发目录**
-- 它不是插件安装后的运行时根目录
-- story system 的落盘路径必须基于**Claude Code 安装后的真实运行目录模型**来定义
+- Repo hiện tại chỉ là **thư mục phát triển mã nguồn plugin**
+- Nó không phải thư mục gốc lúc chạy sau khi cài plugin
+- Đường dẫn ghi đĩa của story system phải định nghĩa dựa trên **mô hình thư mục chạy thật sau khi cài vào Claude Code**
 
-因此后续所有路径说明，都应基于运行时的三层目录：
+Vì vậy mọi giải thích đường dẫn về sau đều phải dựa trên ba tầng thư mục lúc chạy:
 
 1. `CLAUDE_PLUGIN_ROOT`
-   - Claude Code 插件安装目录
-   - 存放 `skills/ agents/ scripts/ references/`
-   - **不允许**在这里写入小说项目数据
+   - Thư mục cài plugin của Claude Code
+   - Chứa `skills/ agents/ scripts/ references/`
+   - **Không cho phép** ghi dữ liệu dự án truyện vào đây
 2. `WORKSPACE_ROOT`
-   - 当前工作区根目录，可通过 `.claude/.webnovel-current-project` 指针解析当前书项目
+   - Thư mục gốc workspace hiện tại, có thể phân giải dự án truyện hiện tại qua con trỏ `.claude/.webnovel-current-project`
 3. `PROJECT_ROOT`
-   - **书项目根目录**
-   - 定义为：**包含 `.webnovel/state.json` 的目录**
+   - **Thư mục gốc dự án truyện**
+   - Định nghĩa là: **thư mục chứa `.webnovel/state.json`**
 
-`Story Contract` 和 `CHAPTER_COMMIT` 都是**某一本书**的持久化产物，因此必须落在 `PROJECT_ROOT`，而不是：
+`Story Contract` và `CHAPTER_COMMIT` đều là sản phẩm lưu bền của **một cuốn truyện cụ thể**, nên phải nằm ở `PROJECT_ROOT`, chứ không phải:
 
-- 当前源码仓库目录
+- Thư mục repo mã nguồn hiện tại
 - `CLAUDE_PLUGIN_ROOT`
 - `WORKSPACE_ROOT`
 
-基于当前已有真实目录，可以直接参考：
+Dựa trên thư mục thật hiện đã có, có thể tham khảo trực tiếp:
 
 - `WORKSPACE_ROOT = D:\wk\xiaoshuo`
-- `PROJECT_ROOT = D:\wk\xiaoshuo\凡人资本论`
-- 指针文件 = `D:\wk\xiaoshuo\.claude\.webnovel-current-project`
+- `PROJECT_ROOT = D:\wk\xiaoshuo\Phàm-Nhân-Tư-Bản-Luận`
+- Tệp con trỏ = `D:\wk\xiaoshuo\.claude\.webnovel-current-project`
 
-该例也说明两件事：
+Ví dụ này cũng cho thấy hai điều:
 
-1. `PROJECT_ROOT` 是工作区内的某一本书目录
-2. `PROJECT_ROOT` 自身可以是一个独立 git 仓库（例如当前示例里就存在 `.git/`）
+1. `PROJECT_ROOT` là thư mục của một cuốn truyện trong workspace
+2. Bản thân `PROJECT_ROOT` có thể là một repo git độc lập (như trong ví dụ hiện tại có `.git/`)
 
-建议目录如下：
+Đề nghị thư mục như sau:
 
 ```text
 WORKSPACE_ROOT/
 ├── .claude/
 │   └── .webnovel-current-project
-├── 小说A/
-├── 小说B/
+├── Truyện-A/
+├── Truyện-B/
 └── ...
 
 PROJECT_ROOT/
-├── .git/                  # 可选：书项目自身可独立版本管理
-├── 正文/
-├── 大纲/
-├── 设定集/
-├── 审查报告/
+├── .git/                  # tùy chọn: dự án truyện tự quản lý phiên bản riêng được
+├── Chính-văn/
+├── Dàn-ý/
+├── Thiết-lập/
+├── Báo-cáo-thẩm-định/
 ├── .webnovel/
 └── .story-system/
     ├── MASTER_SETTING.json
@@ -1018,181 +1018,181 @@ PROJECT_ROOT/
         └── chapter_001.commit.md
 ```
 
-这里的 `.story-system/` 必须明确为：
+`.story-system/` ở đây phải nêu rõ là:
 
-- **相对于 `PROJECT_ROOT`**
+- **Tương đối so với `PROJECT_ROOT`**
 
-而不是：
+Chứ không phải:
 
-- 当前源码仓库目录
+- Thư mục repo mã nguồn hiện tại
 - `CLAUDE_PLUGIN_ROOT`
 - `WORKSPACE_ROOT`
-- 任意当前工作目录
+- Thư mục làm việc hiện tại bất kỳ
 
-如果后续 implementation plan 中出现“根目录”表述，必须显式区分：
+Nếu implementation plan về sau có chữ "thư mục gốc" thì phải phân biệt tường minh:
 
 1. `CLAUDE_PLUGIN_ROOT`
 2. `WORKSPACE_ROOT`
 3. `PROJECT_ROOT`
 
-### 14.1.1 路径解析约束
+### 14.1.1 Ràng buộc phân giải đường dẫn
 
-所有运行时入口都应遵守现有统一规则：
+Mọi cửa vào lúc chạy đều phải theo quy tắc thống nhất hiện có:
 
-1. 允许外部传入 `WORKSPACE_ROOT`
-2. 统一经 `resolve_project_root(...)` 解析到真实 `PROJECT_ROOT`
-3. 所有 `.story-system` 读写都基于解析后的 `PROJECT_ROOT`
+1. Cho phép bên ngoài truyền `WORKSPACE_ROOT`
+2. Thống nhất qua `resolve_project_root(...)` phân giải ra `PROJECT_ROOT` thật
+3. Mọi đọc ghi `.story-system` đều dựa trên `PROJECT_ROOT` sau phân giải
 
-这意味着：
+Nghĩa là:
 
-- CLI 可以接受 `--project-root`，但它实际允许传入“书项目根目录或工作区根目录”
-- 入口层负责解析
-- 合同层和提交层只认最终解析后的 `PROJECT_ROOT`
-- 如果用户当前只站在 `WORKSPACE_ROOT`，也应先经统一入口解析到真实书项目，再操作 `.story-system/`
+- CLI nhận `--project-root`, nhưng thực tế cho phép truyền "thư mục gốc dự án truyện hoặc thư mục gốc workspace"
+- Tầng cửa vào lo phân giải
+- Tầng hợp đồng và tầng nộp chỉ công nhận `PROJECT_ROOT` sau phân giải cuối
+- Nếu người dùng hiện chỉ đứng ở `WORKSPACE_ROOT` thì cũng phải qua cửa thống nhất để phân giải ra dự án truyện thật rồi mới thao tác `.story-system/`
 
-### 14.2 真源规则
+### 14.2 Quy tắc nguồn sự thật
 
-规则固定为：
+Quy tắc cố định là:
 
-1. `*.json` 是真源
-2. `*.md` 是只读渲染产物
-3. `reviews/` 和 `commits/` 也遵循相同规则
+1. `*.json` là nguồn sự thật
+2. `*.md` là sản phẩm kết xuất chỉ đọc
+3. `reviews/` và `commits/` cũng theo cùng quy tắc
 
-### 14.3 命名规范
+### 14.3 Quy chuẩn đặt tên
 
-统一使用零填充：
+Thống nhất dùng số đệm 0:
 
 - `volume_001`
 - `chapter_001`
 
-不要把自然语言标题写进文件名。
+Đừng viết tiêu đề ngôn ngữ tự nhiên vào tên tệp.
 
 ---
 
-## 15. 知识层承接策略
+## 15. Chiến lược tiếp nhận của tầng tri thức
 
-### 15.1 CSV 的职责
+### 15.1 Trách nhiệm của CSV
 
-CSV 继续承担：
+CSV tiếp tục gánh:
 
-- 条目知识
-- 路由知识
-- 结构化红线
-- 检索触发词与同义词
+- Tri thức dạng mục
+- Tri thức định tuyến
+- Lằn ranh đỏ có cấu trúc
+- Từ kích hoạt tìm kiếm và từ đồng nghĩa
 
-### 15.2 MD 的职责
+### 15.2 Trách nhiệm của MD
 
-MD 继续承担：
+MD tiếp tục gánh:
 
-- 方法论
-- 审查规则
+- Phương pháp luận
+- Quy tắc thẩm định
 - anti-AI
-- 润色、口吻、排版规范
+- Quy chuẩn trau chuốt, giọng điệu, dàn trang
 
-### 15.3 当前阶段的结论
+### 15.3 Kết luận ở giai đoạn hiện tại
 
-在演进完成前，不应说“CSV 已完全替代 MD”。
+Trước khi tiến hóa xong, không nên nói "CSV đã thay hoàn toàn MD".
 
-正确说法是：
+Cách nói đúng là:
 
-- CSV 承担规则与路由
-- MD 承担方法论与执行手册
-- 合同负责把当前书真正需要的那部分结构化知识前置收束出来
-
----
-
-## 16. 测试与验证策略
-
-### 16.1 总原则
-
-不做“每条知识点一个测试”的重型方案。
-
-### 16.2 必须验证的内容
-
-最小验证集应覆盖：
-
-1. 合同生成成功
-2. 覆盖规则正确
-3. `anti_patterns` 聚合正确
-4. `context_manager` 能正确读取合同
-5. `REVIEW_CONTRACT` 能正确表达 blocking rules
-6. `CHAPTER_COMMIT` 能阻止未通过校验的回写
-7. projection writers 只消费 accepted commit
-8. 事件能进入 canonical event log
-
-### 16.3 不需要做的事
-
-不需要：
-
-1. 为每条 CSV 内容单独断言
-2. 为每个知识点做机械语义测试
-3. 把数据内容测试做成主工作量
+- CSV gánh quy tắc và định tuyến
+- MD gánh phương pháp luận và sổ tay thực thi
+- Hợp đồng lo gom trước phần tri thức có cấu trúc mà truyện hiện tại thật sự cần
 
 ---
 
-## 17. 文档与运维要求
+## 16. Chiến lược test và kiểm chứng
 
-### 17.1 文档更新要求
+### 16.1 Nguyên tắc chung
 
-后续任何 implementation plan 都必须显式包含：
+Không làm phương án nặng nề kiểu "mỗi điểm tri thức một test".
 
-1. 合同 schema 文档更新
-2. 目录结构文档更新
-3. 运行流程文档更新
-4. 迁移说明文档更新
+### 16.2 Nội dung bắt buộc kiểm chứng
 
-### 17.2 运维接入要求
+Bộ kiểm chứng tối thiểu phải phủ:
 
-`.story-system` 不得成为运维盲区。
+1. Sinh hợp đồng thành công
+2. Quy tắc ghi đè đúng
+3. Tổng hợp `anti_patterns` đúng
+4. `context_manager` đọc đúng hợp đồng
+5. `REVIEW_CONTRACT` diễn đạt đúng blocking rules
+6. `CHAPTER_COMMIT` chặn được việc ghi ngược chưa qua kiểm tra
+7. projection writers chỉ tiêu dùng accepted commit
+8. Sự kiện vào được canonical event log
 
-至少应接入：
+### 16.3 Việc không cần làm
+
+Không cần:
+
+1. Khẳng định riêng cho từng nội dung CSV
+2. Làm test ngữ nghĩa máy móc cho từng điểm tri thức
+3. Biến test nội dung dữ liệu thành khối lượng công việc chính
+
+---
+
+## 17. Yêu cầu về tài liệu và vận hành
+
+### 17.1 Yêu cầu cập nhật tài liệu
+
+Bất kỳ implementation plan nào về sau cũng phải có tường minh:
+
+1. Cập nhật tài liệu schema hợp đồng
+2. Cập nhật tài liệu cấu trúc thư mục
+3. Cập nhật tài liệu quy trình chạy
+4. Cập nhật tài liệu giải thích chuyển đổi
+
+### 17.2 Yêu cầu nối vào vận hành
+
+`.story-system` không được thành điểm mù của vận hành.
+
+Ít nhất phải nối vào:
 
 1. preflight
 2. dashboard
 3. health check
 4. backup / restore
 
-### 17.3 健康检查最低项
+### 17.3 Hạng mục tối thiểu của kiểm tra sức khỏe
 
-最低应检查：
+Tối thiểu phải kiểm:
 
-1. `MASTER_SETTING.json` 是否存在
-2. 合同 schema 是否可读
-3. `chapter commit` 是否存在 rejected 未处理积压
-4. projection status 是否出现长期未完成
-
----
-
-## 18. 最终架构结论
-
-这份演进 spec 的最终判断可以压缩成四句话：
-
-1. 当前系统的主要问题不是模块太少，而是主链缺失
-2. 现有的 `context_manager / genre_* / state_manager / memory / override_contracts` 都应保留，但要重定位
-3. 真正要新增的核心不是又一个检索入口，而是 `Story Contract + Chapter Commit + Override Ledger + Canonical Event Log`
-4. 当合同成为写前真源、提交成为写后真源后，系统才算真正从“多中枢缝合”进化为“统一故事操作系统”
+1. `MASTER_SETTING.json` có tồn tại không
+2. Schema hợp đồng có đọc được không
+3. `chapter commit` có tồn đọng rejected chưa xử lý không
+4. projection status có mục lâu chưa hoàn thành không
 
 ---
 
-## 19. 实施建议
+## 18. Kết luận kiến trúc cuối cùng
 
-如果后续进入开发，不建议直接从“事件总线”开工。
+Phán đoán cuối cùng của spec tiến hóa này nén được thành bốn câu:
 
-正确顺序应是：
+1. Vấn đề chính của hệ thống hiện tại không phải quá ít module, mà là thiếu mạch chính
+2. `context_manager / genre_* / state_manager / memory / override_contracts` hiện có đều nên giữ, nhưng phải định vị lại
+3. Cốt lõi thật sự cần thêm không phải một cửa tìm kiếm nữa, mà là `Story Contract + Chapter Commit + Override Ledger + Canonical Event Log`
+4. Khi hợp đồng thành nguồn sự thật trước khi viết, việc nộp thành nguồn sự thật sau khi viết, hệ thống mới thật sự tiến hóa từ "chắp vá nhiều trung tâm" thành "hệ điều hành truyện thống nhất"
 
-1. 先把合同种子层跑通
-2. 再让运行时 contract-first
-3. 再建立 `CHAPTER_COMMIT`
-4. 最后统一事件主链
+---
 
-否则项目会先陷入“事件建模很完整，但写作主链仍然散乱”的伪进展。
+## 19. Đề nghị thực hiện
 
-这份 spec 的直接后续产物应当是：
+Nếu về sau vào phát triển, không đề nghị khởi công thẳng từ "event bus".
+
+Thứ tự đúng phải là:
+
+1. Chạy thông tầng hạt giống hợp đồng trước
+2. Rồi để runtime contract-first
+3. Rồi lập `CHAPTER_COMMIT`
+4. Cuối cùng thống nhất mạch chính sự kiện
+
+Nếu không dự án sẽ rơi vào tiến triển giả "mô hình hóa sự kiện rất đầy đủ, nhưng mạch chính viết vẫn rối".
+
+Sản phẩm trực tiếp tiếp theo của spec này phải là:
 
 - implementation plan
 
-并且该 plan 必须显式包含：
+Và plan đó bắt buộc có tường minh:
 
-1. 文档更新任务
-2. 目录与路径语义更新任务
-3. runtime 接入点更新任务
+1. Nhiệm vụ cập nhật tài liệu
+2. Nhiệm vụ cập nhật ngữ nghĩa thư mục và đường dẫn
+3. Nhiệm vụ cập nhật điểm nối runtime

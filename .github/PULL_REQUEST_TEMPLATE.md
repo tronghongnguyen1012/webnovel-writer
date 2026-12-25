@@ -1,25 +1,25 @@
-## 产品线与目标分支
+## Dòng sản phẩm và nhánh đích
 
 - [ ] v6 → master
 - [ ] v8 / DSH Scriptor → v8
 
-精确版本或提交：
+Phiên bản hoặc commit cụ thể:
 
-## 问题与最终行为
+## Vấn đề và hành vi sau thay đổi
 
-<!-- 说明触发条件、修改前后行为。关联 Issue（如有）： -->
+<!-- Mô tả điều kiện kích hoạt và hành vi trước/sau khi sửa. Issue liên quan (nếu có): -->
 
-## 验证
+## Kiểm thử và xác minh
 
-<!-- 列出实际执行的检查和结果；UI 变化提供合成数据截图。未运行的检查说明原因。 -->
+<!-- Liệt kê các kiểm tra đã chạy và kết quả thực tế; nếu có thay đổi UI, hãy đính kèm ảnh chụp với dữ liệu tổng hợp. Ghi rõ lý do nếu có kiểm tra chưa chạy. -->
 
-## 兼容性与数据影响
+## Tương thích và tác động dữ liệu
 
-<!-- 书仓格式、定稿、权限、依赖/许可证、模型费用或迁移变化；无影响请写明。 -->
+<!-- Thay đổi về cấu trúc kho truyện, bản chốt chương, quyền truy cập, gói phụ thuộc/giấy phép, chi phí model hoặc di chuyển dữ liệu; ghi rõ nếu không có ảnh hưởng. -->
 
-## 提交检查
+## Kiểm tra trước khi gửi
 
-- [ ] 已更新必要文档与面向用户的变更说明。
-- [ ] 已保留贡献来源及第三方声明。
-- [ ] 不含 API key、启动 token、私人作品和完整会话。
-- [ ] 行为改动有有效回归验证，目标分支正确。
+- [ ] Đã cập nhật tài liệu cần thiết và ghi chú thay đổi dành cho người dùng.
+- [ ] Đã giữ nguyên thông tin nguồn đóng góp và tuyên bố bên thứ ba.
+- [ ] Không chứa API key, token khởi động, nội dung truyện riêng tư hoặc phiên trò chuyện đầy đủ.
+- [ ] Thay đổi hành vi có kiểm thử hồi quy hợp lệ và gửi đúng nhánh đích.

@@ -1,41 +1,41 @@
-# RAG 与配置说明
+# RAG và cấu hình
 
-## RAG 检索流程
+## Luồng tìm kiếm RAG
 
-系统在写作时自动从历史章节中检索相关内容，辅助保持一致性。
+Khi viết, hệ thống tự tìm nội dung liên quan trong các chương trước để giữ nhất quán.
 
 ```text
-查询 → QueryRouter(auto) → vector / bm25 / hybrid / graph_hybrid
-                     └→ RRF 融合 + Rerank → Top-K
+Truy vấn → QueryRouter(auto) → vector / bm25 / hybrid / graph_hybrid
+                     └→ Hòa trộn RRF + Rerank → Top-K
 ```
 
-- 默认模式为 `auto`：优先用向量检索，失败时自动回退到 BM25
-- `graph_hybrid` 模式会叠加实体图谱关联
+- Chế độ mặc định là `auto`: ưu tiên tìm kiếm vector, thất bại thì tự lùi về BM25
+- Chế độ `graph_hybrid` cộng thêm liên kết từ đồ thị thực thể
 
-### 默认模型
+### Model mặc định
 
-| 组件 | 默认模型 |
+| Thành phần | Model mặc định |
 |------|----------|
-| Embedding | `Qwen/Qwen3-Embedding-8B`（ModelScope 托管） |
-| Reranker | `jina-reranker-v3`（Jina AI 托管） |
+| Embedding | `Qwen/Qwen3-Embedding-8B` (chạy trên ModelScope) |
+| Reranker | `jina-reranker-v3` (chạy trên Jina AI) |
 
-## 环境变量加载顺序
+## Thứ tự nạp biến môi trường
 
-系统按以下优先级加载配置（靠前的优先）：
+Hệ thống nạp cấu hình theo thứ tự ưu tiên sau (mục đứng trước được ưu tiên):
 
-1. **进程环境变量**（最高优先级）
-2. **书项目根目录**下的 `.env`
-3. **用户级全局**：`~/.claude/webnovel-writer/.env`
+1. **Biến môi trường của tiến trình** (ưu tiên cao nhất)
+2. `.env` trong **thư mục gốc dự án truyện**
+3. **Toàn cục cấp người dùng**: `~/.claude/webnovel-writer/.env`
 
-## `.env` 最小配置
+## Cấu hình `.env` tối thiểu
 
-初始化项目后会自动生成 `.env.example`，复制为 `.env` 后填写 API Key 即可：
+Sau khi khởi tạo dự án, hệ thống tự tạo `.env.example`; sao chép thành `.env` rồi điền API Key là được:
 
 ```bash
 cp .env.example .env
 ```
 
-必填内容：
+Nội dung bắt buộc:
 
 ```bash
 EMBED_BASE_URL=https://api-inference.modelscope.cn/v1
@@ -47,8 +47,10 @@ RERANK_MODEL=jina-reranker-v3
 RERANK_API_KEY=your_rerank_api_key
 ```
 
-## 注意事项
+## Lưu ý
 
-- 未配置 Embedding Key 时，语义检索会自动回退到 BM25（仍可正常使用，但效果弱于向量检索）。
-- 推荐每本书单独配置 `${PROJECT_ROOT}/.env`，避免多项目之间串配置。
-- Embedding 和 Rerank 的模型可以替换为任何兼容 OpenAI 格式的 API。
+- Khi chưa cấu hình Embedding Key, tìm kiếm ngữ nghĩa tự lùi về BM25 (hiệu quả kém hơn tìm kiếm vector).
+- **Quyền riêng tư:** khi tạo chỉ mục hoặc commit chương, tóm tắt và dữ kiện của chương được gửi tới `EMBED_BASE_URL`, kể cả khi chưa điền Key (máy chủ sẽ từ chối với lỗi 401, nhưng nội dung đã được gửi đi). Muốn giữ mọi thứ trên máy, hãy trỏ `EMBED_BASE_URL` tới một dịch vụ embedding chạy cục bộ (ví dụ Ollama).
+- Khi bước tạo embedding thất bại, projection `vector` bị ghi là `failed` và `project-status` báo `projection_failed`, chặn việc viết chương tiếp theo. Hãy điền Key (hoặc dùng dịch vụ cục bộ) rồi chạy `projections retry --chapter N`.
+- Nên cấu hình `${PROJECT_ROOT}/.env` riêng cho từng truyện, tránh lẫn cấu hình giữa nhiều dự án.
+- Model Embedding và Rerank có thể thay bằng bất kỳ API nào tương thích định dạng OpenAI.

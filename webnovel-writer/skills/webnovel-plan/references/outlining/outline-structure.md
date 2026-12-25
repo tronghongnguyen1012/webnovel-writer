@@ -1,213 +1,213 @@
-# 大纲结构设计指南 (Outline Structure)
+# Hướng dẫn thiết kế cấu trúc dàn ý (Outline Structure)
 
-> 归档说明：本文件为历史方法论参考，不在 `/webnovel-plan` 主流程自动加载。
-> 如需接入，必须先在 `SKILL.md` 中补充明确的步骤触发条件与读取指令。
+> Ghi chú lưu trữ: Tệp này là tài liệu tham khảo phương pháp luận lịch sử, không tự động tải trong luồng chính `/webnovel-plan`.
+> Nếu muốn nối vào quy trình, bắt buộc phải bổ sung điều kiện kích hoạt bước và chỉ dẫn đọc rõ ràng trong `SKILL.md` trước.
 
-> **核心原则**: 大纲是地图，不是枷锁。好的大纲能指引方向，但也要留白，给灵感留空间。
+> **Nguyên tắc cốt lõi**: Dàn ý là tấm bản đồ, không phải xiềng xích. Một bộ dàn ý hay vừa định hướng rõ ràng, vừa biết chừa khoảng trống cho cảm hứng sáng tạo.
 
 ---
 
-## 1. 大纲的三层架构
+## 1. Kiến trúc ba tầng của dàn ý
 
-### 第一层：骨架大纲（必需，30%）
-**目的**: 确保故事有清晰的起承转合。
+### Tầng 1: Dàn ý khung xương (bắt buộc, 30%)
+**Mục đích**: Đảm bảo câu chuyện có đầy đủ mạch Khởi - Thừa - Chuyển - Hợp rành mạch.
 
 ```markdown
-## 骨架大纲示例
-**开篇（1-50章）**: 废材少年林天被退婚，机缘下获得吞噬系统
-**前期（51-200章）**: 在宗门崛起，打脸曾经嘲笑他的人，发现妹妹被人掳走
-**中期（201-500章）**: 为救妹妹闯荡修仙界，与各大势力周旋，实力飞速提升
-**后期（501-800章）**: 揭开身世之谜，原来是上古大能转世，最终对决血神教主
-**结局（801-850章）**: 击败血神，救回妹妹，飞升仙界（留续集接口）
+## Ví dụ dàn ý khung xương
+**Mở đầu (Chương 1–50)**: Thiếu niên phế vật Lâm Thiên bị từ hôn, cơ duyên xảo hợp nhận được Hệ thống Thôn Phệ
+**Giai đoạn đầu (Chương 51–200)**: Quật khởi trong tông môn, tát mặt những kẻ từng chế nhạo mình, phát hiện em gái bị người bắt đi
+**Giai đoạn giữa (Chương 201–500)**: Vì cứu em gái mà xông pha giới tu tiên, quần thảo với các đại thế lực, thực lực tăng vọt
+**Giai đoạn sau (Chương 501–800)**: Hé lộ bí ẩn thân thế — hóa ra là đại năng thượng cổ chuyển thế, quyết chiến trận cuối với Giáo chủ Huyết Thần
+**Kết cục (Chương 801–850)**: Đánh bại Huyết Thần, cứu về em gái, phi thăng Tiên Giới (chừa đầu mối cho phần tiếp theo)
 ```
 
-**骨架大纲检查清单**：
-- [ ] **起点明确**: 主角的初始状态和核心矛盾是什么？
-- [ ] **转折点**: 至少3个重大剧情转折（如：获得金手指、加入宗门、师尊被杀）
-- [ ] **终点明确**: 故事的最终目标（打败魔王/飞升/称霸）
+**Danh sách kiểm tra dàn ý khung xương**:
+- [ ] **Điểm xuất phát rõ ràng**: Trạng thái ban đầu và mâu thuẫn cốt lõi của nhân vật chính là gì?
+- [ ] **Các điểm ngoặt**: Tối thiểu 3 bước ngoặt cốt truyện lớn (ví dụ: có bàn tay vàng, gia nhập tông môn, sư tôn bị giết)
+- [ ] **Điểm đích rõ ràng**: Mục tiêu tối hậu của câu chuyện (đánh bại Ma Vương / phi thăng / xưng bá)
 
 ---
 
-### 第二层：分卷大纲（建议，50%）
-**目的**: 将长篇切分为多个小高潮，避免读者疲劳。
+### Tầng 2: Dàn ý phân quyển (khuyến nghị, 50%)
+**Mục đích**: Chia nhỏ trường thiên thành nhiều tiểu cao trào để độc giả không bị mệt mỏi.
 
-#### 分卷原则
-- **每卷一个小目标**: 如第一卷"新手村成长"，第二卷"宗门试炼"
-- **卷末必有高潮**: 打败小BOSS、获得神器、突破境界
-- **卷与卷之间有过渡**: 不要突然换地图，要有铺垫
+#### Nguyên tắc phân quyển
+- **Mỗi quyển một mục tiêu nhỏ**: Ví dụ Quyển 1 "Trưởng thành ở Tân Thủ Thôn", Quyển 2 "Thí luyện Tông Môn"
+- **Cuối quyển tất có cao trào**: Đánh bại tiểu BOSS, thu được thần khí, đột phá cảnh giới
+- **Giữa các quyển có chuyển tiếp**: Đừng đột ngột đổi bản đồ, phải có đoạn lót nền nối nhịp
 
-#### 分卷大纲模板
+#### Mẫu dàn ý phân quyển
 ```markdown
-## 第一卷：崛起之路（1-150章）
-**核心目标**: 从废材到天才的逆袭
-**主要冲突**: 家族内斗、退婚风波、宗门选拔
-**高潮**: 宗门大比夺得第一，打脸叶良辰
-**伏笔**: 暗示主角身世不凡，埋下后续"上古血脉"线索
+## Quyển 1: Con đường quật khởi (Chương 1–150)
+**Mục tiêu cốt lõi**: Màn nghịch tập từ phế vật thành thiên tài
+**Xung đột chính**: Nội đấu gia tộc, sóng gió từ hôn, tuyển chọn tông môn
+**Cao trào**: Đoạt hạng nhất đại hội tông môn, tát mặt Diệp Lương Thần
+**Phục bút**: Ám chỉ thân thế nhân vật chính không tầm thường, gieo manh mối "huyết mạch thượng cổ" về sau
 
-## 第二卷：宗门风云（151-300章）
-**核心目标**: 在天剑宗站稳脚跟
-**主要冲突**: 内门弟子排挤、长老派系斗争、秘境夺宝
-**高潮**: 秘境中获得剑冢传承，实力暴涨
-**伏笔**: 发现妹妹被血神教掳走的线索
+## Quyển 2: Phong vân tông môn (Chương 151–300)
+**Mục tiêu cốt lõi**: Đứng vững chân tại Thiên Kiếm Tông
+**Xung đột chính**: Bị đệ tử nội môn cô lập, đấu đá giữa các phe trưởng lão, đoạt bảo trong bí cảnh
+**Cao trào**: Thu được truyền thừa Kiếm Trủng trong bí cảnh, thực lực tăng vọt
+**Phục bút**: Phát hiện manh mối em gái bị Huyết Thần Giáo bắt đi
 
-## 第三卷：救妹之旅（301-500章）
-**核心目标**: 追踪血神教，救回妹妹
-**主要冲突**: 与血神教的多次交锋、正邪两道的误会、力量不足的焦虑
-**高潮**: 孤身闯血神教总坛，与教主初次交手（战败但存活）
-**伏笔**: 得知妹妹身怀特殊体质，是血神复活的关键
+## Quyển 3: Hành trình cứu muội (Chương 301–500)
+**Mục tiêu cốt lõi**: Truy tung Huyết Thần Giáo, cứu về em gái
+**Xung đột chính**: Nhiều lần giao phong với Huyết Thần Giáo, hiểu lầm giữa hai phe chính tà, nỗi lo âu vì sức mạnh chưa đủ
+**Cao trào**: Một mình xông vào tổng đàn Huyết Thần Giáo, lần đầu chạm trán Giáo chủ (bại trận nhưng thoát chết)
+**Phục bút**: Biết được em gái mang thể chất đặc biệt, là chìa khóa để Huyết Thần hồi sinh
 ```
 
 ---
 
-### 第三层：章节大纲（可选，20%）
-**目的**: 细化到每一章的具体内容，适合新手或卡文时使用。
+### Tầng 3: Dàn ý chương (tùy chọn, 20%)
+**Mục đích**: Chi tiết hóa nội dung cụ thể từng chương, thích hợp cho người mới viết hoặc lúc bị bí ý tưởng.
 
-#### 章节大纲模板
+#### Mẫu dàn ý chương
 ```markdown
-## 第1章：退婚之辱
-**字数**: 3000字
-**主线剧情**:
-  - 叶家少主叶良辰上门退婚
-  - 林天被羞辱，全家蒙羞
-  - 林天愤怒但无力反抗（展示废材状态）
-**副线剧情**:
-  - 父亲叹气，妹妹安慰
-  - 埋下伏笔：林天手中的玉佩微微发光
-**爽点**: 无（压抑章节，为后续打脸蓄力）
-**结尾钩子**: "就在这时，林天脑海中突然响起一个机械声音：'吞噬系统激活……'"
+## Chương 1: Nỗi nhục từ hôn
+**Số chữ**: 3000 chữ
+**Tuyến chính**:
+  - Thiếu chủ Diệp gia là Diệp Lương Thần đến tận cửa từ hôn
+  - Lâm Thiên bị sỉ nhục, cả nhà mất sạch thể diện
+  - Lâm Thiên phẫn nộ nhưng bất lực phản kháng (phô bày trạng thái phế vật)
+**Tuyến phụ**:
+  - Cha thở dài bất lực, em gái an ủi
+  - Cắm phục bút: miếng ngọc bội trong tay Lâm Thiên khẽ phát sáng
+**Điểm sảng**: Không có (chương đè nén, tích tụ lực cho màn tát mặt phía sau)
+**Móc câu kết chương**: "Đúng lúc này, trong đầu Lâm Thiên đột ngột vang lên một giọng máy móc: \"Hệ thống Thôn Phệ kích hoạt...\""
 ```
 
-**章节大纲的灵活性**：
-- 只需写核心内容，具体对话和细节在写作时发挥
-- 如果灵感爆发，可以偏离大纲（但要记得回来修正大纲）
+**Tính linh hoạt của dàn ý chương**:
+- Chỉ cần ghi phần cốt lõi, lời thoại cụ thể và tiểu tiết cứ để lúc viết bung sức sáng tạo
+- Nếu cảm hứng ùa về, bạn có thể đi chệch khỏi dàn ý (nhưng nhớ quay lại cập nhật chỉnh sửa dàn ý sau đó)
 
 ---
 
-## 2. 大纲的详细程度选择
+## 2. Lựa chọn mức độ chi tiết cho dàn ý
 
-### 粗纲流（适合老手）
-- **内容**: 只写骨架大纲 + 分卷大纲
-- **优点**: 写作自由度高，可以随时调整
-- **缺点**: 容易跑偏或卡文
+### Dòng dàn ý thô (hợp với tác giả kỳ cựu)
+- **Nội dung**: Chỉ viết dàn ý khung xương + dàn ý phân quyển
+- **Ưu điểm**: Tự do sáng tác cao, điều chỉnh linh hoạt mọi lúc
+- **Nhược điểm**: Dễ viết lan man lệch hướng hoặc bị bí giữa chừng
 
-### 细纲流（适合新手）
-- **内容**: 骨架 + 分卷 + 章节大纲（至少前50章）
-- **优点**: 写作时不迷茫，每天知道写什么
-- **缺点**: 前期准备时间长
+### Dòng dàn ý chi tiết (hợp với người mới)
+- **Nội dung**: Khung xương + phân quyển + dàn ý chương (tối thiểu 50 chương đầu)
+- **Ưu điểm**: Khi viết không bị mông lung, ngày nào cũng biết rõ mình cần viết gì
+- **Nhược điểm**: Tốn nhiều thời gian chuẩn bị ở giai đoạn đầu
 
-### 混合流（推荐）
-- **内容**: 骨架大纲（全书）+ 分卷大纲（全书）+ 章节大纲（未来10-20章）
-- **优点**: 既有方向感，又保留灵活性
-- **做法**: 每写完一卷，就补充下一卷的章节大纲
+### Dòng kết hợp (khuyến nghị)
+- **Nội dung**: Dàn ý khung xương (toàn bộ) + dàn ý phân quyển (toàn bộ) + dàn ý chương (10–20 chương sắp tới)
+- **Ưu điểm**: Vừa có định hướng chắc chắn, vừa giữ được sự linh hoạt
+- **Cách làm**: Cứ viết xong một quyển lại bổ sung dàn ý chương cho quyển tiếp theo
 
 ---
 
-## 3. 大纲的动态调整
+## 3. Điều chỉnh động dàn ý
 
-### 何时需要调整大纲？
-1. **读者反馈**: 如果某个角色/剧情特别受欢迎，可以增加戏份
-2. **灵感爆发**: 突然想到更好的剧情走向
-3. **数据异常**: 某章订阅/收藏暴跌，说明剧情有问题
+### Khi nào cần điều chỉnh dàn ý?
+1. **Phản hồi từ độc giả**: Nếu một nhân vật hay tình tiết nào đó được yêu thích đột biến, có thể tăng đất diễn
+2. **Bùng nổ cảm hứng**: Chợt nghĩ ra một hướng đi cốt truyện hay hơn hẳn dự kiến
+3. **Số liệu bất thường**: Lượt đặt đọc / lưu truyện ở một chương tụt mạnh, chứng tỏ cốt truyện đang có vấn đề
 
-### 如何调整大纲？
+### Cách ghi nhận điều chỉnh dàn ý
 ```markdown
-## 大纲变更日志
-**日期**: 2025-01-03
-**变更内容**: 原计划第二卷就让妹妹死亡（刀子），但读者反馈妹妹人气太高
-**新方案**: 改为"妹妹被掳走"，延后到第三卷再揭晓生死（拉长悬念）
-**影响范围**: 第二卷高潮需重新设计，改为"获得剑冢传承"
+## Nhật ký thay đổi dàn ý
+**Ngày**: 2025-01-03
+**Nội dung thay đổi**: Dự kiến ban đầu là cho em gái chết ở Quyển 2 (rải dao), nhưng độc giả phản hồi rất thích nhân vật em gái
+**Phương án mới**: Đổi thành "em gái bị bắt đi", lùi việc hé lộ sống chết sang Quyển 3 (kéo dài huyền nghi)
+**Phạm vi ảnh hưởng**: Cao trào Quyển 2 cần thiết kế lại, đổi thành "thu được truyền thừa Kiếm Trủng"
 ```
 
-### 大纲调整的红线（不可触碰）
-- **主角人设**: 不能突然从好人变坏人（或反之），除非有充分铺垫
-- **力量体系**: 不能随意修改境界设定，否则前文战力对比全崩
-- **核心主线**: 可以调整支线，但"救妹妹"这种核心目标不能轻易放弃
+### Lằn ranh đỏ khi chỉnh dàn ý (tuyệt đối không chạm)
+- **Thiết lập nhân vật chính**: Không thể đùng một cái từ người tốt biến thành kẻ ác (hoặc ngược lại), trừ khi đã lót nền thật kỹ
+- **Hệ thống sức mạnh**: Không được tùy tiện sửa thiết lập cảnh giới, nếu không toàn bộ đối chiếu chiến lực phía trước sẽ sụp đổ
+- **Tuyến chính cốt lõi**: Có thể chỉnh nhánh phụ, nhưng mục tiêu cốt lõi kiểu "cứu em gái" không thể dễ dàng bỏ ngang
 
 ---
 
-## 4. 大纲工具推荐
+## 4. Công cụ quản lý dàn ý gợi ý
 
-### 工具 A: Markdown + Git
+### Công cụ A: Markdown + Git
+```text
+Dàn-ý/  (thư mục dàn ý)
+├── Dàn-ý-khung-xương.md
+├── Dàn-ý-phân-quyển/
+│   ├── Quyển-1.md
+│   ├── Quyển-2.md
+│   └── Quyển-3.md
+├── Dàn-ý-chương/
+│   ├── Chương-001-050.md
+│   └── Chương-051-100.md
+└── Nhật-ký-đổi-dàn-ý.md
 ```
-大纲/
-├── 骨架大纲.md
-├── 分卷大纲/
-│   ├── 第一卷.md
-│   ├── 第二卷.md
-│   └── 第三卷.md
-├── 章节大纲/
-│   ├── 001-050章.md
-│   └── 051-100章.md
-└── 大纲变更日志.md
-```
-**优点**: 纯文本，易于版本控制和搜索
+**Ưu điểm**: Thuần văn bản, rất dễ kiểm soát phiên bản và tìm kiếm
 
-### 工具 B: 思维导图（XMind/MindNode）
-```
-主线：救妹妹
-├── 第一卷：新手村崛起
-│   ├── 1-10章：退婚事件
-│   ├── 11-30章：获得系统
-│   └── 31-50章：宗门选拔
-├── 第二卷：宗门风云
+### Công cụ B: Sơ đồ tư duy (XMind/MindNode)
+```text
+Tuyến chính: Cứu em gái
+├── Quyển 1: Quật khởi ở Tân Thủ Thôn
+│   ├── Chương 1–10: Sự kiện từ hôn
+│   ├── Chương 11–30: Nhận được Hệ thống
+│   └── Chương 31–50: Tuyển chọn tông môn
+├── Quyển 2: Phong vân tông môn
 │   └── ...
 ```
-**优点**: 可视化强，层级关系清晰
+**Ưu điểm**: Trực quan cao, phân tầng quan hệ rõ ràng
 
-### 工具 C: 表格（Excel/Notion）
-| 章节 | 主线剧情 | 副线剧情 | 爽点 | 伏笔 | 字数 |
-|------|---------|---------|------|------|------|
-| 1 | 退婚 | 妹妹安慰 | 无 | 玉佩发光 | 3000 |
-| 2 | 激活系统 | 测试能力 | 吞噬野兽 | 系统有隐藏功能 | 3000 |
-**优点**: 适合数据化管理，方便统计爽点密度
+### Công cụ C: Bảng tính (Excel/Notion)
+| Chương | Tuyến chính | Tuyến phụ | Điểm sảng | Phục bút | Số chữ |
+|---|---|---|---|---|---|
+| 1 | Từ hôn | Em gái an ủi | Không | Ngọc bội phát sáng | 3000 |
+| 2 | Kích hoạt Hệ thống | Thử năng lực | Thôn phệ dã thú | Hệ thống có chức năng ẩn | 3000 |
+**Ưu điểm**: Hợp để quản lý theo số liệu, tiện thống kê mật độ điểm sảng
 
 ---
 
-## 5. 大纲与设定集的联动
+## 5. Liên kết giữa dàn ý và bộ thiết lập (`Thiết-lập/`)
 
-大纲不是孤立的，必须与设定集配合：
+Dàn ý không đứng cô lập mà bắt buộc phải ăn khớp với bộ thiết lập (`Thiết-lập/`):
 
-### 检查清单
-- [ ] **人物卡**: 每个重要角色出场前，是否已在设定集中建立人物卡？
-- [ ] **势力关系**: 涉及势力冲突时，是否符合设定集中的势力关系网？
-- [ ] **力量体系**: 主角的境界提升是否按照力量体系设定的节奏？
-- [ ] **时间轴**: 每卷的时间跨度是否合理？（不要突然跳跃十年）
+### Danh sách kiểm tra
+- [ ] **Hồ sơ nhân vật**: Trước khi mỗi nhân vật quan trọng xuất hiện, đã lập hồ sơ nhân vật trong `Thiết-lập/` chưa?
+- [ ] **Quan hệ thế lực**: Khi đụng tới xung đột thế lực, có khớp với mạng lưới quan hệ thế lực trong `Thiết-lập/` không?
+- [ ] **Hệ thống sức mạnh**: Tốc độ thăng cấp cảnh giới của nhân vật chính có tuân theo nhịp điệu đã định trong hệ thống sức mạnh không?
+- [ ] **Trục thời gian**: Khoảng thời gian kéo dài của mỗi quyển có hợp lý không? (Đừng đột ngột nhảy cóc cả chục năm)
 
-### 示例：大纲与设定集的冲突
+### Ví dụ: Xung đột giữa dàn ý và bộ thiết lập
 ```markdown
-## 问题
-大纲: 第50章主角突破到金丹期
-设定集: 主角16岁，正常修炼速度20年才能金丹
-冲突: 时间线不合理
+## Vấn đề
+Dàn ý: Chương 50 nhân vật chính đột phá lên kỳ Kim Đan
+Bộ thiết lập: Nhân vật chính 16 tuổi, tốc độ tu luyện bình thường mất 20 năm mới tới Kim Đan
+Xung đột: Dòng thời gian bất hợp lý
 
-## 解决方案
-方案A: 调整大纲，改为筑基期
-方案B: 在设定集补充"吞噬系统可加速修炼100倍"
-方案C: 增加奇遇剧情（吃了万年灵果）
+## Phương án giải quyết
+Phương án A: Chỉnh dàn ý, hạ xuống thành kỳ Trúc Cơ
+Phương án B: Bổ sung vào bộ thiết lập "Hệ thống Thôn Phệ có thể tăng tốc tu luyện gấp 100 lần"
+Phương án C: Thêm tình tiết kỳ ngộ (ăn được linh quả vạn năm)
 ```
 
 ---
 
-## 🛠️ 大纲自检清单
+## 🛠️ Danh sách tự kiểm tra dàn ý
 
-在开始写作前，用此清单检查大纲是否合格：
-- [ ] **完整性**: 开头、中间、结尾是否都有？
-- [ ] **节奏**: 是否有明确的高潮和低谷交替？（不能一直高潮或一直平淡）
-- [ ] **逻辑**: 剧情推进是否合理？（不能靠角色突然变蠢）
-- [ ] **爽点**: 每10-20章是否至少有1个爽点？
-- [ ] **伏笔**: 挖的坑是否有填坑计划？（标注在哪一章填）
-- [ ] **字数**: 预估总字数是否符合平台要求？（起点至少100万字）
+Trước khi bắt tay vào viết, dùng danh sách này để kiểm tra xem dàn ý đã đạt chuẩn chưa:
+- [ ] **Tính trọn vẹn**: Có đủ phần mở đầu, phần giữa và phần kết không?
+- [ ] **Nhịp điệu**: Có sự luân phiên rõ ràng giữa cao trào và khoảng lắng không? (Không thể căng cứng suốt hoặc nhạt nhòa suốt)
+- [ ] **Logic**: Việc đẩy tiến cốt truyện có hợp lý không? (Không được dựa vào việc nhân vật bỗng dưng hóa ngốc)
+- [ ] **Điểm sảng**: Mỗi 10–20 chương có ít nhất 1 điểm sảng không?
+- [ ] **Phục bút**: Những hố đã đào có kế hoạch lấp lại không? (Ghi rõ dự kiến thu hồi ở chương nào)
+- [ ] **Số chữ**: Tổng số chữ dự kiến có đạt chuẩn của nền tảng phát hành không? (Ví dụ nền tảng truyện dài thường từ 100 vạn chữ trở lên)
 
 ---
 
-## 附录：经典大纲案例分析
+## Phụ lục: Phân tích các mẫu dàn ý kinh điển
 
-### 案例 1: 《凡人修仙传》大纲特点
-- **骨架**: 平凡少年修仙 → 成为仙界大能（超长线，800万字）
-- **分卷**: 以"地图"划分（人界→灵界→仙界），每换地图实力清零重来
-- **节奏**: 每个小境界都有独立的小高潮（获得法宝/打败敌人）
+### Ví dụ 1: Đặc điểm dàn ý của *Phàm Nhân Tu Tiên Truyện*
+- **Khung xương**: Thiếu niên bình phàm tu tiên → trở thành đại năng Tiên Giới (tuyến siêu dài, 800 vạn chữ)
+- **Phân quyển**: Chia theo "bản đồ" (Nhân Giới → Linh Giới → Tiên Giới), mỗi lần đổi bản đồ lại gần như làm lại từ đầu về mặt áp lực thực lực
+- **Nhịp điệu**: Mỗi tiểu cảnh giới đều có tiểu cao trào riêng (thu được pháp bảo / đánh bại kẻ địch)
 
-### 案例 2: 《斗破苍穹》大纲特点
-- **骨架**: 天才少年陨落 → 崛起复仇 → 成为斗帝
-- **分卷**: 以"实力等级"划分（斗者→斗王→斗圣），每个大境界一卷
-- **节奏**: "三年之约"这种明确的时间节点，制造紧迫感
+### Ví dụ 2: Đặc điểm dàn ý của *Đấu Phá Thương Khung*
+- **Khung xương**: Thiếu niên thiên tài sa sút → quật khởi báo thù → trở thành Đấu Đế
+- **Phân quyển**: Chia theo "cấp bậc thực lực" (Đấu Giả → Đấu Vương → Đấu Thánh), mỗi đại cảnh giới là một quyển
+- **Nhịp điệu**: Dùng mốc thời gian rõ ràng như "Lời hẹn ba năm" để tạo cảm giác cấp bách

@@ -30,9 +30,9 @@ def test_style_sampler_more(temp_project):
         id="ch1_s1",
         chapter=1,
         scene_type=SceneType.BATTLE.value,
-        content="战斗描写很精彩",
+        content="miêu tả chiến đấu rất đặc sắc",
         score=0.9,
-        tags=["战斗"],
+        tags=["chiến đấu"],
     )
     assert sampler.add_sample(sample) is True
     assert sampler.add_sample(sample) is False
@@ -44,16 +44,16 @@ def test_style_sampler_more(temp_project):
     assert stats["total"] == 1
 
     # scene type inference
-    assert sampler._infer_scene_types("一场战斗") == [SceneType.BATTLE.value]
-    assert sampler._infer_scene_types("对话和谈话") == [SceneType.DIALOGUE.value]
-    assert sampler._infer_scene_types("心理情感描写") == [SceneType.EMOTION.value]
+    assert sampler._infer_scene_types("một trận chiến đấu") == [SceneType.BATTLE.value]
+    assert sampler._infer_scene_types("đối thoại và trò chuyện") == [SceneType.DIALOGUE.value]
+    assert sampler._infer_scene_types("miêu tả tâm lý cảm xúc") == [SceneType.EMOTION.value]
 
     # classify and tags
-    scene_type = sampler._classify_scene_type({"summary": "紧张", "content": ""})
+    scene_type = sampler._classify_scene_type({"summary": "căng thẳng", "content": ""})
     assert scene_type == SceneType.TENSION.value
 
-    tags = sampler._extract_tags("战斗 修炼 对话 描写")
-    assert "战斗" in tags
+    tags = sampler._extract_tags("chiến đấu tu luyện đối thoại miêu tả")
+    assert "chiến đấu" in tags
 
 
 def test_style_sampler_ignores_corrupt_tag_json(temp_project):
@@ -65,7 +65,7 @@ def test_style_sampler_ignores_corrupt_tag_json(temp_project):
             (id, chapter, scene_type, content, score, tags, created_at)
             VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             """,
-            ("bad-tags", 1, SceneType.BATTLE.value, "战斗描写" * 50, 0.8, "[bad-json"),
+            ("bad-tags", 1, SceneType.BATTLE.value,"miêu tả chiến đấu" * 50, 0.8,"[bad-json"),
         )
         conn.commit()
 
@@ -98,15 +98,15 @@ def test_style_sampler_cli(temp_project, monkeypatch, capsys):
                 [
                     {
                         "index": 1,
-                        "summary": "战斗场景",
-                        "content": "战斗" + "a" * 300,
+                        "summary":"cảnh chiến đấu",
+                        "content": "chiến đấu" + "a" * 300,
                     }
                 ],
                 ensure_ascii=False,
             ),
         ]
     )
-    run_cli(["--project-root", root, "list", "--type", "战斗", "--limit", "5"])
-    run_cli(["--project-root", root, "select", "--outline", "本章有一场战斗", "--max", "2"])
+    run_cli(["--project-root", root, "list", "--type", "chiến đấu", "--limit", "5"])
+    run_cli(["--project-root", root,"select","--outline","Chương này có một trận chiến đấu","--max","2"])
 
     capsys.readouterr()

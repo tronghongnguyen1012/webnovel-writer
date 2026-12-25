@@ -26,51 +26,51 @@ def test_review_author_view_marks_blocking_as_must_fix():
                 {
                     "severity": "critical",
                     "category": "timeline",
-                    "location": "第2段",
-                    "description": "时间线回跳",
-                    "fix_hint": "补一句从深夜到清晨的过渡",
+                    "location":"đoạn 2",
+                    "description":"dòng thời gian nhảy ngược",
+                    "fix_hint":"thêm một câu chuyển tiếp từ đêm khuya sang sáng sớm",
                     "blocking": True,
                 },
                 {
                     "severity": "medium",
-                    "description": "节奏略慢",
-                    "fix_hint": "压缩解释",
+                    "description":"nhịp hơi chậm",
+                    "fix_hint":"nén phần giải thích",
                 },
             ]
         )
     )
 
     assert view.status == "must_fix"
-    assert view.verdict == "⛔必须先改"
+    assert view.verdict == "⛔ Cần sửa trước"
     assert len(view.actions) == 1
-    assert "时间线回跳" in view.actions[0]
-    assert "补一句" in view.actions[0]
+    assert "dòng thời gian nhảy ngược" in view.actions[0]
+    assert "thêm một câu" in view.actions[0]
 
 
 def test_review_author_view_limits_actions_to_three_and_prioritizes_severity():
     issues = [
-        {"severity": "low", "description": "低优先级"},
-        {"severity": "medium", "description": "中优先级"},
-        {"severity": "high", "description": "高优先级"},
-        {"severity": "critical", "description": "严重但非阻断", "blocking": False},
+        {"severity":"low","description":"ưu tiên thấp"},
+        {"severity":"medium","description":"ưu tiên trung bình"},
+        {"severity":"high","description":"ưu tiên cao"},
+        {"severity":"critical","description":"nghiêm trọng nhưng không chặn","blocking": False},
     ]
 
     view = build_review_author_view(_payload(issues))
 
     assert view.status == "suggest_fix"
-    assert view.verdict == "⚠️建议改"
+    assert view.verdict == "⚠️ Nên sửa"
     assert len(view.actions) == 3
-    assert "严重但非阻断" in view.actions[0]
-    assert "高优先级" in view.actions[1]
-    assert "中优先级" in view.actions[2]
+    assert "nghiêm trọng nhưng không chặn" in view.actions[0]
+    assert "ưu tiên cao" in view.actions[1]
+    assert "ưu tiên trung bình" in view.actions[2]
 
 
 def test_review_author_view_allows_clean_chapter_to_continue():
-    view = build_review_author_view(_payload([], summary="整体可继续"))
+    view = build_review_author_view(_payload([], summary="tổng thể có thể tiếp tục"))
 
     assert view.status == "can_continue"
-    assert view.verdict == "✅可以继续"
-    assert view.actions == ("整体可继续",)
+    assert view.verdict == "✅ Có thể viết tiếp"
+    assert view.actions == ("tổng thể có thể tiếp tục",)
 
 
 def test_review_author_view_render_has_author_section():
@@ -79,14 +79,14 @@ def test_review_author_view_render_has_author_section():
             [
                 {
                     "severity": "high",
-                    "location": "第5段",
-                    "description": "人物动机不清",
-                    "fix_hint": "补一句内心取舍",
+                    "location":"đoạn 5",
+                    "description":"động cơ nhân vật chưa rõ",
+                    "fix_hint":"thêm một câu cân nhắc nội tâm",
                 }
             ]
         )
     )
 
-    assert rendered.startswith("## 作者视图")
-    assert "本章结论：⚠️建议改" in rendered
-    assert "人物动机不清" in rendered
+    assert rendered.startswith("## Góc nhìn tác giả")
+    assert "Kết luận chương này: ⚠️ Nên sửa" in rendered
+    assert "động cơ nhân vật chưa rõ" in rendered

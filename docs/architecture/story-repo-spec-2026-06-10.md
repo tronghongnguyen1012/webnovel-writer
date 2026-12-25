@@ -1,388 +1,388 @@
-# Story Repo 格式规格（v7 草案 0.4 · 已冻结）
+# Quy cách định dạng Story Repo (bản nháp v7 0.4 · đã đóng băng)
 
-> 状态：0.4。相对 0.3 的变更：伞目录「定稿/」改名「定稿/」（作者拍板，贴作者心智：草稿在工作区，验收后入定稿）。相对 0.2 的变更：废除大一统 YAML 数据文件，承诺与信息差改为"每条一个 Markdown + 平铺 front matter"（§4.3、§5）；新增防呆方言（§2.2）、修复卡（§10 第 0 态）、"对话即编辑器"不变量（§1.9）。决策记录见 §14。
-> 来源：2026-06-10「最正确架构」讨论 + 绞杀式收敛计划 Phase 0。
-> 地位：本规格是 v7 的法律文本。代码是格式的派生物——任何实现与本规格冲突时，改实现或改规格，不允许"代码里悄悄多存一份"。
+> Trạng thái: 0.4. Thay đổi so với 0.3: thư mục ô ngoài cùng đổi tên thành `Bản-chốt/` (tác giả quyết định, sát cách nghĩ của tác giả: bản nháp ở không gian làm việc, nghiệm thu xong thì vào bản chốt). Thay đổi so với 0.2: bỏ tệp dữ liệu YAML gộp chung, lời hứa và chênh lệch thông tin chuyển thành "mỗi mục một tệp Markdown + front matter phẳng" (§4.3, §5); thêm phương ngữ chống nhầm (§2.2), thẻ sửa chữa (§10 trạng thái 0), bất biến "hội thoại chính là trình soạn thảo" (§1.9). Ghi chép quyết định xem §14.
+> Nguồn: thảo luận "kiến trúc đúng nhất" ngày 2026-06-10 + Phase 0 của kế hoạch hội tụ kiểu siết dần.
+> Vị thế: quy cách này là văn bản luật của v7. Mã nguồn là sản phẩm phái sinh của định dạng — hiện thực nào xung đột với quy cách thì sửa hiện thực hoặc sửa quy cách, không cho phép "trong mã âm thầm lưu thêm một bản".
 
 ---
 
-## 0. 一句话
+## 0. Trong một câu
 
-一本书 = 一个 git 仓库。`定稿/` 存已接受的事实与正文，`大纲/` 存作者意图与承诺，`文风/` 存品味，`工作区/` 存棘轮之前的一切。接受一章 = 一次原子 commit。除一个可随时删除的缓存外，不存在任何持久派生物。
+Một cuốn truyện = một git repo. `Bản-chốt/` chứa dữ kiện và chính văn đã được chấp nhận, `Dàn-ý/` chứa ý đồ và lời hứa của tác giả, `Văn-phong/` chứa gu, `Không-gian-làm-việc/` chứa mọi thứ trước nấc cóc. Chấp nhận một chương = một commit nguyên tử. Ngoài một bộ đệm xóa lúc nào cũng được, không có sản phẩm phái sinh bền vững nào.
 
-## 1. 设计不变量（法律条款）
+## 1. Bất biến thiết kế (điều khoản luật)
 
-1. **文件即真相**：全部状态是人可读、敢手改的 Markdown/YAML。系统检测手改并提议结转，永不报错拒绝。
-2. **派生物可丢弃**：删光 `.cache/` 后，系统从源文件全量重建，所有查询照常回答。这是 CI 验收项。
-3. **定稿只增不改**：已接受章节的事实不可逆改。错别字修正例外；真要改设定走显式 retcon 事务（§9）。
-4. **结转原子性**：章事务的 settle 要么完成一次 commit，要么工作区原样保留，没有中间态。
-5. **写评分离**：渲染与评审必须在不同上下文中进行；机检先于模型评审。
-6. **升级原则**：脚本 < 模型 < 作者。能数的不让模型估，能模型判的不打扰作者；作者的界面单位是决策卡，不是命令。
-7. **不在 VCS 里再造 VCS**：版本、审计、分支、回溯一律用 git，不自建提交链。
-8. **容错读取**：解析任何源文件遇到未知字段，必须保留并原样写回。开源使用者会扩展格式，工具不得丢数据。
-9. **对话即编辑器**：任何结构化数据的修改都可以用一句自然语言完成（"把 P-031 弃了，理由是改走暗线"）。作者无须学习任何文件格式；手改文件永远只是逃生门。
+1. **Tệp là sự thật**: toàn bộ trạng thái là Markdown/YAML người đọc được, dám sửa tay. Hệ thống phát hiện sửa tay và đề nghị kết chuyển, không bao giờ báo lỗi từ chối.
+2. **Sản phẩm phái sinh vứt được**: xóa sạch `.cache/` thì hệ thống dựng lại toàn bộ từ tệp nguồn, mọi truy vấn vẫn trả lời như thường. Đây là mục nghiệm thu của CI.
+3. **Bản chốt chỉ thêm không sửa**: dữ kiện của chương đã chấp nhận không được sửa ngược. Ngoại lệ là sửa lỗi chính tả; thật sự muốn đổi thiết lập thì đi theo giao dịch retcon tường minh (§9).
+4. **Tính nguyên tử của kết chuyển**: settle của giao dịch chương hoặc hoàn thành một commit, hoặc không gian làm việc giữ nguyên, không có trạng thái giữa chừng.
+5. **Tách viết và chấm**: kết xuất và đánh giá phải diễn ra ở hai ngữ cảnh khác nhau; kiểm tra bằng máy đi trước đánh giá bằng model.
+6. **Nguyên tắc leo thang**: script < model < tác giả. Đếm được thì không để model đoán, model phán được thì không làm phiền tác giả; đơn vị giao diện của tác giả là thẻ quyết định, không phải lệnh.
+7. **Không dựng lại VCS trong VCS**: phiên bản, kiểm toán, nhánh, truy hồi đều dùng git, không tự dựng chuỗi commit.
+8. **Đọc khoan dung**: phân giải tệp nguồn nào gặp trường lạ đều phải giữ và ghi lại nguyên dạng. Người dùng mã nguồn mở sẽ mở rộng định dạng, công cụ không được làm mất dữ liệu.
+9. **Hội thoại chính là trình soạn thảo**: mọi sửa đổi dữ liệu có cấu trúc đều làm được bằng một câu ngôn ngữ tự nhiên ("bỏ P-031 đi, lý do là chuyển sang tuyến ngầm"). Tác giả không cần học định dạng tệp nào; sửa tay chỉ mãi là lối thoát hiểm.
 
-## 2. 目录总览（全中文）
+## 2. Tổng quan thư mục (toàn tiếng Việt)
 
-使用者全部是中文网文作者，**目录结构、文件名、作者可见的字段名一律中文**。ASCII 只保留给机器协议：条目编号（P-031、S-021）、commit 前缀（ch/vol/retcon/fix）、`spec_version`、技术文件（`book.yaml`、`.gitignore`、`.cache/`）。
+Người dùng đều là tác giả truyện mạng, nên **cấu trúc thư mục, tên tệp, tên trường mà tác giả nhìn thấy đều dùng ngôn ngữ của tác giả** (bản này là tiếng Việt). Mã ASCII chỉ giữ cho giao thức máy: mã số mục (P-031, S-021), tiền tố commit (ch/vol/retcon/fix), `spec_version`, tệp kỹ thuật (`book.yaml`, `.gitignore`, `.cache/`).
 
 ```text
-<书名>/
+<Tên truyện>/
 ├── .git/
-├── .gitignore                 # 至少含 .cache/ 与 工作区/
-├── book.yaml                  # 全书配置（§3）
-├── 定稿/                       # ── 棘轮之后 ──
-│   ├── 正文/
-│   │   └── 0152-北境的雪.md    # 章节 + front matter（§4.1）
-│   ├── 设定/
-│   │   ├── 角色/
-│   │   │   └── 林晚.md         # 角色卡（§4.2）
-│   │   ├── 信息差/
-│   │   │   └── S-021-灭门真凶.md  # 信息差，每条一文件（§4.3）
-│   │   ├── 世界观.md           # 世界规则、力量体系
-│   │   ├── 时间线.md           # append-only 表（§4.4）
-│   │   └── 名册.md             # 实体名册：正名/别名/首现章（§4.5）
-│   └── 记忆/
-│       ├── 章摘要/0152.md      # settle 时入册（§4.6）
-│       └── 卷摘要/第05卷.md    # 卷复盘时生成
-├── 大纲/                       # ── 作者意图，可变 ──
-│   ├── 总纲.md                 # 主题、金手指、结局承诺
-│   ├── 卷纲/
-│   │   └── 第05卷.md
-│   └── 承诺/
-│       └── P-031-灭门真凶.md   # 承诺，每条一文件（§5）
-├── 文风/                       # ── 品味库 ──
-│   ├── 风格宪法.md             # （§6.1）
-│   └── 金句库/                 # 自动收割（§6.2）
-├── 工作区/                     # ── 棘轮之前，默认不入 git ──
-│   ├── 决策卡.md               # （§7）
-│   ├── 上下文包.md             # 本次渲染的上下文包，留档供审计
-│   ├── 草稿-A.md               # best-of-N 时 A/B/C
-│   └── 评审报告/               # 机检与镜头评审输出
-└── .cache/                     # 唯一允许的派生缓存（§11）
+├── .gitignore                 # ít nhất có .cache/ và Không-gian-làm-việc/
+├── book.yaml                  # cấu hình toàn truyện (§3)
+├── Bản-chốt/                   # ── sau nấc cóc ──
+│   ├── Chính-văn/
+│   │   └── 0152-Tuyết Bắc Cảnh.md  # chương + front matter (§4.1)
+│   ├── Thiết-lập/
+│   │   ├── Nhân-vật/
+│   │   │   └── Lâm Vãn.md      # thẻ nhân vật (§4.2)
+│   │   ├── Chênh-lệch-thông-tin/
+│   │   │   └── S-021-Hung thủ diệt môn.md  # chênh lệch thông tin, mỗi mục một tệp (§4.3)
+│   │   ├── Thế-giới-quan.md    # quy tắc thế giới, hệ thống sức mạnh
+│   │   ├── Dòng-thời-gian.md   # bảng append-only (§4.4)
+│   │   └── Danh-bạ.md          # danh bạ thực thể: tên chính/biệt danh/chương xuất hiện đầu (§4.5)
+│   └── Trí-nhớ/
+│       ├── Tóm-tắt-chương/0152.md   # vào sổ khi settle (§4.6)
+│       └── Tóm-tắt-quyển/Quyển-05.md  # tạo khi tổng kết quyển
+├── Dàn-ý/                      # ── ý đồ tác giả, thay đổi được ──
+│   ├── Tổng-cương.md           # chủ đề, bàn tay vàng, lời hứa kết cục
+│   ├── Dàn-ý-quyển/
+│   │   └── Quyển-05.md
+│   └── Lời-hứa/
+│       └── P-031-Hung thủ diệt môn.md  # lời hứa, mỗi mục một tệp (§5)
+├── Văn-phong/                  # ── kho gu ──
+│   ├── Hiến-pháp-văn-phong.md  # (§6.1)
+│   └── Kho-câu-hay/            # tự thu hoạch (§6.2)
+├── Không-gian-làm-việc/        # ── trước nấc cóc, mặc định không vào git ──
+│   ├── Thẻ-quyết-định.md       # (§7)
+│   ├── Gói-ngữ-cảnh.md         # gói ngữ cảnh của lần kết xuất này, lưu để kiểm toán
+│   ├── Bản-nháp-A.md           # A/B/C khi best-of-N
+│   └── Báo-cáo-đánh-giá/       # đầu ra kiểm tra máy và đánh giá theo ống kính
+└── .cache/                     # bộ đệm phái sinh duy nhất được phép (§11)
     └── index.db
 ```
 
-### 2.1 中文路径的工程约束（规范性，CI 强制）
+### 2.1 Ràng buộc kỹ thuật của đường dẫn có dấu (quy phạm, CI bắt buộc)
 
-中文路径的编码税通过以下硬约束消化，不靠运气：
+Thuế mã hóa của đường dẫn có ký tự ngoài ASCII được hấp thụ bằng các ràng buộc cứng sau, không dựa vào may rủi:
 
-- 一切文件 IO 显式 `encoding='utf-8'`；脚本与子进程入口统一注入 `PYTHONUTF8=1`；禁止依赖系统 locale。
-- 仓库初始化时设置 `git config core.quotepath false`（git log 里中文路径可读）。
-- 文件排序一律靠零填充数字前缀（`0152-`、`第05卷`、`P-031`），不依赖中文字典序。
-- 实体引用一律用**正名**（中文），别名经名册（§4.5）解析；不引入 ASCII 实体 id。
-- CI 必须包含 Windows 上中文路径的全链路测试（建库→写章→结转→重建缓存）。
+- Mọi thao tác đọc ghi tệp khai báo `encoding='utf-8'`; cửa vào script và tiến trình con thống nhất chèn `PYTHONUTF8=1`; cấm phụ thuộc locale hệ thống.
+- Khi khởi tạo repo đặt `git config core.quotepath false` (đường dẫn có dấu trong git log đọc được).
+- Sắp xếp tệp luôn dựa vào tiền tố số đệm không (`0152-`, `Quyển-05`, `P-031`), không dựa vào thứ tự chữ cái có dấu.
+- Tham chiếu thực thể luôn dùng **tên chính**, biệt danh phân giải qua danh bạ (§4.5); không đưa vào id thực thể dạng ASCII.
+- CI phải có bài kiểm thử trọn chuỗi đường dẫn có dấu trên Windows (tạo kho → viết chương → kết chuyển → dựng lại bộ đệm).
 
-### 2.2 防呆方言（系统写出格式的规范性约束）
+### 2.2 Phương ngữ chống nhầm (ràng buộc quy phạm cho định dạng hệ thống ghi ra)
 
-非程序员作者手改 YAML 的三大手滑是全角标点、缩进、类型惊喜。系统写出的一切结构化内容必须遵守以下方言——作者照着系统写的样子改，就不容易错：
+Ba lỗi trượt tay lớn khi tác giả không rành lập trình sửa YAML bằng tay là dấu câu toàn khổ, thụt lề, bất ngờ về kiểu dữ liệu. Mọi nội dung có cấu trúc do hệ thống ghi ra phải theo phương ngữ sau — tác giả cứ sửa theo dáng hệ thống viết thì khó sai:
 
-- **一律平铺**：front matter 与 `book.yaml` 禁止嵌套映射，字段全部顶层。
-- **列表一律块格式**（一行一条 `- 晚晚`），禁止行内 `[a, b]`——块格式天然免疫全角逗号。
-- **危险值加引号**：写出时凡可能被 YAML 误判类型的字符串（纯数字形、true/false/yes/no/是/否 形）自动加引号。
-- 缩进统一两空格；编码 UTF-8 无 BOM。
-- 多条记录**永远每条一个文件**，禁止大一统数据文件——改坏一条只废一条，且自由文本归 Markdown 正文（全角标点随便用），front matter 只承载少量平铺短字段。
+- **Luôn trải phẳng**: front matter và `book.yaml` cấm ánh xạ lồng nhau, trường nào cũng ở tầng trên cùng.
+- **Danh sách luôn dạng khối** (mỗi dòng một mục `- Vãn Vãn`), cấm dạng trên dòng `[a, b]` — dạng khối tự miễn nhiễm với dấu phẩy sai kiểu.
+- **Giá trị nguy hiểm có dấu nháy**: khi ghi ra, chuỗi nào YAML có thể hiểu nhầm kiểu (dạng số thuần, dạng true/false/yes/no/có/không) tự thêm dấu nháy.
+- Thụt lề thống nhất hai dấu cách; mã hóa UTF-8 không BOM.
+- Nhiều bản ghi thì **luôn mỗi bản một tệp**, cấm tệp dữ liệu gộp chung — sửa hỏng một mục chỉ mất một mục, còn văn bản tự do về phần Markdown (dấu câu thoải mái), front matter chỉ chở ít trường ngắn trải phẳng.
 
 ## 3. book.yaml
 
-全仓库唯一的纯 YAML 文件：低频、平铺、十行以内。
+Tệp YAML thuần duy nhất của cả repo: ít sửa, trải phẳng, dưới mười dòng.
 
 ```yaml
 spec_version: "7.0"
-书名: 示例书名
-类型: 玄幻
-每章目标字数: 3000
-卷规模: 40                 # 参考值，不是硬约束
-文体基线起: 1              # 文体指纹基线章区间，作者可改
-文体基线止: 30
-高承诺最大搁置章数: 10     # 超过亮"节奏债"
-连续弱钩上限: 3
-关键章稿数: 3              # 卷首/转折/高潮章 best-of-N
+Tên truyện: Tên truyện ví dụ
+Thể loại: Huyền huyễn
+Số chữ mục tiêu mỗi chương: 3000
+Quy mô quyển: 40                 # giá trị tham khảo, không phải ràng buộc cứng
+Mốc nền văn phong từ chương: 1   # khoảng chương làm mốc vân tay văn phong, tác giả đổi được
+Mốc nền văn phong tới chương: 30
+Số chương gác tối đa của lời hứa mạnh: 10     # vượt thì sáng đèn "nợ nhịp"
+Giới hạn móc yếu liên tiếp: 3
+Số bản nháp cho chương then chốt: 3           # chương đầu quyển/bước ngoặt/cao trào best-of-N
 ```
 
-## 4. 定稿/
+## 4. Bản-chốt/
 
-草稿在工作区，验收后入定稿——目录名即心智模型。
+Bản nháp ở không gian làm việc, nghiệm thu xong thì vào bản chốt — tên thư mục chính là mô hình trong đầu.
 
-### 4.1 章节文件 `定稿/正文/NNNN-标题.md`
+### 4.1 Tệp chương `Bản-chốt/Chính-văn/NNNN-Tên chương.md`
 
-文件名：四位零填充章号 + 短横 + 标题。front matter 携带本章合同与结转摘要——**章节自带自己的验收记录**，审计不依赖外部表。本文件仅由 settle 写出（作者改的是正文，不是 front matter）。
+Tên tệp: số chương bốn chữ số đệm không + gạch ngang + tên chương. front matter mang hợp đồng của chương và tóm tắt kết chuyển — **chương tự mang bản ghi nghiệm thu của mình**, kiểm toán không cần bảng ngoài. Tệp này chỉ do settle ghi ra (tác giả sửa chính văn, không sửa front matter).
 
 ```markdown
 ---
-章号: 152
-标题: 北境的雪
-卷: 5
-视角: 林晚
-书内时间: 大历1023年冬月初三    # 自由文本，全书格式一致
-字数: 3120
-开启承诺:
+Số chương: 152
+Tên chương: Tuyết Bắc Cảnh
+Quyển: 5
+Góc nhìn: Lâm Vãn
+Thời gian trong truyện: Đại Lịch năm 1023, mùng ba tháng mười một    # văn bản tự do, thống nhất toàn truyện
+Số chữ: 3120
+Lời hứa mở:
   - P-058
-推进承诺:
+Lời hứa đẩy:
   - P-031
   - P-007
-兑付承诺:
+Lời hứa đền đáp:
   - P-019
-合同:                           # 接受时点的合同断言（已验收）
-  - 林晚得知灭门真相的第一条实证
-  - P-058 开启：神秘老者来历
-  - 结尾强钩：玄阶令牌现世
+Hợp đồng:                       # khẳng định hợp đồng tại thời điểm chấp nhận (đã nghiệm thu)
+  - Lâm Vãn có bằng chứng thật đầu tiên về sự thật diệt môn
+  - Mở P-058: lai lịch lão giả thần bí
+  - Móc mạnh cuối chương: lệnh bài Huyền giai xuất hiện
 ---
-正文……
+Chính văn...
 ```
 
-### 4.2 角色卡 `定稿/设定/角色/<正名>.md`
+### 4.2 Thẻ nhân vật `Bản-chốt/Thiết-lập/Nhân-vật/<Tên chính>.md`
 
-front matter 是机检消费的结构化字段（平铺、块列表）；正文是自由设定文本。
+front matter là các trường có cấu trúc cho máy kiểm tra (trải phẳng, danh sách khối); phần thân là văn bản thiết lập tự do.
 
 ```markdown
 ---
-姓名: 林晚
-别名:
-  - 晚晚
-  - 林师妹
-状态: 在世                # 在世/已死/失踪/封印…
-位置: 北境雪原            # 最后已知位置
-境界: 筑基七层            # 量纲见 世界观.md
-持有:
-  - 青霜剑
-  - 玄阶令牌
-最后变更章: 152
+Họ tên: Lâm Vãn
+Biệt danh:
+  - Vãn Vãn
+  - Lâm sư muội
+Trạng thái: còn sống      # còn sống/đã chết/mất tích/bị phong ấn...
+Vị trí: cánh đồng tuyết Bắc Cảnh   # vị trí cuối cùng đã biết
+Cảnh giới: Trúc Cơ tầng bảy        # thang đo xem Thế-giới-quan.md
+Đang giữ:
+  - Thanh Sương Kiếm
+  - Lệnh bài Huyền giai
+Chương thay đổi gần nhất: 152
 ---
-## 设定
-…自由文本…
-## 关系
-…自由文本，重要关系变化也应反映在时间线…
+## Thiết lập
+...văn bản tự do...
+## Quan hệ
+...văn bản tự do, thay đổi quan hệ quan trọng cũng nên phản ánh trong dòng thời gian...
 ```
 
-### 4.3 信息差 `定稿/设定/信息差/<编号>-<短题>.md`
+### 4.3 Chênh lệch thông tin `Bản-chốt/Thiết-lập/Chênh-lệch-thông-tin/<mã số>-<tên ngắn>.md`
 
-不追踪"每个角色知道哪些事件"，只登记**值得管理的信息差**，每条一个文件。泄密机检 = 扫描角色对白/内心戏，比对其不知道的信息差关键词；废笔机检 = 向读者复述"读者已知"的信息。群像戏的"谁在场"需求由时间线的在场列（§4.4）补足，不另建机制。
+Không theo dõi "mỗi nhân vật biết những sự kiện nào", chỉ đăng ký **chênh lệch thông tin đáng quản lý**, mỗi mục một tệp. Máy kiểm tra lộ bí mật = quét lời thoại/độc thoại nội tâm của nhân vật, so với từ khóa của chênh lệch thông tin mà họ không biết; máy kiểm tra câu thừa = kể lại cho độc giả thứ "độc giả đã biết". Nhu cầu "ai có mặt" của cảnh đông nhân vật do cột Có mặt của dòng thời gian (§4.4) bù đủ, không dựng thêm cơ chế.
 
 ```markdown
 ---
-知情人:
-  - 大长老
-  - 神秘老者
-读者已知: false
-登记章: 87
-关键词:                   # 泄密扫描用
-  - 大长老
-  - 灭门
-  - 血书
+Người biết chuyện:
+  - Đại trưởng lão
+  - Lão giả thần bí
+Độc giả đã biết: false
+Chương đăng ký: 87
+Từ khóa:                  # dùng để quét lộ bí mật
+  - Đại trưởng lão
+  - diệt môn
+  - huyết thư
 ---
-## 内容
-灭门真凶是大长老。当年血案的执行者是其门下死士。
+## Nội dung
+Hung thủ diệt môn là Đại trưởng lão. Kẻ thi hành vụ thảm án năm đó là tử sĩ dưới trướng lão.
 ```
 
-### 4.4 时间线 `定稿/设定/时间线.md`
+### 4.4 Dòng thời gian `Bản-chốt/Thiết-lập/Dòng-thời-gian.md`
 
-append-only 的 Markdown 表，settle 时追加一行。**在场列可空**：日常章不用填，群像戏、密谋戏建议填——它是后续查"谁见过什么"的唯一数据源。
+Bảng Markdown append-only, mỗi lần settle thêm một dòng. **Cột Có mặt được để trống**: chương đời thường không cần điền, cảnh đông nhân vật, cảnh mưu mật nên điền — đây là nguồn dữ liệu duy nhất để về sau tra "ai từng thấy gì".
 
 ```markdown
-| 章 | 书内时间 | 一句话事件 | 在场 |
+| Chương | Thời gian trong truyện | Sự kiện trong một câu | Có mặt |
 |----|----------|------------|------|
-| 152 | 1023冬月初三 | 林晚于北境得血书，玄阶令牌现世 | 林晚, 神秘老者 |
+| 152 | Mùng ba tháng mười một năm 1023 | Lâm Vãn có được huyết thư ở Bắc Cảnh, lệnh bài Huyền giai xuất hiện | Lâm Vãn, Lão giả thần bí |
 ```
 
-### 4.5 实体名册 `定稿/设定/名册.md`
+### 4.5 Danh bạ thực thể `Bản-chốt/Thiết-lập/Danh-bạ.md`
 
-防"同人异名/同名异人"。表：`| 正名 | 别名 | 类型 | 首现章 |`。机检在 settle 时比对正文新专名与名册，未登记的专名列入验收卡请作者确认（新实体 or 笔误）。
+Chống "một người nhiều tên/một tên nhiều người". Bảng: `| Tên chính | Biệt danh | Loại | Chương xuất hiện đầu |`. Khi settle, máy so tên riêng mới trong chính văn với danh bạ, tên chưa đăng ký đưa vào thẻ nghiệm thu mời tác giả xác nhận (thực thể mới hay gõ nhầm).
 
-### 4.6 记忆层 `定稿/记忆/`
+### 4.6 Tầng trí nhớ `Bản-chốt/Trí-nhớ/`
 
-- `章摘要/NNNN.md`：≤200 字，settle 前由模型生成、**放进验收卡供作者扫一眼**（可顺手改），随事务入册。
-- `卷摘要/第NN卷.md`：≤500 字，卷复盘时生成：主线推进、关系变化、未兑付承诺清单。
-- 更长程的"全书骨架"是**派生物**：由卷摘要按需拼接压缩，不落盘。
+- `Tóm-tắt-chương/NNNN.md`: ≤200 chữ, model tạo trước khi settle, **đặt vào thẻ nghiệm thu để tác giả liếc qua** (tiện tay sửa được), vào sổ theo giao dịch.
+- `Tóm-tắt-quyển/Quyển-NN.md`: ≤500 chữ, tạo khi tổng kết quyển: tuyến chính tiến tới đâu, quan hệ thay đổi, danh sách lời hứa chưa đền đáp.
+- "Khung xương toàn truyện" ở tầm dài hơn là **sản phẩm phái sinh**: ghép và nén từ tóm tắt quyển khi cần, không ghi ra đĩa.
 
-## 5. 承诺 `大纲/承诺/`（每条一文件）
+## 5. Lời hứa `Dàn-ý/Lời-hứa/` (mỗi mục một tệp)
 
-系统的心脏。伏笔、悬念、感情线、爽点预期、立旗统一为"对读者的承诺"。文件名 `P-031-灭门真凶.md`（编号-短题）；front matter 只有六个平铺短字段，描述、兑付计划、履历全部是 Markdown 正文——作者爱怎么写怎么写。
+Trái tim của hệ thống. Phục bút, huyền niệm, tuyến tình cảm, kỳ vọng điểm sảng, cắm cờ đều thống nhất thành "lời hứa với độc giả". Tên tệp `P-031-Hung thủ diệt môn.md` (mã số-tên ngắn); front matter chỉ có sáu trường ngắn trải phẳng, mô tả, kế hoạch đền đáp, lý lịch đều là phần thân Markdown — tác giả thích viết sao thì viết.
 
 ```markdown
 ---
-类型: 悬念                # 伏笔|悬念|冲突|关系线|立旗|爽点铺垫
-强度: 高                  # 高|中|低
-状态: 进行                # 进行|已兑付|已弃置
-开启章: 12
-兑付期限: 第7卷           # 卷号或章号；强度为"高"时必填
-最后推进章: 152
+Loại: huyền niệm          # phục bút|huyền niệm|xung đột|tuyến quan hệ|cắm cờ|dọn nền điểm sảng
+Độ mạnh: cao              # cao|trung bình|thấp
+Trạng thái: đang chạy     # đang chạy|đã đền đáp|đã bỏ
+Chương mở: 12
+Hạn đền đáp: Quyển 7      # số quyển hoặc số chương; độ mạnh "cao" thì bắt buộc điền
+Chương đẩy gần nhất: 152
 ---
-## 描述
-灭门真凶的身份。
+## Mô tả
+Thân phận hung thủ diệt môn.
 
-## 兑付计划
-第七卷宗门大会当众揭穿。开启时必填，防悬空。
+## Kế hoạch đền đáp
+Vạch trần trước mặt mọi người ở đại hội tông môn quyển bảy. Bắt buộc điền khi mở, tránh treo lơ lửng.
 
-## 履历
-- 第12章：开启
-- 第87章：推进——血书线索现世
-- 第152章：推进——林晚取得实证
+## Lý lịch
+- Chương 12: mở
+- Chương 87: đẩy — manh mối huyết thư xuất hiện
+- Chương 152: đẩy — Lâm Vãn có bằng chứng thật
 ```
 
-**结转规则（脚本执行，机检级）**：
+**Quy tắc kết chuyển (script thực thi, mức kiểm tra máy)**:
 
-- 每章 settle 必须 touch（开启/推进/兑付）至少一条承诺，否则打回。**豁免权在决策卡**：作者拍板 brief 时可勾"本章豁免承诺结转"（理由必填，如纯番外）；模型不能自行豁免。
-- settle 对承诺文件的写入 = 更新 front matter（状态/最后推进章）+ 在履历追加一行。
-- 开新承诺必须有兑付计划；强度"高"必须有兑付期限。
-- 节奏债 = 强度"高"且 `当前章 − 最后推进章 > 高承诺最大搁置章数`，亮黄灯进决策卡。
-- 弃置必须在履历中留原因行（作者决定弃坑也要留痕）。
-- 账本级视图（到期清单、节奏债、统计）由 `.cache/` 与盘面提供，**不维护任何汇总文件**。
-- 派生指标（不另建机制）：卡点强度 = 章尾未兑付承诺的强度；追读风险 = 节奏债数量 + 连续弱钩计数。
+- Mỗi lần settle chương phải touch (mở/đẩy/đền đáp) ít nhất một lời hứa, không thì trả lại. **Quyền miễn trừ nằm ở thẻ quyết định**: khi chốt brief, tác giả tích được "chương này miễn kết chuyển lời hứa" (bắt buộc ghi lý do, ví dụ ngoại truyện thuần túy); model không được tự miễn.
+- settle ghi vào tệp lời hứa = cập nhật front matter (trạng thái/chương đẩy gần nhất) + thêm một dòng vào lý lịch.
+- Mở lời hứa mới phải có kế hoạch đền đáp; độ mạnh "cao" phải có hạn đền đáp.
+- Nợ nhịp = độ mạnh "cao" và `chương hiện tại − chương đẩy gần nhất > số chương gác tối đa của lời hứa mạnh`, sáng đèn vàng đưa vào thẻ quyết định.
+- Bỏ lời hứa phải để lại dòng lý do trong lý lịch (tác giả quyết bỏ hố cũng phải lưu vết).
+- Góc nhìn mức sổ cái (danh sách tới hạn, nợ nhịp, thống kê) do `.cache/` và bảng tình thế cung cấp, **không duy trì tệp tổng hợp nào**.
+- Chỉ số phái sinh (không dựng thêm cơ chế): độ mạnh điểm cắt = độ mạnh lời hứa chưa đền đáp ở cuối chương; rủi ro rời truyện = số nợ nhịp + số móc yếu liên tiếp.
 
-## 6. 文风/
+## 6. Văn-phong/
 
-### 6.1 风格宪法 `文风/风格宪法.md`
+### 6.1 Hiến pháp văn phong `Văn-phong/Hiến-pháp-văn-phong.md`
 
-系统对作者品味的全部认知，作者可审可改。front matter 为机器消费部分（块列表；口癖按"角色：词条"平铺为列表行，不嵌套）：
+Toàn bộ hiểu biết của hệ thống về gu tác giả, tác giả xem và sửa được. front matter là phần cho máy dùng (danh sách khối; câu cửa miệng trải phẳng thành từng dòng "nhân vật: từ ngữ", không lồng):
 
 ```markdown
 ---
-禁词:
-  - 眸子一缩
-  - 嘴角勾起一抹
-禁句式:
-  - '不是.*而是'
-口癖:
-  - 林晚：自称"本姑娘"
+Từ cấm:
+  - đồng tử co rụt
+  - khóe miệng nhếch lên một nụ cười
+Câu thức cấm:
+  - 'không phải.*mà là'
+Câu cửa miệng:
+  - Lâm Vãn: tự xưng "bản cô nương"
 ---
-## 铁律
+## Luật thép
 …
-## 节奏偏好
+## Sở thích về nhịp
 …
-## 来自否决的规则
-- 不要用天气开篇（出处：第 89/103/121 章三次否决）
+## Quy tắc từ các lần từ chối
+- Đừng mở đầu bằng thời tiết (nguồn: ba lần từ chối ở chương 89/103/121)
 ```
 
-规则入宪走"三次同类否决→系统提议→作者确认"的流程，每条带出处。
+Quy tắc vào hiến pháp theo trình tự "ba lần từ chối cùng loại → hệ thống đề nghị → tác giả xác nhận", mỗi quy tắc có ghi nguồn.
 
-### 6.2 金句库 `文风/金句库/`
+### 6.2 Kho câu hay `Văn-phong/Kho-câu-hay/`
 
-settle 时若 `diff(模型草稿, 作者终稿)` 超阈值（默认：单段改动 > 30%），自动把"作者改后段落 + 场景标签"存为样本。渲染同类场景时作为 few-shot 注入。按场景分文件：`战斗.md`、`对白.md`、`情感.md`……每文件保留最近 20 条，旧的轮换归档。
+Khi settle, nếu `diff(bản nháp model, bản cuối tác giả)` vượt ngưỡng (mặc định: một đoạn thay đổi > 30%), tự lưu "đoạn sau khi tác giả sửa + nhãn cảnh" làm mẫu. Khi kết xuất cảnh cùng loại thì chèn làm few-shot. Chia tệp theo cảnh: `Chiến-đấu.md`, `Đối-thoại.md`, `Tình-cảm.md`... Mỗi tệp giữ 20 mục gần nhất, mục cũ luân chuyển vào lưu trữ.
 
-## 7. 工作区/ 与决策卡
+## 7. Không-gian-làm-việc/ và thẻ quyết định
 
-工作区默认整体 gitignored——棘轮之前的一切允许丢失；合同的最终归宿是章节 front matter（§4.1）。**想保留草稿史的使用者删掉 `.gitignore` 里那一行即可**：settle 照常清空工作区，系统行为不变，历史由 git 自然留下。这是规范性要求——实现不得假设工作区未被 git 跟踪。
+Không gian làm việc mặc định gitignored toàn bộ — mọi thứ trước nấc cóc đều được phép mất; nơi về cuối cùng của hợp đồng là front matter của chương (§4.1). **Ai muốn giữ lịch sử bản nháp chỉ cần xóa dòng đó trong `.gitignore`**: settle vẫn dọn sạch không gian làm việc như thường, hành vi hệ thống không đổi, lịch sử do git tự giữ. Đây là yêu cầu quy phạm — hiện thực không được giả định không gian làm việc chưa bị git theo dõi.
 
-`决策卡.md` 是作者唯一需要看的界面，固定四段：
+`Thẻ-quyết-định.md` là giao diện duy nhất tác giả cần xem, cố định bốn đoạn:
 
 ```markdown
-# 决策卡：第 152 章
-## 盘面（脚本生成）
-- 位置：第 5 卷 24/40 章
-- 节奏债：P-031（高，12 章未推进）
-- 连续弱钩：2 章
-## 提案
-推进 P-031（林晚取得实证）、顺手开 P-058、结尾玄阶令牌现世卡章。
-## 合同（拍板即生效）
-- [ ] 林晚得知灭门真相的第一条实证
-- [ ] P-058 开启：神秘老者来历
-- [ ] 结尾强钩
-## 备选
-B 方案：本章纯感情线过渡，P-031 推到下章（代价：节奏债 +1）
-（如需豁免承诺结转，在此注明理由）
+# Thẻ quyết định: Chương 152
+## Tình thế (script tạo)
+- Vị trí: quyển 5, chương 24/40
+- Nợ nhịp: P-031 (cao, 12 chương chưa đẩy)
+- Móc yếu liên tiếp: 2 chương
+## Đề án
+Đẩy P-031 (Lâm Vãn có bằng chứng thật), tiện tay mở P-058, cuối chương lệnh bài Huyền giai xuất hiện để cắt chương.
+## Hợp đồng (chốt là có hiệu lực)
+- [ ] Lâm Vãn có bằng chứng thật đầu tiên về sự thật diệt môn
+- [ ] Mở P-058: lai lịch lão giả thần bí
+- [ ] Móc mạnh cuối chương
+## Phương án khác
+Phương án B: chương này thuần tuyến tình cảm chuyển tiếp, P-031 đẩy sang chương sau (cái giá: nợ nhịp +1)
+(Nếu cần miễn kết chuyển lời hứa, ghi lý do tại đây)
 ```
 
-作者动作只有三种：采纳 / 改卡 / 选备选。改卡 = 直接编辑此文件，或一句话让系统改（不变量 9）。
+Tác giả chỉ có ba hành động: chấp thuận / sửa thẻ / chọn phương án khác. Sửa thẻ = sửa thẳng tệp này, hoặc nói một câu để hệ thống sửa (bất biến 9).
 
-## 8. 章事务（内环）
+## 8. Giao dịch chương (vòng trong)
 
-| # | 阶段 | 执行体 | 文件效果 |
+| # | Giai đoạn | Bên thực thi | Tác động lên tệp |
 |---|------|--------|----------|
-| 1 | brief | 脚本读盘面 | 生成 `工作区/决策卡.md` |
-| 2 | 拍板 | **作者** | 决策卡的合同段固化 |
-| 3 | pack | 脚本 | 组装 `工作区/上下文包.md`：盘面+合同+事实切片+信息差边界+近章结尾+反复读清单+风格锚点 |
-| 4 | 渲染 | 模型（干净上下文） | `工作区/草稿-*.md`；关键章 best-of-N |
-| 5 | 机检 | 脚本 | 合同断言比对、泄密扫描（信息差）、禁词/复读、新专名比对名册、字数。**不过关直接打回第 4 步，不打扰作者** |
-| 6 | 镜头评审 | 模型 ×3（各自新鲜上下文） | 读者镜头（爽不爽/哪段想划走）、编辑镜头（结构与商业性）、事实镜头（只解释机检结果）→ `工作区/评审报告/` |
-| 7 | 验收 | **作者** | 验收卡 = 草稿 + 三句话评审 + 待确认新专名 + **章摘要（扫一眼，可改）**。动作：接受 / 改完接受 / 打回 |
-| 8 | settle | 脚本，**原子** | 见下 |
+| 1 | brief | script đọc tình thế | Tạo `Không-gian-làm-việc/Thẻ-quyết-định.md` |
+| 2 | chốt | **tác giả** | Đoạn hợp đồng của thẻ quyết định được cố định |
+| 3 | pack | script | Dựng `Không-gian-làm-việc/Gói-ngữ-cảnh.md`: tình thế + hợp đồng + lát cắt dữ kiện + ranh giới chênh lệch thông tin + kết các chương gần + danh sách chống lặp + neo văn phong |
+| 4 | kết xuất | model (ngữ cảnh sạch) | `Không-gian-làm-việc/Bản-nháp-*.md`; chương then chốt best-of-N |
+| 5 | kiểm tra máy | script | So khẳng định hợp đồng, quét lộ bí mật (chênh lệch thông tin), từ cấm/lặp, so tên riêng mới với danh bạ, số chữ. **Không đạt thì trả thẳng về bước 4, không làm phiền tác giả** |
+| 6 | đánh giá theo ống kính | model ×3 (ngữ cảnh mới riêng) | Ống kính độc giả (có sảng không/đoạn nào muốn lướt), ống kính biên tập (cấu trúc và tính thương mại), ống kính dữ kiện (chỉ giải thích kết quả kiểm tra máy) → `Không-gian-làm-việc/Báo-cáo-đánh-giá/` |
+| 7 | nghiệm thu | **tác giả** | Thẻ nghiệm thu = bản nháp + ba câu đánh giá + tên riêng mới chờ xác nhận + **tóm tắt chương (liếc qua, sửa được)**. Hành động: chấp nhận / sửa xong rồi chấp nhận / trả lại |
+| 8 | settle | script, **nguyên tử** | Xem dưới |
 
-**settle 的一次 commit 包含**：草稿 → `定稿/正文/`（front matter 写入合同与承诺结转）；`设定/` 变更（位置/状态/境界/持有/信息差/名册/时间线）；涉及的 `大纲/承诺/` 文件结转（front matter 更新 + 履历追加）；`记忆/章摘要/`（验收卡定稿版）；`文风/金句库/` 收割（如触发）；工作区清空。
+**Một commit của settle gồm**: bản nháp → `Bản-chốt/Chính-văn/` (front matter ghi hợp đồng và kết chuyển lời hứa); thay đổi `Thiết-lập/` (vị trí/trạng thái/cảnh giới/đang giữ/chênh lệch thông tin/danh bạ/dòng thời gian); kết chuyển các tệp `Dàn-ý/Lời-hứa/` liên quan (cập nhật front matter + thêm lý lịch); `Trí-nhớ/Tóm-tắt-chương/` (bản chốt trong thẻ nghiệm thu); thu hoạch `Văn-phong/Kho-câu-hay/` (nếu kích hoạt); dọn sạch không gian làm việc.
 
-**commit message 约定**（前缀 ASCII 是机器协议，便于 `git log --grep`）：
+**Quy ước commit message** (tiền tố ASCII là giao thức máy, tiện `git log --grep`):
 
 ```text
-ch(152): 北境的雪
+ch(152): Tuyết Bắc Cảnh
 
-承诺: +P-058 ~P-031 ~P-007 $P-019     # + 开启 ~ 推进 $ 兑付
-设定: 林晚.位置=北境雪原; 信息差+S-021
+Lời hứa: +P-058 ~P-031 ~P-007 $P-019     # + mở ~ đẩy $ đền đáp
+Thiết lập: Lâm Vãn.Vị trí=cánh đồng tuyết Bắc Cảnh; Chênh lệch thông tin+S-021
 ```
 
-## 9. 中环、外环与例外事务
+## 9. Vòng giữa, vòng ngoài và giao dịch ngoại lệ
 
-- **卷复盘** `vol(05): 复盘与下卷规划`：承诺审计（本卷开/收/过期清单）→ `记忆/卷摘要/` → 与作者对谈产出 `大纲/卷纲/第06卷.md` → 顺手做伏笔机会扫描（模型提 3-5 个"本卷可埋、N 卷后响"候选，必须引用总纲的具体远期节点，作者勾选后生成承诺文件）。
-- **体检**（每 50 章自动）：文体指纹 vs 文体基线区间的漂移报告 + 承诺坏账 + 时间线孤儿 → 报告进工作区，不入册；作者决定回拉或更新基线。
-- **retcon**：`retcon(87): 修正大长老境界设定`——显式事务，允许改定稿，要求 commit message 写明原因，设定/承诺同步，审计留痕。
-- **手改检测**：每次启动 `git status` 发现定稿/大纲有未结转的手改 → 决策卡问一句"结转吗"，确认后 `fix(设定): …` 入册。**系统适应作者，不报错。**
-- **分支未来**：作者想试另一条线 → `git branch what-if/xxx`，各推演 3 章纲要，读完 merge 或删分支。
+- **Tổng kết quyển** `vol(05): tổng kết và quy hoạch quyển sau`: kiểm toán lời hứa (danh sách mở/thu/quá hạn của quyển) → `Trí-nhớ/Tóm-tắt-quyển/` → trao đổi với tác giả để ra `Dàn-ý/Dàn-ý-quyển/Quyển-06.md` → tiện quét cơ hội phục bút (model nêu 3-5 ứng viên "chôn được ở quyển này, nổ sau N quyển", phải trích nút xa cụ thể của tổng cương, tác giả tích rồi mới tạo tệp lời hứa).
+- **Kiểm tra sức khỏe** (tự chạy mỗi 50 chương): báo cáo trôi dạt vân tay văn phong so với khoảng mốc nền + nợ xấu lời hứa + mục mồ côi trên dòng thời gian → báo cáo vào không gian làm việc, không vào sổ; tác giả quyết kéo về hay cập nhật mốc nền.
+- **retcon**: `retcon(87): sửa thiết lập cảnh giới của Đại trưởng lão` — giao dịch tường minh, được sửa bản chốt, commit message phải nêu lý do, thiết lập/lời hứa đồng bộ, lưu vết kiểm toán.
+- **Phát hiện sửa tay**: mỗi lần khởi động, `git status` thấy bản chốt/dàn ý có sửa tay chưa kết chuyển → thẻ quyết định hỏi một câu "kết chuyển không", xác nhận xong thì `fix(thiết lập): …` vào sổ. **Hệ thống thích nghi với tác giả, không báo lỗi.**
+- **Rẽ nhánh tương lai**: tác giả muốn thử tuyến khác → `git branch what-if/xxx`, mỗi nhánh suy diễn dàn ý 3 chương, đọc xong thì merge hoặc xóa nhánh.
 
-## 10. 盘面状态机（单入口）
+## 10. Máy trạng thái tình thế (một cửa vào)
 
-系统启动时按序判定，命中即停：
+Khi khởi động, hệ thống xét theo thứ tự, trúng thì dừng:
 
-| 序 | 条件 | 下一步 |
+| Thứ tự | Điều kiện | Bước tiếp |
 |----|------|--------|
-| 0 | 任一源文件解析失败 | **修复卡**：定位到行、展示上下文、模型提议保留意图的修复、作者确认。全角冒号/逗号出现在结构位置（键后、列表分隔）属确定性错误，可直接预修复后只报不问。**永不带堆栈崩溃** |
-| 1 | 定稿/大纲有未结转手改 | 提议 fix 结转 |
-| 2 | 工作区有未完成事务 | 从中断的阶段继续 |
-| 3 | 刚结的章是卷末章 | 卷复盘 |
-| 4 | 章号到达体检周期 | 体检卡 |
-| 5 | 其余 | 新章 brief（内环第 1 步） |
+| 0 | Có tệp nguồn phân giải thất bại | **Thẻ sửa chữa**: chỉ tới đúng dòng, hiện ngữ cảnh, model đề nghị cách sửa giữ nguyên ý đồ, tác giả xác nhận. Dấu hai chấm/phẩy toàn khổ nằm ở vị trí cấu trúc (sau khóa, ngăn danh sách) là lỗi chắc chắn, được sửa trước rồi chỉ báo không hỏi. **Không bao giờ sập kèm stack trace** |
+| 1 | Bản chốt/dàn ý có sửa tay chưa kết chuyển | Đề nghị kết chuyển kiểu fix |
+| 2 | Không gian làm việc có giao dịch chưa xong | Tiếp từ giai đoạn bị ngắt |
+| 3 | Chương vừa kết là chương cuối quyển | Tổng kết quyển |
+| 4 | Số chương tới kỳ kiểm tra sức khỏe | Thẻ kiểm tra sức khỏe |
+| 5 | Còn lại | brief chương mới (bước 1 vòng trong) |
 
-8 个旧命令全部内化为以上状态的阶段。作者只需要一个入口和"继续"。
+8 lệnh cũ đều hóa vào thành các giai đoạn của trạng thái trên. Tác giả chỉ cần một cửa vào và chữ "tiếp tục".
 
-## 11. 派生缓存 `.cache/index.db`
+## 11. Bộ đệm phái sinh `.cache/index.db`
 
-唯一允许的持久派生物，gitignored，任何时刻可删。首查重建，重建器只读 定稿/大纲/文风 源文件。表（机器域，表名英文）：`chapters`（front matter 展开）、`promises`、`secrets`、`entities`（名册）、`fingerprints`（文体指纹历史）。**重建器即格式的参考实现**——能完整重建，说明格式自洽。
+Sản phẩm phái sinh bền vững duy nhất được phép, gitignored, xóa lúc nào cũng được. Truy vấn đầu tiên sẽ dựng lại, bộ dựng lại chỉ đọc tệp nguồn Bản-chốt/Dàn-ý/Văn-phong. Bảng (miền máy, tên tiếng Anh): `chapters` (front matter trải ra), `promises`, `secrets`, `entities` (danh bạ), `fingerprints` (lịch sử vân tay văn phong). **Bộ dựng lại chính là hiện thực tham chiếu của định dạng** — dựng lại được trọn vẹn nghĩa là định dạng tự nhất quán.
 
-## 12. 迁移映射（v6 → v7，一次性脚本）
+## 12. Ánh xạ chuyển đổi (v6 → v7, script chạy một lần)
 
 | v6 | v7 |
 |----|----|
-| `正文/` | `定稿/正文/`（补 front matter，合同字段标"迁移"） |
-| `设定集/` | `定稿/设定/`（角色卡补 front matter） |
-| `大纲/`（总纲、卷纲） | `大纲/总纲.md`、`大纲/卷纲/` |
-| plot_threads / foreshadowing / chase_debt / reading_power | 逐条生成 `大纲/承诺/` 文件 |
-| `.webnovel/state.json` | 一次性展开进 `定稿/设定/` |
-| `summaries/` | `定稿/记忆/` |
-| project_memory patterns / scratchpad | `文风/风格宪法.md`（人工过一遍再入宪） |
-| `.story-system/` 提交链 | 迁移时压成一个初始 commit，原目录只读归档 |
-| index.db / vectors.db / projection_log | 删除（index 进 `.cache/` 重建；向量为可选插件） |
+| `Chính-văn/` | `Bản-chốt/Chính-văn/` (bổ sung front matter, trường hợp đồng ghi "chuyển đổi") |
+| `Thiết-lập/` | `Bản-chốt/Thiết-lập/` (thẻ nhân vật bổ sung front matter) |
+| `Dàn-ý/` (tổng cương, dàn ý quyển) | `Dàn-ý/Tổng-cương.md`, `Dàn-ý/Dàn-ý-quyển/` |
+| plot_threads / foreshadowing / chase_debt / reading_power | Tạo từng tệp trong `Dàn-ý/Lời-hứa/` |
+| `.webnovel/state.json` | Trải một lần vào `Bản-chốt/Thiết-lập/` |
+| `summaries/` | `Bản-chốt/Trí-nhớ/` |
+| project_memory patterns / scratchpad | `Văn-phong/Hiến-pháp-văn-phong.md` (người duyệt qua một lượt rồi mới vào hiến pháp) |
+| Chuỗi commit `.story-system/` | Khi chuyển đổi nén thành một commit khởi đầu, thư mục gốc lưu trữ chỉ đọc |
+| index.db / vectors.db / projection_log | Xóa (index vào `.cache/` dựng lại; vector là plugin tùy chọn) |
 
-## 13. 不做清单
+## 13. Danh sách không làm
 
-- ❌ 大一统 YAML 数据文件（多条记录一律每条一个 Markdown 文件）
-- ❌ 事件日志表与逐事件 witnesses 投影（被 信息差/ + 时间线在场列 取代）
-- ❌ 持久向量库（语义检索 = 可选插件，永不做事实召回主路径）
-- ❌ 常驻服务（Dashboard 改为按需静态简报，只读 story repo）
-- ❌ 自建提交链 / projection_log / scratchpad
-- ❌ 模型自由评"文笔好坏"（镜头职责里明确排除）
-- ❌ 全自动无人值守模式
+- ❌ Tệp dữ liệu YAML gộp chung (nhiều bản ghi thì luôn mỗi bản một tệp Markdown)
+- ❌ Bảng nhật ký sự kiện và projection witnesses theo từng sự kiện (đã được Chênh-lệch-thông-tin/ + cột Có mặt của dòng thời gian thay thế)
+- ❌ Kho vector bền vững (tìm kiếm ngữ nghĩa = plugin tùy chọn, không bao giờ là đường chính để gọi lại dữ kiện)
+- ❌ Dịch vụ thường trú (Dashboard đổi thành bản tin tĩnh theo nhu cầu, chỉ đọc story repo)
+- ❌ Tự dựng chuỗi commit / projection_log / scratchpad
+- ❌ Model tự do chấm "văn hay dở" (loại trừ rõ trong trách nhiệm của ống kính)
+- ❌ Chế độ tự động hoàn toàn không người trông
 
-## 14. 决策记录
+## 14. Ghi chép quyết định
 
 ### 0.1 → 0.2
 
-| # | 问题 | 决定 | 决策人 | 理由 |
+| # | Câu hỏi | Quyết định | Người quyết | Lý do |
 |---|------|------|--------|------|
-| 1 | 目录语言 | 全中文目录 + 全中文作者可见字段；机器协议保留 ASCII | 作者 | 使用者全是中文网文作者；编码税以 §2.1 硬约束消化 |
-| 2 | 工作区入 git？ | 默认不入；删 `.gitignore` 一行即可选入，实现必须兼容两种状态 | Claude | 默认保持"棘轮前可弃"的简洁，复杂需求一行开关满足 |
-| 3 | 信息差简化够用？ | 保持轻量登记；时间线加可选"在场"列覆盖群像需求 | Claude | 一列数据 vs 一套事件投影机制，成本差两个量级 |
-| 4 | 章摘要谁拍板 | 进验收卡供作者扫一眼、可改，随事务入册 | 作者 | 摘要是长程记忆的源头，错一条污染后面几百章 |
-| 5 | 每章必须结转承诺 | 保持硬机检；豁免权在决策卡、归作者、理由必填 | Claude | 规则要硬才有意义，但豁免是品味决策，归人不归模型 |
+| 1 | Ngôn ngữ thư mục | Toàn bộ thư mục và trường tác giả nhìn thấy dùng ngôn ngữ của tác giả; giao thức máy giữ ASCII | Tác giả | Người dùng đều là tác giả truyện mạng; thuế mã hóa hấp thụ bằng ràng buộc cứng §2.1 |
+| 2 | Không gian làm việc có vào git? | Mặc định không; xóa một dòng `.gitignore` là vào được, hiện thực phải tương thích cả hai trạng thái | Claude | Mặc định giữ sự gọn gàng "trước nấc cóc vứt được", nhu cầu phức tạp chỉ cần một dòng công tắc |
+| 3 | Chênh lệch thông tin giản hóa có đủ dùng? | Giữ đăng ký gọn nhẹ; dòng thời gian thêm cột "Có mặt" tùy chọn để phủ nhu cầu cảnh đông | Claude | Một cột dữ liệu so với cả cơ chế projection sự kiện, chi phí chênh hai bậc |
+| 4 | Tóm tắt chương ai chốt? | Vào thẻ nghiệm thu cho tác giả liếc qua, sửa được, vào sổ theo giao dịch | Tác giả | Tóm tắt là nguồn của trí nhớ tầm xa, sai một mục làm bẩn mấy trăm chương sau |
+| 5 | Mỗi chương bắt buộc kết chuyển lời hứa | Giữ kiểm tra máy cứng; quyền miễn trừ ở thẻ quyết định, thuộc về tác giả, bắt buộc ghi lý do | Claude | Quy tắc cứng mới có ý nghĩa, nhưng miễn trừ là quyết định về gu, thuộc về người chứ không thuộc model |
 
-### 0.2 → 0.3（起因：作者质疑"YAML 是否方便作者修改"）
+### 0.2 → 0.3 (nguyên do: tác giả chất vấn "YAML có tiện cho tác giả sửa không")
 
-| # | 问题 | 决定 | 决策人 | 理由 |
+| # | Câu hỏi | Quyết định | Người quyết | Lý do |
 |---|------|------|--------|------|
-| 6 | 大一统 YAML 对非程序员不安全 | 承诺与信息差拆为"每条一个 Markdown + 平铺 front matter"；全仓库唯一纯 YAML 是 book.yaml | 作者提出，Claude 设计 | 全角标点/缩进/类型三类手滑；爆炸半径从全账本缩到单条；自由文本回归正文 |
-| 7 | 手滑预防 | 防呆方言（§2.2）：一律平铺、块列表、危险值加引号 | Claude | 作者照系统写出的样子改，不容易错 |
-| 8 | 手滑兜底 | 解析失败出修复卡（§10 第 0 态），不崩溃；全角标点结构性错误确定性预修复 | Claude | 系统里永远有 LLM 在场，这是普通软件没有的兜底 |
-| 9 | 根治路径 | "对话即编辑器"入宪（不变量 9） | Claude | 作者从头到尾不需要学 YAML |
+| 6 | YAML gộp chung không an toàn cho người không rành lập trình | Lời hứa và chênh lệch thông tin tách thành "mỗi mục một Markdown + front matter phẳng"; YAML thuần duy nhất của repo là book.yaml | Tác giả nêu, Claude thiết kế | Ba kiểu trượt tay dấu câu toàn khổ/thụt lề/kiểu dữ liệu; bán kính nổ thu từ cả sổ cái về một mục; văn bản tự do trở về phần thân |
+| 7 | Phòng trượt tay | Phương ngữ chống nhầm (§2.2): luôn trải phẳng, danh sách khối, giá trị nguy hiểm có dấu nháy | Claude | Tác giả sửa theo dáng hệ thống ghi ra, khó sai |
+| 8 | Đỡ khi trượt tay | Phân giải lỗi thì ra thẻ sửa chữa (§10 trạng thái 0), không sập; lỗi cấu trúc do dấu câu toàn khổ được sửa trước một cách tất định | Claude | Hệ thống luôn có LLM túc trực, đây là tấm đỡ mà phần mềm thường không có |
+| 9 | Đường trị tận gốc | "Hội thoại chính là trình soạn thảo" vào hiến pháp (bất biến 9) | Claude | Tác giả từ đầu tới cuối không cần học YAML |
 
 ### 0.3 → 0.4
 
-| # | 问题 | 决定 | 决策人 | 理由 |
+| # | Câu hỏi | Quyết định | Người quyết | Lý do |
 |---|------|------|--------|------|
-| 10 | 「正典」译名生硬 | 伞目录改名「定稿/」，结构不变（备选项：顶层拉平、「正史」） | 作者 | 贴作者心智：草稿在工作区，验收后入定稿 |
+| 10 | Tên dịch "chính điển" gượng gạo | Thư mục ô ngoài cùng đổi tên thành `Bản-chốt/`, cấu trúc không đổi (phương án khác: kéo phẳng tầng trên cùng, "chính sử") | Tác giả | Sát cách nghĩ của tác giả: bản nháp ở không gian làm việc, nghiệm thu xong thì vào bản chốt |

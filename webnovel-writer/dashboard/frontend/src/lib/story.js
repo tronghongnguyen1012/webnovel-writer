@@ -1,3 +1,13 @@
+export function formatGenreLabel(genre) {
+    const text = String(genre || '').trim()
+    if (!text) return 'Chưa rõ thể loại'
+    return text
+        .split('+')
+        .map(part => part.trim())
+        .filter(Boolean)
+        .join(' + ')
+}
+
 function parseChapter(value) {
     const number = Number(value)
     return Number.isFinite(number) && number > 0 ? number : null
@@ -45,7 +55,7 @@ export function groupChaptersByVolume(chapters, projectInfo) {
         if (!groups.has(key)) {
             groups.set(key, {
                 volume,
-                label: volume ? `卷 ${volume}` : '未分卷',
+                label: volume ? `Quyển ${volume}` : 'Chưa phân quyển',
                 totalWords: 0,
                 chapterCount: 0,
                 values: [],

@@ -1,70 +1,70 @@
 # Genre Taxonomy Convergence Plan
 
-日期：2026-06-04
-状态：二次修订版
+Ngày: 2026-06-04
+Trạng thái: bản sửa lần hai
 
-## 目标
+## Mục tiêu
 
-把题材体系收敛到 CSV 已采用的 15 个 `canonical_genre`，同时保留 37 个中文题材模板作为初始化阶段的可叠加 preset。
+Hội tụ hệ thống thể loại về 15 `canonical_genre` mà CSV đã dùng, đồng thời giữ 37 mẫu thể loại làm preset cộng dồn được ở giai đoạn khởi tạo.
 
-一句话原则：
+Nguyên tắc trong một câu:
 
-> CSV canonical 是检索主干；taxonomy index 是用户输入层真源；模板文件是 preset；平台细分、套路、形式全部标签化。
+> CSV canonical là thân chính của việc tìm kiếm; taxonomy index là nguồn sự thật của tầng đầu vào người dùng; tệp mẫu là preset; phân nhánh nền tảng, môtíp, hình thức đều chuyển thành nhãn.
 
-## 已核实事实
+## Dữ kiện đã xác minh
 
-- `webnovel-writer/templates/genres/*.md` 当前实际数量是 37 个。
-- 37 个模板只在初始化链路中直接读取：
-  - `skills/webnovel-init/SKILL.md` 提示按用户题材读取 `templates/genres/`。
-  - `scripts/init_project.py` 通过 `_normalize_genre_key()` 后拼 `templates/genres/{key}.md`。
-- 当前至少有三处题材输入归一逻辑，且输出命名空间不同：
-  - `scripts/init_project.py::_normalize_genre_key()`：用户输入 -> 模板文件名。
-  - `scripts/reference_search.py::resolve_genre()`：用户输入/平台标签/legacy -> 15 canonical。
-  - `scripts/data_modules/genre_aliases.py::GENRE_INPUT_ALIASES`：用户输入 -> 模板/profile 旧画像 key 的前置标签。
-- 现有映射规模不能再粗略按几十条估算：
+- Số lượng thật hiện tại của `webnovel-writer/templates/genres/*.md` là 37.
+- 37 mẫu chỉ được đọc trực tiếp trong chuỗi khởi tạo:
+  - `skills/webnovel-init/SKILL.md` gợi ý đọc `templates/genres/` theo thể loại của người dùng.
+  - `scripts/init_project.py` qua `_normalize_genre_key()` rồi ghép `templates/genres/{key}.md`.
+- Hiện có ít nhất ba chỗ chuẩn hóa đầu vào thể loại, và namespace đầu ra khác nhau:
+  - `scripts/init_project.py::_normalize_genre_key()`: đầu vào người dùng -> tên tệp mẫu.
+  - `scripts/reference_search.py::resolve_genre()`: đầu vào người dùng/nhãn nền tảng/legacy -> 15 canonical.
+  - `scripts/data_modules/genre_aliases.py::GENRE_INPUT_ALIASES`: đầu vào người dùng -> nhãn tiền đề của key hồ sơ cũ trong mẫu/profile.
+- Quy mô ánh xạ hiện có không thể ước lượng thô là vài chục mục nữa:
   - `PLATFORM_TO_CANONICAL` 34 keys。
   - `_LEGACY_GENRE_MAP` 27 keys。
-  - 两者去重后 54 keys，重叠 7 keys。
-  - 加上 15 canonical 和 `全部`，当前 `resolve_genre()` 可处理 67 个 distinct 输入。
-  - 再并入 `_normalize_genre_key()` / `GENRE_INPUT_ALIASES` 的 15 条输入 alias，taxonomy 输入覆盖集合是 78 个 distinct labels。
-  - 再并入 37 个模板文件 stem，完整覆盖集合当前是 92 个 distinct labels/stems。
-- `_normalize_genre_key()` 与 `GENRE_INPUT_ALIASES` 当前 15 条内容完全一致，是重复真源。
-- `state.json` 当前 schema 是 `project_info.genre`，不是顶层 `project.genre`。
-- legacy `project.genre` 消费者不止 plan/write：
+  - Hai bên sau khi bỏ trùng còn 54 keys, trùng nhau 7 keys.
+  - Cộng 15 canonical và `Tất cả`, `resolve_genre()` hiện xử lý được 67 đầu vào distinct.
+  - Gộp thêm 15 alias đầu vào của `_normalize_genre_key()` / `GENRE_INPUT_ALIASES`, tập bao phủ đầu vào taxonomy là 78 distinct labels.
+  - Gộp thêm 37 stem của tệp mẫu, tập bao phủ đầy đủ hiện là 92 distinct labels/stems.
+- 15 mục hiện tại của `_normalize_genre_key()` và `GENRE_INPUT_ALIASES` giống hệt nhau, là nguồn sự thật bị trùng.
+- schema hiện tại của `state.json` là `project_info.genre`, không phải `project.genre` ở tầng trên cùng.
+- Bên tiêu dùng legacy `project.genre` không chỉ có plan/write:
   - `skills/webnovel-init/SKILL.md`
   - `skills/webnovel-plan/SKILL.md`
   - `skills/webnovel-write/SKILL.md`
   - `skills/webnovel-review/SKILL.md`
   - `scripts/data_modules/context_manager.py`
   - `scripts/data_modules/memory_contract_adapter.py`
-- `context_manager.py` 当前是 `project.genre` 优先，`project_info.genre` 兜底；目标状态应反转为 `project_info` 优先。
-- `memory_contract_adapter.py` 当前 fallback 链是 Story Contracts route -> protagonist genre -> legacy `state.project.genre`，不读取 `project_info.genre`；目标状态应增加 `project_info` 并把 legacy `project.genre` 放最后。
-- `story_system_engine.py::_route()` 包含 keyword/alias match、explicit genre fallback、inferred genre fallback；全部未命中时会抛 `StorySystemRoutingError`，不是静默 fallback。
-- `references/csv/题材与调性推理.csv` 当前实际 route rows 是 26 条；测试应覆盖真实 CSV 全量 rows，不写死 26 或 27。
-- `references/genre-profiles.md` 已定位为 fallback，高频题材主链已迁入 Story Contracts。
+- `context_manager.py` hiện ưu tiên `project.genre`, `project_info.genre` làm dự phòng; trạng thái mục tiêu phải đảo lại thành ưu tiên `project_info`.
+- Chuỗi fallback hiện tại của `memory_contract_adapter.py` là Story Contracts route -> protagonist genre -> legacy `state.project.genre`, không đọc `project_info.genre`; trạng thái mục tiêu phải thêm `project_info` và đưa legacy `project.genre` xuống cuối.
+- `story_system_engine.py::_route()` gồm keyword/alias match, explicit genre fallback, inferred genre fallback; không trúng gì thì ném `StorySystemRoutingError`, không phải fallback im lặng.
+- `references/csv/Suy-luận-thể-loại-và-tông-truyện.csv` hiện có 26 route rows thật; test phải bao phủ toàn bộ rows của CSV thật, không viết cứng 26 hay 27.
+- `references/genre-profiles.md` đã được định vị là fallback, mạch chính của thể loại tần suất cao đã chuyển vào Story Contracts.
 
-## 核心设计边界
+## Ranh giới thiết kế cốt lõi
 
-### 1. 两个命名空间不能混淆
+### 1. Không được lẫn lộn hai namespace
 
-统一 resolver 不代表只有一个输出值。必须显式区分：
+resolver thống nhất không có nghĩa là chỉ có một giá trị đầu ra. Phải phân biệt tường minh:
 
-- `canonical_genre`：用于 CSV 检索、Story System、裁决规则、新项目 `project_info.genre`。
-- `template_files`：用于 init 加载 `templates/genres/*.md`。
+- `canonical_genre`: dùng cho tìm kiếm CSV, Story System, quy tắc phán quyết, `project_info.genre` của dự án mới.
+- `template_files`: dùng khi init nạp `templates/genres/*.md`.
 
-典型冲突：
+Xung đột điển hình:
 
-- 旧 init 行为：`玄幻 -> 修仙.md`。
-- 旧 reference 行为：`resolve_genre("玄幻") -> 玄幻`。
+- Hành vi init cũ: `Huyền huyễn -> Tu-tiên.md`.
+- Hành vi reference cũ: `resolve_genre("Huyền huyễn") -> Huyền huyễn`.
 
-新 resolver 必须同时表达这两件事：
+resolver mới phải diễn đạt được cả hai việc cùng lúc:
 
 ```python
 GenreResolution(
-    raw_label="玄幻",
-    canonical_genre="玄幻",
-    template_files=["修仙.md"],
-    matched_labels=["玄幻"],
+    raw_label="Huyền huyễn",
+    canonical_genre="Huyền huyễn",
+    template_files=["Tu-tiên.md"],
+    matched_labels=["Huyền huyễn"],
     route_tags=[],
     trope_tags=[],
     format_tags=[],
@@ -73,367 +73,367 @@ GenreResolution(
 )
 ```
 
-### 2. 硬题材枚举
+### 2. Bảng liệt kê cứng của thể loại
 
-唯一硬枚举继续使用 15 个 canonical：
+Bảng liệt kê cứng duy nhất tiếp tục dùng 15 canonical:
 
 ```text
-都市 玄幻 仙侠 奇幻 科幻
-历史 悬疑 游戏 古言 现言
-幻言 年代 种田 快穿 衍生
+Đô thị, Huyền huyễn, Tiên hiệp, Kỳ huyễn, Khoa huyễn
+Lịch sử, Huyền nghi, Trò chơi, Ngôn tình cổ đại, Ngôn tình hiện đại
+Ngôn tình kỳ ảo, Niên đại, Điền văn, Xuyên nhanh, Đồng nhân
 ```
 
-这些值用于：
+Các giá trị này dùng cho:
 
-- CSV `适用题材`
-- `裁决规则.csv` 的 `题材`
-- Story System 的 `canonical_genre`
+- Cột `Thể loại áp dụng` của CSV
+- Cột `Thể loại` của `Quy-tắc-phán-quyết.csv`
+- `canonical_genre` của Story System
 - `reference_search.py --genre`
-- 新项目 `state.json.project_info.genre`
+- `state.json.project_info.genre` của dự án mới
 
 ### 3. Taxonomy Index
 
-新增 `webnovel-writer/references/taxonomy/genre-index.csv`。它不是单纯模板清单，而是用户输入层的唯一 taxonomy 数据真源。
+Thêm `webnovel-writer/references/taxonomy/genre-index.csv`. Nó không chỉ là danh sách mẫu, mà là nguồn dữ liệu taxonomy duy nhất của tầng đầu vào người dùng.
 
-建议字段：
+Các trường đề nghị:
 
 ```csv
 label,canonical_genre,label_type,template_file,route_tags,trope_tags,format_tags,aliases,notes
-修仙,玄幻,preset,修仙.md,,,,"玄幻;玄幻修仙;修仙/玄幻;修真","preserve old init: 玄幻 loads 修仙.md"
-都市脑洞,都市,platform,都市脑洞.md,都市脑洞,,,"都市奇闻",
-高武,都市,platform,高武.md,高武,,,"都市高武",
-电竞,游戏,platform,电竞.md,游戏电竞,,,"电竞文;游戏电竞",
-直播文,现言,format,直播文.md,,,直播文,"直播;直播带货;主播",
-克苏鲁,悬疑,preset,克苏鲁.md,克苏鲁,,,"克系;克系悬疑",
-规则怪谈,悬疑,route,规则怪谈.md,规则怪谈,,,"规则动物园;规则类",
-知乎短篇,现言,format,知乎短篇.md,,,知乎短篇,"知乎体;盐选;小程序短篇",
-历史古代,历史,platform,历史古代.md,历史古代,,,"",
-青春甜宠,现言,platform,青春甜宠.md,青春甜宠,,,"青春",
-游戏体育,游戏,platform,游戏体育.md,游戏体育,,,"网游;竞技;体育",
-民国言情,年代,platform,民国言情.md,民国言情,,,"",
-武侠,历史,legacy,,,,,,legacy without template
+Tu tiên,Huyền huyễn,preset,Tu-tiên.md,,,,"Huyền huyễn;Huyền huyễn tu tiên;Tu tiên/Huyền huyễn;Tu chân","preserve old init: Huyền huyễn loads Tu-tiên.md"
+Đô thị não động,Đô thị,platform,Đô-thị-não-động.md,Đô thị não động,,,"Kỳ văn đô thị",
+Cao võ,Đô thị,platform,Cao-võ.md,Cao võ,,,"Đô thị cao võ",
+eSports,Trò chơi,platform,eSports.md,Game eSports,,,"Truyện eSports;Game eSports",
+Truyện livestream,Ngôn tình hiện đại,format,Truyện-livestream.md,,,Truyện livestream,"Livestream;Bán hàng livestream;Streamer",
+Cthulhu,Huyền nghi,preset,Cthulhu.md,Cthulhu,,,"Dòng Cthulhu;Huyền nghi Cthulhu",
+Quy tắc quái đàm,Huyền nghi,route,Quy-tắc-quái-đàm.md,Quy tắc quái đàm,,,"Vườn thú quy tắc;Dòng quy tắc",
+Truyện ngắn kiểu Zhihu,Ngôn tình hiện đại,format,Truyện-ngắn-kiểu-Zhihu.md,,,Truyện ngắn kiểu Zhihu,"Văn phong Zhihu;Zhihu Diêm Tuyển;Đoản thiên tiểu chương trình",
+Lịch sử cổ đại,Lịch sử,platform,Lịch-sử-cổ-đại.md,Lịch sử cổ đại,,,"",
+Ngọt sủng thanh xuân,Ngôn tình hiện đại,platform,Ngọt-sủng-thanh-xuân.md,Ngọt sủng thanh xuân,,,"Thanh xuân",
+Game thể thao,Trò chơi,platform,Game-thể-thao.md,Game thể thao,,,"Võng du;Thi đấu đối kháng;Thể thao",
+Ngôn tình dân quốc,Niên đại,platform,Ngôn-tình-dân-quốc.md,Ngôn tình dân quốc,,,"",
+Võ hiệp,Lịch sử,legacy,,,,,,legacy without template
 ```
 
-规则：
+Quy tắc:
 
-- 每个 `templates/genres/*.md` 必须在 index 中有且只有一行 `template_file` 指向它。
-- `label` 与 `aliases` 使用同一查找空间，必须唯一，不能映射到多个 canonical。
-- `aliases` 使用 `;` 分隔；如字段含逗号，必须用 CSV 引号包裹。
-- 不带模板文件的 platform/legacy alias 也必须进入 index，不能留在 Python 硬编码字典里。
-- `canonical_genre` 必须属于 15 canonical 或 `全部`。
-- `label_type` 取值建议：`canonical`、`platform`、`route`、`trope`、`format`、`preset`、`legacy`。
-- 不再单独设 `template_type`，避免与 `label_type` 重叠；模板用途由 `label_type` 与 tag 列共同表达。
-- `GENRE_PROFILE_KEY_ALIASES` 暂不迁入 index。它输出的是英文 profile section key，与 canonical/template 命名空间不同；Phase 1-5 只迁移输入 alias，保留 profile key 映射并重命名/注释清楚。
+- Mỗi `templates/genres/*.md` phải có đúng một dòng `template_file` trong index trỏ tới nó.
+- `label` và `aliases` dùng chung một không gian tra cứu, phải duy nhất, không được ánh xạ tới nhiều canonical.
+- `aliases` ngăn bằng `;`; nếu trường có dấu phẩy thì phải bọc bằng dấu nháy của CSV.
+- Alias platform/legacy không có tệp mẫu cũng phải vào index, không được để lại trong từ điển viết cứng của Python.
+- `canonical_genre` phải thuộc 15 canonical hoặc `Tất cả`.
+- Giá trị `label_type` đề nghị: `canonical`, `platform`, `route`, `trope`, `format`, `preset`, `legacy`.
+- Không đặt riêng `template_type` nữa, tránh trùng với `label_type`; công dụng của mẫu do `label_type` cùng các cột tag diễn đạt.
+- `GENRE_PROFILE_KEY_ALIASES` tạm chưa chuyển vào index. Nó xuất key section của profile bằng tiếng Anh, khác namespace với canonical/template; Phase 1-5 chỉ chuyển alias đầu vào, giữ ánh xạ profile key và đổi tên/chú thích cho rõ.
 
 ### 4. Resolver Contract
 
-新增共享 loader/resolver，例如 `scripts/genre_taxonomy.py`：
+Thêm loader/resolver dùng chung, ví dụ `scripts/genre_taxonomy.py`:
 
 ```python
 GenreResolution(
-    raw_label="知乎短篇风的规则怪谈",
-    canonical_genre="悬疑",
-    matched_labels=["规则怪谈", "知乎短篇"],
-    template_files=["规则怪谈.md", "知乎短篇.md"],
-    route_tags=["规则怪谈"],
+    raw_label="Quy tắc quái đàm theo phong Truyện ngắn kiểu Zhihu",
+    canonical_genre="Huyền nghi",
+    matched_labels=["Quy tắc quái đàm", "Truyện ngắn kiểu Zhihu"],
+    template_files=["Quy-tắc-quái-đàm.md", "Truyện-ngắn-kiểu-Zhihu.md"],
+    route_tags=["Quy tắc quái đàm"],
     trope_tags=[],
-    format_tags=["知乎短篇"],
+    format_tags=["Truyện ngắn kiểu Zhihu"],
     unresolved=[],
     warnings=[]
 )
 ```
 
-兼容原则：
+Nguyên tắc tương thích:
 
-- `reference_search.resolve_genre()` 保留为 wrapper，只返回 canonical 或原值，用于现有调用点。
-- `_normalize_genre_key()` 不再拥有 alias 字典；如果暂时保留，只能委托 taxonomy resolver 返回首个 `template_file` 的 stem。
-- `data_modules/genre_aliases.py` 不再维护 `GENRE_INPUT_ALIASES`；只保留 profile key 映射，或通过 taxonomy 先得到 template/profile lookup label。
-- Story System 不改变 `_route()` 的 route table 匹配语义，只把输入 canonical 化能力接到同一 wrapper。
-- loader 使用缓存，例如 `functools.lru_cache`，避免高频路径重复读 CSV。
+- `reference_search.resolve_genre()` giữ làm wrapper, chỉ trả về canonical hoặc giá trị gốc, dùng cho các điểm gọi hiện có.
+- `_normalize_genre_key()` không còn giữ từ điển alias; nếu tạm giữ thì chỉ được ủy thác taxonomy resolver trả về stem của `template_file` đầu tiên.
+- `data_modules/genre_aliases.py` không còn duy trì `GENRE_INPUT_ALIASES`; chỉ giữ ánh xạ profile key, hoặc lấy lookup label của template/profile qua taxonomy trước.
+- Story System không đổi ngữ nghĩa khớp route table của `_route()`, chỉ nối năng lực canonical hóa đầu vào vào cùng wrapper.
+- loader dùng bộ đệm, ví dụ `functools.lru_cache`, tránh đọc CSV lặp lại ở đường tần suất cao.
 
-### 5. Resolver 匹配算法
+### 5. Thuật toán khớp của resolver
 
-Phase 1.5 必须先定义并测试算法，不靠隐式行为：
+Phase 1.5 phải định nghĩa và kiểm thử thuật toán trước, không dựa vào hành vi ngầm:
 
-1. 归一化输入：trim、全角/半角符号统一、大小写无关、去除多余空白。
-2. 分隔符拆 token：支持 `+`、`＋`、`/`、`、`、`,`、`，`、`|`、`与`。
-3. exact match 优先：token 命中 `label` 或任一 alias 时直接加入匹配结果。
-4. longest substring match 兜底：对完整原始输入按 label/alias 长度倒序扫描，支持 `知乎短篇风的规则怪谈` 这种复合自然语言输入。
-5. 去重与冲突处理：
-   - 同一 `template_file` 只保留一次。
-   - `route/platform/canonical/preset` 优先决定 `canonical_genre`。
-   - `format/trope` 可追加 tags 和模板，但不应压过 route/platform 的 canonical。
-   - 多个高优先级标签指向不同 canonical 时，返回 `warnings=["ambiguous_canonical"]`；init 交互层应展示推断结果并允许用户确认。
-6. 未匹配片段进入 `unresolved`，wrapper 保持旧行为：`resolve_genre()` 返回原值而不是直接报错。
+1. Chuẩn hóa đầu vào: trim, thống nhất ký hiệu toàn khổ/nửa khổ, không phân biệt hoa thường, bỏ khoảng trắng thừa.
+2. Tách token theo dấu ngăn: hỗ trợ `+`, `/`, `,`, `|`, `và`.
+3. Ưu tiên exact match: token trúng `label` hoặc bất kỳ alias nào thì thêm thẳng vào kết quả khớp.
+4. longest substring match làm dự phòng: quét toàn bộ đầu vào gốc theo độ dài label/alias giảm dần, hỗ trợ đầu vào ngôn ngữ tự nhiên kết hợp như `Quy tắc quái đàm theo phong Truyện ngắn kiểu Zhihu`.
+5. Bỏ trùng và xử lý xung đột:
+   - Cùng một `template_file` chỉ giữ một lần.
+   - `route/platform/canonical/preset` được ưu tiên quyết định `canonical_genre`.
+   - `format/trope` được thêm tags và mẫu, nhưng không được lấn át canonical của route/platform.
+   - Khi nhiều nhãn ưu tiên cao trỏ tới các canonical khác nhau, trả về `warnings=["ambiguous_canonical"]`; tầng tương tác init phải hiện kết quả suy luận và cho người dùng xác nhận.
+6. Mảnh không khớp đưa vào `unresolved`, wrapper giữ hành vi cũ: `resolve_genre()` trả về giá trị gốc chứ không báo lỗi thẳng.
 
 ## State Schema
 
-新 init 项目写入：
+Dự án init mới ghi:
 
 ```json
 {
   "project_info": {
-    "genre": "悬疑",
-    "genre_label": "知乎短篇风的规则怪谈",
+    "genre": "Huyền nghi",
+    "genre_label": "Quy tắc quái đàm theo phong Truyện ngắn kiểu Zhihu",
     "genre_tags": {
-      "route": ["规则怪谈"],
+      "route": ["Quy tắc quái đàm"],
       "trope": [],
-      "format": ["知乎短篇"],
-      "templates": ["规则怪谈", "知乎短篇"]
+      "format": ["Truyện ngắn kiểu Zhihu"],
+      "templates": ["Quy-tắc-quái-đàm", "Truyện-ngắn-kiểu-Zhihu"]
     }
   }
 }
 ```
 
-兼容读取顺序：
+Thứ tự đọc tương thích:
 
 1. `project_info.genre`
 2. `project_info.genre_label`
 3. legacy `project.genre`
-4. 配置 fallback
+4. fallback của cấu hình
 
-写入新项目时不再新增顶层 `project.genre`。
+Khi ghi dự án mới, không thêm `project.genre` ở tầng trên cùng nữa.
 
-## 改动范围
+## Phạm vi thay đổi
 
-### 必改
+### Bắt buộc sửa
 
 - `templates/genres/*.md`
-  - H1 标题中文化。
-  - 不移动文件。
+  - Tiêu đề H1 dùng ngôn ngữ của tác giả.
+  - Không di chuyển tệp.
 - `references/taxonomy/genre-index.csv`
-  - 覆盖 37 个模板。
-  - 覆盖 `PLATFORM_TO_CANONICAL`、`_LEGACY_GENRE_MAP`、`_normalize_genre_key()`、`GENRE_INPUT_ALIASES` 的 label/alias 集合。
+  - Bao phủ 37 mẫu.
+  - Bao phủ tập label/alias của `PLATFORM_TO_CANONICAL`, `_LEGACY_GENRE_MAP`, `_normalize_genre_key()`, `GENRE_INPUT_ALIASES`.
 - `scripts/genre_taxonomy.py`
-  - 新增共享 CSV loader/resolver。
+  - Thêm CSV loader/resolver dùng chung.
 - `scripts/reference_search.py`
-  - 删除硬编码 `PLATFORM_TO_CANONICAL` 与 `_LEGACY_GENRE_MAP`。
-  - `resolve_genre()` 改为调用 taxonomy wrapper。
+  - Xóa `PLATFORM_TO_CANONICAL` và `_LEGACY_GENRE_MAP` viết cứng.
+  - `resolve_genre()` đổi sang gọi taxonomy wrapper.
 - `scripts/init_project.py`
-  - init 时用 taxonomy 解析用户原始题材。
-  - `project_info.genre` 写 canonical。
-  - 读取模板时按 `template_file` 加载 preset，不再按原始输入精确拼路径。
+  - Khi init, dùng taxonomy phân giải thể loại gốc của người dùng.
+  - `project_info.genre` ghi canonical.
+  - Khi đọc mẫu, nạp preset theo `template_file`, không ghép đường dẫn chính xác theo đầu vào gốc nữa.
 - `scripts/data_modules/genre_aliases.py`
-  - 移除 `GENRE_INPUT_ALIASES`。
-  - 保留并注释 `GENRE_PROFILE_KEY_ALIASES`，说明它属于 fallback profile key 命名空间。
+  - Gỡ `GENRE_INPUT_ALIASES`.
+  - Giữ và chú thích `GENRE_PROFILE_KEY_ALIASES`, nêu rõ nó thuộc namespace profile key của fallback.
 - `scripts/data_modules/context_manager.py`
-  - 当前是 `project.genre` 优先；改为 `project_info.genre` / `genre_label` 优先，legacy `project.genre` 兜底。
+  - Hiện ưu tiên `project.genre`; đổi thành ưu tiên `project_info.genre` / `genre_label`, legacy `project.genre` làm dự phòng.
 - `scripts/data_modules/memory_contract_adapter.py`
-  - 当前不读 `project_info`；增加 `project_info.genre` / `genre_label` 到 fallback 链，并把 legacy `project.genre` 放最后。
+  - Hiện không đọc `project_info`; thêm `project_info.genre` / `genre_label` vào chuỗi fallback, và đưa legacy `project.genre` xuống cuối.
 - `skills/webnovel-init/SKILL.md`
-  - 主体题材只展示 15 canonical。
-  - 修正 legacy `project.genre` shell snippet。
-  - 说明可输入 preset/套路/形式，但运行时会映射到 canonical。
+  - Phần thể loại chính chỉ hiện 15 canonical.
+  - Sửa shell snippet legacy `project.genre`.
+  - Giải thích rằng có thể nhập preset/môtíp/hình thức, nhưng lúc chạy sẽ ánh xạ về canonical.
 - `skills/webnovel-plan/SKILL.md`
-  - 修正所有 legacy `project.genre` shell snippet。
+  - Sửa mọi shell snippet legacy `project.genre`.
 - `skills/webnovel-write/SKILL.md`
-  - 修正 legacy `project.genre` shell snippet。
+  - Sửa shell snippet legacy `project.genre`.
 - `skills/webnovel-review/SKILL.md`
-  - 修正 legacy `project.genre` shell snippet。
+  - Sửa shell snippet legacy `project.genre`.
 - `templates/output/state-schema.md`
-  - 加入 `project_info.genre_label` 与 `project_info.genre_tags` 示例。
+  - Thêm ví dụ `project_info.genre_label` và `project_info.genre_tags`.
 - `scripts/validate_csv.py`
-  - 增加 taxonomy index 双向校验。
-  - 增加三份旧字典到 index 的 symmetric diff 校验。
-- 相关测试
-  - `reference_search` resolver 兼容测试。
-  - `init_project` state/schema/template 加载测试。
-  - Story System 真实 CSV route 端到端测试。
-  - 所有 SKILL.md 读取 `genre` 的 grep/fixture 校验。
+  - Thêm kiểm tra hai chiều cho taxonomy index.
+  - Thêm kiểm tra symmetric diff từ ba từ điển cũ sang index.
+- Các test liên quan
+  - Test tương thích resolver của `reference_search`.
+  - Test nạp state/schema/template của `init_project`.
+  - Test đầu cuối route CSV thật của Story System.
+  - Kiểm tra grep/fixture việc đọc `genre` trong mọi SKILL.md.
 
-### 应改
+### Nên sửa
 
 - `references/csv/genre-canonical.md`
-  - 明确 `题材与调性推理.csv` 的 `题材/流派` 是 route tag，不是 canonical enum。
+  - Nêu rõ cột `Thể loại/Dòng truyện` của `Suy-luận-thể-loại-và-tông-truyện.csv` là route tag, không phải canonical enum.
 - `references/csv/README.md`
-  - 补充 taxonomy index、template preset、canonical 的关系。
+  - Bổ sung quan hệ giữa taxonomy index, template preset, canonical.
 - `references/index/reference-loading-map.md`
-  - 更新 init 阶段题材模板加载规则。
+  - Cập nhật quy tắc nạp mẫu thể loại ở giai đoạn init.
 - `references/genre-profiles.md`
-  - 把 `project.genre` 文档表述修正为 `project_info.genre`，并标注 fallback 定位。
+  - Sửa cách nói `project.genre` trong tài liệu thành `project_info.genre`, và ghi rõ định vị fallback.
 
-### 暂不改
+### Tạm chưa sửa
 
-- 不大规模重写 9 张核心 CSV 内容。
-- 不删除 37 个模板。
-- 不把 `templates/genres/` 立即拆成 `canonical/` 和 `presets/` 子目录。
-- 不批量迁移用户已有项目的 `state.json`，只提供兼容读取。
-- 不把 `genre-profiles.md` 重新升级为主真源。
-- 不在 Phase 1-5 迁移 `GENRE_PROFILE_KEY_ALIASES` 到 index；它属于 profile fallback 命名空间，后续单独评估。
+- Không viết lại quy mô lớn nội dung 9 bảng CSV cốt lõi.
+- Không xóa 37 mẫu.
+- Không tách ngay `templates/genres/` thành thư mục con `canonical/` và `presets/`.
+- Không chuyển hàng loạt `state.json` của dự án người dùng đã có, chỉ cung cấp cách đọc tương thích.
+- Không nâng `genre-profiles.md` trở lại làm nguồn sự thật chính.
+- Trong Phase 1-5 không chuyển `GENRE_PROFILE_KEY_ALIASES` vào index; nó thuộc namespace profile fallback, đánh giá riêng về sau.
 
-## 分阶段计划
+## Kế hoạch theo giai đoạn
 
-### Phase 1: Taxonomy Index 与模板校验
+### Phase 1: Taxonomy Index và kiểm tra mẫu
 
-范围：
+Phạm vi:
 
-- 新增 `references/taxonomy/genre-index.csv`。
-- 覆盖现有 37 个模板文件。
-- 把以下集合全部纳入 index 的 `label` 或 `aliases`：
-  - `GENRE_CANONICAL` 15 项和 `全部`。
+- Thêm `references/taxonomy/genre-index.csv`.
+- Bao phủ 37 tệp mẫu hiện có.
+- Đưa toàn bộ các tập sau vào `label` hoặc `aliases` của index:
+  - 15 mục `GENRE_CANONICAL` và `Tất cả`.
   - `PLATFORM_TO_CANONICAL` 34 keys。
   - `_LEGACY_GENRE_MAP` 27 keys。
   - `_normalize_genre_key()` 15 keys。
   - `GENRE_INPUT_ALIASES` 15 keys。
-  - 37 个模板文件 stem。
-- index 可用一行承载多个 alias，所以不要求 92 行，但要求 coverage 集合无遗漏。
-- 所有模板 H1 中文化，去掉英文括号。
-- 新增校验：
-  - 实际 `templates/genres/*.md` 数量与 index `template_file` 双向一致。
-  - 每个 `template_file` 存在且唯一。
-  - 每个 `canonical_genre` 属于 15 canonical 或 `全部`。
-  - 每个 `label`/`alias` 唯一，不能映射到多个 canonical。
-  - 旧字典 keys 与 index label/alias 做 symmetric diff，diff 必须为空或显式列入 allowlist。
+  - stem của 37 tệp mẫu.
+- index có thể dùng một dòng chở nhiều alias, nên không đòi 92 dòng, nhưng đòi tập coverage không sót.
+- H1 của mọi mẫu dùng ngôn ngữ của tác giả, bỏ phần ngoặc tiếng Anh.
+- Thêm kiểm tra:
+  - Số lượng thật của `templates/genres/*.md` khớp hai chiều với `template_file` của index.
+  - Mỗi `template_file` tồn tại và duy nhất.
+  - Mỗi `canonical_genre` thuộc 15 canonical hoặc `Tất cả`.
+  - Mỗi `label`/`alias` là duy nhất, không ánh xạ tới nhiều canonical.
+  - keys của từ điển cũ làm symmetric diff với label/alias của index, diff phải rỗng hoặc được liệt kê rõ trong allowlist.
 
-不改运行逻辑。
+Không đổi logic chạy.
 
-验证：
+Kiểm chứng:
 
 ```powershell
 (Get-ChildItem -Path webnovel-writer\templates\genres -Filter *.md | Measure-Object).Count
 python -X utf8 webnovel-writer\scripts\validate_csv.py
 ```
 
-### Phase 1.5: Resolver Contract 先落地
+### Phase 1.5: Đưa Resolver Contract vào trước
 
-范围：
+Phạm vi:
 
-- 新增共享 taxonomy loader/resolver。
-- 定义结构化 `GenreResolution`。
-- 实现并测试第 5 节的 exact + longest substring 匹配算法。
-- 给 `reference_search.resolve_genre()`、`init_project` 模板解析、`genre_aliases` profile key lookup 写清楚委托关系。
-- 明确 `GENRE_PROFILE_KEY_ALIASES` 保留在 `genre_aliases.py`，但输入 alias 来源改为 taxonomy。
-- 在测试中先证明旧行为不丢：
-  - `PLATFORM_TO_CANONICAL` 原有用例全部通过 index resolver。
-  - `_LEGACY_GENRE_MAP` 原有用例全部通过 index resolver。
-  - `_normalize_genre_key()` 原 alias 用例全部能解析到相同模板文件。
-  - `GENRE_INPUT_ALIASES` 原 alias 用例全部能得到相同 profile lookup label。
+- Thêm taxonomy loader/resolver dùng chung.
+- Định nghĩa `GenreResolution` có cấu trúc.
+- Hiện thực và kiểm thử thuật toán khớp exact + longest substring ở mục 5.
+- Viết rõ quan hệ ủy thác cho `reference_search.resolve_genre()`, phân giải mẫu của `init_project`, profile key lookup của `genre_aliases`.
+- Nêu rõ `GENRE_PROFILE_KEY_ALIASES` giữ trong `genre_aliases.py`, nhưng nguồn alias đầu vào đổi sang taxonomy.
+- Trong test, chứng minh trước rằng hành vi cũ không mất:
+  - Các ca cũ của `PLATFORM_TO_CANONICAL` đều đạt qua index resolver.
+  - Các ca cũ của `_LEGACY_GENRE_MAP` đều đạt qua index resolver.
+  - Các ca alias cũ của `_normalize_genre_key()` đều phân giải tới cùng tệp mẫu.
+  - Các ca alias cũ của `GENRE_INPUT_ALIASES` đều ra cùng profile lookup label.
 
-这一阶段的目标是拆掉“多真源”的设计风险，再进入调用点迁移。
+Mục tiêu của giai đoạn này là gỡ rủi ro thiết kế "nhiều nguồn sự thật", rồi mới sang chuyển các điểm gọi.
 
-### Phase 2: 迁移运行时调用点
+### Phase 2: Chuyển các điểm gọi lúc chạy
 
-范围：
+Phạm vi:
 
-- `reference_search.py` 删除硬编码映射，改用 taxonomy。
-- `init_project.py` 删除本地 alias 字典，按 `GenreResolution.template_files` 加载模板。
-- `story_system_engine.py` 保持 `_route()` 的 keyword/alias/fallback/exception 顺序，内部 canonical resolve 改用同一 wrapper。
-- `genre_aliases.py` 输入 alias 迁移到 taxonomy，profile key 只处理 profile section/key 兼容。
-- 增加 lint/grep，禁止新增 `PLATFORM_TO_CANONICAL`、`_LEGACY_GENRE_MAP`、`GENRE_INPUT_ALIASES` 这类硬编码输入 dict。
+- `reference_search.py` xóa ánh xạ viết cứng, đổi sang taxonomy.
+- `init_project.py` xóa từ điển alias cục bộ, nạp mẫu theo `GenreResolution.template_files`.
+- `story_system_engine.py` giữ thứ tự keyword/alias/fallback/exception của `_route()`, canonical resolve bên trong đổi sang cùng wrapper.
+- `genre_aliases.py` chuyển alias đầu vào sang taxonomy, profile key chỉ xử lý tương thích profile section/key.
+- Thêm lint/grep, cấm thêm các dict đầu vào viết cứng kiểu `PLATFORM_TO_CANONICAL`, `_LEGACY_GENRE_MAP`, `GENRE_INPUT_ALIASES`.
 
-验证：
+Kiểm chứng:
 
-- `都市日常 -> 都市`
-- `宫斗宅斗 -> 古言`
-- `玄幻言情 -> 幻言`
-- `规则怪谈 -> 悬疑`
-- `网游 -> 游戏`
-- `玄幻 -> canonical 玄幻，同时 init 模板选中修仙.md`
-- `克系 -> canonical 悬疑或按 index 配置，同时 init 模板选中克苏鲁.md`
-- `知乎短篇风的规则怪谈 -> canonical 悬疑，同时模板包含规则怪谈.md 和 知乎短篇.md`
+- `Đô thị đời thường -> Đô thị`
+- `Cung đấu trạch đấu -> Ngôn tình cổ đại`
+- `Ngôn tình huyền huyễn -> Ngôn tình kỳ ảo`
+- `Quy tắc quái đàm -> Huyền nghi`
+- `Võng du -> Trò chơi`
+- `Huyền huyễn -> canonical Huyền huyễn, đồng thời mẫu init chọn Tu-tiên.md`
+- `Dòng Cthulhu -> canonical Huyền nghi hoặc theo cấu hình index, đồng thời mẫu init chọn Cthulhu.md`
+- `Quy tắc quái đàm theo phong Truyện ngắn kiểu Zhihu -> canonical Huyền nghi, đồng thời mẫu gồm Quy-tắc-quái-đàm.md và Truyện-ngắn-kiểu-Zhihu.md`
 
-### Phase 3: Init 写入与 schema 消费者修正
+### Phase 3: Ghi khi init và sửa bên tiêu dùng schema
 
-范围：
+Phạm vi:
 
-- `init_project.py` 写入 `project_info.genre`、`project_info.genre_label`、`project_info.genre_tags`。
-- `skills/webnovel-init/SKILL.md`、`skills/webnovel-plan/SKILL.md`、`skills/webnovel-write/SKILL.md`、`skills/webnovel-review/SKILL.md` 的 genre 读取改为：
-  - `project_info.genre` 优先。
-  - `project_info.genre_label` 可作为展示/诊断。
-  - legacy `project.genre` 兜底。
-- `memory_contract_adapter.py` 与 `context_manager.py` 同样改为 `project_info` 优先。
-- 更新 `templates/output/state-schema.md`。
+- `init_project.py` ghi `project_info.genre`, `project_info.genre_label`, `project_info.genre_tags`.
+- Việc đọc genre của `skills/webnovel-init/SKILL.md`, `skills/webnovel-plan/SKILL.md`, `skills/webnovel-write/SKILL.md`, `skills/webnovel-review/SKILL.md` đổi thành:
+  - Ưu tiên `project_info.genre`.
+  - `project_info.genre_label` dùng để hiển thị/chẩn đoán.
+  - legacy `project.genre` làm dự phòng.
+- `memory_contract_adapter.py` và `context_manager.py` cũng đổi thành ưu tiên `project_info`.
+- Cập nhật `templates/output/state-schema.md`.
 
-兼容策略：
+Chiến lược tương thích:
 
-- 老项目只含 `project.genre` 时继续可读。
-- 新项目不再写 `project.genre`。
-- 非 canonical 老值通过 taxonomy resolver 兼容，不直接崩溃。
+- Dự án cũ chỉ có `project.genre` thì vẫn đọc được.
+- Dự án mới không ghi `project.genre` nữa.
+- Giá trị cũ không phải canonical thì tương thích qua taxonomy resolver, không sập thẳng.
 
-验证：
+Kiểm chứng:
 
-- init 新项目 state schema 测试。
-- 四个 SKILL.md 中 shell snippet 的读取逻辑测试或 grep 校验。
-- memory/context fallback 测试。
+- Test state schema của dự án init mới.
+- Test logic đọc của shell snippet trong bốn SKILL.md hoặc kiểm tra bằng grep.
+- Test fallback của memory/context.
 
-### Phase 4: Story System 真实 CSV 端到端验证
+### Phase 4: Kiểm chứng đầu cuối bằng CSV thật của Story System
 
-范围：
+Phạm vi:
 
-- 增加真实 CSV route 覆盖测试，使用 `webnovel-writer/references/csv/题材与调性推理.csv`。
-- 对每个 route row：
-  - 如果 `关键词` / `意图与同义词` / `题材别名` 有值，取第一个可用 alias 作为 query，断言 `_route()` 不抛异常，且通常为 `keyword_or_alias_match`。
-  - 如果 alias 字段为空，则用 `题材/流派` 或 `canonical_genre` 作为 explicit genre fallback 输入，断言不抛异常。
-- 断言：
-  - 不抛 `StorySystemRoutingError`。
-  - `route.canonical_genre` 属于 15 canonical。
-  - `route.genre_filter == route.canonical_genre`，除非 canonical 是空或 `全部`。
-  - 未知 query + 未知 genre 仍应抛 `StorySystemRoutingError`，保持现有失败语义。
-- 当前真实 CSV 是 26 rows，但测试应按实际行数动态覆盖，不写死 26 或 27。
+- Thêm test bao phủ route của CSV thật, dùng `webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`.
+- Với mỗi route row:
+  - Nếu `Từ khóa` / `Ý định và từ đồng nghĩa` / `Tên gọi khác` có giá trị, lấy alias dùng được đầu tiên làm query, khẳng định `_route()` không ném ngoại lệ, và thường là `keyword_or_alias_match`.
+  - Nếu các trường alias rỗng thì dùng `Thể loại/Dòng truyện` hoặc `canonical_genre` làm đầu vào explicit genre fallback, khẳng định không ném ngoại lệ.
+- Khẳng định:
+  - Không ném `StorySystemRoutingError`.
+  - `route.canonical_genre` thuộc 15 canonical.
+  - `route.genre_filter == route.canonical_genre`, trừ khi canonical rỗng hoặc là `Tất cả`.
+  - query lạ + genre lạ vẫn phải ném `StorySystemRoutingError`, giữ ngữ nghĩa thất bại hiện có.
+- CSV thật hiện có 26 rows, nhưng test phải bao phủ động theo số dòng thật, không viết cứng 26 hay 27.
 
-验证：
+Kiểm chứng:
 
 ```powershell
 $env:PYTHONUTF8='1'; python -m pytest webnovel-writer\scripts\data_modules\tests\test_story_system_engine.py -q --no-cov
 $env:PYTHONUTF8='1'; python -m pytest webnovel-writer\scripts\data_modules\tests\test_story_system_cli.py -q --no-cov
 ```
 
-### Phase 5: Skill 与文档收口
+### Phase 5: Chốt Skill và tài liệu
 
-范围：
+Phạm vi:
 
 - `webnovel-init/SKILL.md`
-  - 主体题材展示 15 canonical。
-  - preset/套路/形式用示例说明，不混入硬枚举。
+  - Thể loại chính hiện 15 canonical.
+  - preset/môtíp/hình thức giải thích bằng ví dụ, không trộn vào bảng liệt kê cứng.
 - `webnovel-plan/SKILL.md`、`webnovel-write/SKILL.md`、`webnovel-review/SKILL.md`
-  - 确认 genre snippet 均为 `project_info` 优先。
+  - Xác nhận genre snippet đều ưu tiên `project_info`.
 - `references/csv/genre-canonical.md`
-  - 明确 canonical、route tag、trope tag、format tag 的边界。
+  - Nêu rõ ranh giới của canonical, route tag, trope tag, format tag.
 - `references/csv/README.md`
-  - 写明 CSV 只接受 canonical，taxonomy index 负责用户输入层。
+  - Ghi rõ CSV chỉ nhận canonical, taxonomy index lo tầng đầu vào người dùng.
 - `references/index/reference-loading-map.md`
-  - 更新模板加载规则。
+  - Cập nhật quy tắc nạp mẫu.
 - `references/genre-profiles.md`
-  - 明确 fallback 触发条件。
+  - Nêu rõ điều kiện kích hoạt fallback.
 
-### Phase 6: 可选目录重构
+### Phase 6: Tái cấu trúc thư mục (tùy chọn)
 
-只有前五阶段稳定后再做。
+Chỉ làm khi năm giai đoạn đầu đã ổn định.
 
-目标结构：
+Cấu trúc mục tiêu:
 
 ```text
 templates/genres/
   index.csv
   canonical/
-    都市.md
-    玄幻.md
+    Đô-thị.md
+    Huyền-huyễn.md
   presets/
-    都市异能.md
-    规则怪谈.md
-    知乎短篇.md
+    Đô-thị-dị-năng.md
+    Quy-tắc-quái-đàm.md
+    Truyện-ngắn-kiểu-Zhihu.md
 ```
 
-这一步路径影响大，必须单独提交。
+Bước này ảnh hưởng đường dẫn lớn, phải commit riêng.
 
-## genre-profiles.md Fallback 规则
+## Quy tắc fallback của genre-profiles.md
 
-`genre-profiles.md` 只在以下场景使用：
+`genre-profiles.md` chỉ dùng trong các tình huống sau:
 
-1. 老项目没有 Story Contracts，无法从 `.story-system` 取得 route/profile。
-2. `story_contracts.master.route.primary_genre` 为空，且 protagonist/state fallback 有 genre。
-3. 用户显式启用了 legacy profile fallback。
+1. Dự án cũ chưa có Story Contracts, không lấy được route/profile từ `.story-system`.
+2. `story_contracts.master.route.primary_genre` rỗng, và fallback protagonist/state có genre.
+3. Người dùng bật rõ ràng legacy profile fallback.
 
-目标优先级：
+Thứ tự ưu tiên mục tiêu:
 
-1. Story Contracts 的 route/profile。
-2. `project_info.genre_label` 或 `project_info.genre` 经 taxonomy resolve 后的结果。
+1. route/profile của Story Contracts.
+2. Kết quả taxonomy resolve từ `project_info.genre_label` hoặc `project_info.genre`.
 3. legacy `project.genre`。
-4. 配置项 fallback genre。
+4. fallback genre trong cấu hình.
 
-`genre_profile_excerpt` 只能作为补充 context，不能覆盖 Story System contract 的 route 决策。
+`genre_profile_excerpt` chỉ được làm context bổ sung, không được ghi đè quyết định route của Story System contract.
 
-## 建议提交拆分
+## Đề nghị chia commit
 
 1. `docs(genres): address taxonomy plan review`
 2. `chore(genres): add taxonomy index and normalize headings`
@@ -441,42 +441,42 @@ templates/genres/
 4. `refactor(genres): migrate genre resolution call sites`
 5. `feat(init): persist canonical genre and genre tags`
 6. `docs(genres): update skill and csv taxonomy guidance`
-7. 可选：`refactor(genres): split canonical and preset templates`
+7. Tùy chọn: `refactor(genres): split canonical and preset templates`
 
-## 风险与控制
+## Rủi ro và kiểm soát
 
-- 风险：CSV index 变成又一份真源。
-  控制：Phase 2 必须删除 Python 硬编码输入映射，并加 grep/lint 防回潮。
+- Rủi ro: CSV index lại trở thành thêm một nguồn sự thật.
+  Kiểm soát: Phase 2 phải xóa ánh xạ đầu vào viết cứng trong Python, và thêm grep/lint chống tái phát.
 
-- 风险：模板命名空间与 canonical 命名空间混淆。
-  控制：`GenreResolution` 同时返回 `canonical_genre` 与 `template_files`，调用点只取自己需要的字段。
+- Rủi ro: lẫn lộn namespace mẫu với namespace canonical.
+  Kiểm soát: `GenreResolution` trả về cả `canonical_genre` và `template_files`, điểm gọi chỉ lấy trường mình cần.
 
-- 风险：`玄幻 -> 修仙.md` 这类历史行为丢失。
-  控制：在 index 中显式建模，并加回归测试。
+- Rủi ro: mất hành vi lịch sử kiểu `Huyền huyễn -> Tu-tiên.md`.
+  Kiểm soát: mô hình hóa tường minh trong index, và thêm test hồi quy.
 
-- 风险：`系统流`、`知乎短篇` 等默认 canonical 有争议。
-  控制：index 中标注 `label_type`；init 交互层展示推断结果，用户不同意时可显式指定 canonical。
+- Rủi ro: canonical mặc định của `Dòng hệ thống`, `Truyện ngắn kiểu Zhihu`, v.v. còn tranh cãi.
+  Kiểm soát: ghi `label_type` trong index; tầng tương tác init hiện kết quả suy luận, người dùng không đồng ý thì chỉ định canonical tường minh.
 
-- 风险：Story System route 被 resolver 行为变化破坏。
-  控制：Phase 4 使用真实 `题材与调性推理.csv` 全量 route rows 做端到端测试，并保留未知输入抛错语义。
+- Rủi ro: thay đổi hành vi resolver làm hỏng Story System route.
+  Kiểm soát: Phase 4 dùng toàn bộ route rows thật của `Suy-luận-thể-loại-và-tông-truyện.csv` để test đầu cuối, và giữ ngữ nghĩa ném lỗi khi đầu vào lạ.
 
-- 风险：schema 读取点漏改，继续读 `project.genre`。
-  控制：Phase 3 增加四个 SKILL.md、memory/context 的 grep 校验和兼容读取测试。
+- Rủi ro: sửa sót điểm đọc schema, tiếp tục đọc `project.genre`.
+  Kiểm soát: Phase 3 thêm kiểm tra grep cho bốn SKILL.md, memory/context và test đọc tương thích.
 
-- 风险：`GENRE_PROFILE_KEY_ALIASES` 孤立。
-  控制：Phase 1-5 明确保留它，但移除输入 alias；文件注释清楚它只服务 fallback profile key。
+- Rủi ro: `GENRE_PROFILE_KEY_ALIASES` bị bỏ rơi.
+  Kiểm soát: Phase 1-5 nêu rõ là giữ nó, nhưng gỡ alias đầu vào; chú thích trong tệp ghi rõ nó chỉ phục vụ fallback profile key.
 
-## 完成标准
+## Tiêu chuẩn hoàn thành
 
-- 37 个模板全部有 index 映射，且 index 与实际文件双向一致。
-- index 覆盖旧映射和模板 stem 的 label/alias 集合，symmetric diff 为空或仅有显式 allowlist。
-- 所有模板标题纯中文。
-- `PLATFORM_TO_CANONICAL`、`_LEGACY_GENRE_MAP`、`GENRE_INPUT_ALIASES` 不再以硬编码输入 dict 存在。
-- `_normalize_genre_key()` 不再维护本地 alias。
-- `GENRE_PROFILE_KEY_ALIASES` 的归属已明确，且不与 canonical/template resolver 混用。
-- `reference_search.py`、`init_project.py`、`genre_aliases.py` 使用同一 taxonomy resolver 作为输入归一真源。
-- 新 init 项目写入 canonical `project_info.genre`，并保存 `genre_label` 与 `genre_tags`。
-- 老项目 `project.genre` 仍可兼容读取，但不是新写入 schema。
-- 所有 SKILL.md 中 genre 读取均为 `project_info.genre` 优先。
-- 真实 Story System route CSV 全量端到端测试通过，未知输入仍抛 `StorySystemRoutingError`。
-- `validate_csv.py`、prompt integrity 与全量 pytest 通过。
+- Cả 37 mẫu đều có ánh xạ trong index, và index khớp hai chiều với tệp thật.
+- index bao phủ tập label/alias của ánh xạ cũ và stem mẫu, symmetric diff rỗng hoặc chỉ có allowlist tường minh.
+- Mọi tiêu đề mẫu thuần ngôn ngữ của tác giả.
+- `PLATFORM_TO_CANONICAL`, `_LEGACY_GENRE_MAP`, `GENRE_INPUT_ALIASES` không còn tồn tại dưới dạng dict đầu vào viết cứng.
+- `_normalize_genre_key()` không còn duy trì alias cục bộ.
+- Nơi thuộc về của `GENRE_PROFILE_KEY_ALIASES` đã rõ, và không dùng lẫn với canonical/template resolver.
+- `reference_search.py`, `init_project.py`, `genre_aliases.py` dùng chung một taxonomy resolver làm nguồn sự thật chuẩn hóa đầu vào.
+- Dự án init mới ghi canonical vào `project_info.genre`, và lưu `genre_label` cùng `genre_tags`.
+- `project.genre` của dự án cũ vẫn đọc tương thích được, nhưng không phải schema ghi mới.
+- Việc đọc genre trong mọi SKILL.md đều ưu tiên `project_info.genre`.
+- Test đầu cuối toàn bộ route CSV thật của Story System đạt, đầu vào lạ vẫn ném `StorySystemRoutingError`.
+- `validate_csv.py`, prompt integrity và toàn bộ pytest đạt.

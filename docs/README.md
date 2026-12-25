@@ -1,55 +1,60 @@
-# 文档中心
+# Trung tâm tài liệu
 
-`docs/` 目录按功能分区整理，方便查阅。
+Thư mục `docs/` được sắp theo khu vực chức năng để dễ tra cứu.
 
-## 目录索引
+## Mục lục
 
-### 架构
+### Kiến trúc
 
-- [`architecture/overview.md`](./architecture/overview.md)：系统架构、Agent 分工、Story System 设计
-- [`architecture/plugin-runtime-hardening-spec-2026-06-04.md`](./architecture/plugin-runtime-hardening-spec-2026-06-04.md)：基于优秀 Claude Code 插件调研的运行时可靠性重构 spec
-- [`architecture/plugin-runtime-hardening-plan-2026-06-04.md`](./architecture/plugin-runtime-hardening-plan-2026-06-04.md)：运行时可靠性重构实施计划、修改范围与影响分析
-- [`architecture/multi-agent-adaptation-spec-2026-06-05.md`](./architecture/multi-agent-adaptation-spec-2026-06-05.md)：基于 v6.1.0 现状的多宿主与多智能体适配 spec
-- [`architecture/context-minimal-writing-flow-plan-2026-06-05.md`](./architecture/context-minimal-writing-flow-plan-2026-06-05.md)：Skills / Agents / References 上下文减负、读取方式与 token 优化重构计划（v3）
-- [`archive/architecture/current-system-diagnosis.md`](./archive/architecture/current-system-diagnosis.md)：历史系统状态诊断
+- [`architecture/overview.md`](./architecture/overview.md): kiến trúc hệ thống, phân công Agent, thiết kế Story System
+- [`architecture/plugin-runtime-hardening-spec-2026-06-04.md`](./architecture/plugin-runtime-hardening-spec-2026-06-04.md): spec tái cấu trúc độ tin cậy lúc chạy, dựa trên khảo sát các plugin Claude Code xuất sắc
+- [`architecture/plugin-runtime-hardening-plan-2026-06-04.md`](./architecture/plugin-runtime-hardening-plan-2026-06-04.md): kế hoạch triển khai, phạm vi sửa đổi và phân tích ảnh hưởng của việc tái cấu trúc độ tin cậy lúc chạy
+- [`architecture/multi-agent-adaptation-spec-2026-06-05.md`](./architecture/multi-agent-adaptation-spec-2026-06-05.md): spec thích ứng nhiều host và nhiều agent, dựa trên hiện trạng v6.1.0
+- [`architecture/context-minimal-writing-flow-plan-2026-06-05.md`](./architecture/context-minimal-writing-flow-plan-2026-06-05.md): kế hoạch tái cấu trúc để giảm tải ngữ cảnh, cách đọc và tối ưu token cho Skills / Agents / References (v3)
+- [`archive/architecture/current-system-diagnosis.md`](./archive/architecture/current-system-diagnosis.md): chẩn đoán trạng thái hệ thống trước đây
 
-### 使用指南
+### Hướng dẫn sử dụng
 
-- [`guides/commands.md`](./guides/commands.md)：Skill 命令与 CLI 子命令速查
-- [`guides/rag-and-config.md`](./guides/rag-and-config.md)：RAG 检索链路、环境变量与配置
-- [`guides/genres.md`](./guides/genres.md)：37 个题材模板与复合题材规则
+- [`guides/commands.md`](./guides/commands.md): tra nhanh lệnh Skill và lệnh con CLI
+- [`guides/rag-and-config.md`](./guides/rag-and-config.md): đường tìm kiếm RAG, biến môi trường và cấu hình
+- [`guides/genres.md`](./guides/genres.md): 37 mẫu thể loại và quy tắc thể loại kết hợp
 
-### 运维
+### Bản Việt hóa
 
-- [`operations/operations.md`](./operations/operations.md)：项目目录结构、运维命令、备份恢复
-- [`operations/plugin-release.md`](./operations/plugin-release.md)：插件发版流程与版本同步
+- [`../viet-hoa/README.md`](../viet-hoa/README.md): khác bản gốc ở điểm nào, cách chuyển từ bản tiếng Trung, quy tắc khi sửa repo
+- [`../viet-hoa/Bảng-thuật-ngữ.md`](../viet-hoa/Bảng-thuật-ngữ.md): nghĩa của các thuật ngữ dùng trong plugin
 
-### 记忆系统
+### Vận hành
 
-- [`memory/long-term-memory-architecture-v2.md`](./memory/long-term-memory-architecture-v2.md)：长期记忆架构说明
+- [`operations/operations.md`](./operations/operations.md): cấu trúc thư mục dự án, lệnh vận hành, sao lưu và khôi phục
+- [`operations/plugin-release.md`](./operations/plugin-release.md): quy trình phát hành plugin và đồng bộ phiên bản
 
-### 研究与外部方案
+### Hệ thống trí nhớ
 
-- [`research/long-term-memory-research-report.md`](./research/long-term-memory-research-report.md)：长期记忆论文与开源方案调研
-- [`research/storyteller-paper-summary.md`](./research/storyteller-paper-summary.md)：STORYTELLER 论文总结
+- [`memory/long-term-memory-architecture-v2.md`](./memory/long-term-memory-architecture-v2.md): giải thích kiến trúc trí nhớ dài hạn
 
-### 归档
+### Nghiên cứu và giải pháp bên ngoài
 
-- [`archive/superpowers/README.md`](./archive/superpowers/README.md)：历史架构 spec 与设计文档导航
+- [`research/long-term-memory-research-report.md`](./research/long-term-memory-research-report.md): khảo sát bài báo và giải pháp mã nguồn mở về trí nhớ dài hạn
+- [`research/storyteller-paper-summary.md`](./research/storyteller-paper-summary.md): tóm tắt bài báo STORYTELLER
 
-## 分类原则
+### Lưu trữ
 
-- `architecture/`：系统结构与技术架构
-- `guides/`：使用者需要查阅的命令、配置、题材说明
-- `operations/`：运维、发版、备份与恢复
-- `memory/`：长期记忆架构说明
-- `research/`：论文总结与外部方案调研
-- `archive/`：历史架构快照、spec 与设计计划
+- [`archive/superpowers/README.md`](./archive/superpowers/README.md): dẫn đường tới các spec kiến trúc và tài liệu thiết kế trước đây
 
-## 推荐阅读顺序
+## Nguyên tắc phân loại
 
-1. 先看 [`../README.md`](../README.md) 了解安装与基本使用
-2. 再看 [`architecture/overview.md`](./architecture/overview.md) 了解整体架构
-3. 需要配置检索时看 [`guides/rag-and-config.md`](./guides/rag-and-config.md)
-4. 需要使用命令时看 [`guides/commands.md`](./guides/commands.md)
-5. 排查运行问题时看 [`operations/operations.md`](./operations/operations.md)
+- `architecture/`: cấu trúc hệ thống và kiến trúc kỹ thuật
+- `guides/`: lệnh, cấu hình, giải thích thể loại mà người dùng cần tra
+- `operations/`: vận hành, phát hành, sao lưu và khôi phục
+- `memory/`: giải thích kiến trúc trí nhớ dài hạn
+- `research/`: tóm tắt bài báo và khảo sát giải pháp bên ngoài
+- `archive/`: ảnh chụp kiến trúc, spec và kế hoạch thiết kế trước đây
+
+## Thứ tự đọc khuyến nghị
+
+1. Đọc [`../README.md`](../README.md) trước để biết cách cài đặt và dùng cơ bản
+2. Rồi đọc [`architecture/overview.md`](./architecture/overview.md) để nắm kiến trúc tổng thể
+3. Cần cấu hình tìm kiếm thì đọc [`guides/rag-and-config.md`](./guides/rag-and-config.md)
+4. Cần dùng lệnh thì đọc [`guides/commands.md`](./guides/commands.md)
+5. Tìm nguyên nhân sự cố lúc chạy thì đọc [`operations/operations.md`](./operations/operations.md)

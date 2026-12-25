@@ -23,10 +23,10 @@ def test_data_agent_output_accepts_memory_facts():
         "state_changes": [],
         "relationships_new": [],
         "memory_facts": {
-            "timeline_events": [{"event": "萧炎离开天云宗", "chapter": 12}],
-            "world_rules": [{"rule": "修炼体系九境", "scope": "global"}],
-            "open_loops": [{"content": "三年之约", "status": "active"}],
-            "reader_promises": [{"content": "纳兰嫣然会出场", "type": "encounter"}],
+            "timeline_events": [{"event":"Tiêu Viêm rời Thiên Vân Tông","chapter": 12}],
+            "world_rules": [{"rule":"hệ thống tu luyện chín cảnh giới","scope":"global"}],
+            "open_loops": [{"content":"hẹn ước ba năm","status":"active"}],
+            "reader_promises": [{"content":"Nạp Lan Yên Nhiên sẽ xuất hiện","type":"encounter"}],
         },
     }
     normalized = normalize_data_agent_output(payload)

@@ -1,162 +1,162 @@
-# Webnovel Writer Story Intelligence System 理想态重构 Spec
+# Spec tái cấu trúc trạng thái lý tưởng: Story Intelligence System của Webnovel Writer
 
-> 日期：2026-04-12
-> 状态：草案 v2
-> 定位：理想态总架构蓝图
+> Ngày: 2026-04-12
+> Trạng thái: bản thảo v2
+> Định vị: bản thiết kế kiến trúc tổng thể ở trạng thái lý tưởng
 
 ---
 
-## 1. 文档定位
+## 1. Định vị tài liệu
 
-### 1.1 这份 spec 解决什么问题
+### 1.1 Spec này giải quyết vấn đề gì
 
-当前 `webnovel-writer` 已经具备以下能力：
+`webnovel-writer` hiện đã có các năng lực sau:
 
-- `references/csv/` 提供条目化知识检索
-- `references/*.md` 提供方法论与流程约束
-- `scripts/data_modules/` 提供 state / index / memory / context 的运行时能力
-- `skills/webnovel-*` 提供初始化、规划、写作、审查等执行入口
+- `references/csv/` cung cấp tìm kiếm tri thức dạng mục
+- `references/*.md` cung cấp phương pháp luận và ràng buộc quy trình
+- `scripts/data_modules/` cung cấp năng lực runtime cho state / index / memory / context
+- `skills/webnovel-*` cung cấp cửa thực thi khởi tạo, quy hoạch, viết, thẩm định
 
-但当前系统更准确的状态是：
+Nhưng trạng thái chính xác hơn của hệ thống hiện tại là:
 
-- 已经具备 `L0 / L1 / L2` 的按步加载能力
-- 已经具备 `md 必读 + CSV 检索` 的双轨 reference 体系
-- 已经具备 `context_manager + genre_*` 这类半成品聚合能力
+- Đã có năng lực nạp theo bước `L0 / L1 / L2`
+- Đã có hệ reference hai đường ray `md bắt buộc đọc + tìm kiếm CSV`
+- Đã có năng lực tổng hợp bán thành phẩm kiểu `context_manager + genre_*`
 
-真正缺的不是“会不会按需读取资料”，而是：
+Thứ thật sự thiếu không phải "có biết đọc tư liệu khi cần không", mà là:
 
-1. 缺少统一的**聚合中间层**，把题材、节奏、桥段、毒点、人设、金手指装成一个系统
-2. `reference_search.py` 只能返回散条目，不能生成稳定的故事系统合同
-3. `context_manager / genre_*` 还没有演进成可持久化的 `Story Contract`
-4. 全局设定与章节局部要求没有稳定的 `Master + Overrides` 承载结构
+1. Thiếu **tầng trung gian tổng hợp** thống nhất, để ráp thể loại, nhịp, môtíp, độc điểm, nhân vật, bàn tay vàng thành một hệ thống
+2. `reference_search.py` chỉ trả về mục rời, không sinh được hợp đồng hệ thống truyện ổn định
+3. `context_manager / genre_*` chưa tiến hóa thành `Story Contract` lưu bền được
+4. Thiết lập toàn cục và yêu cầu cục bộ của chương chưa có cấu trúc chở `Master + Overrides` ổn định
 
-本 spec 的目标不是继续增强“检索”，而是把项目升级成一个：
+Mục tiêu của spec này không phải tiếp tục tăng cường "tìm kiếm", mà là nâng dự án thành một hệ:
 
-- 先推理
-- 再聚合
-- 再持久化
-- 最后由 skill 消费合同
+- Suy luận trước
+- Rồi tổng hợp
+- Rồi lưu bền
+- Cuối cùng skill tiêu dùng hợp đồng
 
-的 `Story Intelligence System`。
+tức là `Story Intelligence System`.
 
-### 1.2 与现有 spec 的关系
+### 1.2 Quan hệ với các spec hiện có
 
-仓库中已有：
+Trong repo đã có:
 
 - `2026-04-09-skills-restructure-and-reference-gaps.md`
 - `2026-04-12-story-system-pro-max-retrofit-spec.md`
 
-它们分别解决：
+Chúng lần lượt giải quyết:
 
-- `2026-04-09`：`skills / references / scripts` 的职责边界与资料缺口
-- `2026-04-12 retrofit`：在不大改现有链路的前提下，为现系统补一个较保守的 `story_system`
+- `2026-04-09`: ranh giới trách nhiệm của `skills / references / scripts` và khoảng thiếu tư liệu
+- `2026-04-12 retrofit`: không sửa lớn chuỗi hiện có mà vẫn bổ sung cho hệ thống một `story_system` khá dè dặt
 
-本 spec 与它们不同：
+Spec này khác chúng ở chỗ:
 
-- 本 spec **不以兼容旧入口为前提**
-- 本 spec **不遵守最小改动原则**
-- 本 spec 讨论的是项目的**理想态重构目标**
+- Spec này **không lấy việc tương thích cửa vào cũ làm tiền đề**
+- Spec này **không theo nguyên tắc thay đổi tối thiểu**
+- Spec này bàn về **mục tiêu tái cấu trúc ở trạng thái lý tưởng** của dự án
 
-换句话说：
+Nói cách khác:
 
-- `retrofit spec` 是“怎么稳妥地补”
-- 本 spec 是“如果重做一版，最优架构应该长什么样”
+- `retrofit spec` là "vá sao cho chắc"
+- Spec này là "nếu làm lại một bản, kiến trúc tối ưu phải trông thế nào"
 
-### 1.2.1 与 retrofit spec 的复用 / 替代边界
+### 1.2.1 Ranh giới tái dùng / thay thế với retrofit spec
 
-为避免后续实施时两份 spec 相互打架，这里明确边界：
+Để tránh hai spec đánh nhau khi thực hiện về sau, ở đây nêu rõ ranh giới:
 
-#### 可直接复用的部分
+#### Phần tái dùng thẳng được
 
-- CSV 通用列契约
-- `reference_search.py` 作为底层 primitive 的定位
-- `.story-system/` 作为持久化目录的基本方向
-- anti-pattern 的“显式负面字段优先”原则
-- `StorySystemDict` 作为 phase 1 JSON contract 的种子结构
+- Hợp đồng cột chung của CSV
+- Định vị `reference_search.py` làm primitive tầng dưới
+- Hướng cơ bản dùng `.story-system/` làm thư mục lưu bền
+- Nguyên tắc "ưu tiên trường phủ định tường minh" của anti-pattern
+- `StorySystemDict` làm cấu trúc hạt giống cho JSON contract ở phase 1
 
-#### 本 spec 对 retrofit 的超集扩展
+#### Phần spec này mở rộng bao trùm retrofit
 
-- 把两层持久化扩展为 `Master / Volume / Chapter` 三层
-- 把 `StorySystemDict` 扩展为合同家族，而不再只是一份聚合结果
-- 把 `skills` 的定位从“直接读 reference”升级为“合同优先 + 局部按需加载”
-- 把 `state / memory / index` 明确下沉为运行时事实层
+- Mở rộng lưu bền hai tầng thành ba tầng `Master / Volume / Chapter`
+- Mở rộng `StorySystemDict` thành họ hợp đồng, không còn chỉ là một kết quả tổng hợp
+- Nâng định vị của `skills` từ "đọc thẳng reference" thành "ưu tiên hợp đồng + nạp cục bộ khi cần"
+- Hạ `state / memory / index` rõ ràng xuống tầng dữ kiện lúc chạy
 
-#### 本 spec 对 retrofit 的替代决策
+#### Quyết định của spec này thay thế retrofit
 
-- `story_system.py` 不再只是一个附加脚本，而是未来的一线中枢
-- `genre-profiles.md` 不再担任核心配置中心
-- `templates/genres/*.md` 不再担任题材主知识源
+- `story_system.py` không còn chỉ là script phụ thêm, mà là trung tâm tuyến đầu của tương lai
+- `genre-profiles.md` không còn giữ vai trung tâm cấu hình cốt lõi
+- `templates/genres/*.md` không còn giữ vai nguồn tri thức chính về thể loại
 
-如果两份 spec 出现冲突，裁决原则为：
+Nếu hai spec xung đột, nguyên tắc phân xử là:
 
-1. phase 1 工程落地，优先服从 `retrofit spec`
-2. phase 2 及以后重构目标，优先服从本 spec
+1. Triển khai kỹ thuật ở phase 1 ưu tiên theo `retrofit spec`
+2. Mục tiêu tái cấu trúc từ phase 2 trở đi ưu tiên theo spec này
 
-### 1.3 借鉴对象
+### 1.3 Đối tượng tham khảo
 
-本 spec 明确借鉴 `ui-ux-pro-max-skill` 的核心链路，而不是照搬它的文件名：
+Spec này tham khảo rõ ràng chuỗi cốt lõi của `ui-ux-pro-max-skill`, không phải chép tên tệp của nó:
 
-1. 多域数据仓
+1. Kho dữ liệu nhiều miền
 2. reasoning engine
-3. 聚合器
-4. anti-patterns 汇总
-5. 稳定输出 contract
-6. skill 以 contract 为主消费系统信息
+3. Bộ tổng hợp
+4. Tổng hợp anti-patterns
+5. Xuất contract ổn định
+6. skill lấy contract làm chính khi tiêu dùng thông tin hệ thống
 
-对 `webnovel-writer` 来说，真正需要学习的是这条系统链，而不是“多几个 CSV”。
+Với `webnovel-writer`, thứ thật sự cần học là chuỗi hệ thống này, không phải "thêm vài CSV".
 
 ---
 
-## 2. 设计结论
+## 2. Kết luận thiết kế
 
-### 2.1 一句话结论
+### 2.1 Kết luận một câu
 
-`webnovel-writer` 的理想态，不应再是：
+Trạng thái lý tưởng của `webnovel-writer` không nên còn là:
 
-- `md reference + csv search + skill 手动拼装`
+- `md reference + csv search + skill ráp tay`
 
-而应重构为：
+mà nên tái cấu trúc thành:
 
 - `Reasoning Layer + Multi-domain Knowledge Layer + Story System Generator + Persistence Contracts + Skill Runtime`
 
-### 2.2 核心判断
+### 2.2 Phán đoán cốt lõi
 
-#### 判断 1：CSV 应成为主知识层
+#### Phán đoán 1: CSV phải thành tầng tri thức chính
 
-`references/csv/` 已经具备良好的条目化方向，理想态中它应升级为：
+`references/csv/` đã có hướng tách mục tốt, ở trạng thái lý tưởng nó phải nâng thành:
 
-- 主知识层
-- 主检索层
-- 主规则层
+- Tầng tri thức chính
+- Tầng tìm kiếm chính
+- Tầng quy tắc chính
 
-而不是“补充资料”。
+chứ không phải "tư liệu bổ sung".
 
-#### 判断 2：MD 应降级为方法论层
+#### Phán đoán 2: MD phải hạ xuống tầng phương pháp luận
 
-`references/*.md` 中的方法论、审查规则、AI 味规避、流程规范，仍应保留为 md。
+Phương pháp luận, quy tắc thẩm định, né mùi AI, quy chuẩn quy trình trong `references/*.md` vẫn nên giữ là md.
 
-但它们不再直接承担：
+Nhưng chúng không còn gánh trực tiếp:
 
-- 题材配置中心
-- 故事系统主设定
-- skill 主输入源
+- Trung tâm cấu hình thể loại
+- Thiết lập chính của hệ thống truyện
+- Nguồn đầu vào chính của skill
 
-#### 判断 3：skill 不应再直接读散乱 reference
+#### Phán đoán 3: skill không nên đọc thẳng các reference rời rạc nữa
 
-`webnovel-init / plan / write / review` 的最佳状态是：
+Trạng thái tốt nhất của `webnovel-init / plan / write / review` là:
 
-- 不直接拼装多份 reference
-- 不直接决定先查什么表、再查什么 md
-- 只消费统一生成的 story contract
+- Không tự ráp nhiều reference
+- Không tự quyết tra bảng nào trước, rồi tra md nào
+- Chỉ tiêu dùng story contract được sinh thống nhất
 
-但这里的“只消费合同”，不是说 skill 从此不再按步加载任何 reference，而是指：
+Nhưng "chỉ tiêu dùng hợp đồng" ở đây không có nghĩa từ nay skill không nạp reference nào theo bước nữa, mà là:
 
-- 全局设定、题材调性、毒点红线、系统边界应优先来自 contract
-- 局部写作技法、场景模式、命名规则、排版和审查规范仍可按 step 按需加载
+- Thiết lập toàn cục, tông truyện thể loại, lằn ranh đỏ độc điểm, ranh giới hệ thống phải ưu tiên lấy từ contract
+- Kỹ thuật viết cục bộ, mô thức cảnh, quy tắc đặt tên, quy chuẩn dàn trang và thẩm định vẫn nạp khi cần theo step
 
-#### 判断 4：原有 data_modules 不是废弃，而是下沉为运行时底盘
+#### Phán đoán 4: data_modules vốn có không bị bỏ, mà hạ xuống làm khung gầm lúc chạy
 
-现有：
+Hiện có:
 
 - `state.json`
 - `memory_contract`
@@ -164,105 +164,105 @@
 - `context_manager`
 - `query_router`
 
-都仍然有价值。
+đều vẫn có giá trị.
 
-但它们的定位应从“主流程拼装器”变为：
+Nhưng định vị của chúng nên đổi từ "bộ lắp ráp quy trình chính" thành:
 
-- 运行时事实层
-- 检索证据层
-- 写作执行支持层
+- Tầng dữ kiện lúc chạy
+- Tầng bằng chứng tìm kiếm
+- Tầng hỗ trợ thực thi viết
 
-### 2.3 Contract 与渐进式披露的分工
+### 2.3 Phân công giữa Contract và hé lộ dần
 
-本 spec 不推翻 `2026-04-09` 中“渐进式披露 + 双轨制 + 按需加载”的哲学，而是重新划分消费边界。
+Spec này không lật đổ triết lý "hé lộ dần + hai đường ray + nạp khi cần" ở `2026-04-09`, mà phân chia lại ranh giới tiêu dùng.
 
-#### 由 contract 优先承接的内容
+#### Nội dung contract ưu tiên tiếp nhận
 
-- 题材推理结果
-- 全局调性与节奏承诺
+- Kết quả suy luận thể loại
+- Tông truyện toàn cục và cam kết nhịp
 - `anti_patterns`
 - `system_constraints`
-- 卷级 / 章级目标
+- Mục tiêu cấp quyển / cấp chương
 - override ledger
 
-这些内容的共同特点是：
+Đặc điểm chung của các nội dung này là:
 
-- 影响全局
-- 需要跨 step 稳定一致
-- 不适合每个 skill 临时再拼一次
+- Ảnh hưởng toàn cục
+- Cần ổn định nhất quán xuyên step
+- Không hợp để mỗi skill tạm ráp lại một lần
 
-但运行时还必须补一条消费边界：
+Nhưng runtime còn phải bổ sung một ranh giới tiêu dùng:
 
-- skill 默认消费的是**最终结算态**
-- 完整 override ledger 默认属于**审计 / debug / dashboard 数据**
-- 写作 prompt 只应拿到“本章相关的 override 摘要”，不应注入全量历史账本
+- Thứ skill tiêu dùng mặc định là **trạng thái quyết toán cuối cùng**
+- Override ledger đầy đủ mặc định thuộc **dữ liệu kiểm toán / debug / dashboard**
+- Prompt viết chỉ nên nhận "tóm tắt override liên quan chương này", không chèn toàn bộ sổ cái lịch sử
 
-#### 继续由按需 reference 承接的内容
+#### Nội dung tiếp tục do reference khi cần tiếp nhận
 
-- 写作技法
-- 场景模式
-- 命名规则
-- 对话口吻
-- 排版规范
-- 润色与 anti-ai 修正
-- review schema 与 blocking override 规则
+- Kỹ thuật viết
+- Mô thức cảnh
+- Quy tắc đặt tên
+- Giọng đối thoại
+- Quy chuẩn dàn trang
+- Trau chuốt và sửa anti-ai
+- review schema và quy tắc blocking override
 
-这些内容的共同特点是：
+Đặc điểm chung của các nội dung này là:
 
-- 强依赖具体 step
-- 触发条件明确
-- 更像“局部执行手册”而不是“全局故事合同”
+- Phụ thuộc mạnh vào step cụ thể
+- Điều kiện kích hoạt rõ ràng
+- Giống "sổ tay thực thi cục bộ" hơn là "hợp đồng truyện toàn cục"
 
-因此理想态不是“contract 替代所有 reference”，而是：
+Vì vậy trạng thái lý tưởng không phải "contract thay mọi reference", mà là:
 
-- contract 接管全局系统信息
-- step-bound reference 保留局部执行知识
-
----
-
-## 3. 目标与非目标
-
-### 3.1 目标
-
-理想态重构要达成 8 个目标：
-
-1. 建立统一的题材推理层
-2. 建立统一的多域知识仓
-3. 建立统一的故事系统生成器
-4. 建立统一的 anti-pattern 汇总机制
-5. 建立统一的 `Master / Volume / Chapter` 合同结构
-6. 建立统一的持久化目录 `.story-system/`
-7. 让 `skills` 只消费合同，不再直接拼 reference
-8. 让现有 state / index / memory 数据链继续作为运行时事实层
-
-### 3.2 非目标
-
-本 spec 明确不追求以下事情：
-
-1. 不保留旧 CLI 的完全兼容调用方式
-2. 不要求 `reference_search.py` 继续作为一线入口
-3. 不要求 `genre-profiles.md` 继续担任核心配置中心
-4. 不要求每个旧模板都被保留原职责
-5. 不要求为每条知识点编写测试
-
-### 3.3 知识迁移边界
-
-知识迁移必须遵守以下硬规则：
-
-1. `AI味`、去 AI 腔、润色替换规则，不进入 CSV
-2. 这类内容继续保留在独立 md 文件
-3. 知识迁移只允许人工整理和人工录入
-4. 禁止编写“把 md 自动抽成 csv 条目”的迁移脚本
-
-这里的“禁止脚本迁移”，针对的是知识内容迁移，不针对正常的工程脚本开发。
+- contract tiếp quản thông tin hệ thống toàn cục
+- step-bound reference giữ tri thức thực thi cục bộ
 
 ---
 
-## 4. 理想态总架构
+## 3. Mục tiêu và phi mục tiêu
 
-### 4.1 总体分层
+### 3.1 Mục tiêu
 
-理想态系统分为五层：
+Tái cấu trúc trạng thái lý tưởng phải đạt 8 mục tiêu:
+
+1. Lập tầng suy luận thể loại thống nhất
+2. Lập kho tri thức nhiều miền thống nhất
+3. Lập bộ sinh hệ thống truyện thống nhất
+4. Lập cơ chế tổng hợp anti-pattern thống nhất
+5. Lập cấu trúc hợp đồng `Master / Volume / Chapter` thống nhất
+6. Lập thư mục lưu bền thống nhất `.story-system/`
+7. Để `skills` chỉ tiêu dùng hợp đồng, không tự ráp reference nữa
+8. Để chuỗi dữ liệu state / index / memory hiện có tiếp tục làm tầng dữ kiện lúc chạy
+
+### 3.2 Phi mục tiêu
+
+Spec này nêu rõ không theo đuổi các việc sau:
+
+1. Không giữ cách gọi tương thích hoàn toàn của CLI cũ
+2. Không đòi `reference_search.py` tiếp tục làm cửa tuyến đầu
+3. Không đòi `genre-profiles.md` tiếp tục giữ vai trung tâm cấu hình cốt lõi
+4. Không đòi mỗi mẫu cũ đều được giữ trách nhiệm ban đầu
+5. Không đòi viết test cho từng điểm tri thức
+
+### 3.3 Ranh giới chuyển tri thức
+
+Việc chuyển tri thức phải theo các quy tắc cứng sau:
+
+1. Quy tắc `mùi AI`, khử giọng AI, thay thế khi trau chuốt không vào CSV
+2. Loại nội dung này tiếp tục giữ trong tệp md độc lập
+3. Chuyển tri thức chỉ cho phép người sắp xếp và nhập tay
+4. Cấm viết script chuyển đổi kiểu "tự rút md thành mục csv"
+
+"Cấm chuyển bằng script" ở đây nhắm vào việc chuyển nội dung tri thức, không nhắm vào việc phát triển script kỹ thuật bình thường.
+
+---
+
+## 4. Kiến trúc tổng thể trạng thái lý tưởng
+
+### 4.1 Phân tầng tổng thể
+
+Hệ thống trạng thái lý tưởng chia năm tầng:
 
 1. `Reasoning Layer`
 2. `Knowledge Layer`
@@ -270,10 +270,10 @@
 4. `Persistence Layer`
 5. `Skill Runtime Layer`
 
-### 4.2 分层关系
+### 4.2 Quan hệ phân tầng
 
 ```text
-用户意图 / 题材诉求
+Ý định người dùng / đòi hỏi thể loại
         ↓
 Reasoning Layer
         ↓
@@ -287,10 +287,10 @@ Persistence Layer
         ↓
 Skill Runtime Layer
         ↓
-正文 / 大纲 / 审查 / 状态回写
+Chính văn / dàn ý / thẩm định / ghi ngược trạng thái
 ```
 
-### 4.3 推荐目录
+### 4.3 Thư mục đề nghị
 
 ```text
 ${CLAUDE_PLUGIN_ROOT}/
@@ -335,206 +335,206 @@ ${PROJECT_ROOT}/
 └── .story-system/
 ```
 
-说明：
+Giải thích:
 
-- 这里采用的是**插件运行时目录模型**，不是当前源码仓库目录模型
-- 当前开发仓库只用于产出插件，不参与运行时 story contract 的落盘路径判定
-- `CLAUDE_PLUGIN_ROOT` 是插件安装目录，负责承载代码、skills、scripts、references
-- `PROJECT_ROOT` 是真实书项目根目录，定义为包含 `.webnovel/state.json` 的目录
-- `.story-system/` 必须落在 `PROJECT_ROOT` 下，而不是 `CLAUDE_PLUGIN_ROOT`
-- `story_system/` 是新的一线中枢
-- 旧 `scripts/reference_search.py` 与 `scripts/data_modules/` 可继续存在，但不再承载主设计中心
-- `engine/` 下的多个文件表示“职责分层目标”，不是 day 1 必须拆成 7 个文件
+- Ở đây dùng **mô hình thư mục lúc chạy của plugin**, không phải mô hình thư mục repo mã nguồn hiện tại
+- Repo phát triển hiện tại chỉ dùng để cho ra plugin, không tham gia phán định đường ghi đĩa của story contract lúc chạy
+- `CLAUDE_PLUGIN_ROOT` là thư mục cài plugin, chở mã, skills, scripts, references
+- `PROJECT_ROOT` là thư mục gốc dự án truyện thật, định nghĩa là thư mục chứa `.webnovel/state.json`
+- `.story-system/` phải nằm dưới `PROJECT_ROOT`, không nằm ở `CLAUDE_PLUGIN_ROOT`
+- `story_system/` là trung tâm tuyến đầu mới
+- `scripts/reference_search.py` và `scripts/data_modules/` cũ tiếp tục tồn tại được, nhưng không còn là tâm thiết kế chính
+- Nhiều tệp dưới `engine/` thể hiện "mục tiêu phân tầng trách nhiệm", không phải ngay day 1 phải tách thành 7 tệp
 
-### 4.4 初始实现颗粒度
+### 4.4 Độ mịn hiện thực ban đầu
 
-理想态需要清晰的职责边界，但不意味着第一版工程实现必须把每个职责拆成独立文件。
+Trạng thái lý tưởng cần ranh giới trách nhiệm rõ, nhưng không có nghĩa bản hiện thực đầu tiên phải tách mỗi trách nhiệm thành một tệp riêng.
 
-推荐做法：
+Cách làm đề nghị:
 
-1. phase 1 可先合并为 `search_reasoning.py + contract_runtime.py + persistence.py`
-2. phase 2 再按职责拆成更细模块
+1. phase 1 gộp trước thành `search_reasoning.py + contract_runtime.py + persistence.py`
+2. phase 2 mới tách thành module mịn hơn theo trách nhiệm
 
-也就是说：
+Tức là:
 
-- 架构分层要先定清
-- 文件颗粒度可以渐进收敛
+- Phân tầng kiến trúc phải chốt rõ trước
+- Độ mịn tệp thì hội tụ dần được
 
 ---
 
-## 5. Reasoning Layer 设计
+## 5. Thiết kế Reasoning Layer
 
-### 5.1 职责
+### 5.1 Trách nhiệm
 
-`Reasoning Layer` 是整个系统的大脑，负责把模糊的创作意图，转成可执行的系统约束。
+`Reasoning Layer` là bộ não của cả hệ thống, phụ trách chuyển ý định sáng tác mơ hồ thành ràng buộc hệ thống thực thi được.
 
-它回答的不是：
+Nó không trả lời:
 
-- “某个技巧怎么写”
+- "Kỹ xảo nào đó viết thế nào"
 
-而是：
+mà trả lời:
 
-- 这本书本质上是什么题材
-- 核心读者承诺是什么
-- 应该优先交付什么爽点
-- 节奏应该偏快还是偏压抑
-- 哪些毒点绝对不能碰
-- 后续应该优先检索哪些知识域
+- Về bản chất cuốn truyện này thuộc thể loại gì
+- Cam kết cốt lõi với độc giả là gì
+- Nên ưu tiên giao điểm sảng nào
+- Nhịp nên thiên nhanh hay thiên kìm nén
+- Độc điểm nào tuyệt đối không được chạm
+- Về sau nên ưu tiên tìm trong miền tri thức nào
 
-### 5.2 核心数据表
+### 5.2 Bảng dữ liệu cốt lõi
 
-新增核心路由表：
+Thêm bảng định tuyến cốt lõi:
 
-- 文件名：`题材与调性推理.csv`
-- 中文名：`题材与调性推理`
+- Tên tệp: `Suy-luận-thể-loại-và-tông-truyện.csv`
+- Tên hiển thị: `Suy luận thể loại và tông truyện`
 
-### 5.3 建议字段
+### 5.3 Các trường đề nghị
 
-`题材与调性推理.csv` 仍然必须遵守现有 CSV 通用契约。
+`Suy-luận-thể-loại-và-tông-truyện.csv` vẫn phải tuân theo hợp đồng chung của CSV hiện có.
 
-这里列出的，是**通用列之外的专属列**：
+Liệt kê ở đây là **các cột riêng ngoài cột chung**:
 
-| 字段 | 说明 |
+| Trường | Giải thích |
 |------|------|
-| `题材/流派` | 主题材名 |
-| `中文名` | 供人读的标准名 |
-| `题材别名` | 黑话、俗称、平台常用叫法 |
-| `核心调性` | 草根逆袭、极致拉扯、压抑蓄爆、诡异压迫等 |
-| `节奏策略` | 黄金三章、慢热蓄势、持续兑现、节点爆发等 |
-| `主爽点` | 该题材最核心的兑现类型 |
-| `辅助爽点` | 次级交付 |
-| `冲突引擎` | 冲突主要如何生成 |
-| `适配人设` | 推荐的人设框架 |
-| `适配金手指` | 推荐的外挂或设定类型 |
-| `适配桥段` | 高频桥段方向 |
-| `强制禁忌/毒点` | 题材级红线 |
-| `推荐基础检索表` | 生成系统时优先查的基础域 |
-| `推荐动态检索表` | 生成卷/章简报时优先查的动态域 |
-| `默认查询词` | 当用户输入模糊时的扩展查询词 |
+| `Thể loại/Dòng truyện` | Tên thể loại chính |
+| `Tên hiển thị` | Tên chuẩn cho người đọc |
+| `Tên gọi khác` | Tiếng lóng, tên thường gọi, cách gọi quen dùng trên nền tảng |
+| `Tông truyện cốt lõi` | Nghịch tập từ đáy, giằng co cực hạn, nén rồi nổ, áp lực quỷ dị, v.v. |
+| `Chiến lược nhịp` | Ba chương vàng, nóng chậm tích thế, trả thưởng liên tục, bùng nổ ở điểm nút, v.v. |
+| `Điểm sảng chính` | Loại trả thưởng cốt lõi nhất của thể loại |
+| `Điểm sảng phụ` | Phần giao thứ cấp |
+| `Động cơ xung đột` | Xung đột chủ yếu sinh ra thế nào |
+| `Nhân vật phù hợp` | Khung thiết lập nhân vật đề nghị |
+| `Bàn tay vàng phù hợp` | Loại ngoại quải hoặc thiết lập đề nghị |
+| `Môtíp phù hợp` | Hướng môtíp tần suất cao |
+| `Điều cấm/Độc điểm` | Lằn ranh đỏ cấp thể loại |
+| `Bảng tra cơ bản` | Miền cơ bản ưu tiên tra khi sinh hệ thống |
+| `Bảng tra động` | Miền động ưu tiên tra khi sinh brief quyển/chương |
+| `Từ khóa mặc định` | Từ truy vấn mở rộng khi đầu vào người dùng mơ hồ |
 
-### 5.4 题材推理原则
+### 5.4 Nguyên tắc suy luận thể loại
 
-推理顺序应为：
+Thứ tự suy luận phải là:
 
-1. 识别主题材
-2. 识别辅题材
-3. 识别核心承诺
-4. 锁定调性
-5. 锁定节奏
-6. 锁定毒点
-7. 生成后续多域检索计划
+1. Nhận diện thể loại chính
+2. Nhận diện thể loại phụ
+3. Nhận diện cam kết cốt lõi
+4. Khóa tông truyện
+5. Khóa nhịp
+6. Khóa độc điểm
+7. Sinh kế hoạch tìm kiếm nhiều miền về sau
 
-这里必须允许“主辅题材”结构，而不是只识别单一标签。
+Ở đây bắt buộc cho phép cấu trúc "thể loại chính - phụ", không chỉ nhận diện một nhãn đơn.
 
-### 5.5 多标签推理规则
+### 5.5 Quy tắc suy luận nhiều nhãn
 
-网文题材经常不是单标签，而是：
+Thể loại truyện mạng thường không phải một nhãn, mà là:
 
-- `赛博朋克 + 克苏鲁`
-- `修仙 + 直播`
-- `都市异能 + 恋爱修罗场`
+- `cyberpunk + Cthulhu`
+- `tu tiên + livestream`
+- `đô thị dị năng + tu la tràng tình ái`
 
-因此 reasoning engine 不应采用简单的 `Top 1` 命中逻辑，而应支持多标签加权融合。
+Vì vậy reasoning engine không nên dùng logic trúng `Top 1` đơn giản, mà phải hỗ trợ dung hợp nhiều nhãn có trọng số.
 
-建议规则如下：
+Quy tắc đề nghị như sau:
 
-1. 先识别 `主题材`
-2. 再识别 `辅题材`
-3. `核心调性` 以主题材为主，辅题材只允许调味，不得反客为主
-4. `强制禁忌/毒点` 采用并集策略
-5. `主爽点` 按主题材排序，`辅助爽点` 允许来自辅题材
-6. `推荐基础检索表 / 推荐动态检索表` 采用加权合并，而不是单条覆盖
+1. Nhận diện `thể loại chính` trước
+2. Rồi nhận diện `thể loại phụ`
+3. `Tông truyện cốt lõi` lấy thể loại chính làm chủ, thể loại phụ chỉ được nêm nếm, không được lấn chủ
+4. `Điều cấm/Độc điểm` dùng chiến lược lấy hợp
+5. `Điểm sảng chính` xếp theo thể loại chính, `Điểm sảng phụ` được phép tới từ thể loại phụ
+6. `Bảng tra cơ bản / Bảng tra động` dùng gộp có trọng số, không phải một dòng ghi đè
 
-简化说法：
+Nói gọn:
 
-- 调性允许主次
-- 毒点必须并集
-- 检索计划必须融合
+- Tông truyện cho phép chính phụ
+- Độc điểm bắt buộc lấy hợp
+- Kế hoạch tìm kiếm bắt buộc dung hợp
 
-这条规则必须写进实现，而不能只停留在概念层。
+Quy tắc này phải viết vào hiện thực, không được chỉ dừng ở tầng khái niệm.
 
-### 5.6 Reasoning Engine 实现边界
+### 5.6 Ranh giới hiện thực của Reasoning Engine
 
-reasoning engine 不能走向两个极端：
+reasoning engine không được đi về hai cực:
 
-- 不能试图用纯规则代码“理解一切文学语义”
-- 也不能把题材识别、调性融合、毒点判断全部放给 LLM 黑盒完成
+- Không được cố dùng mã quy tắc thuần để "hiểu mọi ngữ nghĩa văn chương"
+- Cũng không được giao hết nhận diện thể loại, dung hợp tông truyện, phán đoán độc điểm cho hộp đen LLM
 
-推荐采用 `L0 / L1 / L2` 三层：
+Đề nghị dùng ba tầng `L0 / L1 / L2`:
 
 1. `L0 Deterministic Router`
 2. `L1 Deterministic Fusion`
 3. `L2 LLM Classifier / Synthesizer`
 
-#### L0：确定性路由
+#### L0: định tuyến tất định
 
-负责：
+Phụ trách:
 
-- alias 归一化
-- 显式标签提取
-- BM25 / 关键词候选召回
-- 置信度初算
+- Chuẩn hóa alias
+- Trích nhãn tường minh
+- Gọi lại ứng viên bằng BM25 / từ khóa
+- Tính sơ bộ độ tin cậy
 
-这层的职责是把自然语言意图收敛成**候选集合**，而不是直接输出最终文学判断。
+Trách nhiệm của tầng này là gom ý định ngôn ngữ tự nhiên thành **tập ứng viên**, không phải xuất thẳng phán đoán văn chương cuối cùng.
 
-#### L1：确定性融合
+#### L1: dung hợp tất định
 
-负责：
+Phụ trách:
 
-- 主辅题材候选加权
-- 毒点并集
-- 基础检索计划融合
-- 生成“可离线运行”的 baseline contract
+- Gán trọng số ứng viên thể loại chính phụ
+- Lấy hợp độc điểm
+- Dung hợp kế hoạch tìm kiếm cơ bản
+- Sinh baseline contract "chạy ngoại tuyến được"
 
-这层保证：即便没有 LLM，也能对清晰输入产出一个可用但偏保守的 `MASTER`。
+Tầng này bảo đảm: dù không có LLM, với đầu vào rõ ràng vẫn cho ra một `MASTER` dùng được nhưng hơi dè dặt.
 
-#### L2：LLM 分类 / 融合
+#### L2: phân loại / dung hợp bằng LLM
 
-只有在以下场景才启用：
+Chỉ bật trong các trường hợp sau:
 
-- 输入低置信
-- 题材混搭明显
-- 调性描述高度模糊
-- 多候选之间差距不足以稳定裁决
+- Đầu vào độ tin cậy thấp
+- Thể loại pha trộn rõ rệt
+- Mô tả tông truyện rất mơ hồ
+- Chênh lệch giữa nhiều ứng viên không đủ để phân xử ổn định
 
-LLM 的职责不是自由发挥，而是：
+Trách nhiệm của LLM không phải tự do phát huy, mà là:
 
-- 在候选集合内做分类或重排
-- 解释为什么某个融合更合理
-- 产出严格结构化 JSON
+- Phân loại hoặc xếp lại trong tập ứng viên
+- Giải thích vì sao một cách dung hợp hợp lý hơn
+- Xuất JSON có cấu trúc nghiêm ngặt
 
-随后必须经过本地 schema 校验，失败则回退到 L1 baseline。
+Sau đó bắt buộc qua kiểm tra schema tại chỗ, thất bại thì lùi về baseline L1.
 
-默认要求：
+Yêu cầu mặc định:
 
-- 离线可运行
-- 不依赖 LLM 也能生成可用的 `MASTER`
-- LLM 负责语义补洞与模糊融合，不负责绕过规则层直接产生命令式合同
+- Chạy ngoại tuyến được
+- Không phụ thuộc LLM vẫn sinh được `MASTER` dùng được
+- LLM lo lấp chỗ trống ngữ nghĩa và dung hợp mơ hồ, không được đi vòng tầng quy tắc để sinh thẳng hợp đồng mang tính mệnh lệnh
 
-fallback 策略：
+Chiến lược fallback:
 
-1. 若 `L0 + L1` 已得到高置信结果，则不调用 LLM
-2. 若结果低置信，先输出候选题材列表和冲突点
-3. 若启用 LLM 辅助，再让 LLM 仅基于候选集合输出结构化融合建议
-4. 若 LLM 输出未通过校验，则丢弃该结果并回退到确定性 baseline
+1. Nếu `L0 + L1` đã có kết quả độ tin cậy cao thì không gọi LLM
+2. Nếu kết quả độ tin cậy thấp, xuất danh sách thể loại ứng viên và điểm xung đột trước
+3. Nếu bật LLM hỗ trợ, để LLM chỉ dựa trên tập ứng viên mà xuất đề nghị dung hợp có cấu trúc
+4. Nếu đầu ra LLM không qua kiểm tra thì bỏ kết quả đó và lùi về baseline tất định
 
-这样做的目的，是把：
+Làm vậy là để kiểm soát:
 
-- 成本
-- 延迟
-- 可用性
-- 可解释性
-- 可测试性
+- Chi phí
+- Độ trễ
+- Tính sẵn sàng
+- Khả năng giải thích
+- Khả năng kiểm thử
 
-同时控制在工程可接受范围内
+cùng lúc trong phạm vi kỹ thuật chấp nhận được
 
 ---
 
-## 6. Knowledge Layer 设计
+## 6. Thiết kế Knowledge Layer
 
-### 6.1 知识分层
+### 6.1 Phân tầng tri thức
 
-理想态中，知识层应分成三类，而不是全塞在一起：
+Ở trạng thái lý tưởng, tầng tri thức nên chia ba loại, không nhét chung tất cả:
 
 1. `Reasoning Tables`
 2. `Rule Tables`
@@ -542,36 +542,36 @@ fallback 策略：
 
 ### 6.2 Reasoning Tables
 
-这些表负责“全局推理与路由”：
+Các bảng này phụ trách "suy luận và định tuyến toàn cục":
 
-| 文件名 | 中文名 | 角色 |
+| Tên tệp | Tên hiển thị | Vai trò |
 |------|------|------|
-| `题材与调性推理.csv` | 题材与调性推理 | 题材路由与全局调度 |
+| `Suy-luận-thể-loại-và-tông-truyện.csv` | Suy luận thể loại và tông truyện | Định tuyến thể loại và điều phối toàn cục |
 
 ### 6.3 Rule Tables
 
-这些表负责“结构化规则与条目知识”：
+Các bảng này phụ trách "quy tắc có cấu trúc và tri thức dạng mục":
 
-| 文件名 | 中文名 | 角色 |
+| Tên tệp | Tên hiển thị | Vai trò |
 |------|------|------|
-| `命名规则.csv` | 命名规则 | 人名、地名、势力、功法等命名规则 |
-| `场景写法.csv` | 场景写法 | 战斗、对话、冲突、桥段场景的写法模式 |
-| `写作技法.csv` | 写作技法 | 技法与误区 |
-| `桥段套路.csv` | 桥段套路 | 套路、铺垫、反转、变种 |
-| `人设与关系.csv` | 人设与关系 | 人设原型、关系互动、禁区 |
-| `爽点与节奏.csv` | 爽点与节奏 | 节奏阶段、情绪调度、崩盘误区 |
-| `金手指与设定.csv` | 金手指与设定 | 金手指、世界规则、限制、代价 |
+| `Quy-tắc-đặt-tên.csv` | Quy tắc đặt tên | Quy tắc đặt tên người, địa danh, thế lực, công pháp, v.v. |
+| `Cách-viết-cảnh.csv` | Cách viết cảnh | Mô thức viết cảnh chiến đấu, đối thoại, xung đột, môtíp |
+| `Kỹ-thuật-viết.csv` | Kỹ thuật viết | Kỹ pháp và lỗi thường gặp |
+| `Môtíp-tình-tiết.csv` | Môtíp tình tiết | Môtíp, dọn đường, đảo chiều, biến thể |
+| `Nhân-vật-và-quan-hệ.csv` | Nhân vật và quan hệ | Nguyên mẫu nhân vật, tương tác quan hệ, vùng cấm |
+| `Điểm-sảng-và-nhịp-truyện.csv` | Điểm sảng và nhịp truyện | Giai đoạn nhịp, điều phối cảm xúc, lỗi sập nhịp |
+| `Bàn-tay-vàng-và-thiết-lập.csv` | Bàn tay vàng và thiết lập | Bàn tay vàng, quy tắc thế giới, giới hạn, cái giá |
 
-建议后续补两张表：
+Đề nghị về sau bổ sung hai bảng:
 
-| 文件名 | 中文名 | 角色 |
+| Tên tệp | Tên hiển thị | Vai trò |
 |------|------|------|
-| `冲突设计.csv` | 冲突设计 | 冲突触发源、升级链、回收方式 |
-| `反派机制.csv` | 反派机制 | 反派逻辑、层级、失败方式、禁区 |
+| `Thiết-kế-xung-đột.csv` | Thiết kế xung đột | Nguồn kích hoạt xung đột, chuỗi leo thang, cách thu hồi |
+| `Cơ-chế-phản-diện.csv` | Cơ chế phản diện | Logic phản diện, tầng bậc, cách thất bại, vùng cấm |
 
 ### 6.4 Methodology Docs
 
-这些内容继续保留 md，不进 csv：
+Các nội dung này tiếp tục giữ md, không vào csv:
 
 - `review-schema.md`
 - `reading-power-taxonomy.md`
@@ -580,29 +580,29 @@ fallback 策略：
 - `webnovel-write/references/polish-guide.md`
 - `webnovel-write/references/style-adapter.md`
 
-原因很简单：
+Lý do rất đơn giản:
 
-- 它们是流程与方法论
-- 不是检索条目
-- 强行塞入 csv 会劣化表达
+- Chúng là quy trình và phương pháp luận
+- Không phải mục tìm kiếm
+- Cố nhét vào csv sẽ làm hỏng cách diễn đạt
 
 ---
 
-## 7. Contract Layer 设计
+## 7. Thiết kế Contract Layer
 
-### 7.1 核心思想
+### 7.1 Tư tưởng cốt lõi
 
-skill 不应再直接消费：
+skill không nên tiêu dùng trực tiếp nữa:
 
-- 散乱 CSV 结果
-- 多份 md 引用
-- 零散模板
+- Kết quả CSV rời rạc
+- Nhiều tham chiếu md
+- Mẫu lẻ tẻ
 
-skill 只应消费标准合同。
+skill chỉ nên tiêu dùng hợp đồng chuẩn.
 
-### 7.2 合同类型
+### 7.2 Loại hợp đồng
 
-理想态至少有五类合同：
+Trạng thái lý tưởng có ít nhất năm loại hợp đồng:
 
 1. `MASTER_SETTING`
 2. `VOLUME_BRIEF`
@@ -610,155 +610,155 @@ skill 只应消费标准合同。
 4. `ANTI_PATTERNS`
 5. `REVIEW_CONTRACT`
 
-### 7.3 每类合同的职责
+### 7.3 Trách nhiệm của từng loại hợp đồng
 
 #### MASTER_SETTING
 
-负责全书级稳定设定：
+Phụ trách thiết lập ổn định cấp toàn truyện:
 
-- 题材与调性
-- 主角与核心角色基线
-- 世界规则与金手指边界
-- 全局节奏策略
-- 全局毒点
+- Thể loại và tông truyện
+- Đường cơ sở của nhân vật chính và nhân vật cốt lõi
+- Quy tắc thế giới và ranh giới bàn tay vàng
+- Chiến lược nhịp toàn cục
+- Độc điểm toàn cục
 
 #### VOLUME_BRIEF
 
-负责卷级目标：
+Phụ trách mục tiêu cấp quyển:
 
-- 本卷核心冲突
-- 本卷兑现目标
-- 本卷反派层级
-- 本卷关键桥段
-- 本卷节奏波形
+- Xung đột cốt lõi của quyển
+- Mục tiêu trả thưởng của quyển
+- Tầng bậc phản diện của quyển
+- Môtíp then chốt của quyển
+- Dạng sóng nhịp của quyển
 
 #### CHAPTER_BRIEF
 
-负责本章执行要求：
+Phụ trách yêu cầu thực thi chương này:
 
-- 本章目标
-- 本章桥段
-- 本章场景策略
-- 本章情绪预期
-- 本章禁区
+- Mục tiêu chương này
+- Môtíp chương này
+- Chiến lược cảnh của chương này
+- Kỳ vọng cảm xúc của chương này
+- Vùng cấm của chương này
 
 #### ANTI_PATTERNS
 
-负责把所有题材级、桥段级、角色级、节奏级毒点聚合成显式红线。
+Phụ trách tổng hợp mọi độc điểm cấp thể loại, cấp môtíp, cấp nhân vật, cấp nhịp thành lằn ranh đỏ tường minh.
 
 #### REVIEW_CONTRACT
 
-负责告诉审查环节：
+Phụ trách cho khâu thẩm định biết:
 
-- 本章/本卷必须检查什么
-- 哪些红线最优先
-- 哪些风险点是题材特定风险
+- Chương này/quyển này bắt buộc kiểm gì
+- Lằn ranh đỏ nào ưu tiên nhất
+- Điểm rủi ro nào là rủi ro riêng của thể loại
 
-### 7.4 双产物要求与单一真理源
+### 7.4 Yêu cầu sản phẩm đôi và nguồn chân lý duy nhất
 
-每份合同可以同时存在两种产物：
+Mỗi hợp đồng được phép cùng lúc có hai sản phẩm:
 
 1. Markdown
 2. JSON
 
-但必须明确：
+Nhưng bắt buộc nêu rõ:
 
-- `JSON` 是唯一真理源
-- `Markdown` 只是从 `JSON` 渲染出的只读产物
+- `JSON` là nguồn chân lý duy nhất
+- `Markdown` chỉ là sản phẩm chỉ đọc kết xuất từ `JSON`
 
-原因：
+Lý do:
 
-- Markdown 给人看
-- JSON 给程序和 skill 稳定消费
-- 一旦允许人手改 Markdown，就会出现双重真理源
+- Markdown cho người xem
+- JSON cho chương trình và skill tiêu dùng ổn định
+- Một khi cho phép người sửa tay Markdown là sẽ có hai nguồn chân lý
 
-因此必须执行以下硬规则：
+Vì vậy bắt buộc thực hiện các quy tắc cứng sau:
 
-1. 所有持久化更新先改 JSON，再渲染 Markdown
-2. Markdown 顶部必须显式标注 `GENERATED FILE / DO NOT EDIT`
-3. skill、runtime、dashboard、测试一律只消费 JSON，不消费 Markdown 作为真值
-4. 人工修订只能通过 CLI / Dashboard / 显式 JSON 编辑入口完成，不支持“手改 Markdown 自动回写”
+1. Mọi cập nhật lưu bền sửa JSON trước, rồi kết xuất Markdown
+2. Đầu tệp Markdown phải ghi tường minh `GENERATED FILE / DO NOT EDIT`
+3. skill, runtime, dashboard, test đều chỉ tiêu dùng JSON, không lấy Markdown làm giá trị thật
+4. Người sửa đổi chỉ được làm qua CLI / Dashboard / cửa sửa JSON tường minh, không hỗ trợ "sửa tay Markdown rồi tự ghi ngược"
 
-如果 Markdown 被人工修改：
+Nếu Markdown bị người sửa:
 
-- 视为非受支持操作
-- 下次渲染时允许被覆盖
+- Coi là thao tác không được hỗ trợ
+- Lần kết xuất sau cho phép bị ghi đè
 
-### 7.4.1 与 Retrofit Spec 的 Markdown 迁移裁决
+### 7.4.1 Phân xử việc chuyển Markdown với Retrofit Spec
 
-这里需要与 `retrofit spec` 的 marker 方案明确裁决，避免两份 spec 在 phase 1/2 打架。
+Ở đây cần phân xử rõ với phương án marker của `retrofit spec`, tránh hai spec đánh nhau ở phase 1/2.
 
 #### phase 1
 
-- 服从 `retrofit spec`
-- 若 Markdown 中存在 `<!-- STORY-SYSTEM:BEGIN -->` / `END` 自动生成区块，则脚本只更新 marker 内内容
-- marker 外的人工备注区可暂时保留
+- Theo `retrofit spec`
+- Nếu trong Markdown có khối tự sinh `<!-- STORY-SYSTEM:BEGIN -->` / `END` thì script chỉ cập nhật nội dung trong marker
+- Vùng ghi chú thủ công ngoài marker được tạm giữ
 
-#### phase 2 及以后
+#### Từ phase 2 trở đi
 
-- 服从本 spec
-- Markdown 退化为从 JSON 全量重建的只读渲染产物
-- phase 1 的 marker 兼容逻辑可以废弃
+- Theo spec này
+- Markdown lùi thành sản phẩm kết xuất chỉ đọc dựng lại toàn bộ từ JSON
+- Logic tương thích marker của phase 1 được phép bỏ
 
-无论 phase 1 还是 phase 2，都必须坚持：
+Dù phase 1 hay phase 2 đều phải kiên trì:
 
-- `JSON` 是唯一真理源
-- marker 外人工备注不构成合同真值
-- skill/runtime/test 一律不以 Markdown 作为真值输入
+- `JSON` là nguồn chân lý duy nhất
+- Ghi chú thủ công ngoài marker không phải giá trị thật của hợp đồng
+- skill/runtime/test tuyệt đối không lấy Markdown làm đầu vào giá trị thật
 
-### 7.5 JSON 合同校验
+### 7.5 Kiểm tra hợp đồng JSON
 
-既然 JSON 要作为 skill 的稳定输入，就不能只“尽量输出正确”，而必须做结构校验。
+Đã lấy JSON làm đầu vào ổn định cho skill thì không thể chỉ "cố xuất cho đúng", mà bắt buộc kiểm tra cấu trúc.
 
-建议实现：
+Cách hiện thực đề nghị:
 
-1. 为 `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF / REVIEW_CONTRACT` 定义显式 schema
-2. 使用 `Pydantic` 或等价 schema 校验机制
-3. 在生成 JSON 后先做本地校验，再落盘
-4. 校验失败时不得生成“看起来成功、实际结构不稳定”的伪合同
+1. Định nghĩa schema tường minh cho `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF / REVIEW_CONTRACT`
+2. Dùng `Pydantic` hoặc cơ chế kiểm tra schema tương đương
+3. Sinh JSON xong thì kiểm tra tại chỗ trước rồi mới ghi đĩa
+4. Kiểm tra thất bại thì không được sinh hợp đồng giả kiểu "trông có vẻ thành công nhưng cấu trúc không ổn định"
 
-最低要求：
+Yêu cầu tối thiểu:
 
-- `anti_patterns` 必须始终是列表
-- `overrides` 必须始终是结构化对象
-- `locked / append_only / override_allowed` 必须可机读
-- `lock_policy` 必须始终可机读
-- 缺省值要稳定，不能时而为空字符串、时而为空数组
+- `anti_patterns` luôn phải là danh sách
+- `overrides` luôn phải là đối tượng có cấu trúc
+- `locked / append_only / override_allowed` phải máy đọc được
+- `lock_policy` luôn phải máy đọc được
+- Giá trị mặc định phải ổn định, không lúc là chuỗi rỗng, lúc là mảng rỗng
 
-这不是“测试增强”，而是合同系统的基础完整性约束。
+Đây không phải "tăng cường test", mà là ràng buộc toàn vẹn nền tảng của hệ thống hợp đồng.
 
-### 7.5.1 Schema Version 与兼容策略
+### 7.5.1 Schema Version và chiến lược tương thích
 
-所有合同 JSON 都必须带版本元数据，最低要求：
+Mọi JSON hợp đồng đều phải mang siêu dữ liệu phiên bản, yêu cầu tối thiểu:
 
 - `schema_version`
 - `contract_type`
 - `generator_version`
 
-推荐规则：
+Quy tắc đề nghị:
 
-1. `schema_version` 使用显式字符串，例如 `story-system/v1`
-2. 读取方必须先校验 `schema_version`，再决定：
-   - 直接读取
-   - 运行显式 migrator
-   - 报错并要求人工升级
-3. 禁止在 schema 不兼容时静默忽略字段
-4. phase 1 由 `StorySystemDict` 过渡来的合同，也必须显式写入版本号，而不是默认“无版本”
+1. `schema_version` dùng chuỗi tường minh, ví dụ `story-system/v1`
+2. Bên đọc phải kiểm `schema_version` trước rồi mới quyết:
+   - Đọc thẳng
+   - Chạy migrator tường minh
+   - Báo lỗi và yêu cầu người nâng cấp
+3. Cấm âm thầm bỏ qua trường khi schema không tương thích
+4. Hợp đồng chuyển tiếp từ `StorySystemDict` ở phase 1 cũng phải ghi tường minh số phiên bản, không mặc định "không phiên bản"
 
-否则 phase 1 生成的旧合同进入 phase 2 后，会在新代码下出现“静默丢字段”或“校验失败但原因不明”的问题。
+Nếu không, hợp đồng cũ sinh ở phase 1 khi vào phase 2 sẽ bị "âm thầm mất trường" hoặc "kiểm tra thất bại mà không rõ lý do" dưới mã mới.
 
-### 7.6 合同 JSON 基线
+### 7.6 Đường cơ sở JSON của hợp đồng
 
-本 spec 不从零重新发明 JSON contract，而采用以下策略：
+Spec này không phát minh lại JSON contract từ số 0, mà dùng chiến lược sau:
 
-1. phase 1 复用 `retrofit spec` 中的 `StorySystemDict` 作为基础结构
-2. phase 2 在其外层扩展出 `MASTER / VOLUME / CHAPTER / REVIEW / ANTI_PATTERNS` 五类合同
+1. phase 1 tái dùng `StorySystemDict` trong `retrofit spec` làm cấu trúc cơ sở
+2. phase 2 mở rộng ở vòng ngoài thành năm loại hợp đồng `MASTER / VOLUME / CHAPTER / REVIEW / ANTI_PATTERNS`
 
-最小字段要求如下。
+Yêu cầu trường tối thiểu như sau.
 
 #### `MASTER_SETTING.json`
 
-至少包含：
+Ít nhất gồm:
 
 - `meta`
 - `genre_reasoning`
@@ -770,7 +770,7 @@ skill 只应消费标准合同。
 
 #### `VOLUME_BRIEF.json`
 
-至少包含：
+Ít nhất gồm:
 
 - `meta`
 - `volume_goal`
@@ -783,7 +783,7 @@ skill 只应消费标准合同。
 
 #### `CHAPTER_BRIEF.json`
 
-至少包含：
+Ít nhất gồm:
 
 - `meta`
 - `chapter_goal`
@@ -794,24 +794,24 @@ skill 只应消费标准合同。
 - `system_constraints`
 - `overrides`
 
-这里的 `system_constraints` 与 `anti_patterns` 必须区分：
+`system_constraints` và `anti_patterns` ở đây bắt buộc phân biệt:
 
-- `anti_patterns`：明确禁止项
-- `system_constraints`：能力边界、世界规则、数值限制
+- `anti_patterns`: điều bị cấm rõ ràng
+- `system_constraints`: ranh giới năng lực, quy tắc thế giới, giới hạn số liệu
 
-一个实用判据是：
+Một tiêu chí thực dụng là:
 
-- 违反后会直接让读者觉得“有毒、崩盘、降智”的，归入 `anti_patterns`
-- 违反后会先造成设定自洽性破裂、逻辑漏洞或数值失衡的，归入 `system_constraints`
+- Vi phạm xong khiến độc giả thấy ngay "có độc, sập, hạ trí tuệ" thì xếp vào `anti_patterns`
+- Vi phạm xong gây vỡ tính tự nhất quán của thiết lập, lỗ hổng logic hoặc mất cân bằng số liệu trước thì xếp vào `system_constraints`
 
-例如：
+Ví dụ:
 
-- `金手指每天只能用三次` 属于 `system_constraints`
-- `打脸桥段必须靠反派强行降智才能成立` 属于 `anti_patterns`
+- `Bàn tay vàng mỗi ngày chỉ dùng được ba lần` thuộc `system_constraints`
+- `Môtíp tát mặt chỉ đứng được nhờ ép phản diện hạ trí tuệ` thuộc `anti_patterns`
 
 #### `REVIEW_CONTRACT.json`
 
-至少包含：
+Ít nhất gồm:
 
 - `meta`
 - `must_check`
@@ -822,41 +822,41 @@ skill 只应消费标准合同。
 - `review_thresholds`
 - `overrides`
 
-其中：
+Trong đó:
 
-- `must_check`：本章/本卷必须重点检查的审查项
-- `blocking_rules`：命中后直接阻断通过的规则
-- `genre_specific_risks`：题材特定高风险点
-- `review_thresholds`：各维度最低通过阈值或 blocking 条件
+- `must_check`: hạng mục thẩm định mà chương/quyển này bắt buộc kiểm trọng điểm
+- `blocking_rules`: quy tắc trúng là chặn ngay
+- `genre_specific_risks`: điểm rủi ro cao riêng của thể loại
+- `review_thresholds`: ngưỡng đạt tối thiểu của từng chiều hoặc điều kiện blocking
 
-### 7.6.1 `StorySystemDict` 到合同家族的映射
+### 7.6.1 Ánh xạ từ `StorySystemDict` sang họ hợp đồng
 
-为避免 phase 1 的 `StorySystemDict` 到 phase 2 的合同家族迁移时产生歧义，这里给出最小映射。
+Để tránh mơ hồ khi chuyển từ `StorySystemDict` ở phase 1 sang họ hợp đồng ở phase 2, ở đây đưa ánh xạ tối thiểu.
 
-| `StorySystemDict` 字段 | phase 2 目标位置 | 说明 |
+| Trường `StorySystemDict` | Vị trí đích ở phase 2 | Giải thích |
 |------|------|------|
-| `meta` | `MASTER_SETTING.meta` | 生成来源、查询词、时间戳等元信息 |
-| `route` | `MASTER_SETTING.genre_reasoning` | 题材路由、候选题材、命中依据 |
-| `master_constraints` | `MASTER_SETTING.core_rules` + `MASTER_SETTING.system_constraints` | 题材调性、世界边界、硬约束分拆进入核心规则与系统边界 |
-| `base_context` | `MASTER_SETTING.contracts.base_context_seed` | 基础表命中结果作为全书级种子上下文 |
-| `dynamic_context` | `VOLUME_BRIEF.selected_*` + `CHAPTER_BRIEF.scene_strategy / hook_strategy / must_cover` | phase 2 由“动态上下文”拆成卷级选择与章级执行要求 |
-| `anti_patterns` | 各级合同中的 `anti_patterns` + 派生 `anti_patterns.json` | 条目级与题材级毒点进入各合同，再生成运行时聚合视图 |
-| `override_policy` | `MASTER_SETTING.contracts.override_policy` | 字段覆盖规则与默认 policy |
-| `source_trace` | 各合同 `meta.source_trace` 或审计区 | 调试、审计与追溯信息 |
+| `meta` | `MASTER_SETTING.meta` | Siêu thông tin như nguồn sinh, từ truy vấn, dấu thời gian |
+| `route` | `MASTER_SETTING.genre_reasoning` | Định tuyến thể loại, thể loại ứng viên, căn cứ trúng |
+| `master_constraints` | `MASTER_SETTING.core_rules` + `MASTER_SETTING.system_constraints` | Tông truyện, ranh giới thế giới, ràng buộc cứng tách vào quy tắc cốt lõi và ranh giới hệ thống |
+| `base_context` | `MASTER_SETTING.contracts.base_context_seed` | Kết quả trúng bảng cơ bản làm ngữ cảnh hạt giống cấp toàn truyện |
+| `dynamic_context` | `VOLUME_BRIEF.selected_*` + `CHAPTER_BRIEF.scene_strategy / hook_strategy / must_cover` | phase 2 tách "ngữ cảnh động" thành lựa chọn cấp quyển và yêu cầu thực thi cấp chương |
+| `anti_patterns` | `anti_patterns` trong từng cấp hợp đồng + `anti_patterns.json` phái sinh | Độc điểm cấp mục và cấp thể loại vào từng hợp đồng, rồi sinh góc nhìn tổng hợp lúc chạy |
+| `override_policy` | `MASTER_SETTING.contracts.override_policy` | Quy tắc ghi đè trường và policy mặc định |
+| `source_trace` | `meta.source_trace` của từng hợp đồng hoặc vùng kiểm toán | Thông tin gỡ lỗi, kiểm toán và truy vết |
 
-这张映射表的作用不是冻结最终字段名，而是明确：
+Tác dụng của bảng ánh xạ này không phải đóng băng tên trường cuối cùng, mà nêu rõ:
 
-- phase 1 的扁平聚合结果不会直接消失
-- 它会被拆分并沉淀到更细粒度的合同家族中
-- 实施时不得靠“语义猜测”去决定字段归属
+- Kết quả tổng hợp phẳng của phase 1 sẽ không biến mất ngay
+- Nó sẽ được tách và lắng xuống họ hợp đồng mịn hơn
+- Khi thực hiện không được dựa vào "đoán ngữ nghĩa" để quyết trường thuộc về đâu
 
 ---
 
-## 8. Persistence Layer 设计
+## 8. Thiết kế Persistence Layer
 
-### 8.1 目录规范
+### 8.1 Quy chuẩn thư mục
 
-在真实书项目根目录 `PROJECT_ROOT` 下建立：
+Lập dưới thư mục gốc dự án truyện thật `PROJECT_ROOT`:
 
 ```text
 PROJECT_ROOT/
@@ -876,102 +876,102 @@ PROJECT_ROOT/
         └── ...
 ```
 
-补充规则：
+Quy tắc bổ sung:
 
-- `*.json` 是合同真源
-- `*.md` 是渲染产物
-- 渲染器必须支持“从 JSON 全量重建 Markdown”
-- skills/agents 默认从 `WORKSPACE_ROOT` 出发，但必须先统一解析到真实 `PROJECT_ROOT` 再读写 `.story-system/`
+- `*.json` là nguồn sự thật của hợp đồng
+- `*.md` là sản phẩm kết xuất
+- Bộ kết xuất phải hỗ trợ "dựng lại toàn bộ Markdown từ JSON"
+- skills/agents mặc định xuất phát từ `WORKSPACE_ROOT`, nhưng phải phân giải thống nhất ra `PROJECT_ROOT` thật rồi mới đọc ghi `.story-system/`
 
-### 8.1.1 `ANTI_PATTERNS` 独立文件与各级合同的关系
+### 8.1.1 Quan hệ giữa tệp `ANTI_PATTERNS` độc lập và hợp đồng các cấp
 
-这里必须避免双真理源：
+Ở đây bắt buộc tránh hai nguồn chân lý:
 
-1. `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF` 中各自的 `anti_patterns` 字段，才是**分层真源**
-2. `.story-system/` 根目录下的 `anti_patterns.json` 是**派生聚合视图**
-3. `anti_patterns.md` 只从 `anti_patterns.json` 渲染
+1. Trường `anti_patterns` của riêng `MASTER_SETTING / VOLUME_BRIEF / CHAPTER_BRIEF` mới là **nguồn sự thật phân tầng**
+2. `anti_patterns.json` ở gốc `.story-system/` là **góc nhìn tổng hợp phái sinh**
+3. `anti_patterns.md` chỉ kết xuất từ `anti_patterns.json`
 
-也就是说：
+Tức là:
 
-- `MASTER_SETTING.json.anti_patterns` 负责全书级红线
-- `VOLUME_BRIEF.json.anti_patterns` 负责卷级补充红线
-- `CHAPTER_BRIEF.json.anti_patterns` 负责章级补充红线
-- `anti_patterns.json` 负责把“当前可见层级”的红线汇总成运行时/审计友好的扁平视图
+- `MASTER_SETTING.json.anti_patterns` lo lằn ranh đỏ cấp toàn truyện
+- `VOLUME_BRIEF.json.anti_patterns` lo lằn ranh đỏ bổ sung cấp quyển
+- `CHAPTER_BRIEF.json.anti_patterns` lo lằn ranh đỏ bổ sung cấp chương
+- `anti_patterns.json` lo gộp lằn ranh đỏ của "các tầng hiện nhìn thấy" thành góc nhìn phẳng thân thiện với runtime/kiểm toán
 
-若出现冲突，以各级合同中的分层字段为准，`anti_patterns.json` 必须重算，不得反向成为真源。
+Nếu có xung đột, lấy trường phân tầng trong hợp đồng các cấp làm chuẩn, `anti_patterns.json` bắt buộc tính lại, không được ngược lại thành nguồn sự thật.
 
-### 8.1.2 命名与版本控制约束
+### 8.1.2 Ràng buộc đặt tên và quản lý phiên bản
 
-文件命名规范：
+Quy chuẩn đặt tên tệp:
 
-- 卷文件统一使用零填充编号：`volume_001.json`
-- 章文件统一使用零填充编号：`chapter_001.json`
-- 人类可读标题放在 `meta.title` 中，而不是写进文件名
+- Tệp quyển thống nhất dùng số đệm 0: `volume_001.json`
+- Tệp chương thống nhất dùng số đệm 0: `chapter_001.json`
+- Tiêu đề cho người đọc đặt trong `meta.title`, không viết vào tên tệp
 
-版本控制建议：
+Đề nghị quản lý phiên bản:
 
-- `.story-system/*.json` 与其对应的主 Markdown 渲染文件应默认纳入 git 追踪
-- 它们属于项目级合同，不是临时缓存
-- 仅调试 diff、health report、临时审计快照等可放入 `.gitignore`
+- `.story-system/*.json` và tệp Markdown chính kết xuất tương ứng mặc định nên được git theo dõi
+- Chúng là hợp đồng cấp dự án, không phải bộ đệm tạm
+- Chỉ các diff gỡ lỗi, health report, ảnh chụp kiểm toán tạm mới được đưa vào `.gitignore`
 
-### 8.2 覆盖规则
+### 8.2 Quy tắc ghi đè
 
-覆盖优先级固定为：
+Thứ tự ưu tiên ghi đè cố định là:
 
 1. `chapter_xxx`
 2. `volume_xxx`
 3. `MASTER_SETTING`
 
-但覆盖不是“静默替换”，而必须显式记录覆盖行为。
+Nhưng ghi đè không phải "thay thế âm thầm", mà phải ghi tường minh hành vi ghi đè.
 
-### 8.2.1 三层覆盖矩阵
+### 8.2.1 Ma trận ghi đè ba tầng
 
-`Master / Volume / Chapter` 的覆盖关系必须按字段类型区分，而不是统一“下层覆盖上层”。
+Quan hệ ghi đè của `Master / Volume / Chapter` phải phân biệt theo loại trường, không thống nhất "tầng dưới ghi đè tầng trên".
 
-| 字段类型 | Master -> Volume | Volume -> Chapter | 说明 |
+| Loại trường | Master -> Volume | Volume -> Chapter | Giải thích |
 |------|------|------|------|
-| `locked` | 默认不可直接覆盖 | 默认不可直接覆盖 | 是否允许通过 `amend-*` 突破，取决于 `lock_policy` |
-| `append_only` | 可追加，不可删除 | 可追加，不可删除 | 最终值为并集 |
-| `override_allowed` | 可覆盖，需记录 reason | 可覆盖，需记录 reason | 最终值取最近一层 |
+| `locked` | Mặc định không được ghi đè trực tiếp | Mặc định không được ghi đè trực tiếp | Có được vượt qua bằng `amend-*` không tùy `lock_policy` |
+| `append_only` | Được thêm, không được xóa | Được thêm, không được xóa | Giá trị cuối là phép hợp |
+| `override_allowed` | Được ghi đè, cần ghi reason | Được ghi đè, cần ghi reason | Giá trị cuối lấy tầng gần nhất |
 
-补充规则：
+Quy tắc bổ sung:
 
-1. `Master.locked` 对 `Volume / Chapter` 都生效
-2. `Volume.locked` 只约束本卷下属 `Chapter`
-3. `Chapter` 不能直接“解锁”上层已锁定字段
-4. `append_only` 字段的最终值始终是 `Master + Volume + Chapter` 的合并结果
-5. `override_allowed` 字段的最终值采用最近一层，但必须保留 override ledger
+1. `Master.locked` có hiệu lực với cả `Volume / Chapter`
+2. `Volume.locked` chỉ ràng buộc các `Chapter` thuộc quyển đó
+3. `Chapter` không được trực tiếp "mở khóa" trường tầng trên đã khóa
+4. Giá trị cuối của trường `append_only` luôn là kết quả gộp `Master + Volume + Chapter`
+5. Giá trị cuối của trường `override_allowed` lấy tầng gần nhất, nhưng bắt buộc giữ override ledger
 
 ### 8.2.1.1 `lock_policy`
 
-为避免把小说创作中的“合理反转”也物理锁死，所有 `locked` 字段都必须额外带一个 `lock_policy`：
+Để tránh khóa chết cả "cú lật hợp lý" trong sáng tác, mọi trường `locked` đều phải kèm thêm một `lock_policy`:
 
 1. `system_locked`
 2. `user_locked`
 3. `story_locked`
 
-含义如下：
+Ý nghĩa như sau:
 
-- `system_locked`：系统 schema、基础运行约束、不可被下游合同修改
-- `user_locked`：用户明确给出的硬约束，运行时不得自动修改，只能由用户显式确认后上游修订
-- `story_locked`：当前故事系统中的核心稳定设定，不能被 `Volume / Chapter` 直接覆盖，但允许通过 `amend-master / amend-volume proposal + 人工确认` 上游改写
+- `system_locked`: schema hệ thống, ràng buộc vận hành cơ bản, hợp đồng hạ nguồn không được sửa
+- `user_locked`: ràng buộc cứng người dùng đưa ra rõ ràng, runtime không được tự sửa, chỉ được sửa ở thượng nguồn sau khi người dùng xác nhận tường minh
+- `story_locked`: thiết lập ổn định cốt lõi của hệ thống truyện hiện tại, `Volume / Chapter` không được ghi đè trực tiếp, nhưng cho phép viết lại ở thượng nguồn qua `amend-master / amend-volume proposal + người xác nhận`
 
-也就是说：
+Tức là:
 
-- `locked` 仍然存在
-- 但不是所有 `locked` 都是同一强度
-- 真正允许剧情反转的出口，是“先提修订建议，再改上层合同”，而不是让 `Chapter` 直接冲破锁
+- `locked` vẫn tồn tại
+- Nhưng không phải `locked` nào cũng cùng cường độ
+- Lối ra thật sự cho phép cốt truyện đảo chiều là "đưa đề nghị sửa trước, rồi sửa hợp đồng tầng trên", không phải để `Chapter` phá khóa trực tiếp
 
-### 8.2.2 冲突覆盖记录
+### 8.2.2 Ghi nhận ghi đè khi xung đột
 
-当 `chapter_xxx` 或 `volume_xxx` 与上层合同发生冲突时，生成器必须产出显式 override 标记，而不是只保留最终值。
+Khi `chapter_xxx` hoặc `volume_xxx` xung đột với hợp đồng tầng trên, bộ sinh phải tạo nhãn override tường minh, không chỉ giữ giá trị cuối.
 
-Markdown 层建议使用类似格式：
+Tầng Markdown đề nghị dùng định dạng tương tự:
 
-- `本章节奏：[Override 自 MASTER: 慢热蓄势 -> 极限爆发]`
-- `本章桥段：[Override 自 VOLUME: 试探对峙 -> 当场打脸]`
+- `Nhịp chương này: [Override từ MASTER: nóng chậm tích thế -> bùng nổ cực hạn]`
+- `Môtíp chương này: [Override từ VOLUME: thăm dò đối đầu -> tát mặt tại chỗ]`
 
-JSON 层至少要记录：
+Tầng JSON ít nhất phải ghi:
 
 - `field`
 - `base_value`
@@ -979,53 +979,53 @@ JSON 层至少要记录：
 - `source_level`
 - `reason`
 
-目的不是给人审美，而是让模型和后续脚本明确知道：
+Mục đích không phải cho người ngắm, mà để mô hình và script về sau biết rõ:
 
-- 这里发生了状态切换
-- 这是受控覆盖，不是随机漂移
+- Ở đây đã xảy ra chuyển trạng thái
+- Đây là ghi đè có kiểm soát, không phải trôi dạt ngẫu nhiên
 
-### 8.2.3 Override Ledger 消费边界
+### 8.2.3 Ranh giới tiêu dùng Override Ledger
 
-override ledger 必须保留，但默认不应整包注入写作 prompt。
+override ledger bắt buộc giữ, nhưng mặc định không nên chèn nguyên gói vào prompt viết.
 
-推荐分成两种消费模式：
+Đề nghị chia hai chế độ tiêu dùng:
 
 1. `audit/debug mode`
 2. `runtime prompt mode`
 
 #### audit/debug mode
 
-允许读取完整账本，用于：
+Cho phép đọc sổ cái đầy đủ, dùng cho:
 
-- dashboard 审计
-- 合同 diff
-- 健康检查
-- 问题排查
+- Kiểm toán trên dashboard
+- Diff hợp đồng
+- Kiểm tra sức khỏe
+- Tra soát sự cố
 
 #### runtime prompt mode
 
-只应暴露：
+Chỉ nên phơi bày:
 
-- 当前字段的最终生效值
-- 本章 / 本卷直接相关的 override 摘要
-- 必要的覆盖原因短句
+- Giá trị có hiệu lực cuối cùng của trường hiện tại
+- Tóm tắt override liên quan trực tiếp chương / quyển này
+- Câu ngắn nêu lý do ghi đè cần thiết
 
-默认禁止：
+Mặc định cấm:
 
-- 把历史全量 override ledger 直接塞进 `webnovel-write` prompt
-- 把几十章前的覆盖记录反复注入当前章节上下文
+- Nhét thẳng toàn bộ override ledger lịch sử vào prompt `webnovel-write`
+- Chèn đi chèn lại bản ghi ghi đè của mấy chục chương trước vào ngữ cảnh chương hiện tại
 
-原因很简单：
+Lý do rất đơn giản:
 
-- 这会浪费 token
-- 会制造噪音
-- 会让模型更关注“历史解释”而不是“当前执行约束”
+- Việc này lãng phí token
+- Tạo nhiễu
+- Khiến mô hình chú ý "giải thích lịch sử" hơn là "ràng buộc thực thi hiện tại"
 
-### 8.2.4 覆盖原因字段
+### 8.2.4 Trường lý do ghi đè
 
-所有 `override_allowed` 字段在发生覆盖时，都应尽量附带 `reason`。
+Mọi trường `override_allowed` khi bị ghi đè đều nên cố gắng kèm `reason`.
 
-推荐原因标签：
+Nhãn lý do đề nghị:
 
 - `ARC_ESCALATION`
 - `CHAPTER_PAYOFF`
@@ -1033,576 +1033,576 @@ override ledger 必须保留，但默认不应整包注入写作 prompt。
 - `POV_SWITCH`
 - `CONFLICT_INTENSIFICATION`
 
-这些标签是推荐值，不是封闭枚举。
+Các nhãn này là giá trị đề nghị, không phải enum đóng.
 
-允许格式：
+Định dạng cho phép:
 
 - `reason_tag + free_text`
-- 纯 `free_text`
+- `free_text` thuần
 
-没有原因的覆盖，只能视为低可信覆盖。
+Ghi đè không có lý do thì chỉ được coi là ghi đè độ tin cậy thấp.
 
-### 8.3 字段类型
+### 8.3 Loại trường
 
-字段必须被标记为三类之一：
+Trường bắt buộc gắn nhãn một trong ba loại:
 
 1. `locked`
 2. `append_only`
 3. `override_allowed`
 
-示例：
+Ví dụ:
 
-- `世界规则`：`locked`
-- `全局毒点`：`append_only`
-- `本章桥段策略`：`override_allowed`
+- `Quy tắc thế giới`: `locked`
+- `Độc điểm toàn cục`: `append_only`
+- `Chiến lược môtíp của chương này`: `override_allowed`
 
-没有这个字段级规则，后续局部覆盖会失控。
+Không có quy tắc cấp trường này, việc ghi đè cục bộ về sau sẽ mất kiểm soát.
 
-补充规则：
+Quy tắc bổ sung:
 
-- 若字段为 `locked`，则必须同时声明 `lock_policy`
-- `lock_policy` 未声明时，默认按 `story_locked` 处理，不允许静默放宽
+- Nếu trường là `locked` thì phải đồng thời khai báo `lock_policy`
+- Khi chưa khai báo `lock_policy`, mặc định xử lý như `story_locked`, không cho nới lỏng âm thầm
 
-对于 `append_only` 字段，还应补一条规则：
+Với trường `append_only` còn nên bổ sung một quy tắc:
 
-- 允许新增
-- 不允许删除既有上层约束
+- Cho phép thêm
+- Không cho phép xóa ràng buộc tầng trên đã có
 
-尤其是：
+Đặc biệt là:
 
 - `anti_patterns`
-- `世界规则限制`
-- `金手指边界`
+- `Giới hạn quy tắc thế giới`
+- `Ranh giới bàn tay vàng`
 
-这些字段一旦下层能删除上层内容，合同体系就会失去刚性。
+Những trường này một khi tầng dưới xóa được nội dung tầng trên thì hệ hợp đồng sẽ mất độ cứng.
 
-此外必须明确 phase 1 的去重策略：
+Ngoài ra bắt buộc nêu rõ chiến lược khử trùng của phase 1:
 
-1. `append_only` 默认**不做语义级自动合并**
-2. 对字符串列表，去重键为规范化后的文本：
-   - 去首尾空白
-   - 折叠连续空白
-   - 统一常见全角/半角分隔差异
-3. 对结构化对象，去重键必须显式定义；若未定义，则保留并标记为待审计
-4. 对 `anti_patterns`：
-   - 文本完全一致时去重
-   - 文本不同但语义相近时，phase 1 默认**同时保留**
-   - 若上层和下层只是数值阈值不同（如 300 字 vs 200 字），不得静默删除更严格版本
+1. `append_only` mặc định **không tự gộp ở cấp ngữ nghĩa**
+2. Với danh sách chuỗi, khóa khử trùng là văn bản sau chuẩn hóa:
+   - Bỏ khoảng trắng đầu cuối
+   - Gập khoảng trắng liên tiếp
+   - Thống nhất các khác biệt dấu ngăn cách toàn góc/nửa góc thường gặp
+3. Với đối tượng có cấu trúc, khóa khử trùng phải định nghĩa tường minh; chưa định nghĩa thì giữ lại và đánh dấu chờ kiểm toán
+4. Với `anti_patterns`:
+   - Văn bản giống hệt thì khử trùng
+   - Văn bản khác nhau nhưng nghĩa gần nhau thì phase 1 mặc định **giữ cả hai**
+   - Nếu tầng trên và tầng dưới chỉ khác ngưỡng số (như 300 chữ vs 200 chữ) thì không được âm thầm xóa bản nghiêm hơn
 
-也就是说，phase 1 的策略是：
+Tức là chiến lược của phase 1 là:
 
-- 宁可保留重叠项
-- 不可静默弱化上层红线
-- 更激进的语义去重留到后续显式规则或人工审计
+- Thà giữ mục chồng lấn
+- Không được âm thầm làm yếu lằn ranh đỏ tầng trên
+- Khử trùng ngữ nghĩa mạnh tay hơn để lại cho quy tắc tường minh hoặc kiểm toán bằng người về sau
 
-### 8.4 持久化入口
+### 8.4 Cửa lưu bền
 
-对 skill / agent / 测试体系可见的**稳定入口**，必须挂到现有统一 CLI `webnovel.py` 下，而不是在主链里直接引入第二套平行入口。
+**Cửa vào ổn định** mà skill / agent / hệ test nhìn thấy phải treo dưới CLI thống nhất `webnovel.py` hiện có, không đưa thẳng cửa song song thứ hai vào mạch chính.
 
-理想态 CLI 应支持：
+CLI trạng thái lý tưởng phải hỗ trợ:
 
 ```bash
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-master --genre "修仙退婚流"
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-volume --title "拍卖会卷"
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-chapter --query "拍卖会打脸"
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-master --genre "tu tiên dòng từ hôn"
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-volume --title "quyển đấu giá hội"
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system generate-chapter --query "tát mặt ở phiên đấu giá"
 ```
 
-如果保留 `story_system/cli.py`，它也只能作为：
+Nếu giữ `story_system/cli.py` thì nó cũng chỉ được làm:
 
-- 开发期本地调试入口
-- 内部封装入口
+- Cửa gỡ lỗi cục bộ lúc phát triển
+- Cửa đóng gói nội bộ
 
-而不应成为 skill/prompt 直接依赖的外部命令。
+chứ không được thành lệnh bên ngoài mà skill/prompt phụ thuộc trực tiếp.
 
-原因：
+Lý do:
 
-- 当前项目已有统一 CLI、project_root 解析、workspace pointer、registry、prompt 完整性校验
-- 若 story system 另起一套外部 CLI，skills、tests、dashboard、文档会立刻分叉
-- 因此对外只保留 `webnovel.py story-system ...` 一条稳定入口
+- Dự án hiện đã có CLI thống nhất, phân giải project_root, workspace pointer, registry, kiểm tra toàn vẹn prompt
+- Nếu story system dựng thêm một bộ CLI bên ngoài thì skills, tests, dashboard, tài liệu sẽ rẽ nhánh ngay
+- Vì vậy đối ngoại chỉ giữ một cửa ổn định `webnovel.py story-system ...`
 
-参数设计补充规则：
+Quy tắc bổ sung khi thiết kế tham số:
 
-- 优先使用命名参数，而不是依赖带空格的位置参数
-- 这样可以降低 PowerShell / Bash / zsh 下的转义差异
-- 对 skill 暴露的示例命令也应遵守这个约束
+- Ưu tiên tham số có tên, không dựa vào tham số vị trí có khoảng trắng
+- Như vậy giảm được khác biệt escape giữa PowerShell / Bash / zsh
+- Lệnh ví dụ phơi bày cho skill cũng phải theo ràng buộc này
 
-此外必须预留显式合同修订入口：
+Ngoài ra bắt buộc chừa sẵn cửa sửa hợp đồng tường minh:
 
 ```bash
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system amend-master --event "主角获得第二核心金手指"
-python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system amend-volume --volume 2 --event "阵营关系反转"
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system amend-master --event "nhân vật chính có bàn tay vàng cốt lõi thứ hai"
+python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system amend-volume --volume 2 --event "quan hệ phe phái đảo chiều"
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" story-system refresh-chapter --chapter 15
 ```
 
-这类命令的职责不是“随便重算”，而是：
+Trách nhiệm của loại lệnh này không phải "tính lại tùy tiện", mà là:
 
-1. 读取当前合同
-2. 读取运行时重大事件
-3. 只在允许变更的字段上做受控修订
-4. 记录修订原因与修订时间
+1. Đọc hợp đồng hiện tại
+2. Đọc sự kiện trọng đại lúc chạy
+3. Chỉ sửa có kiểm soát trên trường được phép thay đổi
+4. Ghi lý do sửa và thời gian sửa
 
-### 8.4.1 幂等性与覆盖策略
+### 8.4.1 Tính lũy đẳng và chiến lược ghi đè
 
-合同生成与修订命令必须遵守幂等性规则。
+Lệnh sinh và sửa hợp đồng bắt buộc theo quy tắc lũy đẳng.
 
 #### `generate-*`
 
-1. 若目标合同不存在：创建
-2. 若目标合同已存在且输入指纹相同：直接返回现有合同，不重复覆盖
-3. 若目标合同已存在且输入指纹不同：默认拒绝静默覆盖，并提示使用：
+1. Nếu hợp đồng đích chưa có: tạo
+2. Nếu hợp đồng đích đã có và dấu vân tay đầu vào giống nhau: trả thẳng hợp đồng hiện có, không ghi đè lặp
+3. Nếu hợp đồng đích đã có và dấu vân tay đầu vào khác nhau: mặc định từ chối ghi đè âm thầm, và gợi ý dùng:
    - `amend-*`
-   - 或显式 `--force-rebuild`
+   - Hoặc `--force-rebuild` tường minh
 
-也就是说：
+Tức là:
 
-- `generate-master` 不是“无限次覆盖”
-- 它是“首次生成 + 相同输入幂等返回”
+- `generate-master` không phải "ghi đè vô hạn lần"
+- Nó là "sinh lần đầu + đầu vào giống nhau thì trả về lũy đẳng"
 
 #### `amend-*`
 
-- 是合同的**语义修订入口**
-- 用于在已有合同基础上追加或修改受控字段
-- 不应伪装成重新生成
+- Là **cửa sửa đổi ngữ nghĩa** của hợp đồng
+- Dùng để thêm hoặc sửa trường có kiểm soát trên nền hợp đồng đã có
+- Không được giả dạng thành sinh lại
 
 #### `--force-rebuild`
 
-- 属于显式破坏性再生成
-- 必须由调用方主动声明
-- 执行前应先备份旧 JSON 或写入历史快照
+- Thuộc loại sinh lại có tính phá hủy, tường minh
+- Bắt buộc bên gọi chủ động khai báo
+- Trước khi chạy phải sao lưu JSON cũ hoặc ghi vào ảnh chụp lịch sử
 
-### 8.4.2 phase 1 并发约束
+### 8.4.2 Ràng buộc đồng thời ở phase 1
 
-phase 1 不应假定 `.story-system/*.json` 已具备复杂的多写者并发合并能力。
+phase 1 không nên giả định `.story-system/*.json` đã có năng lực gộp đồng thời nhiều bên ghi phức tạp.
 
-因此最低要求是：
+Vì vậy yêu cầu tối thiểu là:
 
-1. `generate-* / amend-* / refresh-*` 对同一目标文件必须串行执行
-2. 实现上应使用文件锁或等价互斥机制
-3. 若目标已被其他进程持有写锁，应返回显式 `BUSY / RETRY` 错误，而不是继续写入
-4. 真正的多写者合并策略留到 day 2+ 单独设计
+1. `generate-* / amend-* / refresh-*` trên cùng một tệp đích phải chạy tuần tự
+2. Hiện thực nên dùng khóa tệp hoặc cơ chế loại trừ tương đương
+3. Nếu đích đang bị tiến trình khác giữ khóa ghi thì trả lỗi `BUSY / RETRY` tường minh, không ghi tiếp
+4. Chiến lược gộp nhiều bên ghi thật sự để tới day 2+ thiết kế riêng
 
 ---
 
-## 9. Skill Runtime Layer 设计
+## 9. Thiết kế Skill Runtime Layer
 
-### 9.1 总原则
+### 9.1 Nguyên tắc chung
 
-skill 只负责执行，不负责系统拼装。
+skill chỉ lo thực thi, không lo ráp hệ thống.
 
 ### 9.2 `webnovel-init`
 
-职责应收敛为：
+Trách nhiệm nên gom thành:
 
-1. 理解开书意图
-2. 调用 `generate-master`
-3. 先落 `.story-system/MASTER_SETTING.json`
-4. 再渲染 `.story-system/MASTER_SETTING.md`
-5. 最后把结果写入设定集骨架
+1. Hiểu ý định mở truyện
+2. Gọi `generate-master`
+3. Ghi `.story-system/MASTER_SETTING.json` trước
+4. Rồi kết xuất `.story-system/MASTER_SETTING.md`
+5. Cuối cùng ghi kết quả vào khung bộ thiết lập
 
 ### 9.3 `webnovel-plan`
 
-职责应收敛为：
+Trách nhiệm nên gom thành:
 
-1. 读取 `MASTER_SETTING`
-2. 调用 `generate-volume`
-3. 调用 `generate-chapter`
-4. 产出卷纲、章纲、时间线
+1. Đọc `MASTER_SETTING`
+2. Gọi `generate-volume`
+3. Gọi `generate-chapter`
+4. Cho ra dàn ý quyển, dàn ý chương, dòng thời gian
 
-如果规划阶段发现以下事件，允许提出 `amend-master / amend-volume`：
+Nếu giai đoạn quy hoạch phát hiện các sự kiện sau thì được phép đề xuất `amend-master / amend-volume`:
 
-- 新核心阵营形成
-- 世界规则新增硬限制
-- 金手指边界发生明确扩展
-- 题材承诺发生结构性偏移
+- Hình thành phe cốt lõi mới
+- Quy tắc thế giới thêm giới hạn cứng
+- Ranh giới bàn tay vàng mở rộng rõ rệt
+- Cam kết thể loại lệch mang tính cấu trúc
 
-默认流程应为：
+Quy trình mặc định phải là:
 
-1. plan skill 识别到“可能需要修订”
-2. 调用 `contract-auditor / diff analyzer` 生成结构化修订建议
-3. 输出人类可读的修订摘要与受影响字段
-4. 由用户确认后再执行 `amend-master / amend-volume`
+1. plan skill nhận ra "có thể cần sửa"
+2. Gọi `contract-auditor / diff analyzer` sinh đề nghị sửa có cấu trúc
+3. Xuất tóm tắt sửa cho người đọc và các trường bị ảnh hưởng
+4. Người dùng xác nhận xong mới chạy `amend-master / amend-volume`
 
-除非系统明确配置了自动修订策略，否则不应由 plan skill 自行改写 `MASTER`
+Trừ khi hệ thống cấu hình rõ chiến lược tự sửa, plan skill không được tự viết lại `MASTER`
 
-它不应该再自己决定：
+Nó không nên tự quyết nữa:
 
-- 先读哪些题材 md
-- 再查哪些 csv
-- 再拼哪些规则
+- Đọc trước md thể loại nào
+- Rồi tra csv nào
+- Rồi ráp quy tắc nào
 
-这些应该由 story system 统一处理。
+Những việc này phải do story system xử lý thống nhất.
 
 ### 9.4 `webnovel-write`
 
-职责应收敛为：
+Trách nhiệm nên gom thành:
 
-1. 读取 `chapter brief`
-2. 若不存在则回退 `volume brief`
-3. 再回退 `master`
-4. 读取该层级最终结算后的有效字段
-5. 只注入本章直接相关的 override 摘要
-6. 再结合 runtime memory/state/context 写正文
+1. Đọc `chapter brief`
+2. Không có thì lùi về `volume brief`
+3. Rồi lùi về `master`
+4. Đọc trường có hiệu lực sau quyết toán cuối cùng của tầng đó
+5. Chỉ chèn tóm tắt override liên quan trực tiếp chương này
+6. Rồi kết hợp runtime memory/state/context để viết chính văn
 
-写作阶段默认不允许直接修改 `MASTER_SETTING`。
+Giai đoạn viết mặc định không cho sửa trực tiếp `MASTER_SETTING`.
 
-只有在检测到“重大结构事件”时，才允许通过显式 hook 进入：
+Chỉ khi phát hiện "sự kiện cấu trúc trọng đại" mới được qua hook tường minh để vào:
 
 - `amend-master`
 - `amend-volume`
 
-重大结构事件示例：
+Ví dụ sự kiện cấu trúc trọng đại:
 
-- 主角新增长期保留的核心能力
-- 世界观新增不可逆规则
-- 核心阵营关系永久翻转
-- 主线承诺发生升级而非临时偏移
+- Nhân vật chính thêm năng lực cốt lõi giữ lâu dài
+- Thế giới quan thêm quy tắc không thể đảo ngược
+- Quan hệ phe phái cốt lõi lật vĩnh viễn
+- Cam kết tuyến chính được nâng cấp chứ không phải lệch tạm thời
 
-也就是说：
+Tức là:
 
-- 运行时事实可以推动合同修订
-- 但必须通过显式修订入口
-- 不能让 `MASTER` 因章节波动而持续漂移
+- Dữ kiện lúc chạy có thể thúc đẩy sửa hợp đồng
+- Nhưng phải qua cửa sửa tường minh
+- Không được để `MASTER` trôi dạt liên tục theo biến động từng chương
 
-推荐增加一个独立钩子：
+Đề nghị thêm một hook độc lập:
 
 - `contract-auditor`
 
-它的职责不是改合同，而是：
+Trách nhiệm của nó không phải sửa hợp đồng, mà là:
 
-1. 比较当前运行时事实与上层合同
-2. 判断是“临时章节偏移”还是“应升级为合同修订”
-3. 生成 `amend proposal`
-4. 等待用户确认
+1. So sánh dữ kiện lúc chạy hiện tại với hợp đồng tầng trên
+2. Phán đoán là "lệch chương tạm thời" hay "nên nâng thành sửa hợp đồng"
+3. Sinh `amend proposal`
+4. Chờ người dùng xác nhận
 
 ### 9.5 `webnovel-review`
 
-职责应收敛为：
+Trách nhiệm nên gom thành:
 
-1. 读取 `review contract`
-2. 读取 `anti_patterns`
-3. 按合同做结构化审查
-4. 将结果回写 review/index/state
+1. Đọc `review contract`
+2. Đọc `anti_patterns`
+3. Thẩm định có cấu trúc theo hợp đồng
+4. Ghi ngược kết quả vào review/index/state
 
 ---
 
-## 10. 原有数据链的承接方案
+## 10. Phương án tiếp nhận chuỗi dữ liệu vốn có
 
-这是本 spec 最关键的部分之一：不是抛弃旧数据链，而是重新定位。
+Đây là một trong những phần then chốt nhất của spec này: không vứt bỏ chuỗi dữ liệu cũ, mà định vị lại.
 
 ### 10.1 `references/csv/`
 
-新定位：
+Định vị mới:
 
-- 主知识层
-- 主规则层
-- 主检索层
+- Tầng tri thức chính
+- Tầng quy tắc chính
+- Tầng tìm kiếm chính
 
 ### 10.2 `references/*.md`
 
-新定位：
+Định vị mới:
 
-- 方法论层
-- 流程规范层
-- 审查规则层
-- 在 CSV 覆盖度不足的阶段，仍可作为过渡期活跃知识源
+- Tầng phương pháp luận
+- Tầng quy chuẩn quy trình
+- Tầng quy tắc thẩm định
+- Ở giai đoạn CSV chưa đủ phủ, vẫn làm nguồn tri thức hoạt động của thời kỳ chuyển tiếp
 
 ### 10.3 `templates/genres/*.md`
 
-新定位：
+Định vị mới:
 
-- 降级为“样例模板层”
-- 可作为人工参考和初始化草稿
-- 在 route table 覆盖度不足前，仍可作为补充题材源
+- Hạ thành "tầng mẫu ví dụ"
+- Dùng được làm tham khảo cho người và bản nháp khởi tạo
+- Khi route table chưa đủ phủ, vẫn làm nguồn thể loại bổ sung
 
 ### 10.4 `templates/output/*.md`
 
-新定位：
+Định vị mới:
 
-- 升级为 story-system 的渲染模板来源
+- Nâng thành nguồn mẫu kết xuất của story-system
 
 ### 10.5 `scripts/reference_search.py`
 
-新定位：
+Định vị mới:
 
-- 底层 primitive
-- 可复用的 CSV 搜索内核
-- 不再作为 skill 主入口
+- Primitive tầng dưới
+- Lõi tìm kiếm CSV tái dùng được
+- Không còn làm cửa chính của skill
 
 ### 10.6 `scripts/data_modules/context_manager.py`
 
-新定位：
+Định vị mới:
 
-- 运行时上下文装配器
-- 消费 `story-system contract + memory/state/index`
-- 不再负责“全局故事系统生成”
+- Bộ lắp ngữ cảnh lúc chạy
+- Tiêu dùng `story-system contract + memory/state/index`
+- Không còn lo "sinh hệ thống truyện toàn cục"
 
-演进路径应为：
+Lộ trình tiến hóa phải là:
 
-1. phase 1 保留 `context_manager`，不做平地重写
-2. phase 1 让它优先消费 contract，同时继续聚合 state / summaries / reader_signal / plot_structure
-3. phase 2 把其中与“全局系统生成”重叠的逻辑逐步抽到 `story_system`
-4. phase 3 再把 `context_manager` 收敛为纯运行时上下文装配器
+1. phase 1 giữ `context_manager`, không viết lại từ đất bằng
+2. phase 1 để nó ưu tiên tiêu dùng contract, đồng thời tiếp tục tổng hợp state / summaries / reader_signal / plot_structure
+3. phase 2 rút dần logic chồng lấn với "sinh hệ thống toàn cục" sang `story_system`
+4. phase 3 mới gom `context_manager` thành bộ lắp ngữ cảnh lúc chạy thuần túy
 
-也就是说：
+Tức là:
 
-- 不是直接废弃
-- 而是先接入，再抽离，再收敛
+- Không phải bỏ ngay
+- Mà nối vào trước, rồi rút ra, rồi gom lại
 
-### 10.6.1 Contract 注入口
+### 10.6.1 Cửa chèn Contract
 
-Day 2 以后，`context_manager` 必须有明确的 contract 注入口，而不是只在文档层说“合同优先”。
+Từ Day 2 trở đi, `context_manager` phải có cửa chèn contract rõ ràng, không chỉ nói "ưu tiên hợp đồng" ở tầng tài liệu.
 
-最小要求：
+Yêu cầu tối thiểu:
 
-1. `_build_pack()` 读取 `.story-system/` 中当前章可见的合同
-2. pack 中新增显式 section，例如 `story_contract`
-3. `story_contract` 的优先级高于旧的 `genre_profile` 摘要和临时全局拼装结果
-4. 若合同缺失，再回退到现有 `genre_profile + global + reader_signal` 组装链
+1. `_build_pack()` đọc các hợp đồng chương hiện tại nhìn thấy trong `.story-system/`
+2. Trong pack thêm section tường minh, ví dụ `story_contract`
+3. `story_contract` ưu tiên cao hơn tóm tắt `genre_profile` cũ và kết quả ráp tạm toàn cục
+4. Nếu thiếu hợp đồng thì lùi về chuỗi lắp ráp `genre_profile + global + reader_signal` hiện có
 
-推荐顺序：
+Thứ tự đề nghị:
 
 1. `chapter contract`
 2. `volume contract`
 3. `master contract`
-4. 现有 `genre_profile / global / references`
+4. `genre_profile / global / references` hiện có
 
-换句话说，contract-first 必须落成真实的 pack 组装顺序，而不是停留在 skill 文本。
+Nói cách khác, contract-first phải thành thứ tự lắp pack thật, không dừng ở văn bản skill.
 
 ### 10.6.2 `genre_aliases.py` / `genre_profile_builder.py` / `genre-profiles.md`
 
-这些模块和文档不是“旧包袱”，而是 route table 建设前的重要种子源。
+Các module và tài liệu này không phải "gánh nặng cũ", mà là nguồn hạt giống quan trọng trước khi xây route table.
 
-新定位：
+Định vị mới:
 
-- `genre_aliases.py`：继续作为题材归一化字典的现役来源
-- `genre_profile_builder.py`：继续作为复合题材 hints 的现役来源
-- `genre-profiles.md`：在 phase 1 / phase 2 期间，继续作为结构化题材参考源
+- `genre_aliases.py`: tiếp tục làm nguồn đang dùng của từ điển chuẩn hóa thể loại
+- `genre_profile_builder.py`: tiếp tục làm nguồn đang dùng của hints thể loại kết hợp
+- `genre-profiles.md`: trong phase 1 / phase 2 tiếp tục làm nguồn tham khảo thể loại có cấu trúc
 
-它们的退出方式不应是“一刀切降级”，而应是：
+Cách rút lui của chúng không nên là "hạ cấp một nhát", mà nên là:
 
-1. 先把其中稳定字段人工迁入 `题材与调性推理.csv`
-2. 再让 `story_system` 优先读 CSV、缺省回退 md
-3. 只有在 CSV 覆盖度达到阈值后，`genre-profiles.md` 才从主源降级为参考源
+1. Người chuyển tay các trường ổn định trong đó vào `Suy-luận-thể-loại-và-tông-truyện.csv` trước
+2. Rồi để `story_system` ưu tiên đọc CSV, thiếu thì lùi về md
+3. Chỉ khi độ phủ CSV đạt ngưỡng, `genre-profiles.md` mới hạ từ nguồn chính thành nguồn tham khảo
 
-### 10.6.3 过渡期题材真源优先级
+### 10.6.3 Thứ tự ưu tiên nguồn sự thật thể loại trong thời kỳ chuyển tiếp
 
-在 phase 1 / phase 2 期间，题材相关信息不能出现“双真源并列”。
+Trong phase 1 / phase 2, thông tin thể loại không được có "hai nguồn sự thật ngang hàng".
 
-优先级必须固定为：
+Thứ tự ưu tiên bắt buộc cố định là:
 
-1. `.story-system` 中的 contract
-2. `题材与调性推理.csv`
+1. contract trong `.story-system`
+2. `Suy-luận-thể-loại-và-tông-truyện.csv`
 3. `genre-profiles.md`
 4. `templates/genres/*.md`
 
-约束：
+Ràng buộc:
 
-- 一旦 contract 已存在，`context_manager` 不得再独立输出与 contract 冲突的题材结论
-- `genre-profiles.md` 在过渡期只能作为回退源或补充说明源
-- `templates/genres/*.md` 在过渡期只能作为样例/补充题材源
+- Một khi contract đã có, `context_manager` không được tự xuất kết luận thể loại mâu thuẫn với contract
+- `genre-profiles.md` trong thời kỳ chuyển tiếp chỉ được làm nguồn lùi hoặc nguồn giải thích bổ sung
+- `templates/genres/*.md` trong thời kỳ chuyển tiếp chỉ được làm ví dụ/nguồn thể loại bổ sung
 
-否则就会出现：
+Nếu không sẽ xuất hiện:
 
-- contract 说 A
-- context pack 仍在塞 B
-- skill 最终又混用了 C
+- contract nói A
+- context pack vẫn nhét B
+- skill cuối cùng lại trộn dùng C
 
-这会直接破坏 contract-first 目标
+Việc này phá thẳng mục tiêu contract-first
 
 ### 10.7 `state.json`
 
-新定位：
+Định vị mới:
 
-- 写作过程状态机
-- 角色当前状态
-- 章节推进状态
+- Máy trạng thái của quá trình viết
+- Trạng thái hiện tại của nhân vật
+- Trạng thái đẩy tiến chương
 
-它不是故事总设定中心。
+Nó không phải trung tâm tổng thiết lập của truyện.
 
 ### 10.8 `index.db / vectors / bm25`
 
-新定位：
+Định vị mới:
 
-- 运行期检索证据层
-- 剧情事实回溯层
-- 不是规则知识层
+- Tầng bằng chứng tìm kiếm lúc chạy
+- Tầng truy vết dữ kiện cốt truyện
+- Không phải tầng tri thức quy tắc
 
 ### 10.9 `memory_contract / orchestrator / summaries`
 
-新定位：
+Định vị mới:
 
-- 长期记忆层
-- 已发生事实层
-- 伏笔与回收跟踪层
+- Tầng trí nhớ dài hạn
+- Tầng dữ kiện đã xảy ra
+- Tầng theo dõi phục bút và thu hồi
 
-这一层与 CSV 的关系应为：
+Quan hệ giữa tầng này và CSV phải là:
 
-- `CSV` 给规则
-- `memory` 给事实
-- `story_system` 负责把规则和事实一起装进合同
+- `CSV` cho quy tắc
+- `memory` cho dữ kiện
+- `story_system` lo ráp quy tắc và dữ kiện cùng vào hợp đồng
 
-### 10.9.1 Memory 最低可用标准
+### 10.9.1 Tiêu chuẩn dùng được tối thiểu của Memory
 
-理想态合同系统不能假设 memory 所有子模块都已经工业化完成。
+Hệ thống hợp đồng trạng thái lý tưởng không được giả định mọi module con của memory đã hoàn thiện ở mức công nghiệp.
 
-phase 1 的最低事实输入标准应为：
+Tiêu chuẩn đầu vào dữ kiện tối thiểu của phase 1 phải là:
 
 1. `state.json`
-2. 最近章节摘要
-3. `index.db` 中可直接读取的实体、关系、状态变化
+2. Tóm tắt các chương gần nhất
+3. Thực thể, quan hệ, thay đổi trạng thái đọc trực tiếp được trong `index.db`
 
-`MemoryOrchestrator` 可作为增强项，但不是 phase 1 的硬依赖。
+`MemoryOrchestrator` có thể làm phần tăng cường, nhưng không phải phụ thuộc cứng của phase 1.
 
-如果 memory 子系统某些组件不可用，合同系统的降级策略应为：
+Nếu một số thành phần của hệ con memory không dùng được, chiến lược hạ cấp của hệ thống hợp đồng phải là:
 
-- 继续生成规则合同
-- 对事实合同降级为“state + summaries + index facts”
-- 不因 memory 半成品状态阻断 `generate-master / generate-volume`
+- Tiếp tục sinh hợp đồng quy tắc
+- Với hợp đồng dữ kiện, hạ thành "state + summaries + index facts"
+- Không để trạng thái bán thành phẩm của memory chặn `generate-master / generate-volume`
 
-### 10.10 迁移阶段划分
+### 10.10 Phân chia giai đoạn chuyển đổi
 
-这部分虽然是理想态 spec，也需要给出最基本的迁移判断标准。
+Phần này tuy là spec trạng thái lý tưởng, cũng cần đưa tiêu chuẩn phán đoán chuyển đổi cơ bản nhất.
 
-#### Day 1 变更
+#### Thay đổi ở Day 1
 
-- 新增 `题材与调性推理.csv`
-- 新增最小 `generate-master`
-- 保留现有 `reference_search.py`
-- 保留现有 `context_manager`
-- 保留 `genre-profiles.md` 作为活跃题材源
-- skill 继续按 `2026-04-09` 的 L0/L1/L2 策略运行
-- `story-system` 先以内核模块存在，不强制对 skill 暴露
-- 若提供 CLI，仅先以 `webnovel.py story-system ...` 形式接入统一入口
+- Thêm `Suy-luận-thể-loại-và-tông-truyện.csv`
+- Thêm `generate-master` tối thiểu
+- Giữ `reference_search.py` hiện có
+- Giữ `context_manager` hiện có
+- Giữ `genre-profiles.md` làm nguồn thể loại hoạt động
+- skill tiếp tục chạy theo chiến lược L0/L1/L2 ở `2026-04-09`
+- `story-system` tồn tại dạng module lõi trước, chưa ép phơi bày cho skill
+- Nếu có CLI thì chỉ nối vào cửa thống nhất dưới dạng `webnovel.py story-system ...` trước
 
-#### Day 2 变更
+#### Thay đổi ở Day 2
 
-- 引入 `Volume` 层合同
-- skill 改为“合同优先 + 局部 reference 按需加载”
-- `genre-profiles.md` 仍可作为回退源，不应提前降级
-- `context_manager` 正式注入 `story_contract`
-- dashboard / preflight / health / backup 开始识别 `.story-system`
+- Đưa vào hợp đồng tầng `Volume`
+- skill đổi thành "ưu tiên hợp đồng + reference cục bộ nạp khi cần"
+- `genre-profiles.md` vẫn làm nguồn lùi được, không nên hạ cấp sớm
+- `context_manager` chính thức chèn `story_contract`
+- dashboard / preflight / health / backup bắt đầu nhận diện `.story-system`
 
-#### Day 3 及以后
+#### Từ Day 3 trở đi
 
-- 在满足知识密度阈值后，`templates/genres/*.md` 逐步退出主链
-- `reference_search.py` 只作为底层 primitive
-- `story_system` 成为技能层的唯一系统入口
+- Khi đạt ngưỡng mật độ tri thức, `templates/genres/*.md` rút dần khỏi mạch chính
+- `reference_search.py` chỉ làm primitive tầng dưới
+- `story_system` thành cửa hệ thống duy nhất của tầng kỹ năng
 
-### 10.10.1 知识密度切换阈值
+### 10.10.1 Ngưỡng chuyển theo mật độ tri thức
 
-在以下条件满足前，不应把 `genre-profiles.md` 和 `templates/genres/*.md` 提前降级：
+Trước khi thỏa các điều kiện sau, không nên hạ cấp sớm `genre-profiles.md` và `templates/genres/*.md`:
 
-1. `题材与调性推理.csv` 已覆盖当前系统支持的主流主题材
-2. `genre_aliases.py` 中的高频别名能在 route table 中找到稳定归一化目标
-3. init / plan / write 的代表性题材输入，经人工抽样验证后，大部分可以直接由 `CSV + contract` 生成可用结果
-4. 对当前活跃题材家族，至少已有一轮真实项目验证，而不是只靠静态录入
+1. `Suy-luận-thể-loại-và-tông-truyện.csv` đã phủ các thể loại chính chủ lưu mà hệ thống hiện hỗ trợ
+2. Các biệt danh tần suất cao trong `genre_aliases.py` tìm được đích chuẩn hóa ổn định trong route table
+3. Đầu vào thể loại tiêu biểu của init / plan / write, qua kiểm chứng lấy mẫu bằng người, phần lớn sinh thẳng được kết quả dùng được từ `CSV + contract`
+4. Với các họ thể loại đang hoạt động, ít nhất đã có một lượt kiểm chứng trên dự án thật, không chỉ dựa vào nhập liệu tĩnh
 
-简单说：
+Nói đơn giản:
 
-- 不是 CSV 一出现就替换 md
-- 而是 CSV 达到“可稳定承接主链”的知识密度后，才逐步切换
+- Không phải CSV vừa xuất hiện là thay md
+- Mà khi CSV đạt mật độ tri thức "tiếp nhận mạch chính ổn định" rồi mới chuyển dần
 
-### 10.10.2 Contract 接管边界
+### 10.10.2 Ranh giới tiếp quản của Contract
 
-Day 2 以后，contract 应优先接管：
+Từ Day 2 trở đi, contract nên ưu tiên tiếp quản:
 
-- 题材调性
-- 毒点红线
-- 全局系统边界
-- 卷级 / 章级执行目标
+- Tông truyện của thể loại
+- Lằn ranh đỏ độc điểm
+- Ranh giới hệ thống toàn cục
+- Mục tiêu thực thi cấp quyển / cấp chương
 
-继续由 step-bound reference 保留：
+Tiếp tục do step-bound reference giữ:
 
-- 局部写作技法
-- 局部场景模式
-- 命名与语汇
-- 润色、排版、anti-ai、review schema
+- Kỹ thuật viết cục bộ
+- Mô thức cảnh cục bộ
+- Đặt tên và từ vựng
+- Trau chuốt, dàn trang, anti-ai, review schema
 
-运行时还必须补一条：
+Runtime còn phải bổ sung một điều:
 
-- `context_manager` 和 `webnovel-write` 默认读取**最终结算态合同**
-- 完整 override ledger 只在 debug / dashboard / health report 中默认展开
+- `context_manager` và `webnovel-write` mặc định đọc **hợp đồng ở trạng thái quyết toán cuối cùng**
+- Override ledger đầy đủ chỉ mặc định mở ra trong debug / dashboard / health report
 
 ### 10.11 `scripts/data_modules/config.py`
 
-当前 `DataModulesConfig` 已经是项目级事实上的统一配置入口，覆盖：
+`DataModulesConfig` hiện đã là cửa cấu hình thống nhất trên thực tế ở cấp dự án, phủ:
 
-- 路径
-- 检索参数
-- 上下文预算
-- memory / index / review 相关调优
+- Đường dẫn
+- Tham số tìm kiếm
+- Ngân sách ngữ cảnh
+- Tinh chỉnh liên quan memory / index / review
 
-理想态 `story_system` 不应再平行发明第二套完全独立的配置树。
+`story_system` ở trạng thái lý tưởng không nên phát minh song song một cây cấu hình hoàn toàn độc lập thứ hai.
 
-推荐策略：
+Chiến lược đề nghị:
 
-1. phase 1 直接复用 `DataModulesConfig`
-2. 新增配置统一采用 `story_system_*` 命名空间
-3. 若后续单独拆出 `StorySystemConfig`，也应只是 `DataModulesConfig` 的薄包装或子视图，而不是完全分家
+1. phase 1 tái dùng thẳng `DataModulesConfig`
+2. Cấu hình mới thống nhất dùng không gian tên `story_system_*`
+3. Nếu về sau tách riêng `StorySystemConfig` thì cũng chỉ là lớp bọc mỏng hoặc góc nhìn con của `DataModulesConfig`, không tách nhà hoàn toàn
 
-必须避免的反模式：
+Các anti-pattern bắt buộc tránh:
 
-- 一套配置给 runtime 用
-- 另一套配置给 story system 用
-- 两边字段重名但语义不同
+- Một bộ cấu hình cho runtime dùng
+- Một bộ cấu hình khác cho story system dùng
+- Hai bên trùng tên trường nhưng khác ngữ nghĩa
 
-那样会让 contract、context、memory 三条链路重新分叉。
+Như vậy sẽ khiến ba chuỗi contract, context, memory lại rẽ nhánh.
 
-### 10.12 `.story-system` 的运维接入
+### 10.12 Nối `.story-system` vào vận hành
 
-既然 `.story-system` 被定义为新的持久化真源，它就不能处于现有运维链路的盲区。
+Đã định nghĩa `.story-system` là nguồn sự thật lưu bền mới thì nó không được nằm trong điểm mù của chuỗi vận hành hiện có.
 
-至少需要接入以下四类系统：
+Ít nhất cần nối vào bốn loại hệ thống sau:
 
 #### preflight
 
-在 Day 2 以后，`preflight` 至少应增加：
+Từ Day 2 trở đi, `preflight` ít nhất phải thêm:
 
-- `.story-system/MASTER_SETTING.md` 是否存在
-- `.story-system/MASTER_SETTING.json` 是否存在
-- JSON 合同是否可读
+- `.story-system/MASTER_SETTING.md` có tồn tại không
+- `.story-system/MASTER_SETTING.json` có tồn tại không
+- JSON hợp đồng có đọc được không
 
 #### dashboard / watcher
 
-dashboard 不应只监听 `.webnovel/`。
+dashboard không nên chỉ lắng nghe `.webnovel/`.
 
-至少还应关注：
+Ít nhất còn phải để ý:
 
 - `.story-system/MASTER_SETTING.*`
 - `.story-system/volumes/*.json`
 - `.story-system/chapters/*.json`
 
-否则合同变更后，前端不会刷新。
+Nếu không, sau khi hợp đồng thay đổi frontend sẽ không làm mới.
 
 #### health / status report
 
-状态报告不应只覆盖 `.webnovel/state.json` 和现有运行时数据。
+Báo cáo trạng thái không nên chỉ phủ `.webnovel/state.json` và dữ liệu runtime hiện có.
 
-还应增加：
+Còn phải thêm:
 
-- 合同存在性检查
-- 合同新鲜度检查
-- override ledger 摘要
-- contract / state 是否明显冲突的健康提醒
+- Kiểm tra sự tồn tại của hợp đồng
+- Kiểm tra độ mới của hợp đồng
+- Tóm tắt override ledger
+- Nhắc nhở sức khỏe khi contract / state xung đột rõ rệt
 
 #### backup / fallback backup
 
-Git 模式下通常天然覆盖 `.story-system/`，但本地降级备份也必须覆盖它。
+Ở chế độ Git thường tự nhiên phủ `.story-system/`, nhưng bản sao lưu hạ cấp tại chỗ cũng bắt buộc phủ nó.
 
-最低要求：
+Yêu cầu tối thiểu:
 
-- Git 不可用时，fallback backup 不能只备份 `.webnovel/state.json`
-- 至少应同时备份 `.story-system/` 的当前合同文件
+- Khi Git không dùng được, fallback backup không được chỉ sao lưu `.webnovel/state.json`
+- Ít nhất phải sao lưu đồng thời các tệp hợp đồng hiện tại của `.story-system/`
 
-否则恢复点会丢失新的系统真源。
+Nếu không, điểm khôi phục sẽ mất nguồn sự thật hệ thống mới.
 
 ---
 
-## 11. 旧模块去留决策
+## 11. Quyết định đi hay ở của module cũ
 
-### 11.1 保留并降级
+### 11.1 Giữ và hạ cấp
 
-以下模块保留，但降级为下层能力：
+Các module sau giữ lại, nhưng hạ thành năng lực tầng dưới:
 
 - `reference_search.py`
 - `query_router.py`
@@ -1610,30 +1610,30 @@ Git 模式下通常天然覆盖 `.story-system/`，但本地降级备份也必�
 - `genre_aliases.py`
 - `genre_profile_builder.py`
 
-其中：
+Trong đó:
 
-- `context_manager.py` 更准确的路径是“保留并演进后收敛”
-- `genre_aliases.py / genre_profile_builder.py` 更准确的路径是“保留并迁移其知识到 route table”
+- Lộ trình chính xác hơn của `context_manager.py` là "giữ, cho tiến hóa rồi gom lại"
+- Lộ trình chính xác hơn của `genre_aliases.py / genre_profile_builder.py` là "giữ và chuyển tri thức của chúng sang route table"
 
-### 11.2 保留并重定位
+### 11.2 Giữ và định vị lại
 
-以下目录保留，但职责改变：
+Các thư mục sau giữ lại, nhưng trách nhiệm thay đổi:
 
 - `references/csv/`
 - `references/shared/`
 - `references/outlining/`
 - `templates/output/`
 
-### 11.3 保留但不再担任主源
+### 11.3 Giữ nhưng không còn làm nguồn chính
 
-以下内容继续保留，但不再是主系统输入：
+Các nội dung sau tiếp tục giữ, nhưng không còn là đầu vào chính của hệ thống:
 
 - `references/genre-profiles.md`
 - `templates/genres/*.md`
 
-### 11.4 应新增的一线模块
+### 11.4 Các module tuyến đầu nên thêm
 
-理想态应新增：
+Trạng thái lý tưởng nên thêm:
 
 - `story_system/engine/search_engine.py`
 - `story_system/engine/reasoning_engine.py`
@@ -1645,201 +1645,201 @@ Git 模式下通常天然覆盖 `.story-system/`，但本地降级备份也必�
 
 ---
 
-## 12. Anti-Patterns 统一机制
+## 12. Cơ chế Anti-Patterns thống nhất
 
-### 12.1 统一原则
+### 12.1 Nguyên tắc thống nhất
 
-理想态不要求所有旧表立即统一字段名，但要求 story system 统一抽取。
+Trạng thái lý tưởng không đòi mọi bảng cũ thống nhất tên trường ngay, nhưng đòi story system trích thống nhất.
 
-### 12.2 建议映射
+### 12.2 Ánh xạ đề nghị
 
 ```python
 ANTI_PATTERN_SOURCE_FIELDS = {
-    "题材与调性推理": ["强制禁忌/毒点"],
-    "人设与关系": ["忌讳写法"],
-    "爽点与节奏": ["常见崩盘误区"],
-    "场景写法": ["反面写法"],
-    "写作技法": ["常见误区"],
-    "桥段套路": ["忌讳写法"],
+    "Suy-luận-thể-loại-và-tông-truyện": ["Điều cấm/Độc điểm"],
+    "Nhân-vật-và-quan-hệ": ["Cách viết cần tránh"],
+    "Điểm-sảng-và-nhịp-truyện": ["Lỗi sập nhịp thường gặp"],
+    "Cách-viết-cảnh": ["Cách viết sai mẫu"],
+    "Kỹ-thuật-viết": ["Lỗi thường gặp"],
+    "Môtíp-tình-tiết": ["Cách viết cần tránh"],
 }
 ```
 
-说明：
+Giải thích:
 
-- 若 phase 1 按 `retrofit spec` 为 `桥段套路.csv` 新增了 `忌讳写法` 列，phase 2 必须继续读取该列，避免两份 spec 再次分叉
-- `桥段套路.反套路变种` 是变体灵感来源，不默认纳入 anti-pattern 聚合
-- `金手指与设定.数值控制边界` 属于 `system_constraints`，不应直接等同于 anti-pattern
-- 只有显式负面字段，才进入 `ANTI_PATTERN_SOURCE_FIELDS`
+- Nếu phase 1 theo `retrofit spec` đã thêm cột `Cách viết cần tránh` cho `Môtíp-tình-tiết.csv` thì phase 2 bắt buộc tiếp tục đọc cột đó, tránh hai spec lại rẽ nhánh
+- `Môtíp-tình-tiết.Biến thể phá sáo lộ` là nguồn cảm hứng biến thể, mặc định không đưa vào tổng hợp anti-pattern
+- `Bàn-tay-vàng-và-thiết-lập.Ranh giới kiểm soát số liệu` thuộc `system_constraints`, không nên coi thẳng là anti-pattern
+- Chỉ trường phủ định tường minh mới vào `ANTI_PATTERN_SOURCE_FIELDS`
 
-### 12.3 输出要求
+### 12.3 Yêu cầu đầu ra
 
-所有生成合同中，必须存在醒目的：
+Trong mọi hợp đồng được sinh, bắt buộc có khối nổi bật:
 
 - `## Anti-Patterns`
 
-该区块是不可逾越的硬红线。
+Khối này là lằn ranh đỏ cứng không được vượt.
 
 ---
 
-## 13. 运行时工作流
+## 13. Luồng công việc lúc chạy
 
-### 13.1 开书阶段
+### 13.1 Giai đoạn mở truyện
 
-输入：
+Đầu vào:
 
-- `写个赛博朋克黑客流`
+- `Viết một truyện dòng hacker cyberpunk`
 
-流程：
+Quy trình:
 
-1. reasoning engine 锁定主辅题材
-2. 多域聚合基础表
-3. 生成 `MASTER_SETTING`
-4. 写入 `.story-system/`
-5. 初始化设定集
+1. reasoning engine khóa thể loại chính phụ
+2. Tổng hợp nhiều miền từ bảng cơ bản
+3. Sinh `MASTER_SETTING`
+4. Ghi vào `.story-system/`
+5. Khởi tạo bộ thiết lập
 
-### 13.2 规划阶段
+### 13.2 Giai đoạn quy hoạch
 
-输入：
+Đầu vào:
 
-- `规划第一卷拍卖会逆袭`
+- `Quy hoạch quyển một: nghịch tập ở phiên đấu giá`
 
-流程：
+Quy trình:
 
-1. 读取 `MASTER`
-2. 聚合桥段、节奏、场景、人设补充
-3. 生成 `VOLUME_BRIEF`
-4. 再拆 `CHAPTER_BRIEF`
+1. Đọc `MASTER`
+2. Tổng hợp bổ sung môtíp, nhịp, cảnh, nhân vật
+3. Sinh `VOLUME_BRIEF`
+4. Rồi tách `CHAPTER_BRIEF`
 
-### 13.3 写作阶段
+### 13.3 Giai đoạn viết
 
-输入：
+Đầu vào:
 
-- `写第 15 章`
+- `Viết chương 15`
 
-流程：
+Quy trình:
 
-1. 读取 `chapter_015`
-2. 若不存在则回退 `volume`
-3. 再回退 `master`
-4. 读取该层级最终结算后的有效字段
-5. 只注入本章直接相关的 override 摘要，而不是完整历史账本
-6. 结合 state / memory / recent context 起草正文
+1. Đọc `chapter_015`
+2. Không có thì lùi về `volume`
+3. Rồi lùi về `master`
+4. Đọc trường có hiệu lực sau quyết toán cuối cùng của tầng đó
+5. Chỉ chèn tóm tắt override liên quan trực tiếp chương này, không chèn trọn sổ cái lịch sử
+6. Kết hợp state / memory / recent context để phác thảo chính văn
 
-### 13.4 审查阶段
+### 13.4 Giai đoạn thẩm định
 
-输入：
+Đầu vào:
 
-- `审查第 15 章`
+- `Thẩm định chương 15`
 
-流程：
+Quy trình:
 
-1. 读取 `review contract`
-2. 读取 `anti_patterns`
-3. 结合 review schema 输出结构化问题
+1. Đọc `review contract`
+2. Đọc `anti_patterns`
+3. Kết hợp review schema xuất vấn đề có cấu trúc
 
 ---
 
-## 14. 测试与验证策略
+## 14. Chiến lược test và kiểm chứng
 
-### 14.1 总原则
+### 14.1 Nguyên tắc chung
 
-这个 CSV 数据库不需要做“每条知识点一个测试”的重型方案。
+Cơ sở dữ liệu CSV này không cần phương án nặng nề "mỗi điểm tri thức một test".
 
-测试只需要覆盖：
+Test chỉ cần phủ:
 
-1. 合同生成是否成功
-2. 覆盖规则是否正确
-3. 关键字段是否落地
-4. anti-pattern 是否被聚合
-5. runtime 是否能读取合同
+1. Sinh hợp đồng có thành công không
+2. Quy tắc ghi đè có đúng không
+3. Trường then chốt có được ghi không
+4. anti-pattern có được tổng hợp không
+5. runtime có đọc được hợp đồng không
 
-### 14.2 不建议的测试
+### 14.2 Các test không khuyến nghị
 
-不建议：
+Không khuyến nghị:
 
-1. 为每个 CSV 条目写测试
-2. 为每个知识点写断言
-3. 为内容语义质量写机械化单测
+1. Viết test cho từng mục CSV
+2. Viết khẳng định cho từng điểm tri thức
+3. Viết unit test máy móc cho chất lượng ngữ nghĩa của nội dung
 
-### 14.3 应保留的验证
+### 14.3 Các kiểm chứng nên giữ
 
-建议保留：
+Đề nghị giữ:
 
-1. reasoning 命中 smoke test
+1. smoke test trúng reasoning
 2. contract schema test
-3. persistence 覆盖规则 test
-4. CLI 生成最小链路 test
+3. test quy tắc ghi đè của persistence
+4. test chuỗi sinh tối thiểu qua CLI
 
-建议额外补两类低成本高价值验证：
+Đề nghị bổ sung thêm hai loại kiểm chứng chi phí thấp giá trị cao:
 
-5. 多标签推理融合 test
-6. override ledger 生成 test
-7. JSON -> Markdown 渲染一致性 test
-8. `locked + lock_policy` 行为 test
+5. test dung hợp suy luận nhiều nhãn
+6. test sinh override ledger
+7. test nhất quán kết xuất JSON -> Markdown
+8. test hành vi `locked + lock_policy`
 
-验证重点不是“知识点对不对”，而是：
+Trọng điểm kiểm chứng không phải "điểm tri thức đúng không", mà là:
 
-- 合同结构稳不稳定
-- 多标签毒点是否并集
-- 覆盖是否有显式记录
-- JSON 是否通过 schema 校验
-
----
-
-## 15. 实施约束
-
-### 15.1 知识迁移约束
-
-知识迁移必须人工完成。
-
-禁止：
-
-- 自动抽取 md 为 csv
-- 自动翻译后批量入库
-- 自动拆句生成知识条目
-
-允许：
-
-- 人工阅读旧资料
-- 人工提炼摘要、关键词、同义词
-- 人工翻译英文 prompt 后录入
-
-### 15.2 工程实现约束
-
-工程层可以写脚本、CLI、渲染器、聚合器、持久化模块。
-
-禁止脚本迁移，不等于禁止工程脚本开发。
+- Cấu trúc hợp đồng có ổn định không
+- Độc điểm nhiều nhãn có được lấy hợp không
+- Ghi đè có được ghi nhận tường minh không
+- JSON có qua kiểm tra schema không
 
 ---
 
-## 16. 最终架构决策
+## 15. Ràng buộc thực hiện
 
-本 spec 给出的理想态决策如下：
+### 15.1 Ràng buộc chuyển tri thức
 
-1. `references/csv` 升级为主知识仓
-2. `references/*.md` 保留为方法论层
-3. `templates/genres` 降级为样例模板层
-4. `templates/output` 升级为合同模板层
-5. `reference_search.py` 退出一线，降级为底层 primitive
-6. `genre-profiles.md` 退出核心配置中心，职责转入结构化 reasoning 数据
-7. `skills/webnovel-*` 改为“contract 优先 + 局部 step-bound reference 按需加载”
-8. `state / index / memory` 继续保留，作为运行时事实与证据层
-9. `story_system` 对外只通过统一 CLI `webnovel.py story-system ...` 暴露稳定入口
-10. `.story-system` 必须接入 preflight / dashboard / health / backup，不能成为运维盲区
-11. `.story-system/*.json` 是唯一真理源，`*.md` 只是只读渲染产物
-12. reasoning engine 采用 `L0 / L1 / L2`，由确定性路由保底、LLM 负责低置信语义融合
-13. `locked` 字段必须带 `lock_policy`，剧情级核心设定的变更只能走 `amend proposal + 用户确认`
+Chuyển tri thức bắt buộc do người hoàn thành.
+
+Cấm:
+
+- Tự rút md thành csv
+- Tự dịch rồi nhập hàng loạt vào kho
+- Tự tách câu sinh mục tri thức
+
+Cho phép:
+
+- Người đọc tư liệu cũ
+- Người chắt tóm tắt, từ khóa, từ đồng nghĩa
+- Người dịch prompt tiếng Anh rồi nhập
+
+### 15.2 Ràng buộc hiện thực kỹ thuật
+
+Tầng kỹ thuật được viết script, CLI, bộ kết xuất, bộ tổng hợp, module lưu bền.
+
+Cấm chuyển tri thức bằng script không có nghĩa là cấm phát triển script kỹ thuật.
 
 ---
 
-## 17. 结语
+## 16. Quyết định kiến trúc cuối cùng
 
-这次重构真正要完成的，不是“把参考资料查得更准一点”。
+Các quyết định trạng thái lý tưởng mà spec này đưa ra như sau:
 
-真正的目标是：
+1. `references/csv` nâng thành kho tri thức chính
+2. `references/*.md` giữ làm tầng phương pháp luận
+3. `templates/genres` hạ thành tầng mẫu ví dụ
+4. `templates/output` nâng thành tầng mẫu hợp đồng
+5. `reference_search.py` rút khỏi tuyến đầu, hạ thành primitive tầng dưới
+6. `genre-profiles.md` rút khỏi trung tâm cấu hình cốt lõi, trách nhiệm chuyển vào dữ liệu reasoning có cấu trúc
+7. `skills/webnovel-*` đổi thành "ưu tiên contract + step-bound reference cục bộ nạp khi cần"
+8. `state / index / memory` tiếp tục giữ, làm tầng dữ kiện và bằng chứng lúc chạy
+9. `story_system` đối ngoại chỉ phơi bày cửa ổn định qua CLI thống nhất `webnovel.py story-system ...`
+10. `.story-system` bắt buộc nối vào preflight / dashboard / health / backup, không được thành điểm mù vận hành
+11. `.story-system/*.json` là nguồn chân lý duy nhất, `*.md` chỉ là sản phẩm kết xuất chỉ đọc
+12. reasoning engine dùng `L0 / L1 / L2`, định tuyến tất định làm nền đỡ, LLM lo dung hợp ngữ nghĩa khi độ tin cậy thấp
+13. Trường `locked` bắt buộc kèm `lock_policy`, thay đổi thiết lập cốt lõi cấp cốt truyện chỉ được đi `amend proposal + người dùng xác nhận`
 
-- 不再让模型每一章都从散资料临时拼世界
-- 而是先建立一个稳定的故事系统
-- 再让规划、写作、审查都机械地服从这个系统
+---
 
-这就是 `webnovel-writer` 从“离散检索工具”升级为“系统级智能写作底座”的关键跃迁。
+## 17. Lời kết
+
+Điều lần tái cấu trúc này thật sự phải hoàn thành không phải "tra tài liệu tham khảo chính xác hơn một chút".
+
+Mục tiêu thật sự là:
+
+- Không để mô hình mỗi chương lại tạm ráp thế giới từ tư liệu rời
+- Mà lập trước một hệ thống truyện ổn định
+- Rồi để quy hoạch, viết, thẩm định đều phục tùng hệ thống này một cách máy móc
+
+Đây chính là bước nhảy then chốt để `webnovel-writer` nâng từ "công cụ tìm kiếm rời rạc" thành "nền tảng viết thông minh cấp hệ thống".

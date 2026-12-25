@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-scratchpad 持久化与查询。
+Lưu bền và truy vấn scratchpad.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class ScratchpadManager:
             for row in rows:
                 row_key = self._key_for(row)
                 if row_key == target_key and row.id != normalized.id:
-                    # 同 key 旧值降级为 outdated，保留审计轨迹
+                    # Giá trị cũ cùng key hạ xuống outdated, giữ dấu vết kiểm tra
                     if row.status != "outdated":
                         row = MemoryItem(**{**asdict(row), "status": "outdated", "updated_at": now_iso()})
                         outdated += 1
@@ -189,7 +189,7 @@ def main() -> None:
     import sys
 
     parser = argparse.ArgumentParser(description="Memory Scratchpad CLI")
-    parser.add_argument("--project-root", type=str, help="项目根目录")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án")
     sub = parser.add_subparsers(dest="command", required=True)
 
     sub.add_parser("stats")
@@ -202,7 +202,7 @@ def main() -> None:
 
     p_update = sub.add_parser("update")
     p_update.add_argument("--chapter", type=int, required=True)
-    p_update.add_argument("--data", required=True, help="章节结构化结果 JSON")
+    p_update.add_argument("--data", required=True, help="JSON kết quả có cấu trúc của chương")
 
     sub.add_parser("bootstrap")
 
@@ -246,4 +246,4 @@ def main() -> None:
         print_success(result, message="memory_bootstrapped")
         return
 
-    print_error("UNKNOWN_COMMAND", "未知命令", suggestion="请查看 --help")
+    print_error("UNKNOWN_COMMAND", "Lệnh không hợp lệ", suggestion="Vui lòng xem --help")

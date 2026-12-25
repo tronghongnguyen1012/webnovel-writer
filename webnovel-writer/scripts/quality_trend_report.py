@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-quality_trend_report.py - 生成章节质量趋势报告（离线）
+quality_trend_report.py - tạo báo cáo xu hướng chất lượng chương (chạy ngoại tuyến)
 
-数据来源：
+Nguồn dữ liệu:
 - index.db.review_metrics
 - index.db.writing_checklist_scores
 """
@@ -101,26 +101,26 @@ def _build_risk_flags(
 
     overall_avg = _to_float(review_trend.get("overall_avg"))
     if overall_avg < 75 and review_trend.get("count", 0) > 0:
-        flags.append(f"审查均分偏低（{overall_avg:.1f}），建议优先回看低分区间。")
+        flags.append(f"Điểm thẩm định trung bình hơi thấp ({overall_avg:.1f}), nên xem lại trước các đoạn điểm thấp.")
 
     severity_totals = review_trend.get("severity_totals") or {}
     critical_total = _to_int(severity_totals.get("critical"))
     high_total = _to_int(severity_totals.get("high"))
     if critical_total > 0:
-        flags.append(f"存在 {critical_total} 个 critical 问题，建议设为最高修复优先级。")
+        flags.append(f"Có {critical_total} lỗi critical, nên đặt mức ưu tiên sửa cao nhất.")
     elif high_total >= 5:
-        flags.append(f"high 问题累计 {high_total} 个，建议做批量修复专项。")
+        flags.append(f"Tổng cộng có {high_total} lỗi high, nên xử lý tập trung theo đợt.")
 
     score_avg = _to_float(checklist_trend.get("score_avg"))
     if checklist_trend.get("count", 0) > 0 and score_avg < 80:
-        flags.append(f"写作清单平均分偏低（{score_avg:.1f}），建议加强执行清单落地。")
+        flags.append(f"Điểm trung bình danh sách kiểm tra viết hơi thấp ({score_avg:.1f}), nên bám sát hơn các mục thực thi.")
 
     completion_avg = _to_float(checklist_trend.get("completion_avg"))
     if checklist_trend.get("count", 0) > 0 and completion_avg < 0.7:
-        flags.append(f"写作清单完成率仅 {_percent(completion_avg)}，建议减少每章可选项数量。")
+        flags.append(f"Tỷ lệ hoàn thành danh sách kiểm tra chỉ đạt {_percent(completion_avg)}, nên giảm bớt số mục tùy chọn mỗi chương.")
 
     if not flags:
-        flags.append("近期质量指标整体稳定，暂无高优先级风险。")
+        flags.append("Các chỉ số chất lượng gần đây nhìn chung ổn định, chưa có rủi ro ưu tiên cao.")
 
     return flags
 
@@ -148,31 +148,31 @@ def build_quality_report(
     risk_flags = _build_risk_flags(review_trend, checklist_trend)
 
     lines: List[str] = []
-    lines.append("# 质量趋势报告")
+    lines.append("# Báo cáo xu hướng chất lượng")
     lines.append("")
-    lines.append(f"- 生成时间: {now_text}")
-    lines.append(f"- 项目路径: `{project_root}`")
-    lines.append(f"- 统计窗口: 最近 {limit} 条记录")
+    lines.append(f"- Thời điểm tạo: {now_text}")
+    lines.append(f"- Đường dẫn dự án: `{project_root}`")
+    lines.append(f"- Cửa sổ thống kê: {limit} bản ghi gần nhất")
     lines.append("")
-    lines.append("## 总览")
+    lines.append("## Tổng quan")
     lines.append("")
-    lines.append(f"- 审查记录数: {review_count}")
-    lines.append(f"- 审查均分: {overall_avg:.1f}")
-    lines.append(f"- 清单评分记录数: {checklist_count}")
-    lines.append(f"- 清单平均分: {checklist_score_avg:.1f}")
-    lines.append(f"- 清单平均完成率: {_percent(checklist_completion_avg)}")
+    lines.append(f"- Số bản ghi thẩm định: {review_count}")
+    lines.append(f"- Điểm thẩm định trung bình: {overall_avg:.1f}")
+    lines.append(f"- Số bản ghi điểm checklist: {checklist_count}")
+    lines.append(f"- Điểm checklist trung bình: {checklist_score_avg:.1f}")
+    lines.append(f"- Tỷ lệ hoàn thành checklist trung bình: {_percent(checklist_completion_avg)}")
     lines.append("")
 
-    lines.append("## 审查区间趋势")
+    lines.append("## Xu hướng điểm thẩm định theo đoạn")
     lines.append("")
-    lines.append("| 区间 | 总分 | Critical | High | Medium | Low |")
+    lines.append("| Đoạn | Tổng điểm | Critical | High | Medium | Low |")
     lines.append("|---|---:|---:|---:|---:|---:|")
     lines.extend(_build_review_rows(review_records))
     lines.append("")
 
-    lines.append("## 维度均分")
+    lines.append("## Điểm trung bình theo tiêu chí")
     lines.append("")
-    lines.append("| 维度 | 平均分 |")
+    lines.append("| Tiêu chí | Điểm trung bình |")
     lines.append("|---|---:|")
     if dimension_avg:
         for key in sorted(dimension_avg.keys()):
@@ -181,22 +181,22 @@ def build_quality_report(
         lines.append("| - | - |")
     lines.append("")
 
-    lines.append("## 严重级别汇总")
+    lines.append("## Tổng hợp theo mức độ nghiêm trọng")
     lines.append("")
-    lines.append("| 等级 | 数量 |")
+    lines.append("| Mức độ | Số lượng |")
     lines.append("|---|---:|")
     for level in ("critical", "high", "medium", "low"):
         lines.append(f"| {level} | {_to_int(severity_totals.get(level))} |")
     lines.append("")
 
-    lines.append("## 写作清单趋势")
+    lines.append("## Xu hướng checklist viết chương")
     lines.append("")
-    lines.append("| 章节 | 分数 | 完成率 | 必做完成率 |")
+    lines.append("| Chương | Điểm | Tỷ lệ hoàn thành | Tỷ lệ mục bắt buộc |")
     lines.append("|---:|---:|---:|---:|")
     lines.extend(_build_checklist_rows(checklist_records))
     lines.append("")
 
-    lines.append("## 风险提示")
+    lines.append("## Cảnh báo rủi ro")
     lines.append("")
     for item in risk_flags:
         lines.append(f"- {item}")
@@ -206,14 +206,14 @@ def build_quality_report(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="生成离线质量趋势报告（基于 index.db）")
-    parser.add_argument("--project-root", type=str, help="项目根目录（可选，不传则自动探测）")
-    parser.add_argument("--limit", type=int, default=20, help="统计最近 N 条记录（默认 20）")
-    parser.add_argument("--output", type=str, help="输出文件路径（默认 .webnovel/reports/quality-trend.md）")
+    parser = argparse.ArgumentParser(description="Tạo báo cáo xu hướng chất lượng ngoại tuyến (dựa trên index.db)")
+    parser.add_argument("--project-root", type=str, help="Thư mục gốc dự án (tùy chọn, bỏ trống sẽ tự tìm)")
+    parser.add_argument("--limit", type=int, default=20, help="Thống kê N bản ghi gần nhất (mặc định 20)")
+    parser.add_argument("--output", type=str, help="Đường dẫn tệp đầu ra (mặc định .webnovel/reports/quality-trend.md)")
     args = parser.parse_args()
 
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện
         project_root = resolve_project_root(args.project_root)
     else:
         project_root = resolve_project_root()
@@ -231,7 +231,7 @@ def main() -> None:
 
     report = build_quality_report(project_root, manager, limit=limit)
     output_path.write_text(report, encoding="utf-8")
-    print(f"✅ 已生成质量趋势报告: {output_path}")
+    print(f"✅ Đã tạo báo cáo xu hướng chất lượng: {output_path}")
 
 
 if __name__ == "__main__":

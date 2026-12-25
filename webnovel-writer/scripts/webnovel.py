@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-webnovel 统一入口脚本（无须 `cd`）
+Script cửa vào thống nhất của webnovel (không cần `cd`)
 
-用法示例：
+Ví dụ cách dùng:
   python "<SCRIPTS_DIR>/webnovel.py" preflight
   python "<SCRIPTS_DIR>/webnovel.py" where
   python "<SCRIPTS_DIR>/webnovel.py" index stats
 
-说明：
-- 该脚本仅负责把脚本所在的 `scripts/` 目录加入 sys.path，然后转发到 `data_modules.webnovel`。
-- 适配 skills/agents 在项目级或用户级（~/.claude）安装时的调用方式。
+Ghi chú:
+- Script này chỉ thêm thư mục `scripts/` chứa nó vào sys.path rồi chuyển tiếp tới `data_modules.webnovel`.
+- Phù hợp với cách gọi khi skills/agents cài ở cấp dự án hoặc cấp người dùng (~/.claude).
 """
 
 from __future__ import annotations
@@ -25,7 +25,7 @@ def main() -> None:
     scripts_dir = Path(__file__).resolve().parent
     sys.path.insert(0, str(scripts_dir))
 
-    # 延迟导入，避免 sys.path 未就绪
+    # Import trễ, tránh lúc sys.path chưa sẵn sàng
     from data_modules.webnovel import main as _main
 
     _main()

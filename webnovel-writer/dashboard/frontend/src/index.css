@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Noto+Sans+SC:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Inter:wght@400;500;600;700&family=Noto+Sans:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&display=swap');
 
 :root {
   --bg-main: #fff7e8;
@@ -19,7 +19,7 @@
   --shadow-main: 6px 6px 0 #2a220f;
   --shadow-soft: 3px 3px 0 #8f7f5c;
   --font-display: 'Press Start 2P', monospace;
-  --font-body: 'Noto Sans SC', 'Microsoft YaHei', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Noto Sans', 'Segoe UI', 'Noto Sans SC', sans-serif;
 }
 
 * {
@@ -286,6 +286,12 @@ pre {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 12px;
+}
+
+.stat-card .stat-label,
+.stat-card .stat-value,
+.stat-card .stat-sub {
+  display: block;
 }
 
 .stat-card .stat-label {

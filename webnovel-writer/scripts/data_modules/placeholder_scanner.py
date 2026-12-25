@@ -10,9 +10,9 @@ from typing import Any, Dict, List
 
 
 PLACEHOLDER_PATTERNS = [
-    re.compile(r"\[待[^\]]*\]"),
-    re.compile(r"（暂名）|\(暂名\)|（待补充）|\(待补充\)"),
-    re.compile(r"\{占位\}|<占位>"),
+    re.compile(r"\[(?:chờ|cần bổ sung|chưa điền)[^\]]*\]", re.IGNORECASE),
+    re.compile(r"\((?:tên tạm|chờ bổ sung|chờ điền)\)", re.IGNORECASE),
+    re.compile(r"\{giữ chỗ\}|<giữ chỗ>", re.IGNORECASE),
 ]
 
 
@@ -33,7 +33,7 @@ def _scan_file(path: Path, project_root: Path) -> List[Dict[str, Any]]:
                         "line": line_no,
                         "pattern": match.group(0),
                         "context": line.strip(),
-                        "suggested_fill_phase": "plan" if rel.startswith("大纲/") else "setting_update",
+                        "suggested_fill_phase": "plan" if rel.startswith("Dàn-ý/") else "setting_update",
                     }
                 )
     return results
@@ -42,7 +42,7 @@ def _scan_file(path: Path, project_root: Path) -> List[Dict[str, Any]]:
 def scan_placeholders(project_root: str | Path) -> List[Dict[str, Any]]:
     root = Path(project_root).expanduser().resolve()
     targets: List[Path] = []
-    for dirname in ("大纲", "设定集"):
+    for dirname in ("Dàn-ý", "Thiết-lập"):
         base = root / dirname
         if base.is_dir():
             targets.extend(sorted(base.rglob("*.md")))

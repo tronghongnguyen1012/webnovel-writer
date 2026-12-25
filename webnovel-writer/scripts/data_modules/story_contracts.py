@@ -149,9 +149,9 @@ def render_master_markdown(master_payload: Dict[str, Any]) -> str:
     return "\n".join(
         [
             "# MASTER_SETTING",
-            f"- 题材：{route.get('primary_genre', '')}",
-            f"- 调性：{constraints.get('core_tone', '')}",
-            f"- 节奏：{constraints.get('pacing_strategy', '')}",
+            f"- Thể loại: {route.get('primary_genre', '')}",
+            f"- Tông truyện: {constraints.get('core_tone', '')}",
+            f"- Nhịp truyện: {constraints.get('pacing_strategy', '')}",
         ]
     )
 
@@ -168,7 +168,7 @@ def render_chapter_markdown(chapter_payload: Dict[str, Any]) -> str:
     return "\n".join(
         [
             f"# CHAPTER_{int(chapter_payload['meta']['chapter']):03d}",
-            f"- 章节焦点：{focus}",
+            f"- Trọng tâm chương: {focus}",
         ]
     )
 

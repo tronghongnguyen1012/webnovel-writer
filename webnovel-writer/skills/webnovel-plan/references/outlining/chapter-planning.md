@@ -1,322 +1,322 @@
-# 章节规划技巧 (Chapter Planning)
+# Kỹ thuật lập kế hoạch chương (Chapter Planning)
 
-> **核心原则**: 每一章都是一个小故事，有开头、发展、高潮、结尾。读者看完后应该有"爽了"或"想看下一章"的感觉。
-
----
-
-## 1. 章节的黄金结构
-
-### 标准章节结构（3000字）
-```
-开头（300字）: 钩子，吸引读者继续看
-发展（1500字）: 推进剧情，制造冲突
-高潮（1000字）: 爽点/反转/打脸
-结尾（200字）: 悬念/钩子，引导订阅下一章
-```
-
-### 开头钩子的5种类型
-1. **悬念式**: "就在这时，一道黑影突然出现在林天身后！"
-2. **冲突式**: "叶良辰冷笑道：'今天，就是你的死期！'"
-3. **信息差**: "林天不知道的是，他刚才的举动已经暴露了身份。"
-4. **倒叙式**: "三天后，天剑宗会沦为一片废墟。而这一切，都源于今天的一个决定……"
-5. **承接式**: "（接上章）林天深吸一口气，推开了秘境的大门。"
+> **Nguyên tắc cốt lõi**: Mỗi chương đều là một câu chuyện nhỏ trọn vẹn, có mở đầu, phát triển, cao trào và kết thúc. Độc giả đọc xong phải có cảm giác "đã quá" hoặc "muốn bấm đọc ngay chương tiếp theo".
 
 ---
 
-## 2. 章节节奏设计
+## 1. Cấu trúc vàng của một chương
 
-### 节奏类型
-
-#### A. 爽点章（70%）
-**目的**: 让读者爽，提升订阅
-**结构**:
-```
-1. 设置冲突（主角被挑衅/遇到危险）
-2. 主角展示实力（打脸/秒杀/装逼）
-3. 众人震惊（"这怎么可能！"）
-4. 主角收获（经验/宝物/名声）
+### Cấu trúc chương tiêu chuẩn (3000 chữ)
+```text
+Mở đầu (300 chữ): Móc câu (hook), kéo độc giả đọc tiếp
+Phát triển (1500 chữ): Đẩy tiến cốt truyện, dựng xung đột
+Cao trào (1000 chữ): Điểm sảng / đảo chiều / tát mặt
+Kết thúc (200 chữ): Huyền nghi / móc câu, dẫn độc giả đặt mua chương sau
 ```
 
-**示例**:
+### 5 kiểu móc câu mở đầu
+1. **Kiểu huyền nghi**: "Đúng lúc này, một bóng đen đột ngột xuất hiện ngay sau lưng Lâm Thiên!"
+2. **Kiểu xung đột**: "Diệp Lương Thần cười lạnh: \"Hôm nay chính là ngày giỗ của ngươi!\""
+3. **Kiểu chênh lệch thông tin**: "Điều Lâm Thiên không biết là, hành động vừa rồi của hắn đã làm lộ sạch thân phận."
+4. **Kiểu đảo ngược thời gian (hồi tưởng)**: "Ba ngày sau, Thiên Kiếm Tông sẽ hóa thành một đống phế tích. Mà tất cả mọi chuyện đều bắt nguồn từ một quyết định hôm nay..."
+5. **Kiểu nối tiếp trực tiếp**: "(Tiếp nối chương trước) Lâm Thiên hít sâu một hơi, đẩy bật cánh cửa lớn của bí cảnh."
+
+---
+
+## 2. Thiết kế nhịp điệu chương
+
+### Các loại nhịp
+
+#### A. Chương điểm sảng (70%)
+**Mục đích**: Khiến độc giả sảng khoái, tăng tỷ lệ đặt đọc chương sau
+**Cấu trúc**:
+```text
+1. Dựng xung đột (nhân vật chính bị khiêu khích / gặp nguy hiểm)
+2. Nhân vật chính phô diễn thực lực (tát mặt / miểu sát / ra vẻ)
+3. Đám đông chấn động ("Sao có thể như vậy!")
+4. Nhân vật chính thu hoạch (kinh nghiệm / bảo vật / danh tiếng)
+```
+
+**Ví dụ**:
 ```markdown
-## 第50章：一剑斩金丹
-- 开头: 金丹长老嘲讽林天不自量力
-- 发展: 林天拔剑，展示剑意
-- 高潮: 一剑斩杀金丹长老，全场震惊
-- 结尾: 宗主现身："有趣，我要收你为亲传弟子。"（埋下下一章钩子）
+## Chương 50: Một kiếm chém Kim Đan
+- Mở đầu: Trưởng lão Kim Đan chế nhạo Lâm Thiên không tự lượng sức
+- Phát triển: Lâm Thiên rút kiếm, phóng thích kiếm ý
+- Cao trào: Một kiếm chém gục trưởng lão Kim Đan, cả hội trường chết lặng
+- Kết thúc: Tông chủ hiện thân: "Thú vị đấy, ta muốn thu ngươi làm đệ tử thân truyền." (Cắm móc câu sang chương sau)
 ```
 
-#### B. 过渡章（20%）
-**目的**: 承上启下，铺垫伏笔
-**结构**:
-```
-1. 整理收获（清点战利品/总结战斗）
-2. 交代背景（补充世界观/引入新势力）
-3. 布置悬念（暗示下一个危机）
+#### B. Chương chuyển tiếp (20%)
+**Mục đích**: Nối trước mở sau, dọn đường cắm phục bút
+**Cấu trúc**:
+```text
+1. Thu dọn thu hoạch (kiểm kê chiến lợi phẩm / tổng kết trận chiến)
+2. Bàn giao bối cảnh (bổ sung thế giới quan / giới thiệu thế lực mới)
+3. Bố trí huyền nghi (gợi mở nguy cơ tiếp theo)
 ```
 
-**示例**:
+**Ví dụ**:
 ```markdown
-## 第51章：暗流涌动
-- 开头: 林天回到住处，清点从秘境获得的宝物
-- 发展: 介绍宝物的来历（补充设定）
-- 发展: 暗中有人监视林天（埋伏笔）
-- 结尾: "血神教的密探传回情报：'目标已锁定。'"
+## Chương 51: Sóng ngầm cuộn chảy
+- Mở đầu: Lâm Thiên trở về chỗ ở, kiểm kê bảo vật thu được từ bí cảnh
+- Phát triển: Giới thiệu lai lịch bảo vật (bổ sung thiết lập)
+- Phát triển: Trong bóng tối có kẻ đang theo dõi Lâm Thiên (cắm phục bút)
+- Kết thúc: "Thám tử của Huyết Thần Giáo truyền tin về: \"Đã khóa chặt mục tiêu.\""
 ```
 
-#### C. 刀子章（10%）
-**目的**: 制造虐点，引发情绪波动
-**结构**:
-```
-1. 主角遭遇重大打击（师尊被杀/亲人被掳）
-2. 主角悲痛欲绝
-3. 立下复仇誓言
+#### C. Chương rải dao / chương ngược (10%)
+**Mục đích**: Tạo điểm ngược, kích hoạt dao động cảm xúc mạnh
+**Cấu trúc**:
+```text
+1. Nhân vật chính hứng chịu đả kích nặng nề (sư tôn bị giết / người thân bị bắt)
+2. Nhân vật chính đau đớn tột cùng
+3. Lập lời thề báo thù
 ```
 
-**示例**:
+**Ví dụ**:
 ```markdown
-## 第200章：师尊陨落
-- 开头: 师尊为了保护林天，以一敌百
-- 发展: 林天被迫逃离，眼睁睁看着师尊被围杀
-- 高潮: 师尊临死前传功给林天："记住，报仇！"
-- 结尾: 林天跪地嘶吼："我发誓，血神教，我必灭你满门！"
+## Chương 200: Sư tôn ngã xuống
+- Mở đầu: Để bảo vệ Lâm Thiên, sư tôn một mình địch trăm người
+- Phát triển: Lâm Thiên buộc phải phá vây tháo chạy, trơ mắt nhìn sư tôn bị vây giết
+- Cao trào: Trước khi trút hơi thở cuối cùng, sư tôn truyền công lực cho Lâm Thiên: "Nhớ kỹ, phải báo thù!"
+- Kết thúc: Lâm Thiên quỳ sụp xuống đất gào thét: "Ta thề, Huyết Thần Giáo, ta nhất định diệt sạch cả môn phái các ngươi!"
 ```
 
 ---
 
-## 3. 章节字数控制
+## 3. Kiểm soát số chữ mỗi chương
 
-### 标准字数
-- **起点等长篇平台**: 3000字/章（最舒适）
-- **短篇平台（知乎/微信）**: 1500-2000字/章
-- **付费章节**: 2000字起（低于2000字读者会觉得不划算）
+### Số chữ tiêu chuẩn
+- **Nền tảng truyện dài (Qidian, v.v.)**: 3000 chữ/chương (dễ chịu nhất khi đọc)
+- **Nền tảng truyện ngắn (Zhihu / WeChat)**: 1500–2000 chữ/chương
+- **Chương trả phí (VIP)**: Từ 2000 chữ trở lên (dưới 2000 chữ độc giả dễ thấy không đáng tiền)
 
-### 字数分配黄金比例
+### Tỷ lệ vàng phân bổ số chữ
+```text
+Móc câu mở đầu: 10% (300 chữ)
+Phát triển cốt truyện: 50% (1500 chữ)
+Cao trào điểm sảng: 33% (1000 chữ)
+Móc câu kết chương: 7% (200 chữ)
 ```
-开头钩子: 10%（300字）
-剧情发展: 50%（1500字）
-高潮爽点: 33%（1000字）
-结尾钩子: 7%（200字）
-```
 
-### 特殊情况
-- **大高潮章节**: 可以写到5000-6000字（如：宗门大比决赛、击败大BOSS）
-- **过渡章节**: 可以压缩到2500字（但不要低于2000字）
+### Trường hợp đặc biệt
+- **Chương đại cao trào**: Có thể viết tới 5000–6000 chữ (ví dụ: chung kết đại hội tông môn, hạ gục đại BOSS)
+- **Chương chuyển tiếp**: Có thể nén xuống 2500 chữ (nhưng đừng thấp hơn 2000 chữ)
 
 ---
 
-## 4. 章节标题技巧
+## 4. Kỹ thuật đặt tiêu đề chương
 
-### 标题的作用
-- **吸引点击**: 在目录页脱颖而出
-- **剧透适度**: 让读者知道本章有什么看点，但不要完全剧透
+### Tác dụng của tiêu đề
+- **Hút lượt bấm đọc**: Nổi bật ngay giữa trang mục lục
+- **Hé lộ vừa đủ**: Cho độc giả biết chương này có điểm nhấn gì, nhưng không tiết lộ trước (spoil) toàn bộ kết quả
 
-### 标题公式
+### Công thức đặt tiêu đề
 
-#### 公式 1: 核心事件
+#### Công thức 1: Sự kiện cốt lõi
+```text
+Chương 1: Nỗi nhục từ hôn
+Chương 50: Một kiếm chém Kim Đan
+Chương 100: Nhuộm máu Diệp gia
 ```
-第1章：退婚之辱
-第50章：一剑斩金丹
-第100章：血洗叶家
-```
-**优点**: 直接，读者一看就知道本章内容
-**缺点**: 缺少悬念
+**Ưu điểm**: Trực diện, độc giả nhìn phát hiểu ngay nội dung chương
+**Nhược điểm**: Thiếu độ hồi hộp
 
-#### 公式 2: 悬念式
+#### Công thức 2: Kiểu huyền nghi
+```text
+Chương 1: Giọng nói bí ẩn
+Chương 50: Hắn tới rồi
+Chương 100: Phong thái một kiếm ấy
 ```
-第1章：神秘的声音
-第50章：他，来了
-第100章：那一剑的风情
-```
-**优点**: 有悬念，吸引点击
-**缺点**: 标题党风险，内容要撑得住
+**Ưu điểm**: Gợi tò mò, hút lượt bấm
+**Nhược điểm**: Dễ mang tiếng giật tít câu view nếu nội dung bên trong không gánh nổi
 
-#### 公式 3: 对话式
+#### Công thức 3: Kiểu đối thoại
+```text
+Chương 1: "Ngươi, không xứng!"
+Chương 50: "Điều này không thể nào!"
+Chương 100: "Ta đã trở về."
 ```
-第1章："你，不配！"
-第50章："这不可能！"
-第100章："我回来了。"
-```
-**优点**: 有代入感，情绪强烈
-**缺点**: 用多了会审美疲劳
+**Ưu điểm**: Cảm giác nhập vai cao, cảm xúc mạnh
+**Nhược điểm**: Dùng nhiều quá sẽ bị chai cảm xúc
 
-#### 公式 4: 组合式（推荐）
+#### Công thức 4: Kiểu kết hợp (khuyến nghị)
+```text
+Chương 50: Một kiếm chém Kim Đan! Cả trường chấn động
+Chương 100: Nhuộm máu Diệp gia, mở đầu con đường báo thù
+Chương 200: Sư tôn ngã xuống, "Ta nhất định phải giết ngươi!"
 ```
-第50章：一剑斩金丹！全场震惊
-第100章：血洗叶家，复仇之路开启
-第200章：师尊陨落，"我必杀你！"
-```
-**优点**: 既有核心事件，又有情绪点
+**Ưu điểm**: Vừa có sự kiện cốt lõi, vừa có điểm bùng nổ cảm xúc
 
 ---
 
-## 5. 章节间的衔接
+## 5. Kết nối giữa các chương
 
-### 衔接方式
+### Cách thức kết nối
 
-#### A. 直接承接
+#### A. Nối tiếp trực tiếp
+```text
+Cuối chương 49: "Lâm Thiên hít sâu một hơi, vung kiếm chém xuống!"
+Đầu chương 50: "Ánh kiếm lóe qua, đồng tử trưởng lão Kim Đan co rút mạnh..."
 ```
-第49章结尾: "林天深吸一口气，一剑斩出！"
-第50章开头: "剑光闪过，金丹长老瞳孔骤缩……"
-```
-**适用**: 战斗章节、高潮章节
+**Áp dụng**: Chương chiến đấu, chương cao trào
 
-#### B. 时间跳跃
+#### B. Nhảy cóc thời gian
+```text
+Cuối chương 49: "Lâm Thiên bước chân vào bí cảnh."
+Đầu chương 50: "Ba ngày sau, Lâm Thiên bước ra khỏi bí cảnh, khí tức biến đổi hoàn toàn."
 ```
-第49章结尾: "林天走进了秘境。"
-第50章开头: "三天后，林天从秘境中走出，气息大变。"
-```
-**适用**: 过渡章节、修炼闭关
+**Áp dụng**: Chương chuyển tiếp, bế quan tu luyện
 
-#### C. 视角切换
+#### C. Chuyển đổi góc nhìn (POV)
+```text
+Chương 49: Góc nhìn nhân vật chính (Lâm Thiên thám hiểm trong bí cảnh)
+Chương 50: Góc nhìn phản diện ("Tông chủ, Lâm Thiên đã vào bí cảnh ba ngày rồi, có động thủ không?")
 ```
-第49章: 主角视角（林天在秘境中探索）
-第50章: 反派视角（"宗主，林天进入秘境已经三天，要不要动手？"）
-```
-**适用**: 多线叙事、埋伏笔
+**Áp dụng**: Tự sự đa tuyến, cắm phục bút
 
 ---
 
-## 6. 爽点密度控制
+## 6. Kiểm soát mật độ điểm sảng
 
-### 爽点分级
-| 等级 | 爽感强度 | 频率 | 示例 |
-|------|---------|------|------|
-| **S级** | 超级爽 | 每50-100章 | 打败大BOSS、飞升、灭敌对势力满门 |
-| **A级** | 很爽 | 每20-30章 | 打脸前未婚妻、夺得宗门大比第一 |
-| **B级** | 爽 | 每10章 | 秒杀挑衅者、获得神器 |
-| **C级** | 小爽 | 每3-5章 | 打脸龙套、赚到一笔灵石 |
+### Phân cấp điểm sảng
+| Cấp độ | Độ sảng | Tần suất | Ví dụ |
+|---|---|---|---|
+| **Cấp S** | Cực sảng | Mỗi 50–100 chương | Đánh bại đại BOSS, phi thăng, diệt sạch thế lực thù địch |
+| **Cấp A** | Rất sảng | Mỗi 20–30 chương | Tát mặt vị hôn thê cũ, đoạt hạng nhất đại hội tông môn |
+| **Cấp B** | Sảng | Mỗi 10 chương | Miểu sát kẻ khiêu khích, thu được thần khí |
+| **Cấp C** | Tiểu sảng | Mỗi 3–5 chương | Tát mặt nhân vật qua đường, kiếm được một món linh thạch |
 
-### 爽点密度检查
-- **最低标准**: 每10章至少有1个B级或以上爽点
-- **理想状态**: 每5章1个C级 + 每10章1个B级 + 每30章1个A级
-- **禁忌**: 连续20章没有任何爽点（读者会弃书）
+### Kiểm tra mật độ điểm sảng
+- **Tiêu chuẩn tối thiểu**: Mỗi 10 chương có ít nhất 1 điểm sảng cấp B trở lên
+- **Trạng thái lý tưởng**: Mỗi 5 chương có 1 cấp C + mỗi 10 chương có 1 cấp B + mỗi 30 chương có 1 cấp A
+- **Điều kiêng kỵ**: 20 chương liên tiếp không có bất kỳ điểm sảng nào (độc giả sẽ bỏ truyện)
 
 ---
 
-## 7. 章节规划模板
+## 7. Mẫu lập kế hoạch chương
 
-### 模板 A: 战斗章
+### Mẫu A: Chương chiến đấu
 ```markdown
-## 第XX章：[标题]
-**字数**: 3000
-**主线剧情**: 主角 vs [敌人]
-**冲突来源**: [为什么打？]
-**战斗流程**:
-  1. 敌人嘲讽/轻视主角
-  2. 主角隐藏实力，先示弱
-  3. 敌人以为稳赢，放松警惕
-  4. 主角爆发，一招制敌
-  5. 众人震惊："他竟然这么强！"
-**爽点**: 打脸/秒杀/装逼
-**伏笔**: [埋什么坑？]
-**结尾钩子**: [引导下一章]
+## Chương XX: [Tiêu đề]
+**Số chữ**: 3000
+**Tuyến chính**: Nhân vật chính vs [Kẻ địch]
+**Nguồn gốc xung đột**: [Vì sao đánh nhau?]
+**Diễn biến chiến đấu**:
+  1. Kẻ địch chế nhạo / khinh thường nhân vật chính
+  2. Nhân vật chính giấu thực lực, giả vờ yếu thế trước
+  3. Kẻ địch tưởng thắng chắc, buông lỏng cảnh giác
+  4. Nhân vật chính bùng nổ, một chiêu hạ gục đối thủ
+  5. Đám đông chấn động: "Hắn mạnh đến thế sao?!"
+**Điểm sảng**: Tát mặt / Miểu sát / Ra vẻ
+**Phục bút**: [Cắm hố gì?]
+**Móc câu kết chương**: [Dẫn sang chương sau]
 ```
 
-### 模板 B: 剧情章
+### Mẫu B: Chương cốt truyện
 ```markdown
-## 第XX章：[标题]
-**字数**: 3000
-**主线剧情**: [推进哪条主线？]
-**副线剧情**: [涉及哪些支线？]
-**新增信息**:
-  - 世界观补充: [介绍新势力/新地图]
-  - 人物关系: [建立新的联系]
-**爽点**: 无（过渡章）或 小爽（获得情报/宝物）
-**伏笔**: [为后续剧情埋坑]
-**结尾钩子**: [制造悬念]
+## Chương XX: [Tiêu đề]
+**Số chữ**: 3000
+**Tuyến chính**: [Đẩy tuyến chính nào?]
+**Tuyến phụ**: [Liên quan đến nhánh phụ nào?]
+**Thông tin mới**:
+  - Bổ sung thế giới quan: [Giới thiệu thế lực mới / bản đồ mới]
+  - Quan hệ nhân vật: [Thiết lập liên kết mới]
+**Điểm sảng**: Không có (chương chuyển tiếp) hoặc Tiểu sảng (thu được tình báo / bảo vật)
+**Phục bút**: [Cắm nền cho cốt truyện phía sau]
+**Móc câu kết chương**: [Tạo huyền nghi]
 ```
 
-### 模板 C: 修炼章
+### Mẫu C: Chương tu luyện
 ```markdown
-## 第XX章：突破！
-**字数**: 3000
-**主线剧情**: 主角突破到[新境界]
-**修炼过程**:
-  1. 回顾当前境界瓶颈
-  2. 顿悟/吃丹药/吸收能量
-  3. 描写突破时的异象（天地灵气汇聚/雷劫降临）
-  4. 突破成功，实力大涨
-**爽点**: 境界提升，战力飙升
-**对比**: 展示突破前后的实力差距（如：之前打不过的敌人，现在一招秒）
-**结尾钩子**: "就在这时，一股恐怖的气息锁定了林天……"
+## Chương XX: Đột phá!
+**Số chữ**: 3000
+**Tuyến chính**: Nhân vật chính đột phá lên [Cảnh giới mới]
+**Quá trình tu luyện**:
+  1. Nhắc lại nút thắt ở cảnh giới hiện tại
+  2. Đốn ngộ / nuốt đan dược / hấp thu năng lượng
+  3. Miêu tả dị tượng khi đột phá (linh khí thiên địa hội tụ / lôi kiếp giáng xuống)
+  4. Đột phá thành công, thực lực tăng vọt
+**Điểm sảng**: Thăng cấp cảnh giới, chiến lực vọt mạnh
+**So sánh đối chiếu**: Cho thấy khoảng cách thực lực trước và sau khi đột phá (ví dụ: kẻ địch trước kia đánh không lại, nay một chiêu miểu sát)
+**Móc câu kết chương**: "Đúng lúc này, một luồng khí tức khủng bố bỗng khóa chặt lấy Lâm Thiên..."
 ```
 
 ---
 
-## 8. 章节自检清单
+## 8. Danh sách tự kiểm tra chương
 
-每写完一章，用此清单自检：
-- [ ] **字数**: 是否在2000-4000字区间？（付费章至少2000字）
-- [ ] **开头**: 前300字是否有足够的吸引力？
-- [ ] **冲突**: 本章是否有明确的冲突或推进？
-- [ ] **爽点**: 本章是否有至少1个小爽点？（如果是过渡章可以没有，但不能连续3章都没有）
-- [ ] **结尾**: 是否有钩子引导读者订阅下一章？
-- [ ] **逻辑**: 本章内容是否符合设定集和大纲？
-- [ ] **节奏**: 本章的节奏是快（战斗/打脸）还是慢（过渡/修炼）？是否与前后章形成对比？
-
----
-
-## 9. 常见章节问题与解决
-
-### 问题 1: 章节太水，读者骂"注水"
-**表现**: 大段环境描写、内心独白、重复前文内容
-**解决**:
-- 删除无用的环境描写（除非是首次进入新地图）
-- 内心独白不超过200字
-- 不要重复上一章的内容（除非是倒叙/回忆）
-
-### 问题 2: 章节太干，信息量过大
-**表现**: 一章引入5个新角色、3个新势力、10个新设定
-**解决**:
-- 每章最多引入2个新角色
-- 新设定分散到多章介绍
-- 用对话而非旁白介绍设定
-
-### 问题 3: 章节没有高潮，平淡无奇
-**表现**: 从头到尾都是"他做了A，然后做了B，然后做了C"
-**解决**:
-- 强制要求：每章至少有1个情绪高点（爽点/笑点/虐点/悬念）
-- 使用"抑扬法"：先压抑，再爆发
+Mỗi khi viết xong một chương, dùng danh sách này để tự rà soát:
+- [ ] **Số chữ**: Có nằm trong khoảng 2000–4000 chữ không? (Chương trả phí tối thiểu 2000 chữ)
+- [ ] **Mở đầu**: 300 chữ đầu tiên có đủ sức hút không?
+- [ ] **Xung đột**: Chương này có xung đột hoặc bước đẩy tiến rõ ràng không?
+- [ ] **Điểm sảng**: Chương này có ít nhất 1 tiểu điểm sảng không? (Chương chuyển tiếp có thể không có, nhưng không được thiếu quá 3 chương liên tiếp)
+- [ ] **Kết thúc**: Đã có móc câu dẫn độc giả bấm đọc chương tiếp theo chưa?
+- [ ] **Logic**: Nội dung chương có khớp với bộ thiết lập và dàn ý không?
+- [ ] **Nhịp độ**: Nhịp chương này là nhanh (chiến đấu / tát mặt) hay chậm (chuyển tiếp / tu luyện)? Có tạo độ tương phản với chương trước và sau không?
 
 ---
 
-## 🛠️ 快速规划工具
+## 9. Vấn đề thường gặp ở chương và cách xử lý
 
-### 10章规划表（Excel/Notion）
-| 章节 | 类型 | 主要剧情 | 爽点 | 结尾钩子 | 字数 |
-|------|------|---------|------|---------|------|
-| 41 | 战斗章 | 林天 vs 叶良辰 | 打脸前未婚妻 | "宗主：我要收你为徒" | 3000 |
-| 42 | 剧情章 | 成为亲传弟子 | 地位提升 | "长老派系暗中不满" | 3000 |
-| 43 | 过渡章 | 认识新队友 | 无 | "秘境即将开启" | 2500 |
-| 44 | 探险章 | 进入秘境 | 发现宝藏 | "遇到强大妖兽" | 3000 |
-| 45 | 战斗章 | 斩杀妖兽 | 获得神器 | "神器认主" | 3500 |
+### Vấn đề 1: Chương quá loãng, độc giả chê "câu chữ"
+**Biểu hiện**: Mô tả cảnh vật dài dòng, độc thoại nội tâm lê thê, lặp lại nội dung chương trước
+**Cách xử lý**:
+- Xóa bỏ đoạn tả cảnh vô dụng (trừ lần đầu tiên bước vào bản đồ mới)
+- Độc thoại nội tâm không quá 200 chữ
+- Không lặp lại nội dung của chương trước (trừ trường hợp đảo ngược thời gian / hồi tưởng)
 
-使用此表格，可以提前规划10-20章的节奏，确保爽点分布均匀。
+### Vấn đề 2: Chương quá khô, nhồi quá nhiều thông tin
+**Biểu hiện**: Một chương ném ra 5 nhân vật mới, 3 thế lực mới, 10 thiết lập mới
+**Cách xử lý**:
+- Mỗi chương tối đa đưa vào 2 nhân vật mới
+- Chia nhỏ thiết lập mới ra nhiều chương để giới thiệu dần
+- Dùng đối thoại để lồng ghép thiết lập thay vì lời kể thuyết minh
+
+### Vấn đề 3: Chương không có cao trào, nhạt nhòa
+**Biểu hiện**: Từ đầu đến cuối toàn kiểu "hắn làm A, rồi làm B, rồi làm C"
+**Cách xử lý**:
+- Yêu cầu cưỡng chế: Mỗi chương phải có ít nhất 1 đỉnh cảm xúc (điểm sảng / điểm hài / điểm ngược / huyền nghi)
+- Dùng "phép đè nén trước bùng nổ sau": ép cảm xúc xuống trước rồi mới bung ra
 
 ---
 
-## 10. 结构化节点规范（CBN/CPNs/CEN）
+## 🛠️ Công cụ lập kế hoạch nhanh
 
-> 供 `/webnovel-plan` Step 7 拆章时参考。节点是写作执行骨架，不追求严格语法学 SVO。
+### Bảng kế hoạch 10 chương (Excel/Notion)
+| Chương | Loại chương | Cốt truyện chính | Điểm sảng | Móc câu cuối chương | Số chữ |
+|---|---|---|---|---|---|
+| 41 | Chương chiến đấu | Lâm Thiên vs Diệp Lương Thần | Tát mặt vị hôn thê cũ | "Tông chủ: Ta muốn thu ngươi làm đồ đệ" | 3000 |
+| 42 | Chương cốt truyện | Trở thành đệ tử thân truyền | Thăng tiến địa vị | "Phe trưởng lão ngầm bất mãn" | 3000 |
+| 43 | Chương chuyển tiếp | Làm quen đồng đội mới | Không | "Bí cảnh sắp mở ra" | 2500 |
+| 44 | Chương thám hiểm | Tiến vào bí cảnh | Phát hiện bảo tàng | "Đụng độ yêu thú cường đại" | 3000 |
+| 45 | Chương chiến đấu | Chém giết yêu thú | Thu được thần khí | "Thần khí nhận chủ" | 3500 |
 
-节点格式统一为：
+Dùng bảng này giúp bạn lên khung nhịp độ trước cho 10–20 chương, bảo đảm điểm sảng được phân bổ đồng đều.
 
-`主体 | 动作/变化 | 对象/结果`
+---
 
-说明：
-- `动作/变化` 可以表示行动、判断、意识变化或状态转移。
-- `对象/结果` 可以是人、物、地点，也可以是结果状态。
+## 10. Quy chuẩn nút cấu trúc (CBN/CPNs/CEN)
 
-示例：
-- `萧炎 | 抵达 | 迦南学院入口`
-- `萧炎 | 展示 | 异火控制力`
-- `药老 | 对萧炎产生 | 明确兴趣`
-- `萧炎 | 意识到 | 学院考核远比预想更严苛`
+> Tài liệu tham khảo cho bước tách chương ở `/webnovel-plan` Step 7. Nút cấu trúc là bộ khung phục vụ thi công bản thảo, không gò bó vào cấu trúc SVO ngữ pháp học cứng nhắc.
 
-字段含义：
-- `CBN`（章节起点）：每章固定 1 个，承接上一章 CEN。
-- `CPNs`（推进节点）：每章 2-4 个，按时间顺序排列。
-- `CEN`（章节终点）：每章固定 1 个，落到章末未闭合问题。
-- `必须覆盖节点`：每章最多 4 个，建议 `CBN + CEN + 1~2 个核心 CPN`。
-- `本章禁区`：不超过 5 条，只写硬禁区。
+Định dạng thống nhất cho nút cấu trúc:
+
+`Chủ thể | Hành động/Biến đổi | Đối tượng/Kết quả`
+
+Giải thích:
+- `Hành động/Biến đổi` có thể biểu thị hành động, phán đoán, biến chuyển nhận thức hoặc chuyển dịch trạng thái.
+- `Đối tượng/Kết quả` có thể là người, vật, địa điểm hoặc trạng thái kết quả.
+
+Ví dụ:
+- `Tiêu Viêm | Đặt chân tới | Cổng vào Học viện Già Nam`
+- `Tiêu Viêm | Phô diễn | Khả năng khống chế Dị Hỏa`
+- `Dược Lão | Nảy sinh với Tiêu Viêm | Sự hứng thú rõ rệt`
+- `Tiêu Viêm | Nhận thức được | Kỳ khảo hạch của học viện khắc nghiệt hơn dự tính rất nhiều`
+
+Ý nghĩa các trường (giữ nguyên nhãn đầu dòng khi ghi vào `Quyển-N-Dàn-ý-chi-tiết.md` để `chapter_outline_loader.py` đọc lại tự động):
+- `CBN` (điểm khởi đầu chương): Mỗi chương cố định 1 nút, nối tiếp với `CEN` của chương trước.
+- `CPNs` (các nút đẩy tiến): Mỗi chương 2–4 nút, sắp xếp theo trình tự thời gian.
+- `CEN` (điểm kết thúc chương): Mỗi chương cố định 1 nút, rơi đúng vào câu hỏi mở cuối chương.
+- `Nút bắt buộc phải chạm`: Mỗi chương tối đa 4 nút, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`.
+- `Vùng cấm của chương`: Không quá 5 mục, chỉ ghi những vùng cấm cứng tuyệt đối không được vi phạm.

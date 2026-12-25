@@ -1,319 +1,319 @@
-# STORYTELLER 论文总结
+# Tóm tắt bài báo STORYTELLER
 
-## 文档目标
+## Mục tiêu tài liệu
 
-本文档基于原论文 `STORYTELLER: An Enhanced Plot-Planning Framework for Coherent and Cohesive Story Generation` 进行整理，重点回答以下问题：
+Tài liệu này chỉnh lý từ bài báo gốc `STORYTELLER: An Enhanced Plot-Planning Framework for Coherent and Cohesive Story Generation`, trọng tâm trả lời các câu hỏi sau:
 
-- 这篇工作到底解决了什么问题
-- 它的核心方法由哪些模块组成
-- 三阶段生成流程是如何运作的
-- 论文实验结果说明了什么
-- 对当前 `webnovel-writer` 有哪些直接可借鉴之处
+- Công trình này rốt cuộc giải quyết vấn đề gì
+- Phương pháp cốt lõi gồm những module nào
+- Quy trình sinh ba giai đoạn vận hành ra sao
+- Kết quả thí nghiệm nói lên điều gì
+- Điều gì mượn trực tiếp được cho `webnovel-writer` hiện tại
 
-说明：
+Ghi chú:
 
-- 本文优先依据 ACL Anthology 上的论文原文整理
-- 内容偏工程视角，不做逐节逐句翻译
-- 截止本次整理时间，未检索到论文官方公开代码仓库
+- Tài liệu ưu tiên căn cứ nguyên văn bài báo trên ACL Anthology
+- Nội dung thiên về góc nhìn kỹ thuật, không dịch từng mục từng câu
+- Tới lúc chỉnh lý, chưa tìm thấy kho mã công khai chính thức của bài báo
 
-## 一句话结论
+## Kết luận trong một câu
 
-`STORYTELLER` 的核心价值，不是换了一个更大的模型，而是把长篇故事生成改造成了一个 `结构化剧情规划 + 实体关系图维护 + 逐章节审查修正` 的闭环系统。
+Giá trị cốt lõi của `STORYTELLER` không phải là đổi sang model lớn hơn, mà là cải tạo việc sinh truyện dài thành hệ thống khép kín `quy hoạch cốt truyện có cấu trúc + duy trì đồ thị quan hệ thực thể + thẩm định và sửa từng chương`.
 
-它通过 `SVO` 事件节点、`STORYLINE` 时间线和 `NEKG` 叙事实体知识图谱，把“故事状态”从隐式上下文记忆转成显式可维护结构，因此显著提升了长篇叙事的一致性、连贯性与可控性。
+Nó dùng nút sự kiện `SVO`, dòng thời gian `STORYLINE` và đồ thị tri thức thực thể tự sự `NEKG` để chuyển "trạng thái câu chuyện" từ trí nhớ ngữ cảnh ngầm thành cấu trúc duy trì được một cách tường minh, nhờ đó nâng rõ rệt tính nhất quán, liền mạch và khả năng kiểm soát của tự sự dài.
 
-## 论文信息
+## Thông tin bài báo
 
-- 标题：`STORYTELLER: An Enhanced Plot-Planning Framework for Coherent and Cohesive Story Generation`
-- 会议：`Findings of the Association for Computational Linguistics: ACL 2025`
-- 作者：Jiaming Li, Yukun Chen, Ziqiang Liu 等
-- 论文链接：<https://aclanthology.org/2025.findings-acl.1071/>
+- Tiêu đề: `STORYTELLER: An Enhanced Plot-Planning Framework for Coherent and Cohesive Story Generation`
+- Hội nghị: `Findings of the Association for Computational Linguistics: ACL 2025`
+- Tác giả: Jiaming Li, Yukun Chen, Ziqiang Liu và cộng sự
+- Liên kết bài báo: <https://aclanthology.org/2025.findings-acl.1071/>
 - PDF：<https://aclanthology.org/2025.findings-acl.1071.pdf>
 - arXiv：<https://arxiv.org/abs/2506.02347>
 
-## 论文要解决的问题
+## Vấn đề bài báo muốn giải quyết
 
-论文开篇指出，现有自动故事生成方法虽然能写出流畅文本，但在长篇叙事里经常出现以下问题：
+Bài báo mở đầu bằng nhận định: các phương pháp tự sinh truyện hiện có tuy viết được văn bản trôi chảy, nhưng ở tự sự dài thường gặp các vấn đề sau:
 
-- 风格前后不一致
-- 情节逻辑断裂
-- 角色动机突然变化
-- 章节之间衔接松散
-- 重复、冗长、创造性不足
+- Phong cách trước sau không nhất quán
+- Logic cốt truyện đứt gãy
+- Động cơ nhân vật đổi đột ngột
+- Các chương nối tiếp lỏng lẻo
+- Lặp, dài dòng, thiếu sáng tạo
 
-论文认为，问题的根源在于：
+Bài báo cho rằng gốc rễ nằm ở chỗ:
 
-- 既有方法往往只提供高层 outline
-- 后续章节或事件生成彼此相对独立
-- 模型对先前剧情、角色关系和事件因果缺乏持续追踪
+- Phương pháp cũ thường chỉ cung cấp outline tầng cao
+- Việc sinh chương hoặc sự kiện về sau tương đối độc lập với nhau
+- Model thiếu theo dõi liên tục cốt truyện trước đó, quan hệ nhân vật và nhân quả sự kiện
 
-因此，单纯“先列大纲再扩写”还不够，还需要一个在生成过程中持续参与的动态结构层。
+Vì vậy, chỉ "lập dàn ý rồi mở rộng" là chưa đủ, còn cần một tầng cấu trúc động tham gia liên tục trong lúc sinh.
 
-## 核心思想
+## Tư tưởng cốt lõi
 
-作者借鉴人类写作者的认知循环，将故事写作抽象为三类持续交互的行为：
+Nhóm tác giả mượn vòng nhận thức của người viết, trừu tượng việc viết truyện thành ba loại hành vi tương tác liên tục:
 
-- Retrieval：回看已有剧情与实体关系
-- Evaluation：判断新情节是否合理
-- Generation：在当前状态约束下生成新内容
+- Retrieval: nhìn lại cốt truyện và quan hệ thực thể đã có
+- Evaluation: phán đoán tình tiết mới có hợp lý không
+- Generation: sinh nội dung mới dưới ràng buộc của trạng thái hiện tại
 
-围绕这个思路，`STORYTELLER` 做了三件关键事：
+Quanh ý tưởng này, `STORYTELLER` làm ba việc then chốt:
 
-1. 用 `SVO` 三元组把剧情抽象成情节节点
-2. 用 `STORYLINE` 维护按时间推进的事件链
-3. 用 `NEKG` 维护人物、地点、物品与事件关系图
+1. Dùng bộ ba `SVO` trừu tượng cốt truyện thành nút tình tiết
+2. Dùng `STORYLINE` duy trì chuỗi sự kiện tiến theo thời gian
+3. Dùng `NEKG` duy trì đồ thị quan hệ giữa nhân vật, địa điểm, vật phẩm và sự kiện
 
-这意味着它不是让模型直接从 prompt 一路写到底，而是先维护一个不断更新的“剧情状态空间”，再在该状态空间内生成文本。
+Nghĩa là nó không để model viết một mạch từ prompt tới hết, mà duy trì trước một "không gian trạng thái cốt truyện" luôn cập nhật, rồi sinh văn bản trong không gian đó.
 
-## 核心模块
+## Module cốt lõi
 
-### 1. NODES：基于 SVO 的情节节点
+### 1. NODES: nút tình tiết dựa trên SVO
 
-论文把故事中的关键事件表示为 `Subject-Verb-Object` 三元组，也就是：
+Bài báo biểu diễn sự kiện then chốt trong truyện thành bộ ba `Subject-Verb-Object`, tức là:
 
-- 谁
-- 做了什么
-- 作用到谁 / 什么
+- Ai
+- Làm gì
+- Tác động lên ai / cái gì
 
-这个设计的意义是：
+Ý nghĩa của thiết kế này:
 
-- 把复杂叙事压缩成可比较、可检索、可审查的事件单元
-- 让剧情推进具有明确的结构锚点
-- 降低长文本生成时的漂移风险
+- Nén tự sự phức tạp thành đơn vị sự kiện so sánh được, tìm được, thẩm định được
+- Cho việc đẩy cốt truyện có điểm neo cấu trúc rõ ràng
+- Giảm rủi ro trôi dạt khi sinh văn bản dài
 
-论文进一步把章节内节点分成三类：
+Bài báo chia tiếp nút trong chương thành ba loại:
 
-- `CBN`：Chapter Begin Node，章节起始节点
-- `CPN`：Chapter Plot Node，章节推进节点
-- `CEN`：Chapter End Node，章节结束节点
+- `CBN`: Chapter Begin Node, nút khởi đầu chương
+- `CPN`: Chapter Plot Node, nút đẩy chương
+- `CEN`: Chapter End Node, nút kết thúc chương
 
-可以把它理解成：每一章都被拆成“进入状态、推进事件、收束结果”三个层次。
+Có thể hiểu là: mỗi chương được tách thành ba tầng "vào trạng thái, đẩy sự kiện, thu kết quả".
 
-### 2. STORYLINE：时间序列化剧情主线
+### 2. STORYLINE: tuyến chính cốt truyện theo chuỗi thời gian
 
-`STORYLINE` 用来保存生成过程中出现的所有 `NODE`。
+`STORYLINE` dùng để lưu mọi `NODE` xuất hiện trong quá trình sinh.
 
-它的关键特征是：
+Đặc điểm then chốt:
 
-- 每个节点都带有 `time_stamp`
-- 所有节点按时间顺序组织
-- 能形成故事全局事件时间线
+- Mỗi nút đều mang `time_stamp`
+- Mọi nút sắp theo thứ tự thời gian
+- Tạo thành dòng thời gian sự kiện toàn cục của truyện
 
-论文强调，`STORYLINE` 的作用是：
+Bài báo nhấn mạnh tác dụng của `STORYLINE`:
 
-- 保证事件顺序正确
-- 追踪剧情如何逐步演化
-- 为后续节点生成提供最近事件上下文
+- Bảo đảm thứ tự sự kiện đúng
+- Theo dõi cốt truyện tiến hóa từng bước ra sao
+- Cung cấp ngữ cảnh sự kiện gần nhất cho việc sinh nút về sau
 
-从工程角度看，`STORYLINE` 相当于一个面向剧情推进的时序状态表。
+Từ góc kỹ thuật, `STORYLINE` tương đương một bảng trạng thái theo thời gian phục vụ việc đẩy cốt truyện.
 
-### 3. NEKG：叙事实体知识图谱
+### 3. NEKG: đồ thị tri thức thực thể tự sự
 
-`NEKG` 全称是 `Narrative Entity Knowledge Graph`。
+`NEKG` là viết tắt của `Narrative Entity Knowledge Graph`.
 
-论文中，它负责用图结构维护叙事中的实体与关系：
+Trong bài báo, nó dùng cấu trúc đồ thị duy trì thực thể và quan hệ trong tự sự:
 
-- 人物
-- 地点
-- 物品
-- 概念
-- 它们之间的互动与关联
+- Nhân vật
+- Địa điểm
+- Vật phẩm
+- Khái niệm
+- Tương tác và liên hệ giữa chúng
 
-论文明确提到，`NEKG` 使用 `Neo4j` 实现，并且每个生成故事都有自己的图实例。
+Bài báo nêu rõ `NEKG` hiện thực bằng `Neo4j`, và mỗi truyện sinh ra có một instance đồ thị riêng.
 
-`NEKG` 的主要作用有三点：
+Tác dụng chính của `NEKG` có ba điểm:
 
-- 记录角色互动和对象变化
-- 提供与当前候选剧情有关的关联节点
-- 支持后续剧情扩展与基于关系的推理
+- Ghi lại tương tác nhân vật và thay đổi của đối tượng
+- Cung cấp nút liên hệ có liên quan tới tình tiết ứng viên hiện tại
+- Hỗ trợ mở rộng cốt truyện về sau và suy luận dựa trên quan hệ
 
-如果说 `STORYLINE` 解决的是“发生了什么，先后顺序如何”，那么 `NEKG` 解决的是“谁和谁有关、关系怎么影响后续剧情”。
+Nếu `STORYLINE` giải quyết "đã xảy ra gì, trước sau thế nào", thì `NEKG` giải quyết "ai liên quan tới ai, quan hệ ảnh hưởng tình tiết sau ra sao".
 
-## 三阶段生成流程
+## Quy trình sinh ba giai đoạn
 
-论文把整个系统分成三个阶段。
+Bài báo chia cả hệ thống thành ba giai đoạn.
 
-## Stage 1：高层故事生成
+## Stage 1: Sinh truyện ở tầng cao
 
-这一阶段先把用户输入压缩成高层叙事框架。
+Giai đoạn này nén đầu vào người dùng thành khung tự sự tầng cao trước.
 
-具体包含两步：
+Cụ thể gồm hai bước:
 
-### 1. Premise 和 Synopsis 生成
+### 1. Sinh Premise và Synopsis
 
-系统先从用户 prompt 中抽取核心信息，生成：
+Hệ thống trích thông tin cốt lõi từ prompt người dùng, sinh:
 
-- `Premise`：故事设定、时代背景、环境与社会语境
-- `Synopsis`：主线剧情、人物关系、主要转折
+- `Premise`: thiết lập truyện, bối cảnh thời đại, môi trường và ngữ cảnh xã hội
+- `Synopsis`: tuyến chính cốt truyện, quan hệ nhân vật, bước ngoặt chính
 
-这一步的作用是先把“灵感提示词”变成“具备世界观和主线的故事蓝图”。
+Tác dụng của bước này là biến "prompt cảm hứng" thành "bản thiết kế truyện có thế giới quan và tuyến chính".
 
-### 2. Chapter Titles 和 Abstracts 生成
+### 2. Sinh Chapter Titles và Abstracts
 
-系统进一步把长篇故事拆成章节，并为每章生成：
+Hệ thống tiếp tục tách truyện dài thành chương, và sinh cho mỗi chương:
 
-- 章节标题
-- 章节摘要
+- Tiêu đề chương
+- Tóm tắt chương
 
-这些摘要不仅用于组织结构，也作为后续中层情节节点生成的输入约束。
+Các tóm tắt này không chỉ để tổ chức cấu trúc, mà còn làm ràng buộc đầu vào khi sinh nút tình tiết tầng trung về sau.
 
-简化理解：
+Hiểu đơn giản:
 
-- Stage 1 决定整本故事大致写什么
-- 让后续生成不至于一开始就陷入全文自由扩写
+- Stage 1 quyết cả truyện đại khái viết gì
+- Để việc sinh về sau không sa vào mở rộng tự do toàn văn ngay từ đầu
 
-## Stage 2：中层情节结构生成
+## Stage 2: Sinh cấu trúc tình tiết tầng trung
 
-这是整篇论文最关键的部分。
+Đây là phần then chốt nhất của bài báo.
 
-在这一阶段，系统并不直接写正文，而是先为每一章生成节点结构。
+Ở giai đoạn này, hệ thống không viết thẳng chính văn, mà sinh cấu trúc nút cho từng chương trước.
 
-### 1. 先生成 CBN 和 CEN
+### 1. Sinh CBN và CEN trước
 
-对于每一章，系统会先生成：
+Với mỗi chương, hệ thống sinh trước:
 
-- 本章从什么状态开始
-- 本章在什么状态收束
+- Chương này bắt đầu từ trạng thái nào
+- Chương này thu lại ở trạng thái nào
 
-论文指出，这一步不仅参考当前章节，还会考虑前后相邻章节，从而保证章节切分和过渡更自然。
+Bài báo nêu bước này không chỉ tham khảo chương hiện tại, mà còn xét các chương liền trước và liền sau, nhờ đó việc cắt chương và chuyển tiếp tự nhiên hơn.
 
-### 2. 再逐个生成 CPN
+### 2. Rồi sinh từng CPN
 
-有了章节起点和终点之后，系统开始填充中间的推进节点 `CPN`。
+Có điểm đầu và điểm cuối của chương rồi, hệ thống bắt đầu điền các nút đẩy ở giữa `CPN`.
 
-这里不是直接一次性生成全部节点，而是循环执行：
+Ở đây không sinh một lần toàn bộ nút, mà lặp vòng:
 
-1. 先根据已有 `CBN / CEN / 已生成 CPN` 生成一个 `Pseudo CPN`
-2. 以该候选节点中的 `S'` 和 `O'` 为线索，从 `NEKG` 检索相关节点
-3. 同时从 `STORYLINE` 提取最近事件
-4. 让 LLM 审查这个 `Pseudo CPN` 是否合理
-5. 合理则接受，不合理则改写成新的 `CPN`
-6. 重复直到当前章节节点链能够自然走向 `CEN`
+1. Từ `CBN / CEN / các CPN đã sinh` tạo ra một `Pseudo CPN`
+2. Lấy `S'` và `O'` trong nút ứng viên làm manh mối, tìm nút liên quan trong `NEKG`
+3. Đồng thời trích sự kiện gần nhất từ `STORYLINE`
+4. Để LLM thẩm định `Pseudo CPN` này có hợp lý không
+5. Hợp lý thì chấp nhận, không thì viết lại thành `CPN` mới
+6. Lặp tới khi chuỗi nút của chương tự nhiên đi tới `CEN`
 
-这个设计很重要，因为它体现了论文真正的创新点：
+Thiết kế này rất quan trọng, vì nó thể hiện điểm mới thật sự của bài báo:
 
-- 不是先规划完再写，而是边规划边审查
-- 不是只看局部章节摘要，而是持续引用已有剧情状态
-- 不是把图谱当静态附属物，而是把它作为节点审查依据
+- Không phải quy hoạch xong rồi mới viết, mà vừa quy hoạch vừa thẩm định
+- Không chỉ nhìn tóm tắt chương cục bộ, mà liên tục dẫn trạng thái cốt truyện đã có
+- Không coi đồ thị là phụ kiện tĩnh, mà lấy nó làm căn cứ thẩm định nút
 
-### 为什么要先生成 Pseudo CPN 再审查
+### Vì sao phải sinh Pseudo CPN rồi mới thẩm định
 
-论文给出的原因很现实：
+Lý do bài báo đưa ra rất thực tế:
 
-- `STORYLINE` 和 `NEKG` 中数据会不断增长
-- 长上下文和成本限制不允许每次把全部历史都喂给 LLM
+- Dữ liệu trong `STORYLINE` và `NEKG` tăng không ngừng
+- Giới hạn ngữ cảnh dài và chi phí không cho phép lần nào cũng đút toàn bộ lịch sử cho LLM
 
-所以它先生成候选节点，再围绕该节点做有目标的检索与校验，从而把上下文使用控制在一个较低成本范围内。
+Nên nó sinh nút ứng viên trước, rồi tìm kiếm và kiểm tra có mục tiêu quanh nút đó, nhờ vậy giữ mức dùng ngữ cảnh trong phạm vi chi phí thấp.
 
-从工程角度看，这一步本质上是：
+Từ góc kỹ thuật, bước này về bản chất là:
 
-`候选事件生成 -> 相关证据召回 -> 一致性评审 -> 事件确认`
+`sinh sự kiện ứng viên -> gọi lại bằng chứng liên quan -> thẩm định nhất quán -> xác nhận sự kiện`
 
-## Stage 3：细粒度正文写作
+## Stage 3: Viết chính văn ở mức chi tiết
 
-在完成章节节点结构之后，系统才开始生成自然语言文本块。
+Xong cấu trúc nút của chương, hệ thống mới bắt đầu sinh khối văn bản ngôn ngữ tự nhiên.
 
-正文生成会综合使用：
+Việc sinh chính văn dùng tổng hợp:
 
-- 当前章节标题与摘要
-- 当前章节的 `CBN / CPNs / CEN`
-- 上一个文本块
+- Tiêu đề và tóm tắt chương hiện tại
+- `CBN / CPNs / CEN` của chương hiện tại
+- Khối văn bản liền trước
 
-各个文本块生成后被加入列表，最后拼接成完整故事。
+Các khối văn bản sinh xong được thêm vào danh sách, cuối cùng ghép thành truyện hoàn chỉnh.
 
-这说明 `STORYTELLER` 的正文生成并不是自由创作模式，而是：
+Điều này cho thấy việc sinh chính văn của `STORYTELLER` không phải chế độ sáng tác tự do, mà:
 
-- 被章节结构约束
-- 被节点链约束
-- 被前文文本块衔接约束
+- Bị cấu trúc chương ràng buộc
+- Bị chuỗi nút ràng buộc
+- Bị sự nối tiếp khối văn bản trước ràng buộc
 
-因此它更像一个“有状态的扩写器”。
+Vì vậy nó giống một "bộ mở rộng có trạng thái" hơn.
 
-## 方法优势
+## Ưu điểm của phương pháp
 
-结合论文设计，我认为它的主要优势有以下几点：
+Kết hợp thiết kế trong bài báo, tôi cho rằng ưu điểm chính gồm:
 
-### 1. 把长期一致性显式化
+### 1. Tường minh hóa tính nhất quán dài hạn
 
-传统方法把一致性寄托在模型上下文记忆里。`STORYTELLER` 把一致性拆成两个显式结构：
+Phương pháp truyền thống gửi gắm tính nhất quán vào trí nhớ ngữ cảnh của model. `STORYTELLER` tách nó thành hai cấu trúc tường minh:
 
-- 时间上的一致性：交给 `STORYLINE`
-- 实体关系上的一致性：交给 `NEKG`
+- Nhất quán về thời gian: giao cho `STORYLINE`
+- Nhất quán về quan hệ thực thể: giao cho `NEKG`
 
-这样就把原本隐式、不可控的叙事状态转成了可检查、可更新、可检索的结构。
+Như vậy trạng thái tự sự vốn ngầm và khó kiểm soát được chuyển thành cấu trúc kiểm tra được, cập nhật được, tìm được.
 
-### 2. 把章节写作变成状态转移
+### 2. Biến việc viết chương thành chuyển trạng thái
 
-每章不再只是一个文本块，而是：
+Mỗi chương không còn chỉ là một khối văn bản, mà:
 
-- 从 `CBN` 进入
-- 经由若干 `CPN` 推进
-- 到 `CEN` 收束
+- Vào từ `CBN`
+- Đẩy qua một số `CPN`
+- Thu ở `CEN`
 
-这让长篇故事天然更适合做章节级控制。
+Nhờ vậy truyện dài tự nhiên hợp với kiểm soát cấp chương hơn.
 
-### 3. 把“规划”变成动态过程
+### 3. Biến "quy hoạch" thành quá trình động
 
-不少方案只有静态 outline。`STORYTELLER` 则在每次生成中层节点时都重新参考已有状态，因此规划不是一次性产物，而是生成流程中的动态参与者。
+Nhiều phương án chỉ có outline tĩnh. `STORYTELLER` thì mỗi lần sinh nút tầng trung đều tham khảo lại trạng thái đã có, nên quy hoạch không phải sản phẩm một lần, mà là bên tham gia động trong quy trình sinh.
 
-### 4. 有利于后续扩展推理
+### 4. Có lợi cho việc mở rộng suy luận về sau
 
-由于 `NEKG` 是图结构，它理论上可以支持：
+Vì `NEKG` là cấu trúc đồ thị, về lý thuyết nó hỗ trợ được:
 
-- 人物关系演化追踪
-- 关键物品因果链分析
-- 支线剧情生长
-- 多角色视角整合
+- Theo dõi tiến hóa quan hệ nhân vật
+- Phân tích chuỗi nhân quả của vật phẩm then chốt
+- Phát triển tuyến phụ
+- Tích hợp góc nhìn nhiều nhân vật
 
-这比纯向量检索更适合小说系统。
+Điều này hợp với hệ thống tiểu thuyết hơn tìm kiếm vector thuần.
 
-## 局限与风险
+## Hạn chế và rủi ro
 
-论文结果不错，但从工程落地看，这套方案也有明显成本。
+Kết quả bài báo khá tốt, nhưng nhìn từ góc triển khai kỹ thuật, phương án này cũng có chi phí rõ rệt.
 
-### 1. 流程较重
+### 1. Quy trình khá nặng
 
-它不是一次生成，而是多阶段流水线：
+Nó không sinh một lần, mà là dây chuyền nhiều giai đoạn:
 
-- 高层规划
-- 中层节点规划
-- 候选节点审查
-- 正文块生成
+- Quy hoạch tầng cao
+- Quy hoạch nút tầng trung
+- Thẩm định nút ứng viên
+- Sinh khối chính văn
 
-这会带来更高的：
+Điều này kéo theo cao hơn về:
 
-- token 成本
-- 延迟
-- 失败重试复杂度
+- Chi phí token
+- Độ trễ
+- Độ phức tạp khi thử lại lúc lỗi
 
-### 2. 对结构化抽象质量依赖高
+### 2. Phụ thuộc nhiều vào chất lượng trừu tượng có cấu trúc
 
-如果节点设计不稳定，就会出现：
+Nếu thiết kế nút không ổn định thì sẽ gặp:
 
-- 情节抽象过粗，约束力不够
-- 情节抽象过细，生成链路过长
-- 节点语义不准确，导致后续检索噪声
+- Trừu tượng tình tiết quá thô, lực ràng buộc không đủ
+- Trừu tượng tình tiết quá mịn, chuỗi sinh quá dài
+- Ngữ nghĩa nút không chuẩn, gây nhiễu khi tìm kiếm về sau
 
-### 3. 实体归一化难度高
+### 3. Khó chuẩn hóa thực thể
 
-小说里同一个角色可能有：
+Trong tiểu thuyết, cùng một nhân vật có thể có:
 
-- 姓名
-- 称谓
-- 代词
-- 外号
+- Họ tên
+- Cách xưng hô
+- Đại từ
+- Biệt hiệu
 
-如果 `NEKG` 没有稳定的实体归一化与别名机制，图谱会迅速碎裂。
+Nếu `NEKG` không có cơ chế chuẩn hóa thực thể và biệt danh ổn định thì đồ thị sẽ nhanh chóng vỡ vụn.
 
-### 4. 图谱检索可能引入噪声
+### 4. Tìm kiếm trên đồ thị có thể đưa nhiễu vào
 
-当实体越来越多、关系越来越密时，如何只召回“对当前候选节点真正相关”的信息，会成为系统效果上限的关键因素。
+Khi thực thể ngày càng nhiều, quan hệ ngày càng dày, làm sao chỉ gọi lại thông tin "thật sự liên quan tới nút ứng viên hiện tại" sẽ là yếu tố then chốt quyết định trần hiệu quả của hệ thống.
 
-## 实验结果
+## Kết quả thí nghiệm
 
-论文报告显示，`STORYTELLER` 在人工偏好评测中平均胜率达到 `84.33%`。
+Bài báo báo cáo `STORYTELLER` đạt tỷ lệ thắng trung bình `84.33%` trong đánh giá sở thích của người.
 
-对比对象包括：
+Các đối tượng so sánh gồm:
 
 - `GPT-4o`
 - `Qwen2-72B-Instruct`
@@ -322,16 +322,16 @@
 - `LongWriter-llama3.1-8b`
 - `DOC v2`
 
-论文还给出人工偏好评测的代表结果：
+Bài báo còn đưa kết quả tiêu biểu của đánh giá sở thích của người:
 
-- 对 `GPT-4o` 胜率 `91%`
-- 对 `Qwen2-72B-Instruct` 胜率 `86%`
-- 对 `Meta-Llama-3.1-70B-Instruct` 胜率 `85%`
-- 对 `LongWriter-glm4-9b` 胜率 `83%`
-- 对 `LongWriter-llama3.1-8b` 胜率 `79%`
-- 对 `DOC v2` 胜率 `82%`
+- So với `GPT-4o`, tỷ lệ thắng `91%`
+- So với `Qwen2-72B-Instruct`, tỷ lệ thắng `86%`
+- So với `Meta-Llama-3.1-70B-Instruct`, tỷ lệ thắng `85%`
+- So với `LongWriter-glm4-9b`, tỷ lệ thắng `83%`
+- So với `LongWriter-llama3.1-8b`, tỷ lệ thắng `79%`
+- So với `DOC v2`, tỷ lệ thắng `82%`
 
-在细分指标上，论文也报告其在以下维度领先：
+Ở chỉ số chi tiết, bài báo cũng cho biết nó dẫn đầu ở các chiều sau:
 
 - Creativity
 - Coherence
@@ -339,99 +339,99 @@
 - Relevance
 - Overall Performance
 
-其中 Overall 分数为 `89.4`，明显高于论文中的其他对比方法。
+Trong đó điểm Overall là `89.4`, cao hơn rõ rệt các phương pháp so sánh khác trong bài.
 
-## 对 `webnovel-writer` 的启发
+## Gợi mở cho `webnovel-writer`
 
-这篇论文对当前项目最有价值的，并不是“必须上 Neo4j”，而是它的系统拆法。
+Điều giá trị nhất của bài báo với dự án hiện tại không phải "bắt buộc phải dùng Neo4j", mà là cách nó tách hệ thống.
 
-### 最值得吸收的三个能力
+### Ba năng lực đáng hấp thụ nhất
 
-#### 1. 章节级剧情状态机
+#### 1. Máy trạng thái cốt truyện cấp chương
 
-当前项目如果想增强长篇稳定性，可以考虑引入类似：
+Nếu dự án muốn tăng độ ổn định của truyện dài, có thể xét đưa vào thứ tương tự:
 
-- 章节起点
-- 若干关键推进点
-- 章节终点
+- Điểm đầu chương
+- Một số điểm đẩy then chốt
+- Điểm cuối chương
 
-不用一开始就完全复制论文里的 `CBN / CPN / CEN` 细节，但这个抽象非常适合作为章节规划层。
+Không cần sao chép trọn chi tiết `CBN / CPN / CEN` của bài báo ngay từ đầu, nhưng cách trừu tượng này rất hợp làm tầng quy hoạch chương.
 
-#### 2. 角色与事件的显式状态维护
+#### 2. Duy trì tường minh trạng thái nhân vật và sự kiện
 
-论文说明，仅靠 prompt 历史无法稳定维持长篇人物一致性。
+Bài báo cho thấy chỉ dựa vào lịch sử prompt thì không giữ ổn định được tính nhất quán nhân vật ở truyện dài.
 
-对我们项目而言，更现实的做法是先实现一个轻量版 `NEKG`：
+Với dự án của ta, cách thực tế hơn là hiện thực một bản `NEKG` gọn nhẹ trước:
 
-- 人物卡
-- 关系边
-- 关键道具状态
-- 势力关系
-- 最近事件链
+- Thẻ nhân vật
+- Cạnh quan hệ
+- Trạng thái đạo cụ then chốt
+- Quan hệ thế lực
+- Chuỗi sự kiện gần đây
 
-第一阶段未必需要图数据库，`JSON + 索引 + 检索` 就能先跑起来。
+Giai đoạn đầu chưa chắc cần cơ sở dữ liệu đồ thị, `JSON + chỉ mục + tìm kiếm` là chạy được.
 
-#### 3. 候选剧情审查器
+#### 3. Bộ thẩm định tình tiết ứng viên
 
-`Pseudo CPN Review` 的思路非常值得借鉴。
+Ý tưởng `Pseudo CPN Review` rất đáng mượn.
 
-可落地成一个“候选剧情检查器”，专门检查：
+Có thể triển khai thành "bộ kiểm tra tình tiết ứng viên", chuyên kiểm tra:
 
-- 是否和角色设定冲突
-- 是否和上一章结尾冲突
-- 是否违背世界规则
-- 是否重复已有桥段
-- 是否能顺利过渡到本章目标
+- Có xung đột thiết lập nhân vật không
+- Có xung đột kết chương trước không
+- Có vi phạm quy tắc thế giới không
+- Có lặp tình tiết đã có không
+- Có chuyển tiếp thuận tới mục tiêu chương này không
 
-这比单纯让模型“继续写下一章”更稳定。
+Cách này ổn định hơn việc chỉ bảo model "viết tiếp chương sau".
 
-## 建议的落地顺序
+## Thứ tự triển khai đề nghị
 
-如果将论文思想引入当前项目，我建议按以下顺序做简化实现：
+Nếu đưa tư tưởng bài báo vào dự án hiện tại, tôi đề nghị hiện thực giản lược theo thứ tự:
 
-1. 先加章节级结构化节点
-2. 再加角色与关系状态存储
-3. 再加候选事件审查与修正
-4. 最后再考虑是否需要真正的图数据库
+1. Thêm nút có cấu trúc cấp chương trước
+2. Rồi thêm lưu trữ trạng thái nhân vật và quan hệ
+3. Rồi thêm thẩm định và sửa sự kiện ứng viên
+4. Cuối cùng mới xét có cần cơ sở dữ liệu đồ thị thật không
 
-原因很简单：
+Lý do rất đơn giản:
 
-- 论文的思想比它的具体技术栈更重要
-- 先把“结构化剧情状态”做起来，收益最大
-- 过早引入 Neo4j 可能增加工程负担
+- Tư tưởng của bài báo quan trọng hơn tech stack cụ thể
+- Dựng "trạng thái cốt truyện có cấu trúc" trước thì lợi nhất
+- Đưa Neo4j vào quá sớm có thể tăng gánh nặng kỹ thuật
 
-## 我的判断
+## Phán đoán của tôi
 
-从研究价值看，`STORYTELLER` 很像是“长篇故事生成的状态化框架”。
+Xét giá trị nghiên cứu, `STORYTELLER` rất giống "khung trạng thái hóa cho việc sinh truyện dài".
 
-它真正证明的是：
+Điều nó thật sự chứng minh là:
 
-- 大纲不够，需要中层情节节点
-- 检索不够，需要时序剧情状态和实体关系状态
-- 生成不够，需要生成中的审查修正闭环
+- Dàn ý chưa đủ, cần nút tình tiết tầng trung
+- Tìm kiếm chưa đủ, cần trạng thái cốt truyện theo thời gian và trạng thái quan hệ thực thể
+- Sinh văn bản chưa đủ, cần vòng khép kín thẩm định và sửa trong lúc sinh
 
-对小说系统来说，这个方向是对的，而且比纯提示词优化更有长期价值。
+Với hệ thống tiểu thuyết, hướng này đúng, và có giá trị lâu dài hơn tối ưu prompt thuần túy.
 
-## 结论
+## Kết luận
 
-`STORYTELLER` 不是一个靠单次 prompt 取胜的技巧，而是一套完整的叙事编排机制。
+`STORYTELLER` không phải mẹo thắng nhờ một prompt, mà là cả một cơ chế điều phối tự sự.
 
-它把长篇故事生成重构为：
+Nó tái cấu trúc việc sinh truyện dài thành:
 
-- 高层故事规划
-- 中层情节节点生成
-- 基于时间线与实体图谱的动态校验
-- 受结构约束的正文扩写
+- Quy hoạch truyện tầng cao
+- Sinh nút tình tiết tầng trung
+- Kiểm tra động dựa trên dòng thời gian và đồ thị thực thể
+- Mở rộng chính văn dưới ràng buộc cấu trúc
 
-对于 `webnovel-writer`，这篇论文最值得借鉴的不是照搬论文系统，而是吸收它背后的三个原则：
+Với `webnovel-writer`, điều đáng mượn nhất không phải bê nguyên hệ thống của bài báo, mà là hấp thụ ba nguyên tắc phía sau:
 
-- 故事状态要显式维护
-- 章节推进要结构化建模
-- 正文生成前要先过一致性审查
+- Trạng thái câu chuyện phải được duy trì tường minh
+- Việc đẩy chương phải được mô hình hóa có cấu trúc
+- Trước khi sinh chính văn phải qua thẩm định nhất quán
 
-如果后续要继续落地，我建议下一步直接把这篇论文转成一份“项目改造设计文档”，将 `STORYLINE / NEKG / CPN 审查器` 映射到当前仓库的模块边界。
+Nếu muốn triển khai tiếp, tôi đề nghị bước sau chuyển thẳng bài báo này thành "tài liệu thiết kế cải tạo dự án", ánh xạ `STORYLINE / NEKG / bộ thẩm định CPN` vào ranh giới module của repo hiện tại.
 
-## 参考链接
+## Liên kết tham khảo
 
 - ACL Anthology：<https://aclanthology.org/2025.findings-acl.1071/>
 - PDF：<https://aclanthology.org/2025.findings-acl.1071.pdf>
