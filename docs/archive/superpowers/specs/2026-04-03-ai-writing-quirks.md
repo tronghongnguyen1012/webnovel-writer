@@ -1,148 +1,148 @@
-# AI 写作癖好全景图（网文场景）
+# Toàn cảnh các tật viết của AI (bối cảnh truyện mạng)
 
-> 调研日期：2026-04-03
-> 来源：现有 polish-guide.md 词库 + 网络调研 + 学术检测研究
-> 用途：Phase 7 anti-AI 加强的输入材料
-
----
-
-## 一、词汇层（已有 200+ 词库，需补充的新增项）
-
-### 现有覆盖（polish-guide.md 9 类 200+ 词）
-A. 总结归纳词 / B. 枚举模板词 / C. 书面学术腔 / D. 逻辑连接滥用词 / E. 情绪直述词 / F. 动作套话 / G. 环境套话 / H. 叙事填充词 / I. 抽象空泛词 / J. 机械开场/收尾词
-
-### 需补充的新类别
-
-#### K. 神态模板词（网文特有高频）
-眸中闪过、眼底掠过、瞳孔微缩、嘴角微微上扬、嘴角勾起一抹弧度、眉头微蹙、眉心微皱、面色微变、神色一凝、目光微闪、眼神微动、唇角微翘、脸色微沉、面色如常、不露声色。
-
-#### L. 万能副词（AI 的标志性修饰）
-缓缓、淡淡、微微、轻轻、静静、默默、悄悄、慢慢、渐渐、暗暗。
-
-> 特征：AI 几乎在所有动作前都加这些副词，形成"副词+动词"的固定模式。如"缓缓开口""淡淡说道""微微点头""轻轻叹息"。
-
-#### M. 内心活动套话
-心中暗道、心中一凛、心中暗自思量、心下了然、心中不由得、心底涌起一股、心中升起一丝、暗自盘算、暗自揣测、心中有了计较。
-
-#### N. 转折/递进模板（中文网文版）
-话虽如此、不过、只是、然而就在这时、正当……之际、就在此刻、然而下一刻、可惜的是、殊不知。
+> Ngày khảo sát: 2026-04-03
+> Nguồn: kho từ của polish-guide.md hiện có + khảo sát trên mạng + nghiên cứu phát hiện văn bản AI trong học thuật
+> Công dụng: tài liệu đầu vào cho việc tăng cường anti-AI ở Phase 7
 
 ---
 
-## 二、句式层（超越单词，到句群结构）
+## 1. Tầng từ vựng (đã có kho 200+ từ, các mục cần bổ sung)
 
-### 已有覆盖
-- 三段式枚举（首先/其次/最后）
-- 连续同构句（≥3 句主谓宾一致）
-- 清单化叙事
+### Phần đã phủ (9 nhóm 200+ từ trong polish-guide.md)
+A. Từ ngữ tổng kết quy nạp / B. Từ mẫu liệt kê / C. Giọng viết học thuật / D. Liên từ logic lạm dụng / E. Từ gọi thẳng cảm xúc / F. Cụm hành động sáo rỗng / G. Cụm môi trường sáo rỗng / H. Từ đệm tự sự / I. Từ trừu tượng sáo rỗng / J. Câu mở đầu, kết thúc máy móc
 
-### 需补充
+### Các nhóm mới cần bổ sung
 
-| 编号 | 癖好名 | 表现 | 频率 |
+#### K. Cụm miêu tả thần thái khuôn mẫu (tần suất cao riêng của truyện mạng)
+Trong mắt lóe lên, đáy mắt thoáng qua, đồng tử co rút nhẹ, khóe môi hơi nhếch lên, khóe miệng vẽ thành một đường cong, chân mày khẽ nhíu, giữa hai hàng lông mày cau nhẹ, sắc mặt hơi biến đổi, thần sắc ngưng trọng, ánh mắt khẽ lóe, ánh nhìn lay động, khóe môi khẽ cong, sắc mặt trầm xuống, nét mặt như thường, không lộ thanh sắc.
+
+#### L. Phó từ vạn năng (kiểu bổ nghĩa đặc trưng của AI)
+Chậm rãi, nhàn nhạt, hơi hơi, khẽ khàng, lặng lẽ, âm thầm, lén lút, từ từ, dần dần, ngấm ngầm.
+
+> Đặc trưng: AI thêm các phó từ này trước hầu hết mọi hành động, thành mẫu cố định "phó từ + động từ". Như "chậm rãi mở lời", "nhàn nhạt nói", "khẽ gật đầu", "nhẹ nhàng thở dài".
+
+#### M. Cụm nội tâm sáo rỗng
+Thầm nghĩ trong lòng, trong lòng giật mình, âm thầm suy tính, trong lòng đã rõ, trong lòng bất giác, đáy lòng dâng lên một luồng, trong tim dấy lên một tia, âm thầm tính toán, âm thầm phỏng đoán, trong lòng đã có tính toán.
+
+#### N. Mẫu chuyển ý/tăng tiến (bản truyện mạng)
+Nói vậy chứ, có điều, chỉ là, thế nhưng ngay lúc ấy, đúng vào lúc..., ngay lúc này, thế nhưng ngay khoảnh khắc tiếp theo, đáng tiếc là, nào ngờ đâu.
+
+---
+
+## 2. Tầng câu (vượt khỏi từ đơn, tới cấu trúc cụm câu)
+
+### Phần đã phủ
+- Liệt kê ba đoạn (trước tiên/thứ hai/cuối cùng)
+- Câu đồng cấu liên tiếp (≥3 câu cùng chủ-vị-tân)
+- Tự sự kiểu danh sách
+
+### Cần bổ sung
+
+| Mã số | Tên tật | Biểu hiện | Tần suất |
 |------|--------|------|------|
-| S1 | **起因→经过→结果→感悟 四段式** | 每段/每节都走完整叙事闭环，无留白 | 极高 |
-| S2 | **情绪三连** | "他感到X，同时又有些Y，内心深处还有一丝Z" | 高 |
-| S3 | **对仗排比** | "XX是XX的XX，YY是YY的YY"连续 2-3 句 | 高 |
-| S4 | **总结式收尾** | 每段结尾都有一句"由此可见/这意味着/他终于明白了" | 高 |
-| S5 | **双重否定强调** | "并非不知道""不是没有想过""不能不承认" | 中 |
-| S6 | **先抑后扬标准弧** | 每个冲突都在同一段内解决：困难→灵机一动→轻松化解 | 高 |
-| S7 | **同义反复** | 同一信息用不同句式说 2-3 遍，填充字数 | 高 |
-| S8 | **万能过渡句** | "时间飞逝，转眼间……" "不知不觉，XX已经过去了" | 高 |
-| S9 | **机械递进** | "更重要的是""更令人惊讶的是""最让他在意的是" | 中 |
-| S10 | **解释性插入** | 叙事中途突然插入百科式解释（如力量体系说明） | 中 |
+| S1 | **Bốn khúc nguyên nhân→diễn biến→kết quả→chiêm nghiệm** | Đoạn nào, tiết nào cũng đi trọn vòng tự sự khép kín, không chừa khoảng trống | Rất cao |
+| S2 | **Chuỗi ba cảm xúc** | "Hắn cảm thấy X, đồng thời lại hơi Y, tận sâu trong lòng còn có một tia Z" | Cao |
+| S3 | **Đối ngẫu, bài tỉ** | "XX là XX của XX, YY là YY của YY" liên tiếp 2-3 câu | Cao |
+| S4 | **Kết kiểu tổng kết** | Đoạn nào cũng kết bằng một câu "qua đó có thể thấy/điều này có nghĩa là/cuối cùng hắn cũng hiểu ra" | Cao |
+| S5 | **Nhấn mạnh bằng phủ định kép** | "Không phải là không biết", "không phải chưa từng nghĩ tới", "không thể không thừa nhận" | Trung bình |
+| S6 | **Cung chuẩn trước nén sau nổ** | Xung đột nào cũng giải quyết ngay trong một đoạn: khó khăn→lóe sáng→hóa giải nhẹ nhàng | Cao |
+| S7 | **Lặp nghĩa** | Cùng một thông tin nói 2-3 lần bằng câu khác nhau để độn chữ | Cao |
+| S8 | **Câu chuyển tiếp vạn năng** | "Thời gian thấm thoắt, chớp mắt đã..." "Bất tri bất giác, XX đã trôi qua" | Cao |
+| S9 | **Tăng tiến máy móc** | "Điều quan trọng hơn là", "điều đáng kinh ngạc hơn là", "điều khiến hắn bận tâm nhất là" | Trung bình |
+| S10 | **Chèn giải thích** | Đang tự sự đột nhiên chèn giải thích kiểu bách khoa (như thuyết minh hệ thống sức mạnh) | Trung bình |
 
 ---
 
-## 三、叙事结构层（章节级 AI 味）
+## 3. Tầng cấu trúc tự sự (mùi AI cấp chương)
 
-| 编号 | 癖好名 | 表现 |
+| Mã số | Tên tật | Biểu hiện |
 |------|--------|------|
-| N1 | **匀速叙事** | 缺乏节奏变化，每段信息密度相近，无快慢之分 |
-| N2 | **全知全能视角滑移** | 明明是限制视角，却突然展示其他角色的内心想法 |
-| N3 | **戏剧性反讽提示** | "他不知道的是……""殊不知……""如果他知道未来会发生什么……" |
-| N4 | **每章完整闭环** | 每章都有独立的"提出问题→解决问题"弧线，缺乏跨章悬念 |
-| N5 | **均匀分配戏份** | 每个出场角色都得到差不多的描写篇幅，无主次之分 |
-| N6 | **安全着陆** | 冲突总在章末被完美解决，没有遗留问题和不安感 |
-| N7 | **顺序事件流** | 严格按时间线叙事，不用闪回、倒叙、并行叙事 |
-| N8 | **展示-解释二连** | 先用动作展示，紧接着用一句话解释刚才的动作含义 |
-| N9 | **正面结果偏好** | 角色决策几乎总是正确的，缺乏真正的失败和代价 |
-| N10 | **对称冲突** | 每个挑战都与角色当前能力刚好匹配，无碾压也无绝望 |
+| N1 | **Tự sự tốc độ đều** | Thiếu biến hóa nhịp, đoạn nào cũng cùng mật độ thông tin, không phân nhanh chậm |
+| N2 | **Trượt góc nhìn toàn tri** | Rõ ràng là góc nhìn hạn chế mà đột nhiên phô nội tâm nhân vật khác |
+| N3 | **Báo trước kiểu trớ trêu kịch tính** | "Điều hắn không biết là...", "nào ngờ đâu...", "nếu hắn biết tương lai sẽ xảy ra chuyện gì..." |
+| N4 | **Chương nào cũng khép kín trọn vẹn** | Chương nào cũng có cung "nêu vấn đề→giải quyết vấn đề" riêng, thiếu hồi hộp xuyên chương |
+| N5 | **Chia đều đất diễn** | Nhân vật nào ra sân cũng được miêu tả xấp xỉ nhau, không phân chính phụ |
+| N6 | **Hạ cánh an toàn** | Xung đột luôn được giải quyết hoàn hảo cuối chương, không để lại vấn đề và cảm giác bất an |
+| N7 | **Chuỗi sự kiện tuần tự** | Kể nghiêm ngặt theo dòng thời gian, không dùng hồi tưởng, đảo thuật, tự sự song song |
+| N8 | **Cặp cho thấy-giải thích** | Cho thấy bằng hành động trước, ngay sau đó dùng một câu giải thích ý nghĩa hành động vừa rồi |
+| N9 | **Thiên về kết quả tích cực** | Quyết định của nhân vật hầu như luôn đúng, thiếu thất bại và cái giá thật sự |
+| N10 | **Xung đột đối xứng** | Thử thách nào cũng vừa khít năng lực hiện tại của nhân vật, không áp đảo cũng không tuyệt vọng |
 
 ---
 
-## 四、情感表达层（AI 最薄弱的领域）
+## 4. Tầng diễn đạt cảm xúc (lĩnh vực yếu nhất của AI)
 
-| 编号 | 癖好名 | 表现 | 替代方向 |
+| Mã số | Tên tật | Biểu hiện | Hướng thay thế |
 |------|--------|------|----------|
-| E1 | **情绪标签化** | "他感到愤怒""她非常紧张" | 用生理反应+行为暗示 |
-| E2 | **情绪即时切换** | 上一句愤怒，下一句就平静了 | 情绪需要过渡和残留 |
-| E3 | **全员理性人** | 角色在极端情境下仍然冷静分析 | 允许非理性反应 |
-| E4 | **情绪通胀** | 每个小事件都"震惊""难以置信" | 区分情绪等级 |
-| E5 | **观察者视角** | 写"他看到她哭了"而非沉浸式写哭的感受 | 减少距离感 |
-| E6 | **情绪结论前置** | 先说"他很伤心"再写行为 | 行为在前，读者自己判断 |
-| E7 | **千人一面的反应** | 所有角色面对惊讶都是"瞳孔微缩" | 个性化反应模式 |
-| E8 | **感悟式内心独白** | 角色动不动就"他终于明白了一个道理" | 减少顿悟，增加迷惑 |
-| E9 | **情感说明书** | 对白像在解释自己的情感"我之所以生气是因为……" | 潜台词和言行不一 |
-| E10 | **治愈式结尾** | 章末角色总能想通、释然、找到希望 | 允许不安和未解决 |
+| E1 | **Gán nhãn cảm xúc** | "Hắn cảm thấy phẫn nộ", "nàng vô cùng căng thẳng" | Dùng phản ứng sinh lý + hành vi để gợi |
+| E2 | **Đổi cảm xúc tức thời** | Câu trước phẫn nộ, câu sau đã bình tĩnh | Cảm xúc cần chuyển tiếp và dư âm |
+| E3 | **Toàn người lý trí** | Nhân vật vẫn phân tích lạnh lùng trong tình huống cực đoan | Cho phép phản ứng phi lý trí |
+| E4 | **Lạm phát cảm xúc** | Việc nhỏ nào cũng "chấn động", "khó mà tin nổi" | Phân cấp cảm xúc |
+| E5 | **Góc nhìn người quan sát** | Viết "hắn thấy nàng khóc" thay vì viết nhập vai cảm giác khi khóc | Giảm cảm giác xa cách |
+| E6 | **Kết luận cảm xúc đặt trước** | Nói "hắn rất đau lòng" trước rồi mới viết hành vi | Hành vi đi trước, độc giả tự phán đoán |
+| E7 | **Phản ứng nghìn người một mặt** | Mọi nhân vật khi kinh ngạc đều "đồng tử co rút" | Mẫu phản ứng cá nhân hóa |
+| E8 | **Độc thoại nội tâm kiểu chiêm nghiệm** | Nhân vật hở ra là "cuối cùng hắn cũng hiểu một đạo lý" | Bớt đốn ngộ, thêm hoang mang |
+| E9 | **Bản thuyết minh tình cảm** | Lời thoại như đang giải thích tình cảm của mình "sở dĩ ta tức giận là vì..." | Lời ngầm và lời nói không khớp hành động |
+| E10 | **Kết kiểu chữa lành** | Cuối chương nhân vật luôn nghĩ thông, buông bỏ, tìm thấy hy vọng | Cho phép bất an và chưa giải quyết |
 
 ---
 
-## 五、对话层
+## 5. Tầng đối thoại
 
-| 编号 | 癖好名 | 表现 |
+| Mã số | Tên tật | Biểu hiện |
 |------|--------|------|
-| D1 | **信息宣讲式对白** | 对话用来解释背景，而非推进冲突 |
-| D2 | **全员书面语** | 所有角色说话都是标准书面中文，无口语特征 |
-| D3 | **轮流发言** | A说→B说→A说→B说，严格交替，无打断 |
-| D4 | **回应过于完整** | 每句对话都完整回应上一句，无顾左右而言他 |
-| D5 | **说话带总结** | 角色动不动就"总之""也就是说" |
-| D6 | **万能 said tag** | "XX说道""XX淡淡道""XX沉声道"，缺乏动作替代 |
-| D7 | **对白后解释** | 说完一句话后，叙述者解释这句话的含义 |
-| D8 | **情绪对白标注** | "他愤怒地说""她伤心地回应" |
-| D9 | **无效客套** | 角色之间过多"你还好吗""小心点"等无信息量对话 |
-| D10 | **独白替代对话** | 需要两人互动的场景，变成一人长篇独白 |
+| D1 | **Đối thoại kiểu tuyên truyền thông tin** | Đối thoại dùng để giải thích bối cảnh, không để đẩy xung đột |
+| D2 | **Cả dàn nói văn viết** | Mọi nhân vật nói văn viết chuẩn mực, không có đặc trưng khẩu ngữ |
+| D3 | **Thay phiên phát biểu** | A nói→B nói→A nói→B nói, xen kẽ nghiêm ngặt, không ngắt lời |
+| D4 | **Đáp lời quá trọn vẹn** | Câu nào cũng đáp trọn câu trước, không ai lảng sang chuyện khác |
+| D5 | **Nói kèm tổng kết** | Nhân vật hở ra là "tóm lại", "nói cách khác" |
+| D6 | **Said tag vạn năng** | "XX nói", "XX nhàn nhạt nói", "XX trầm giọng nói", thiếu hành động thay thế |
+| D7 | **Giải thích sau thoại** | Nói xong một câu, người kể chuyện giải thích hàm nghĩa câu đó |
+| D8 | **Dán nhãn cảm xúc cho thoại** | "Hắn phẫn nộ nói", "nàng đau lòng đáp" |
+| D9 | **Khách sáo vô hiệu** | Giữa các nhân vật quá nhiều "ngươi ổn không", "cẩn thận nhé" không có lượng thông tin |
+| D10 | **Độc thoại thay đối thoại** | Cảnh cần hai người tương tác lại biến thành một người độc thoại dài |
 
 ---
 
-## 六、统计/节奏层（可量化检测）
+## 6. Tầng thống kê/nhịp (phát hiện định lượng được)
 
-| 指标 | AI 典型值 | 人类写作典型值 | 检测意义 |
+| Chỉ số | Giá trị điển hình của AI | Giá trị điển hình của người viết | Ý nghĩa phát hiện |
 |------|-----------|---------------|----------|
-| 句长标准差 | 低（句子长度均匀） | 高（长短交替） | burstiness |
-| 段落长度标准差 | 低 | 高 | 节奏变化 |
-| 逗号/句号比 | 高（长句多） | 适中 | 句式简洁度 |
-| 对话占比 | 低（30% 以下） | 40-60%（网文） | 展示 vs 叙述 |
-| 形容词密度 | 高 | 中 | 词藻堆砌度 |
-| 副词+动词结构 | 极高 | 低 | "缓缓/淡淡"检测 |
-| 四字词密度 | 高（连续堆叠） | 中（分散使用） | 成语/套语 |
-| 章末悬念强度 | 低（安全着陆） | 高（cliffhanger） | 网文核心竞争力 |
+| Độ lệch chuẩn độ dài câu | Thấp (độ dài câu đều) | Cao (dài ngắn xen kẽ) | burstiness |
+| Độ lệch chuẩn độ dài đoạn | Thấp | Cao | Biến hóa nhịp |
+| Tỷ lệ dấu phẩy/dấu chấm | Cao (nhiều câu dài) | Vừa phải | Độ gọn của câu |
+| Tỷ lệ đối thoại | Thấp (dưới 30%) | 40-60% (truyện mạng) | Cho thấy vs kể lại |
+| Mật độ tính từ | Cao | Trung bình | Độ chồng chất từ hoa mỹ |
+| Cấu trúc phó từ + động từ | Rất cao | Thấp | Phát hiện "chậm rãi/nhàn nhạt" |
+| Mật độ cụm bốn chữ | Cao (chồng liên tiếp) | Trung bình (dùng rải) | Thành ngữ/sáo ngữ |
+| Cường độ hồi hộp cuối chương | Thấp (hạ cánh an toàn) | Cao (cliffhanger) | Sức cạnh tranh cốt lõi của truyện mạng |
 
 ---
 
-## 七、与现有系统的差距分析
+## 7. Phân tích khoảng cách với hệ thống hiện có
 
-| 层级 | 现有覆盖 | 缺口 |
+| Tầng | Phần đã phủ | Khoảng thiếu |
 |------|---------|------|
-| 词汇 | 200+ 词库（A-J 类） | 缺 K/L/M/N 类（神态模板、万能副词、内心套话、网文转折） |
-| 句式 | 4 条规则 | 缺 S1-S10（四段式、情绪三连、对仗排比等） |
-| 叙事结构 | 无 | 完全空白（N1-N10 全部需要新增） |
-| 情感表达 | 仅"情绪直述词"列表 | 缺 E1-E10 的系统化识别和改写规则 |
-| 对话 | 1 条规则（说明书式对话） | 缺 D1-D10 的细分 |
-| 统计/节奏 | 自然化程度表（4 指标） | 缺 burstiness、对话占比、副词密度等可量化指标 |
+| Từ vựng | Kho 200+ từ (nhóm A-J) | Thiếu nhóm K/L/M/N (mẫu thần thái, phó từ vạn năng, sáo ngữ nội tâm, chuyển ý truyện mạng) |
+| Câu | 4 quy tắc | Thiếu S1-S10 (bốn khúc, chuỗi ba cảm xúc, đối ngẫu bài tỉ, v.v.) |
+| Cấu trúc tự sự | Không có | Trống hoàn toàn (N1-N10 đều cần thêm mới) |
+| Diễn đạt cảm xúc | Chỉ có danh sách "từ gọi thẳng cảm xúc" | Thiếu việc nhận diện và quy tắc viết lại có hệ thống cho E1-E10 |
+| Đối thoại | 1 quy tắc (đối thoại kiểu bản hướng dẫn) | Thiếu phần chia nhỏ D1-D10 |
+| Thống kê/nhịp | Bảng mức độ tự nhiên (4 chỉ số) | Thiếu các chỉ số định lượng như burstiness, tỷ lệ đối thoại, mật độ phó từ |
 
 ---
 
-## 参考来源
+## Nguồn tham khảo
 
-- 现有 `polish-guide.md` 7 层规则 + 200 词库
-- [AI创作网文的AI味总结 - CSDN](https://blog.csdn.net/qq_52080901/article/details/148605845)
-- [拆解"AI味"：我们为何反感AI写作 - 腾讯新闻](https://news.qq.com/rain/a/20250924A01QWG00)
-- [维基百科编辑总结识别 AI 写作的关键特征 - OSCHINA](https://www.oschina.net/news/368298)
+- 7 tầng quy tắc + kho 200 từ của `polish-guide.md` hiện có
+- [Tổng kết mùi AI khi AI sáng tác truyện mạng - CSDN](https://blog.csdn.net/qq_52080901/article/details/148605845)
+- [Mổ xẻ "mùi AI": vì sao chúng ta phản cảm với văn AI - Tencent News](https://news.qq.com/rain/a/20250924A01QWG00)
+- [Biên tập viên Wikipedia tổng kết các đặc trưng then chốt để nhận diện văn AI - OSCHINA](https://www.oschina.net/news/368298)
 - [Wikipedia: Signs of AI writing](https://en.wikipedia.org/wiki/Wikipedia:Signs_of_AI_writing)
-- [AI写作:25个去"AI味"的通用润色指令 - 知乎](https://zhuanlan.zhihu.com/p/1904977486221117285)
-- [教授一眼识破AI论文的12个特征 - CSDN](https://blog.csdn.net/2509_91422757/article/details/147333254)
+- [Viết bằng AI: 25 chỉ thị trau chuốt chung để khử "mùi AI" - Zhihu](https://zhuanlan.zhihu.com/p/1904977486221117285)
+- [12 đặc trưng giúp giáo sư nhìn là biết luận văn do AI viết - CSDN](https://blog.csdn.net/2509_91422757/article/details/147333254)
 - [Interpretable Text Classification for LLM-generated Creative Writing - arXiv](https://arxiv.org/html/2601.07368)
 - [Art or Artifice? LLMs and the False Promise of Creativity - arXiv](https://arxiv.org/html/2309.14556v3)
-- [用AI写网文时，有哪些「爆改文风」的提示词 - 运营派](https://www.yunyingpai.com/personal/1029559.html)
-- [去「AI味儿」大作战，AI到底能不能写出风格稳定的「网文」 - 人人都是产品经理](https://www.woshipm.com/share/6054640.html)
-- [Claude写小说功能实测 - Claude中文网](https://www.liehuxinghuo.com/claude_category-1/804.html)
+- [Khi dùng AI viết truyện mạng, có prompt nào để "đổi văn phong" - Yunyingpai](https://www.yunyingpai.com/personal/1029559.html)
+- [Đại chiến khử "mùi AI": rốt cuộc AI có viết nổi "truyện mạng" văn phong ổn định không - Woshipm](https://www.woshipm.com/share/6054640.html)
+- [Đo thực tế chức năng viết tiểu thuyết của Claude - trang tiếng Trung về Claude](https://www.liehuxinghuo.com/claude_category-1/804.html)

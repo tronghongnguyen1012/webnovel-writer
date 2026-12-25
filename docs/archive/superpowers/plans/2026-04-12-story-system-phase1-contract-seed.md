@@ -657,7 +657,7 @@ class StorySystemEngine:
 ```csv
 Mã số,Skill áp dụng,Phân loại,Tầng,Từ khóa,Ý định và từ đồng nghĩa,Thể loại áp dụng,Chỉ dẫn cho LLM,Tóm tắt cốt lõi,Triển khai chi tiết,Thể loại/Dòng truyện,Tên gọi khác,Tông truyện cốt lõi,Chiến lược nhịp,Mẫu xung đột chính,Điểm sảng bắt buộc,Điều cấm/Độc điểm,Bảng tra cơ bản,Bảng tra động,Trọng số bảng cơ bản,Trọng số bảng động,Từ khóa mặc định
 GR-001,write|plan,định tuyến thể loại,bổ sung tri thức,huyền huyễn dòng từ hôn|từ hôn tát mặt,Dòng từ hôn|phế vật nghịch tập,Huyền huyễn,"Trước nén sau nổ, cú phản đòn đầu phải có phản lực từ sỉ nhục",Huyền huyễn dòng từ hôn cần mở đầu bằng sỉ nhục và trả thưởng thật mạnh,,huyền huyễn dòng từ hôn,Dòng từ hôn|phế vật nghịch tập,kìm nén tích lực rồi bùng nổ phản kích,"trước nén sau nổ, trong ba chương phải có cú phản đòn đầu tiên",sỉ nhục từ hôn→tranh đoạt tài nguyên→phản sát tại chỗ,phản đòn trước đám đông|lật ngược thân phận,nhịp tát mặt không được thiếu nhát bồi cuối cùng|nhân vật phụ không được lấn át phần trả thưởng của nhân vật chính,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Bàn-tay-vàng-và-thiết-lập,Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh,Quy-tắc-đặt-tên:1.0|Nhân-vật-và-quan-hệ:0.9,Môtíp-tình-tiết:1.0|Điểm-sảng-và-nhịp-truyện:0.9,từ hôn|tát mặt|phế vật nghịch tập
-GR-002,write|plan,định tuyến thể loại,bổ sung tri thức,sở thú quy tắc|phó bản quái đàm,quy tắc quái đàm|quy tắc sở thú,Huyền nghi|Light novel,"Dựng cứng quy tắc trước, cái giá bắt buộc phải trả",Sở thú quy tắc nặng ở áp lực quy tắc và cái giá thử sai,,sở thú quy tắc,quy tắc quái đàm|quy tắc sở thú,áp lực quỷ dị và quan sát lạnh,mỗi chương ít nhất một lần kiểm chứng quy tắc hoặc hậu quả phán đoán sai,quy tắc vào vườn→thử sai hy sinh→phát hiện quy tắc ẩn,đảo ngược quy tắc|trả giá cho sai lầm,giải thích quy tắc quá nhiều|hệ thống tiết lộ chân tướng quá sớm,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ,Môtíp-tình-tiết|Cách-viết-cảnh|Kỹ-thuật-viết,Quy-tắc-đặt-tên:0.7|Nhân-vật-và-quan-hệ:0.8,Cách-viết-cảnh:1.0|Kỹ-thuật-viết:0.9,quy tắc|sở thú|phó bản
+GR-002,write|plan,định tuyến thể loại,bổ sung tri thức,vườn thú quy tắc|phó bản quái đàm,quy tắc quái đàm|quy tắc sở thú,Huyền nghi|Light novel,"Dựng cứng quy tắc trước, cái giá bắt buộc phải trả",Vườn thú quy tắc nặng ở áp lực quy tắc và cái giá thử sai,,vườn thú quy tắc,quy tắc quái đàm|quy tắc sở thú,áp lực quỷ dị và quan sát lạnh,mỗi chương ít nhất một lần kiểm chứng quy tắc hoặc hậu quả phán đoán sai,quy tắc vào vườn→thử sai hy sinh→phát hiện quy tắc ẩn,đảo ngược quy tắc|trả giá cho sai lầm,giải thích quy tắc quá nhiều|hệ thống tiết lộ chân tướng quá sớm,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ,Môtíp-tình-tiết|Cách-viết-cảnh|Kỹ-thuật-viết,Quy-tắc-đặt-tên:0.7|Nhân-vật-và-quan-hệ:0.8,Cách-viết-cảnh:1.0|Kỹ-thuật-viết:0.9,quy tắc|sở thú|phó bản
 GR-003,write|plan,định tuyến thể loại,bổ sung tri thức,trước nén sau nổ|lật kèo về sau,nén một chút sau bùng nổ|đầu uất ức sau lật kèo,Ngôn tình hiện đại|Đô thị,"Kìm nén không được phí công, phải gắn với tài sản trả thưởng về sau",Tuyến trước nén sau nổ cần liên tục tích thế năng phản kích,,trước nén sau nổ,trước uất sau nổ|lật kèo về sau,bùng nổ tập trung sau khi bị dồn ép liên tục,cứ 2-3 chương phải bồi một tín hiệu phản kháng nhìn thấy được,tích lũy dồn ép→phán sai rồi phản công→trả thưởng cảm xúc tổng,điểm nổ cảm xúc|đảo ngược thân phận,kìm nén không có lợi ích|uất ức toàn nhờ lời dẫn nói cứng,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Kỹ-thuật-viết,Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh|Môtíp-tình-tiết,Kỹ-thuật-viết:0.9|Nhân-vật-và-quan-hệ:0.8,Điểm-sảng-và-nhịp-truyện:1.0|Cách-viết-cảnh:0.8,kìm nén|lật kèo|phản kích
 ```
 
@@ -1042,7 +1042,7 @@ def test_build_chapter_context_payload_includes_story_contract(tmp_path):
     story_root = project_root / ".story-system"
     (story_root / "chapters").mkdir(parents=True, exist_ok=True)
     (story_root / "MASTER_SETTING.json").write_text(
-        json.dumps({"route": {"primary_genre": "sở thú quy tắc"}}, ensure_ascii=False),
+        json.dumps({"route": {"primary_genre": "vườn thú quy tắc"}}, ensure_ascii=False),
         encoding="utf-8",
     )
     (story_root / "anti_patterns.json").write_text(
@@ -1056,7 +1056,7 @@ def test_build_chapter_context_payload_includes_story_contract(tmp_path):
 
     payload = build_chapter_context_payload(project_root, 1)
 
-    assert payload["story_contract"]["route"]["primary_genre"] == "sở thú quy tắc"
+    assert payload["story_contract"]["route"]["primary_genre"] == "vườn thú quy tắc"
     assert payload["story_contract"]["anti_patterns"][0]["text"] == "đừng giải thích chân tướng quá sớm"
 ```
 

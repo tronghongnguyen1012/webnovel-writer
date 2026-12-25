@@ -1,143 +1,143 @@
-# Context Agent 写作任务书收束设计
+# Thiết kế gom phiếu nhiệm vụ viết về Context Agent
 
-> **日期**: 2026-04-14
-> **状态**: 草案 v1
-> **定位**: 收束写前入口，改造 `context-agent` 与 `writer` 的输入边界
+> **Ngày**: 2026-04-14
+> **Trạng thái**: bản thảo v1
+> **Định vị**: gom cửa vào trước khi viết, cải tạo ranh giới đầu vào giữa `context-agent` và `writer`
 
 ---
 
-## 1. 文档定位
+## 1. Định vị tài liệu
 
-### 1.1 这份设计要解决什么问题
+### 1.1 Thiết kế này giải quyết vấn đề gì
 
-当前写前链路有三个问题：
+Chuỗi trước khi viết hiện có ba vấn đề:
 
-1. `Step 0.5` 与 `context-agent` 职责重叠
-2. 现有创作包像审计表，不像作者愿意接的任务书
-3. `writer` 还能间接接触过多原始材料，导致输入面没有真正收束
+1. `Step 0.5` và `context-agent` chồng trách nhiệm
+2. Gói sáng tác hiện có giống bảng kiểm toán, không giống phiếu nhiệm vụ mà tác giả muốn nhận
+3. `writer` vẫn tiếp xúc gián tiếp quá nhiều tư liệu gốc, khiến mặt đầu vào chưa thật sự gom lại
 
-这份设计要做的事不是再造一套新底稿，而是：
+Thiết kế này không dựng thêm một bộ bản nền mới, mà là:
 
-- 让 `context-agent` 成为唯一写前组装入口
-- 让当前 research 拼出来的任务包继续作为**内部底稿**
-- 在其上生成一份只给 `writer` 读的**写作任务书**
+- Để `context-agent` thành cửa lắp ráp duy nhất trước khi viết
+- Để gói nhiệm vụ do research hiện ghép ra tiếp tục làm **bản nền nội bộ**
+- Trên đó sinh một bản **phiếu nhiệm vụ viết** chỉ dành cho `writer` đọc
 
-### 1.2 一句话结论
+### 1.2 Kết luận một câu
 
-后续主链应改为：
+Mạch chính về sau phải đổi thành:
 
 ```text
 context-agent
   -> research
-  -> 当前任务包（内部底稿）
-  -> 写作任务书
+  -> gói nhiệm vụ hiện tại (bản nền nội bộ)
+  -> phiếu nhiệm vụ viết
   -> writer
 ```
 
-其中：
+Trong đó:
 
-- 内部底稿继续服务 agent 自己
-- `writer` 只接收 `写作任务书`
-- 这件事作为**调用层事实**实现，不写进 `writer` 的明面约束
-
----
-
-## 2. 设计目标与非目标
-
-### 2.1 目标
-
-这次改造只达成 6 个目标：
-
-1. 收回 `Step 0.5`，并入 `context-agent`
-2. 保留现有任务包作为内部底稿，不发明新底稿格式
-3. 新增最终产物 `写作任务书`
-4. 让 `writer` 的输入面事实上收束到一份任务书
-5. 把生硬规则翻译成自然的约稿口吻
-6. 保留 `anti-ai-guide.md` 与 `core-constraints.md` 作为写前事实源
-
-### 2.2 非目标
-
-这次设计明确不做：
-
-1. 不重做 `story_contract` schema
-2. 不要求给 `writer` 展示合同、检查清单、规则来源
-3. 不要求为任务书建立字段映射表
-4. 不把 `anti-ai-guide.md` 拆进 CSV
-5. 不把所有 `core-constraints.md` 内容都翻给 `writer`
+- Bản nền nội bộ tiếp tục phục vụ chính agent
+- `writer` chỉ nhận `phiếu nhiệm vụ viết`
+- Việc này hiện thực như **dữ kiện ở tầng gọi**, không viết vào ràng buộc hiển thị của `writer`
 
 ---
 
-## 3. 核心原则
+## 2. Mục tiêu và phi mục tiêu thiết kế
 
-### 3.1 事实隔离，不写成口头约束
+### 2.1 Mục tiêu
 
-`writer` 只读任务书，这必须通过调用层实现。
+Lần cải tạo này chỉ đạt 6 mục tiêu:
 
-但不要在 `writer` 提示词里写：
+1. Thu hồi `Step 0.5`, nhập vào `context-agent`
+2. Giữ gói nhiệm vụ hiện có làm bản nền nội bộ, không phát minh định dạng bản nền mới
+3. Thêm sản phẩm cuối `phiếu nhiệm vụ viết`
+4. Để mặt đầu vào của `writer` trên thực tế gom về một phiếu nhiệm vụ
+5. Chuyển các quy tắc cứng nhắc thành giọng đặt bài tự nhiên
+6. Giữ `anti-ai-guide.md` và `core-constraints.md` làm nguồn dữ kiện trước khi viết
 
-- “你只能看任务书”
-- “不要读取其他材料”
-- “合同在某处”
+### 2.2 Phi mục tiêu
 
-原因很简单：
+Thiết kế này nêu rõ không làm:
 
-- 一旦要靠提示词强调边界，说明边界没有在编排层真正成立
-- 如果 `writer` 还觉得信息不够，问题应回溯到任务书质量，而不是放权给 `writer`
+1. Không làm lại schema `story_contract`
+2. Không yêu cầu cho `writer` thấy hợp đồng, danh sách kiểm tra, nguồn quy tắc
+3. Không yêu cầu lập bảng ánh xạ trường cho phiếu nhiệm vụ
+4. Không tách `anti-ai-guide.md` vào CSV
+5. Không chuyển hết mọi nội dung `core-constraints.md` cho `writer`
 
-### 3.2 写作任务书要像约稿，不像说明书
+---
 
-`writer` 看到的文案不应再是：
+## 3. Nguyên tắc cốt lõi
 
-- 合同条目
-- 检查清单
-- 禁止事项平铺
-- 审计式字段展开
+### 3.1 Cô lập dữ kiện, không viết thành ràng buộc bằng lời
 
-而应像一个懂创作的搭档在交代这一章：
+`writer` chỉ đọc phiếu nhiệm vụ, việc này phải hiện thực qua tầng gọi.
 
-- 这章写什么
-- 谁在场
-- 会发生什么
-- 该抓什么感觉
-- 收在哪里
+Nhưng đừng viết vào prompt của `writer`:
 
-### 3.3 语义生成优先，不做硬映射表
+- "Bạn chỉ được xem phiếu nhiệm vụ"
+- "Đừng đọc tư liệu khác"
+- "Hợp đồng ở chỗ kia"
 
-`context-agent` 应基于内部底稿语义生成任务书。
+Lý do rất đơn giản:
 
-这意味着：
+- Một khi phải dựa vào prompt để nhấn mạnh ranh giới, tức là ranh giới chưa thật sự đứng vững ở tầng điều phối
+- Nếu `writer` vẫn thấy thiếu thông tin, phải truy về chất lượng phiếu nhiệm vụ, chứ không phải nới quyền cho `writer`
 
-- 不做“字段 A 必须去段落 B”的映射表
-- 只规定任务书要说清什么
-- 不规定必须按什么字段顺序硬拼
+### 3.2 Phiếu nhiệm vụ viết phải giống đặt bài, không giống bản hướng dẫn
 
-### 3.4 通用守则保留全文，最终文案自然化
+Văn bản `writer` nhìn thấy không nên còn là:
 
-`anti-ai-guide.md` 与 `core-constraints.md` 继续作为写前事实源存在。
+- Điều khoản hợp đồng
+- Danh sách kiểm tra
+- Trải phẳng các điều cấm
+- Triển khai trường kiểu kiểm toán
 
-但它们进入最终任务书时，必须被翻译成自然口吻。
+Mà phải giống một cộng sự hiểu sáng tác đang dặn dò về chương này:
 
-正文中不要出现：
+- Chương này viết gì
+- Ai có mặt
+- Sẽ xảy ra chuyện gì
+- Nên nắm cảm giác gì
+- Khép ở đâu
+
+### 3.3 Ưu tiên sinh theo ngữ nghĩa, không làm bảng ánh xạ cứng
+
+`context-agent` phải dựa vào bản nền nội bộ để sinh phiếu nhiệm vụ theo ngữ nghĩa.
+
+Nghĩa là:
+
+- Không làm bảng ánh xạ kiểu "trường A bắt buộc sang đoạn B"
+- Chỉ quy định phiếu nhiệm vụ phải nói rõ điều gì
+- Không quy định phải ghép cứng theo thứ tự trường nào
+
+### 3.4 Giữ toàn văn quy tắc chung, văn bản cuối viết tự nhiên
+
+`anti-ai-guide.md` và `core-constraints.md` tiếp tục tồn tại làm nguồn dữ kiện trước khi viết.
+
+Nhưng khi vào phiếu nhiệm vụ cuối cùng, chúng phải được chuyển thành giọng tự nhiên.
+
+Trong thân phiếu không được xuất hiện:
 
 - `Anti-AI`
-- `检查`
-- `约束`
-- `合同`
+- `kiểm tra`
+- `ràng buộc`
+- `hợp đồng`
 - `blocking_rules`
-- 文件名或路径
+- Tên tệp hoặc đường dẫn
 
 ---
 
-## 4. 两层结构
+## 4. Cấu trúc hai tầng
 
-### 4.1 内部底稿
+### 4.1 Bản nền nội bộ
 
-内部底稿不新增新结构体，直接沿用当前 `context-agent` research 拼出来的任务包。
+Bản nền nội bộ không thêm cấu trúc mới, dùng thẳng gói nhiệm vụ do research của `context-agent` hiện ghép ra.
 
-它继续包含：
+Nó tiếp tục gồm:
 
-- 章纲
-- 前文摘要
+- Dàn ý chương
+- Tóm tắt phần trước
 - `story_contract`
 - latest accepted `CHAPTER_COMMIT`
 - `plot_structure`
@@ -146,253 +146,253 @@ context-agent
 - `genre_profile`
 - `writing_guidance`
 - `long_term_memory`
-- 其他按需 research 结果
+- Các kết quả research khác khi cần
 
-同时，在生成任务书前，`context-agent` 还必须全文读取：
+Đồng thời, trước khi sinh phiếu nhiệm vụ, `context-agent` còn phải đọc toàn văn:
 
 - `references/shared/core-constraints.md`
 - `skills/webnovel-write/references/anti-ai-guide.md`
 
-这两份材料进入内部底稿，但不原样进入最终任务书。
+Hai tài liệu này vào bản nền nội bộ, nhưng không đưa nguyên dạng vào phiếu nhiệm vụ cuối.
 
-### 4.2 写作任务书
+### 4.2 Phiếu nhiệm vụ viết
 
-`写作任务书` 是给 `writer` 的唯一输入。
+`Phiếu nhiệm vụ viết` là đầu vào duy nhất cho `writer`.
 
-它只保留对成文直接有用的信息，并改写成约稿口吻。
+Nó chỉ giữ thông tin có ích trực tiếp cho việc thành văn, và viết lại theo giọng đặt bài.
 
-它不暴露：
+Nó không để lộ:
 
-- 来源
-- 文件名
-- 合同层级
-- 检查流程
-- 数据处理流程
+- Nguồn
+- Tên tệp
+- Tầng hợp đồng
+- Quy trình kiểm tra
+- Quy trình xử lý dữ liệu
 
 ---
 
-## 5. 哪些内容不进 CSV
+## 5. Nội dung nào không vào CSV
 
-### 5.1 明确不进 CSV
+### 5.1 Nêu rõ không vào CSV
 
-以下内容继续保留为 md 或模板层资产：
+Các nội dung sau tiếp tục giữ làm tài sản md hoặc tầng mẫu:
 
 1. `anti-ai-guide.md`
-2. `core-constraints.md` 中的全局流程与通用守则
-3. 写作任务书模板本身
-4. `context-agent` / `writer` 的角色边界
-5. 完整风格锚点正文
+2. Quy trình toàn cục và quy tắc chung trong `core-constraints.md`
+3. Bản thân mẫu phiếu nhiệm vụ viết
+4. Ranh giới vai trò của `context-agent` / `writer`
+5. Chính văn mỏ neo văn phong đầy đủ
 
-原因一致：
+Lý do như nhau:
 
-- 这些内容不是按需检索条目
-- 不是命中几条就够
-- 顺序、语气和整体结构本身就是信息
+- Những nội dung này không phải mục tìm khi cần
+- Không phải trúng vài mục là đủ
+- Thứ tự, giọng điệu và cấu trúc tổng thể bản thân đã là thông tin
 
-### 5.2 后续可继续进 CSV 的内容
+### 5.2 Nội dung về sau vào CSV được
 
-以下内容仍适合继续结构化：
+Các nội dung sau vẫn hợp để tiếp tục cấu trúc hóa:
 
-1. 题材化爽点类型
-2. 题材化节奏风险
-3. 场景化写作重定向
-4. 题材特定毒点与误区
-5. 可复用桥段推进方式
+1. Loại điểm sảng theo thể loại
+2. Rủi ro nhịp theo thể loại
+3. Định hướng lại cách viết theo cảnh
+4. Độc điểm và lỗi thường gặp riêng của thể loại
+5. Cách đẩy môtíp tình tiết tái dùng được
 
-也就是说：
+Tức là:
 
-- 通用写作运行守则，不进 CSV
-- 题材化、场景化、可检索知识，继续进 CSV
+- Quy tắc vận hành viết chung thì không vào CSV
+- Tri thức theo thể loại, theo cảnh, tìm kiếm được thì tiếp tục vào CSV
 
 ---
 
-## 6. `core-constraints` 与 `anti-ai-guide` 的处理方式
+## 6. Cách xử lý `core-constraints` và `anti-ai-guide`
 
 ### 6.1 `anti-ai-guide.md`
 
-规则固定为：
+Quy tắc cố định là:
 
-1. 全文读取
-2. 不拆 CSV
-3. 不原样给 `writer`
-4. 只翻译成任务书里的自然提醒
+1. Đọc toàn văn
+2. Không tách vào CSV
+3. Không đưa nguyên dạng cho `writer`
+4. Chỉ chuyển thành lời nhắc tự nhiên trong phiếu nhiệm vụ
 
 ### 6.2 `core-constraints.md`
 
-规则固定为：
+Quy tắc cố định là:
 
-1. 全文读取
-2. 不原样给 `writer`
-3. 只提炼其中会直接影响本章成文的部分
+1. Đọc toàn văn
+2. Không đưa nguyên dạng cho `writer`
+3. Chỉ chắt lọc phần ảnh hưởng trực tiếp tới việc thành văn của chương này
 
-以下内容通常不应进入最终任务书：
+Các nội dung sau thường không nên vào phiếu nhiệm vụ cuối:
 
 - Data Agent
 - `index.db`
-- 新实体处理流程
-- 路径、命令、系统流程
-- 只对系统运转有意义的后台规则
+- Quy trình xử lý thực thể mới
+- Đường dẫn, lệnh, quy trình hệ thống
+- Quy tắc hậu trường chỉ có nghĩa với việc vận hành hệ thống
 
-### 6.3 最终呈现方式
+### 6.3 Cách thể hiện cuối cùng
 
-最终任务书中，这两份材料都只能变成这种表达：
+Trong phiếu nhiệm vụ cuối, cả hai tài liệu này chỉ được thành kiểu diễn đạt như sau:
 
-- “这章先把人和事往前推，不要急着解释”
-- “情绪尽量落在动作和反应里，不要一上来把话说透”
-- “结尾别把局面放平，留一点还没彻底落地的东西”
+- "Chương này đẩy người và việc đi trước đã, đừng vội giải thích"
+- "Cảm xúc cố đặt vào hành động và phản ứng, đừng vừa vào đã nói toạc ra"
+- "Kết đừng san phẳng cục diện, để lại chút gì chưa hẳn chạm đất"
 
-而不是：
+Mà không phải:
 
-- “执行 Anti-AI 第 3 条”
-- “遵守三大定律”
-- “检查 blocking rules”
-
----
-
-## 7. 写作任务书的固定结构
-
-最终任务书固定为五段式。
-
-### 7.1 开篇委托
-
-先说清这是什么书、哪一章、这一章一句话要写成什么。
-
-应像：
-
-- 你现在要写《某书》第 12 章《某标题》
-- 这一章主要写……
-- 重点不是……而是……
-
-### 7.2 这一章的故事
-
-说清：
-
-- 这一章谁要做什么
-- 为什么非做不可
-- 真正难的地方在哪
-- 局面会怎么推进
-
-### 7.3 这章的人物
-
-只写对成文直接有用的人物信息：
-
-- 当前状态
-- 眼前驱动力
-- 这章里的主要作用
-- 说话和行动倾向
-
-### 7.4 这章怎么写更顺
-
-这一段负责承接：
-
-- 节奏提醒
-- 情绪写法
-- 对话写法
-- 参考气质
-- 风格锚点
-- 从 `anti-ai-guide` 和 `core-constraints` 翻译来的自然提醒
-
-这一段是整个任务书最关键的部分。
-
-### 7.5 这章收在哪里
-
-只说明结尾应该停在什么感觉上：
-
-- 某个动作
-- 某个画面
-- 某句对话
-- 某种未完感
-
-不把事情全部讲平。
+- "Thực hiện mục 3 của Anti-AI"
+- "Tuân thủ ba định luật"
+- "Kiểm tra blocking rules"
 
 ---
 
-## 8. 语言要求
+## 7. Cấu trúc cố định của phiếu nhiệm vụ viết
 
-`写作任务书` 的语言必须满足：
+Phiếu nhiệm vụ cuối cố định năm đoạn.
 
-1. 简洁中文
-2. 短句优先
-3. 不端着
-4. 不训话
-5. 不写制度口吻
-6. 不暴露系统术语
+### 7.1 Lời ủy thác mở đầu
 
-推荐语气：
+Nói rõ trước đây là truyện gì, chương nào, chương này tóm một câu phải viết thành gì.
 
-- 像懂创作的搭档作者
-- 像在交代这一章怎么写会更顺
-- 像约稿，不像操作手册
+Nên giống như:
+
+- Bây giờ bạn viết chương 12 "Tiêu đề nào đó" của truyện "Truyện nào đó"
+- Chương này chủ yếu viết...
+- Trọng điểm không phải... mà là...
+
+### 7.2 Câu chuyện của chương này
+
+Nói rõ:
+
+- Chương này ai phải làm gì
+- Vì sao không làm không được
+- Chỗ khó thật sự nằm ở đâu
+- Cục diện sẽ được đẩy đi thế nào
+
+### 7.3 Nhân vật của chương này
+
+Chỉ viết thông tin nhân vật có ích trực tiếp cho việc thành văn:
+
+- Trạng thái hiện tại
+- Động lực trước mắt
+- Tác dụng chính trong chương này
+- Khuynh hướng nói năng và hành động
+
+### 7.4 Chương này viết thế nào cho thuận
+
+Đoạn này phụ trách tiếp nhận:
+
+- Lời nhắc về nhịp
+- Cách viết cảm xúc
+- Cách viết đối thoại
+- Khí chất tham khảo
+- Mỏ neo văn phong
+- Lời nhắc tự nhiên chuyển từ `anti-ai-guide` và `core-constraints`
+
+Đây là phần then chốt nhất của cả phiếu nhiệm vụ.
+
+### 7.5 Chương này khép ở đâu
+
+Chỉ nói kết nên dừng ở cảm giác nào:
+
+- Một hành động nào đó
+- Một hình ảnh nào đó
+- Một câu thoại nào đó
+- Một cảm giác dang dở nào đó
+
+Không kể phẳng hết mọi việc.
 
 ---
 
-## 9. 流程改造
+## 8. Yêu cầu ngôn ngữ
 
-### 9.1 新流程
+Ngôn ngữ của `phiếu nhiệm vụ viết` phải đạt:
 
-后续写前主链改为：
+1. Ngắn gọn, dễ hiểu
+2. Ưu tiên câu ngắn
+3. Không làm màu
+4. Không lên lớp
+5. Không viết giọng nội quy
+6. Không để lộ thuật ngữ hệ thống
+
+Giọng điệu gợi ý:
+
+- Giống một tác giả cộng sự hiểu sáng tác
+- Giống đang dặn chương này viết thế nào cho thuận hơn
+- Giống đặt bài, không giống sổ tay thao tác
+
+---
+
+## 9. Cải tạo quy trình
+
+### 9.1 Quy trình mới
+
+Mạch chính trước khi viết về sau đổi thành:
 
 ```text
 Step 1: context-agent
   -> research
-  -> 生成内部底稿
-  -> 生成写作任务书
+  -> sinh bản nền nội bộ
+  -> sinh phiếu nhiệm vụ viết
 
 Step 2: writer
-  -> 只接收写作任务书
-  -> 直接起草正文
+  -> chỉ nhận phiếu nhiệm vụ viết
+  -> phác thảo thẳng chính văn
 ```
 
-### 9.2 `Step 0.5` 的处理
+### 9.2 Xử lý `Step 0.5`
 
-现有 `Step 0.5` 的职责应全部回收给 `context-agent`。
+Trách nhiệm của `Step 0.5` hiện có phải thu hồi hết về `context-agent`.
 
-不再允许：
+Không cho phép nữa:
 
-- 一部分信息由 `context-agent` 做
-- 一部分信息由 `writer` 自己补
-- 一部分提醒在写时临时再拼
+- Một phần thông tin do `context-agent` làm
+- Một phần thông tin do `writer` tự bổ sung
+- Một phần lời nhắc lúc viết mới ghép tạm
 
-### 9.3 失败语义
+### 9.3 Ngữ nghĩa thất bại
 
-如果 `writer` 在只读任务书的前提下仍然表现出：
+Nếu `writer` chỉ đọc phiếu nhiệm vụ mà vẫn cho thấy:
 
-- 信息不够
-- 情绪不对
-- 冲突不清
-- 节奏发硬
+- Thiếu thông tin
+- Sai cảm xúc
+- Xung đột không rõ
+- Nhịp bị cứng
 
-应优先判断为：
+thì ưu tiên phán đoán là:
 
-- `context-agent` 的任务书写得不够好
+- `context-agent` viết phiếu nhiệm vụ chưa đủ tốt
 
-而不是给 `writer` 继续开放原始材料。
-
----
-
-## 10. 验收标准
-
-这次改造完成后，至少要满足：
-
-1. `context-agent` 成为唯一写前组装入口
-2. 现有任务包继续作为内部底稿使用
-3. `writer` 的最终输入只剩一份写作任务书
-4. 任务书正文不出现“约束 / 检查 / 合同 / Anti-AI”等词
-5. 任务书正文读起来像约稿，不像制度说明
-6. `anti-ai-guide.md` 全文继续参与生成，但不原样暴露
-7. `core-constraints.md` 全文继续参与生成，但只挑成文相关内容翻译
+chứ không phải tiếp tục mở tư liệu gốc cho `writer`.
 
 ---
 
-## 11. 实施建议
+## 10. Tiêu chuẩn nghiệm thu
 
-实现顺序建议如下：
+Xong lần cải tạo này, ít nhất phải đạt:
 
-1. 先改 `context-agent` 的职责说明
-2. 再改任务书生成模板
-3. 再收掉 `Step 0.5` 的重复职责
-4. 最后把 `writer` 的输入面切到只读任务书
+1. `context-agent` thành cửa lắp ráp duy nhất trước khi viết
+2. Gói nhiệm vụ hiện có tiếp tục dùng làm bản nền nội bộ
+3. Đầu vào cuối cùng của `writer` chỉ còn một phiếu nhiệm vụ viết
+4. Trong thân phiếu không xuất hiện các từ "ràng buộc / kiểm tra / hợp đồng / Anti-AI"
+5. Thân phiếu đọc như đặt bài, không như giải thích nội quy
+6. Toàn văn `anti-ai-guide.md` tiếp tục tham gia sinh, nhưng không để lộ nguyên dạng
+7. Toàn văn `core-constraints.md` tiếp tục tham gia sinh, nhưng chỉ chọn phần liên quan thành văn để chuyển
 
-这次不要先动合同 schema，也不要先扩 CSV。
+---
 
-先把写前入口和最终文案收束，收益最大，风险最小。
+## 11. Đề nghị thực hiện
+
+Thứ tự hiện thực đề nghị như sau:
+
+1. Sửa phần giải thích trách nhiệm của `context-agent` trước
+2. Rồi sửa mẫu sinh phiếu nhiệm vụ
+3. Rồi thu dẹp trách nhiệm trùng lặp của `Step 0.5`
+4. Cuối cùng chuyển mặt đầu vào của `writer` sang chỉ đọc phiếu nhiệm vụ
+
+Lần này đừng đụng schema hợp đồng trước, cũng đừng mở rộng CSV trước.
+
+Gom cửa vào trước khi viết và văn bản cuối lại trước, lợi ích lớn nhất, rủi ro nhỏ nhất.

@@ -1,10 +1,10 @@
-# References 题材体系对齐与结构补全 Implementation Plan
+# Implementation Plan: khớp hệ thống thể loại và bổ sung cấu trúc cho References
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 建立权威题材枚举，让 CSV `适用题材` 列、路由表、裁决表、搜索脚本全部对齐到同一套枚举值；补上校验脚本和结构层缺口。
+**Goal:** lập enum thể loại chuẩn, để cột `Thể loại áp dụng` của CSV, bảng định tuyến, bảng phán quyết, script tìm kiếm đều khớp về cùng một bộ giá trị enum; bổ sung script kiểm tra và lấp khoảng trống ở tầng cấu trúc.
 
-**Architecture:** 两层题材体系（15 个 canonical_genre + 37 个 platform_tag）驱动全链路。`genre-canonical.md` 是人类可读真源，`GENRE_CANONICAL` Python 常量是机器可读真源，`validate_csv.py` 校验两者与实际 CSV 数据的一致性。所有改动只涉及 `references/csv/`、`scripts/reference_search.py`、`scripts/validate_csv.py` 和 `scripts/data_modules/story_system_engine.py`，不触碰 skill 文本或 contract 产出结构。
+**Architecture:** hệ thống thể loại hai tầng (15 canonical_genre + 37 platform_tag) dẫn dắt cả chuỗi. `genre-canonical.md` là nguồn sự thật cho người đọc, hằng số Python `GENRE_CANONICAL` là nguồn sự thật cho máy đọc, `validate_csv.py` kiểm tra hai bên khớp với dữ liệu CSV thật. Mọi thay đổi chỉ chạm `references/csv/`, `scripts/reference_search.py`, `scripts/validate_csv.py` và `scripts/data_modules/story_system_engine.py`, không đụng văn bản skill hay cấu trúc sản phẩm của contract.
 
 **Tech Stack:** Python 3.10+, pytest, csv (stdlib)
 
@@ -15,15 +15,15 @@
 
 ---
 
-### Task 1: 在 reference_search.py 中添加 GENRE_CANONICAL 常量与映射
+### Task 1: Thêm hằng số GENRE_CANONICAL và ánh xạ vào reference_search.py
 
 **Files:**
 - Modify: `webnovel-writer/scripts/reference_search.py:84-154`
 - Test: `webnovel-writer/scripts/tests/test_reference_search.py`
 
-- [ ] **Step 1: 写失败测试 — canonical 常量存在且完整**
+- [ ] **Step 1: Viết test thất bại - hằng số canonical tồn tại và đầy đủ**
 
-在 `webnovel-writer/scripts/tests/test_reference_search.py` 末尾添加：
+Thêm vào cuối `webnovel-writer/scripts/tests/test_reference_search.py`:
 
 ```python
 class TestGenreCanonical:
@@ -31,9 +31,9 @@ class TestGenreCanonical:
         from reference_search import GENRE_CANONICAL
         assert len(GENRE_CANONICAL) == 15
         expected = {
-            "都市", "玄幻", "仙侠", "奇幻", "科幻",
-            "历史", "悬疑", "游戏", "古言", "现言",
-            "幻言", "年代", "种田", "快穿", "衍生",
+            "Đô thị", "Huyền huyễn", "Tiên hiệp", "Kỳ huyễn", "Khoa huyễn",
+            "Lịch sử", "Huyền nghi", "Trò chơi", "Ngôn tình cổ đại", "Ngôn tình hiện đại",
+            "Ngôn tình kỳ ảo", "Niên đại", "Điền văn", "Xuyên nhanh", "Đồng nhân",
         }
         assert GENRE_CANONICAL == expected
 
@@ -47,24 +47,24 @@ class TestGenreCanonical:
 
     def test_platform_to_canonical_spot_checks(self):
         from reference_search import PLATFORM_TO_CANONICAL
-        assert PLATFORM_TO_CANONICAL["都市日常"] == "都市"
-        assert PLATFORM_TO_CANONICAL["战神赘婿"] == "都市"
-        assert PLATFORM_TO_CANONICAL["东方仙侠"] == "仙侠"
-        assert PLATFORM_TO_CANONICAL["西方奇幻"] == "奇幻"
-        assert PLATFORM_TO_CANONICAL["古风世情"] == "古言"
-        assert PLATFORM_TO_CANONICAL["豪门总裁"] == "现言"
-        assert PLATFORM_TO_CANONICAL["快穿"] == "快穿"
-        assert PLATFORM_TO_CANONICAL["科幻末世"] == "科幻"
+        assert PLATFORM_TO_CANONICAL["Đô thị đời thường"] == "Đô thị"
+        assert PLATFORM_TO_CANONICAL["Chiến thần ở rể"] == "Đô thị"
+        assert PLATFORM_TO_CANONICAL["Tiên hiệp phương Đông"] == "Tiên hiệp"
+        assert PLATFORM_TO_CANONICAL["Kỳ huyễn phương Tây"] == "Kỳ huyễn"
+        assert PLATFORM_TO_CANONICAL["Cổ phong thế tình"] == "Ngôn tình cổ đại"
+        assert PLATFORM_TO_CANONICAL["Hào môn tổng tài"] == "Ngôn tình hiện đại"
+        assert PLATFORM_TO_CANONICAL["Xuyên nhanh"] == "Xuyên nhanh"
+        assert PLATFORM_TO_CANONICAL["Khoa huyễn mạt thế"] == "Khoa huyễn"
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ] **Step 2: Chạy test xác nhận thất bại**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py::TestGenreCanonical -v`
 Expected: FAIL — `ImportError: cannot import name 'GENRE_CANONICAL'`
 
-- [ ] **Step 3: 在 reference_search.py 中添加常量**
+- [ ] **Step 3: Thêm hằng số vào reference_search.py**
 
-在 `reference_search.py` 的 `CSV_CONFIG` 之前（约第 84 行）插入：
+Chèn trước `CSV_CONFIG` của `reference_search.py` (khoảng dòng 84):
 
 ```python
 # ---------------------------------------------------------------------------
@@ -72,48 +72,48 @@ Expected: FAIL — `ImportError: cannot import name 'GENRE_CANONICAL'`
 # ---------------------------------------------------------------------------
 
 GENRE_CANONICAL: set[str] = {
-    "都市", "玄幻", "仙侠", "奇幻", "科幻",
-    "历史", "悬疑", "游戏", "古言", "现言",
-    "幻言", "年代", "种田", "快穿", "衍生",
+    "Đô thị", "Huyền huyễn", "Tiên hiệp", "Kỳ huyễn", "Khoa huyễn",
+    "Lịch sử", "Huyền nghi", "Trò chơi", "Ngôn tình cổ đại", "Ngôn tình hiện đại",
+    "Ngôn tình kỳ ảo", "Niên đại", "Điền văn", "Xuyên nhanh", "Đồng nhân",
 }
 
 PLATFORM_TO_CANONICAL: Dict[str, str] = {
-    # 男频
-    "都市日常": "都市", "都市修真": "都市", "都市高武": "都市",
-    "战神赘婿": "都市", "都市种田": "都市", "都市脑洞": "都市",
-    "传统玄幻": "玄幻", "玄幻脑洞": "玄幻",
-    "东方仙侠": "仙侠",
-    "西方奇幻": "奇幻",
-    "科幻末世": "科幻",
-    "历史古代": "历史", "历史脑洞": "历史", "抗战谍战": "历史",
-    "悬疑脑洞": "悬疑", "悬疑灵异": "悬疑",
-    "游戏体育": "游戏",
-    "动漫衍生": "衍生", "男频衍生": "衍生",
-    # 女频
-    "古风世情": "古言", "宫斗宅斗": "古言", "古言脑洞": "古言",
-    "现言脑洞": "现言", "青春甜宠": "现言", "星光璀璨": "现言",
-    "职场婚恋": "现言", "豪门总裁": "现言",
-    "玄幻言情": "幻言",
-    "年代": "年代", "民国言情": "年代",
-    "种田": "种田",
-    "快穿": "快穿",
-    "女频悬疑": "悬疑",
-    "女频衍生": "衍生",
+    # Nam tần
+    "Đô thị đời thường": "Đô thị", "Đô thị tu chân": "Đô thị", "Đô thị cao võ": "Đô thị",
+    "Chiến thần ở rể": "Đô thị", "Đô thị điền văn": "Đô thị", "Đô thị não động": "Đô thị",
+    "Huyền huyễn truyền thống": "Huyền huyễn", "Huyền huyễn não động": "Huyền huyễn",
+    "Tiên hiệp phương Đông": "Tiên hiệp",
+    "Kỳ huyễn phương Tây": "Kỳ huyễn",
+    "Khoa huyễn mạt thế": "Khoa huyễn",
+    "Lịch sử cổ đại": "Lịch sử", "Lịch sử não động": "Lịch sử", "Kháng chiến điệp chiến": "Lịch sử",
+    "Huyền nghi não động": "Huyền nghi", "Huyền nghi linh dị": "Huyền nghi",
+    "Game thể thao": "Trò chơi",
+    "Phái sinh anime": "Đồng nhân", "Đồng nhân nam tần": "Đồng nhân",
+    # Nữ tần
+    "Cổ phong thế tình": "Ngôn tình cổ đại", "Cung đấu trạch đấu": "Ngôn tình cổ đại", "Cổ ngôn não động": "Ngôn tình cổ đại",
+    "Hiện ngôn não động": "Ngôn tình hiện đại", "Ngọt sủng thanh xuân": "Ngôn tình hiện đại", "Tinh quang rực rỡ": "Ngôn tình hiện đại",
+    "Chốn công sở hôn luyến": "Ngôn tình hiện đại", "Hào môn tổng tài": "Ngôn tình hiện đại",
+    "Ngôn tình huyền huyễn": "Ngôn tình kỳ ảo",
+    "Niên đại": "Niên đại", "Ngôn tình dân quốc": "Niên đại",
+    "Điền văn": "Điền văn",
+    "Xuyên nhanh": "Xuyên nhanh",
+    "Huyền nghi nữ tần": "Huyền nghi",
+    "Đồng nhân nữ tần": "Đồng nhân",
 }
 
 # Legacy values that appeared in old CSV data → canonical mapping.
 # Used by _resolve_genre() during the migration period.
 _LEGACY_GENRE_MAP: Dict[str, str] = {
-    "东方仙侠": "仙侠", "西方奇幻": "奇幻", "科幻末世": "科幻",
-    "都市日常": "都市", "都市修真": "都市", "都市高武": "都市",
-    "历史古代": "历史",
-    "谍战": "历史", "军事": "历史", "武侠": "历史",
-    "刑侦": "悬疑", "惊悚": "悬疑", "推理": "悬疑", "规则怪谈": "悬疑",
-    "末世": "科幻", "赛博朋克": "科幻",
-    "网游": "游戏", "电竞": "游戏", "竞技": "游戏", "体育": "游戏",
-    "轻小说": "衍生", "同人": "衍生",
-    "校园": "现言", "青春": "现言", "娱乐圈": "现言", "职场": "现言",
-    "高武": "都市",
+    "Tiên hiệp phương Đông": "Tiên hiệp", "Kỳ huyễn phương Tây": "Kỳ huyễn", "Khoa huyễn mạt thế": "Khoa huyễn",
+    "Đô thị đời thường": "Đô thị", "Đô thị tu chân": "Đô thị", "Đô thị cao võ": "Đô thị",
+    "Lịch sử cổ đại": "Lịch sử",
+    "Điệp chiến": "Lịch sử", "Quân sự": "Lịch sử", "Võ hiệp": "Lịch sử",
+    "Hình sự trinh thám": "Huyền nghi", "Kinh dị": "Huyền nghi", "Suy luận": "Huyền nghi", "Quy tắc quái đàm": "Huyền nghi",
+    "Mạt thế": "Khoa huyễn", "Cyberpunk": "Khoa huyễn",
+    "Võng du": "Trò chơi", "eSports": "Trò chơi", "Thi đấu": "Trò chơi", "Thể thao": "Trò chơi",
+    "Light novel": "Đồng nhân", "Fanfic": "Đồng nhân",
+    "Học đường": "Ngôn tình hiện đại", "Thanh xuân": "Ngôn tình hiện đại", "Giới giải trí": "Ngôn tình hiện đại", "Công sở": "Ngôn tình hiện đại",
+    "Cao võ": "Đô thị",
 }
 
 
@@ -126,7 +126,7 @@ def resolve_genre(genre: Optional[str]) -> Optional[str]:
     if genre is None:
         return None
     g = genre.strip()
-    if g in GENRE_CANONICAL or g == "全部":
+    if g in GENRE_CANONICAL or g == "Tất cả":
         return g
     if g in PLATFORM_TO_CANONICAL:
         return PLATFORM_TO_CANONICAL[g]
@@ -135,12 +135,12 @@ def resolve_genre(genre: Optional[str]) -> Optional[str]:
     return g  # unresolvable — pass through
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ] **Step 4: Chạy test xác nhận đạt**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py::TestGenreCanonical -v`
 Expected: 3 tests PASS
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -150,75 +150,75 @@ git commit -m "feat: add GENRE_CANONICAL constants and resolve_genre() to refere
 
 ---
 
-### Task 2: 让 _genre_matches 和 search() 使用 resolve_genre
+### Task 2: Để _genre_matches và search() dùng resolve_genre
 
 **Files:**
 - Modify: `webnovel-writer/scripts/reference_search.py:74-82, 294-335`
 - Test: `webnovel-writer/scripts/tests/test_reference_search.py`
 
-- [ ] **Step 1: 写失败测试 — platform_tag 可作为 --genre 匹配 canonical 值**
+- [ ] **Step 1: Viết test thất bại - platform_tag dùng làm --genre khớp được giá trị canonical**
 
-在 `test_reference_search.py` 的 `TestGenreCanonical` 类中追加：
+Thêm vào lớp `TestGenreCanonical` của `test_reference_search.py`:
 
 ```python
     def test_resolve_genre_canonical_passthrough(self):
         from reference_search import resolve_genre
-        assert resolve_genre("都市") == "都市"
-        assert resolve_genre("全部") == "全部"
+        assert resolve_genre("Đô thị") == "Đô thị"
+        assert resolve_genre("Tất cả") == "Tất cả"
         assert resolve_genre(None) is None
 
     def test_resolve_genre_platform_tag(self):
         from reference_search import resolve_genre
-        assert resolve_genre("都市日常") == "都市"
-        assert resolve_genre("战神赘婿") == "都市"
-        assert resolve_genre("古风世情") == "古言"
+        assert resolve_genre("Đô thị đời thường") == "Đô thị"
+        assert resolve_genre("Chiến thần ở rể") == "Đô thị"
+        assert resolve_genre("Cổ phong thế tình") == "Ngôn tình cổ đại"
 
     def test_resolve_genre_legacy(self):
         from reference_search import resolve_genre
-        assert resolve_genre("武侠") == "历史"
-        assert resolve_genre("刑侦") == "悬疑"
-        assert resolve_genre("网游") == "游戏"
+        assert resolve_genre("Võ hiệp") == "Lịch sử"
+        assert resolve_genre("Hình sự trinh thám") == "Huyền nghi"
+        assert resolve_genre("Võng du") == "Trò chơi"
 
     def test_search_with_platform_tag_genre(self):
-        """--genre 都市日常 should match rows with 适用题材=都市."""
+        """--genre "Đô thị đời thường" should match rows with Thể loại áp dụng=Đô thị."""
         out = run_search(
             "--skill", "write",
-            "--table", "命名规则",
-            "--query", "角色命名",
-            "--genre", "都市日常",
+            "--table", "Quy-tắc-đặt-tên",
+            "--query", "đặt tên nhân vật",
+            "--genre", "Đô thị đời thường",
         )
         assert out["status"] == "success"
-        # Should find results (都市日常 resolves to 都市, matching rows tagged 都市)
-        assert out["data"]["total"] >= 0  # may be 0 if no 都市 rows, but no error
+        # Should find results ("Đô thị đời thường" resolves to "Đô thị", matching rows tagged "Đô thị")
+        assert out["data"]["total"] >= 0  # may be 0 if no "Đô thị" rows, but no error
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ] **Step 2: Chạy test xác nhận thất bại**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py::TestGenreCanonical::test_search_with_platform_tag_genre -v`
-Expected: 可能 PASS（因为 `都市日常` 字符串包含 `都市` 子串恰好匹配），也可能匹配不精确。关键测试是 `resolve_genre` 相关的三个。
+Expected: có thể PASS (vì chuỗi `Đô thị đời thường` chứa chuỗi con `Đô thị` nên tình cờ khớp), cũng có thể khớp không chính xác. Các test then chốt là ba test liên quan `resolve_genre`.
 
-- [ ] **Step 3: 修改 _genre_matches 和 search 函数**
+- [ ] **Step 3: Sửa hàm _genre_matches và search**
 
-修改 `reference_search.py` 的 `_genre_matches` 函数（约第 74 行）：
+Sửa hàm `_genre_matches` của `reference_search.py` (khoảng dòng 74):
 
 ```python
 def _genre_matches(row: Dict[str, str], genre: Optional[str]) -> bool:
-    """Return True if *genre* is None, or matches ``适用题材`` (``全部`` always matches).
+    """Return True if *genre* is None, or matches ``Thể loại áp dụng`` (``Tất cả`` always matches).
 
     Both the input *genre* and the cell values are resolved to canonical form
     before comparison, so platform tags and legacy values work transparently.
     """
     if genre is None:
         return True
-    cell = row.get("适用题材", "")
-    if cell.strip() == "全部":
+    cell = row.get("Thể loại áp dụng", "")
+    if cell.strip() == "Tất cả":
         return True
     resolved_genre = resolve_genre(genre)
     cell_genres = [resolve_genre(v) for v in _split_multi_value(cell)]
     return resolved_genre in cell_genres
 ```
 
-修改 `search` 函数（约第 294 行），在函数开头加 resolve：
+Sửa hàm `search` (khoảng dòng 294), thêm resolve ở đầu hàm:
 
 ```python
 def search(
@@ -234,14 +234,14 @@ def search(
     # but keeps original genre in the response envelope for traceability
 ```
 
-具体改动：在 `search()` 函数体第一行加 `resolved = resolve_genre(genre)`，然后将 `_genre_matches(row, genre)` 调用改为 `_genre_matches(row, resolved)`，返回结果中保持 `"genre": genre`（原始输入，便于追溯）。
+Thay đổi cụ thể: thêm `resolved = resolve_genre(genre)` ở dòng đầu thân hàm `search()`, rồi đổi lời gọi `_genre_matches(row, genre)` thành `_genre_matches(row, resolved)`, trong kết quả trả về vẫn giữ `"genre": genre` (đầu vào gốc, tiện truy vết).
 
-- [ ] **Step 4: 运行全部测试确认通过**
+- [ ] **Step 4: Chạy toàn bộ test xác nhận đạt**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py -v`
-Expected: ALL PASS（包含旧有测试，确保不回归）
+Expected: ALL PASS (gồm cả test cũ, bảo đảm không hồi quy)
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -251,33 +251,33 @@ git commit -m "feat: _genre_matches resolves platform tags and legacy values to 
 
 ---
 
-### Task 3: CSV_CONFIG 增加 prefix 和 required_cols 字段
+### Task 3: Thêm trường prefix và required_cols cho CSV_CONFIG
 
 **Files:**
 - Modify: `webnovel-writer/scripts/reference_search.py:88-154`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_csv_config.py`
 
-- [ ] **Step 1: 写失败测试 — 每个 CSV_CONFIG entry 都有 prefix 和 required_cols**
+- [ ] **Step 1: Viết test thất bại - mỗi entry của CSV_CONFIG đều có prefix và required_cols**
 
-在 `test_csv_config.py` 末尾追加：
+Thêm vào cuối `test_csv_config.py`:
 
 ```python
 def test_csv_config_has_prefix_field():
     for name, config in CSV_CONFIG.items():
-        assert "prefix" in config, f"表 {name} 缺少 prefix 字段"
+        assert "prefix" in config, f"Bảng {name} thiếu trường prefix"
         assert isinstance(config["prefix"], str)
         assert len(config["prefix"]) >= 2
 
 
 def test_csv_config_has_required_cols_field():
     for name, config in CSV_CONFIG.items():
-        assert "required_cols" in config, f"表 {name} 缺少 required_cols 字段"
+        assert "required_cols" in config, f"Bảng {name} thiếu trường required_cols"
         assert isinstance(config["required_cols"], list)
         assert len(config["required_cols"]) >= 1
 
 
 def test_csv_config_prefix_matches_actual_data():
-    """Every row's 编号 must start with the declared prefix."""
+    """Every row's Mã số must start with the declared prefix."""
     for name, config in CSV_CONFIG.items():
         csv_path = CSV_DIR / config["file"]
         if not csv_path.exists():
@@ -285,114 +285,114 @@ def test_csv_config_prefix_matches_actual_data():
         prefix = config["prefix"]
         with open(csv_path, "r", encoding="utf-8-sig", newline="") as f:
             for row in csv.DictReader(f):
-                row_id = row.get("编号", "")
+                row_id = row.get("Mã số", "")
                 assert row_id.startswith(prefix + "-"), (
-                    f"表 {name} 行 {row_id} 编号不以 {prefix}- 开头"
+                    f"Bảng {name} dòng {row_id} có mã số không bắt đầu bằng {prefix}-"
                 )
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ] **Step 2: Chạy test xác nhận thất bại**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest data_modules/tests/test_csv_config.py -v`
 Expected: FAIL — `KeyError: 'prefix'`
 
-- [ ] **Step 3: 给 CSV_CONFIG 每个 entry 补 prefix 和 required_cols**
+- [ ] **Step 3: Bổ sung prefix và required_cols cho từng entry của CSV_CONFIG**
 
-修改 `reference_search.py` 中的 `CSV_CONFIG`，给每张表追加两个字段：
+Sửa `CSV_CONFIG` trong `reference_search.py`, thêm hai trường cho mỗi bảng:
 
 ```python
 CSV_CONFIG: Dict[str, Dict[str, Any]] = {
-    "命名规则": {
-        "file": "命名规则.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "命名对象", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Quy-tắc-đặt-tên": {
+        "file": "Quy-tắc-đặt-tên.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Đối tượng đặt tên", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "prefix": "NR",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "场景写法": {
-        "file": "场景写法.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "模式名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Cách-viết-cảnh": {
+        "file": "Cách-viết-cảnh.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên mô thức", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "prefix": "SP",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "写作技法": {
-        "file": "写作技法.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "技法名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Kỹ-thuật-viết": {
+        "file": "Kỹ-thuật-viết.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên kỹ thuật", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "prefix": "WT",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "桥段套路": {
-        "file": "桥段套路.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "桥段名称", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Môtíp-tình-tiết": {
+        "file": "Môtíp-tình-tiết.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Tên tình tiết", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "dynamic",
         "prefix": "TR",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "爽点与节奏": {
-        "file": "爽点与节奏.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "节奏类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Điểm-sảng-và-nhịp-truyện": {
+        "file": "Điểm-sảng-và-nhịp-truyện.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại nhịp", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "dynamic",
         "prefix": "PA",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "人设与关系": {
-        "file": "人设与关系.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "人设类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Nhân-vật-và-quan-hệ": {
+        "file": "Nhân-vật-và-quan-hệ.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại nhân vật", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "prefix": "CH",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "金手指与设定": {
-        "file": "金手指与设定.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "核心摘要": 2},
-        "output_cols": ["编号", "设定类型", "核心摘要", "大模型指令", "详细展开"],
-        "poison_col": "毒点",
+    "Bàn-tay-vàng-và-thiết-lập": {
+        "file": "Bàn-tay-vàng-và-thiết-lập.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tóm tắt cốt lõi": 2},
+        "output_cols": ["Mã số", "Loại thiết lập", "Tóm tắt cốt lõi", "Chỉ dẫn cho LLM", "Triển khai chi tiết"],
+        "poison_col": "Độc điểm",
         "role": "base",
         "prefix": "SY",
-        "required_cols": ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"],
     },
-    "题材与调性推理": {
-        "file": "题材与调性推理.csv",
-        "search_cols": {"关键词": 3, "意图与同义词": 4, "题材别名": 3},
-        "output_cols": ["编号", "题材/流派", "核心调性", "推荐基础检索表", "推荐动态检索表"],
-        "poison_col": "毒点",
+    "Suy-luận-thể-loại-và-tông-truyện": {
+        "file": "Suy-luận-thể-loại-và-tông-truyện.csv",
+        "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tên gọi khác": 3},
+        "output_cols": ["Mã số", "Thể loại/Dòng truyện", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
+        "poison_col": "Độc điểm",
         "role": "route",
         "prefix": "GR",
-        "required_cols": ["编号", "适用技能", "题材/流派", "核心调性", "推荐基础检索表", "推荐动态检索表"],
+        "required_cols": ["Mã số", "Skill áp dụng", "Thể loại/Dòng truyện", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
     },
-    "裁决规则": {
-        "file": "裁决规则.csv",
-        "search_cols": {"题材": 4},
-        "output_cols": ["题材", "风格优先级", "爽点优先级", "节奏默认策略",
-                        "毒点权重", "冲突裁决", "contract注入层", "反模式"],
+    "Quy-tắc-phán-quyết": {
+        "file": "Quy-tắc-phán-quyết.csv",
+        "search_cols": {"Thể loại": 4},
+        "output_cols": ["Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng", "Chiến lược nhịp mặc định",
+                        "Trọng số độc điểm", "Phân xử xung đột", "Tầng chèn contract", "Anti-pattern"],
         "poison_col": "",
         "role": "reasoning",
         "prefix": "RS",
-        "required_cols": ["编号", "题材", "风格优先级", "爽点优先级", "节奏默认策略", "冲突裁决"],
+        "required_cols": ["Mã số", "Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng", "Chiến lược nhịp mặc định", "Phân xử xung đột"],
     },
 }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ] **Step 4: Chạy test xác nhận đạt**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest data_modules/tests/test_csv_config.py -v`
 Expected: ALL PASS
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -402,15 +402,15 @@ git commit -m "feat: add prefix and required_cols to CSV_CONFIG"
 
 ---
 
-### Task 4: 创建 validate_csv.py 校验脚本
+### Task 4: Tạo script kiểm tra validate_csv.py
 
 **Files:**
 - Create: `webnovel-writer/scripts/validate_csv.py`
 - Create: `webnovel-writer/scripts/tests/test_validate_csv.py`
 
-- [ ] **Step 1: 写失败测试 — validate_csv 模块可导入并执行**
+- [ ] **Step 1: Viết test thất bại - module validate_csv import và chạy được**
 
-创建 `webnovel-writer/scripts/tests/test_validate_csv.py`：
+Tạo `webnovel-writer/scripts/tests/test_validate_csv.py`:
 
 ```python
 #!/usr/bin/env python3
@@ -450,24 +450,24 @@ class TestValidateCsvRuns:
         assert "warnings" in data
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ] **Step 2: Chạy test xác nhận thất bại**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_validate_csv.py -v`
 Expected: FAIL — script not found
 
-- [ ] **Step 3: 实现 validate_csv.py**
+- [ ] **Step 3: Hiện thực validate_csv.py**
 
-创建 `webnovel-writer/scripts/validate_csv.py`：
+Tạo `webnovel-writer/scripts/validate_csv.py`:
 
 ```python
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CSV 数据校验工具。
+Công cụ kiểm tra dữ liệu CSV.
 
-基于 CSV_CONFIG 和 GENRE_CANONICAL 校验 references/csv/ 下所有表的数据质量。
+Kiểm tra chất lượng dữ liệu mọi bảng dưới references/csv/ dựa trên CSV_CONFIG và GENRE_CANONICAL.
 
-用法:
+Cách dùng:
     python validate_csv.py
     python validate_csv.py --csv-dir path/to/csv
     python validate_csv.py --format json
@@ -516,12 +516,12 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
 
     all_ids: Dict[str, str] = {}  # id -> table_name
 
-    valid_genres = GENRE_CANONICAL | {"全部"}
+    valid_genres = GENRE_CANONICAL | {"Tất cả"}
 
     for table_name, config in CSV_CONFIG.items():
         csv_path = csv_dir / config["file"]
         if not csv_path.exists():
-            errors.append(f"[{table_name}] 文件不存在: {config['file']}")
+            errors.append(f"[{table_name}] Tệp không tồn tại: {config['file']}")
             continue
 
         rows = _load_csv(csv_path)
@@ -542,16 +542,16 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
             declared_cols.add(poison)
         missing_headers = declared_cols - headers
         if missing_headers:
-            errors.append(f"[{table_name}] CSV 缺少列头: {missing_headers}")
+            errors.append(f"[{table_name}] CSV thiếu tiêu đề cột: {missing_headers}")
 
         for i, row in enumerate(rows, start=2):  # row 1 is header
-            row_id = row.get("编号", "").strip()
+            row_id = row.get("Mã số", "").strip()
 
             # Check: ID uniqueness
             if row_id:
                 if row_id in all_ids:
                     errors.append(
-                        f"[{table_name}] 行{i} 编号 {row_id} 重复（首次出现于 {all_ids[row_id]}）"
+                        f"[{table_name}] Dòng {i} mã số {row_id} bị trùng (xuất hiện lần đầu ở {all_ids[row_id]})"
                     )
                 else:
                     all_ids[row_id] = table_name
@@ -559,55 +559,55 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
             # Check: prefix consistency
             if prefix and row_id and not row_id.startswith(prefix + "-"):
                 errors.append(
-                    f"[{table_name}] 行{i} 编号 {row_id} 应以 {prefix}- 开头"
+                    f"[{table_name}] Dòng {i} mã số {row_id} phải bắt đầu bằng {prefix}-"
                 )
 
             # Check: required columns non-empty
             for col in required_cols:
                 val = row.get(col, "").strip()
                 if not val:
-                    errors.append(f"[{table_name}] 行{i} ({row_id}) 必填列 {col} 为空")
+                    errors.append(f"[{table_name}] Dòng {i} ({row_id}) cột bắt buộc {col} bị trống")
 
             # Check: delimiter convention (no Chinese comma in multi-value fields)
-            for col in ("适用技能", "关键词", "意图与同义词", "适用题材"):
+            for col in ("Skill áp dụng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng"):
                 val = row.get(col, "")
                 if _CHINESE_COMMA.search(val):
                     errors.append(
-                        f"[{table_name}] 行{i} ({row_id}) {col} 含中文逗号，应使用 |"
+                        f"[{table_name}] Dòng {i} ({row_id}) {col} chứa dấu phẩy toàn góc, phải dùng |"
                     )
 
-            # Check: 适用题材 values in canonical set
-            genre_cell = row.get("适用题材", "").strip()
+            # Check: giá trị Thể loại áp dụng nằm trong tập canonical
+            genre_cell = row.get("Thể loại áp dụng", "").strip()
             if genre_cell:
                 for g in _split(genre_cell):
                     if g not in valid_genres:
                         warnings.append(
-                            f"[{table_name}] 行{i} ({row_id}) 适用题材值 '{g}' "
-                            f"不在 canonical 枚举中"
+                            f"[{table_name}] Dòng {i} ({row_id}) giá trị Thể loại áp dụng '{g}' "
+                            f"không nằm trong enum canonical"
                         )
 
     # Cross-table check: route ↔ reasoning coverage
     route_genres: set[str] = set()
     reasoning_genres: set[str] = set()
 
-    route_path = csv_dir / "题材与调性推理.csv"
+    route_path = csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv"
     if route_path.exists():
         for row in _load_csv(route_path):
-            val = row.get("题材/流派", "").strip()
+            val = row.get("Thể loại/Dòng truyện", "").strip()
             if val:
                 route_genres.add(val)
 
-    reasoning_path = csv_dir / "裁决规则.csv"
+    reasoning_path = csv_dir / "Quy-tắc-phán-quyết.csv"
     if reasoning_path.exists():
         for row in _load_csv(reasoning_path):
-            val = row.get("题材", "").strip()
+            val = row.get("Thể loại", "").strip()
             if val:
                 reasoning_genres.add(val)
 
     # Every canonical genre should have at least one reasoning row
     for cg in GENRE_CANONICAL:
         if cg not in reasoning_genres:
-            warnings.append(f"[裁决规则] canonical genre '{cg}' 无对应裁决行")
+            warnings.append(f"[Quy-tắc-phán-quyết] canonical genre '{cg}' không có dòng phán quyết tương ứng")
 
     return {"errors": errors, "warnings": warnings}
 
@@ -639,17 +639,17 @@ if __name__ == "__main__":
     main()
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ] **Step 4: Chạy test xác nhận đạt**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_validate_csv.py -v`
 Expected: 2 tests PASS
 
-- [ ] **Step 5: 运行校验脚本看实际输出，记录当前 warnings 数量**
+- [ ] **Step 5: Chạy script kiểm tra xem đầu ra thực tế, ghi lại số warnings hiện tại**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python validate_csv.py`
-Expected: 0 errors（结构正确），多个 warnings（`适用题材` 非 canonical 值 + 裁决规则缺 canonical 覆盖）
+Expected: 0 errors (cấu trúc đúng), nhiều warnings (`Thể loại áp dụng` có giá trị không canonical + bảng phán quyết thiếu độ phủ canonical)
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -659,16 +659,16 @@ git commit -m "feat: add validate_csv.py — schema, ID, prefix, genre, delimite
 
 ---
 
-### Task 5: 给 题材与调性推理.csv 增加 canonical_genre 列
+### Task 5: Thêm cột canonical_genre cho Suy-luận-thể-loại-và-tông-truyện.csv
 
 **Files:**
-- Modify: `webnovel-writer/references/csv/题材与调性推理.csv`
-- Modify: `webnovel-writer/scripts/reference_search.py` (CSV_CONFIG for 题材与调性推理)
+- Modify: `webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`
+- Modify: `webnovel-writer/scripts/reference_search.py` (CSV_CONFIG for Suy-luận-thể-loại-và-tông-truyện)
 - Modify: `webnovel-writer/scripts/data_modules/story_system_engine.py:115-159`
 
-- [ ] **Step 1: 写失败测试 — engine route 输出包含 canonical_genre**
+- [ ] **Step 1: Viết test thất bại - đầu ra route của engine có canonical_genre**
 
-在 `webnovel-writer/scripts/data_modules/tests/` 下找到或创建 `test_story_system_engine.py`，追加：
+Tìm hoặc tạo `test_story_system_engine.py` dưới `webnovel-writer/scripts/data_modules/tests/`, thêm:
 
 ```python
 def test_route_output_includes_canonical_genre(tmp_path):
@@ -683,48 +683,48 @@ def test_route_output_includes_canonical_genre(tmp_path):
     from data_modules.story_system_engine import StorySystemEngine
 
     engine = StorySystemEngine(csv_dir=csv_dst)
-    route = engine._route("退婚流 三年之约", "玄幻")
+    route = engine._route("dòng từ hôn ước hẹn ba năm", "Huyền huyễn")
     assert "canonical_genre" in route["meta"]
     assert route["meta"]["canonical_genre"] in {
-        "都市", "玄幻", "仙侠", "奇幻", "科幻",
-        "历史", "悬疑", "游戏", "古言", "现言",
-        "幻言", "年代", "种田", "快穿", "衍生",
+        "Đô thị", "Huyền huyễn", "Tiên hiệp", "Kỳ huyễn", "Khoa huyễn",
+        "Lịch sử", "Huyền nghi", "Trò chơi", "Ngôn tình cổ đại", "Ngôn tình hiện đại",
+        "Ngôn tình kỳ ảo", "Niên đại", "Điền văn", "Xuyên nhanh", "Đồng nhân",
     }
 ```
 
-- [ ] **Step 2: 运行测试确认失败**
+- [ ] **Step 2: Chạy test xác nhận thất bại**
 
 Expected: FAIL — `KeyError: 'canonical_genre'`
 
-- [ ] **Step 3: 修改 CSV 和代码**
+- [ ] **Step 3: Sửa CSV và mã**
 
-**3a.** 给 `题材与调性推理.csv` 加一列 `canonical_genre`，放在 `题材/流派` 后面。每行手工填入对应的 canonical 值。例如：
+**3a.** Thêm cột `canonical_genre` cho `Suy-luận-thể-loại-và-tông-truyện.csv`, đặt sau `Thể loại/Dòng truyện`. Điền tay giá trị canonical tương ứng cho từng dòng. Ví dụ:
 
-| 编号 | 题材/流派 | canonical_genre | ... |
+| Mã số | Thể loại/Dòng truyện | canonical_genre | ... |
 |------|----------|----------------|-----|
-| GR-001 | 玄幻退婚流 | 玄幻 | ... |
-| GR-002 | 规则动物园 | 悬疑 | ... |
+| GR-001 | huyền huyễn dòng từ hôn | Huyền huyễn | ... |
+| GR-002 | vườn thú quy tắc | Huyền nghi | ... |
 
-当前 8 行全部需要填 `canonical_genre`。
+Cả 8 dòng hiện tại đều phải điền `canonical_genre`.
 
-**3b.** 修改 `reference_search.py` 的 `CSV_CONFIG["题材与调性推理"]`，在 `output_cols` 中添加 `"canonical_genre"`：
+**3b.** Sửa `CSV_CONFIG["Suy-luận-thể-loại-và-tông-truyện"]` của `reference_search.py`, thêm `"canonical_genre"` vào `output_cols`:
 
 ```python
-"题材与调性推理": {
-    "file": "题材与调性推理.csv",
-    "search_cols": {"关键词": 3, "意图与同义词": 4, "题材别名": 3},
-    "output_cols": ["编号", "题材/流派", "canonical_genre", "核心调性", "推荐基础检索表", "推荐动态检索表"],
-    "poison_col": "毒点",
+"Suy-luận-thể-loại-và-tông-truyện": {
+    "file": "Suy-luận-thể-loại-và-tông-truyện.csv",
+    "search_cols": {"Từ khóa": 3, "Ý định và từ đồng nghĩa": 4, "Tên gọi khác": 3},
+    "output_cols": ["Mã số", "Thể loại/Dòng truyện", "canonical_genre", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
+    "poison_col": "Độc điểm",
     "role": "route",
     "prefix": "GR",
-    "required_cols": ["编号", "适用技能", "题材/流派", "canonical_genre", "核心调性", "推荐基础检索表", "推荐动态检索表"],
+    "required_cols": ["Mã số", "Skill áp dụng", "Thể loại/Dòng truyện", "canonical_genre", "Tông truyện cốt lõi", "Bảng tra cơ bản", "Bảng tra động"],
 },
 ```
 
-**3c.** 修改 `story_system_engine.py` 的 `_route` 方法（约第 141-158 行），在 return dict 的 `meta` 中加入 `canonical_genre`：
+**3c.** Sửa phương thức `_route` của `story_system_engine.py` (khoảng dòng 141-158), thêm `canonical_genre` vào `meta` của dict trả về:
 
 ```python
-        primary_genre = str(matched.get("题材/流派") or genre or "").strip()
+        primary_genre = str(matched.get("Thể loại/Dòng truyện") or genre or "").strip()
         canonical = str(matched.get("canonical_genre") or "").strip()
         if not canonical:
             # Fallback: resolve via PLATFORM_TO_CANONICAL
@@ -745,130 +745,130 @@ Expected: FAIL — `KeyError: 'canonical_genre'`
         }
 ```
 
-- [ ] **Step 4: 运行测试确认通过**
+- [ ] **Step 4: Chạy test xác nhận đạt**
 
 Run the new test + existing engine tests (if any).
 
-- [ ] **Step 5: 同步修改 _load_reasoning 使用 canonical_genre**
+- [ ] **Step 5: Đồng bộ sửa _load_reasoning dùng canonical_genre**
 
-修改 `story_system_engine.py` 的 `_load_reasoning` 方法（约第 261-276 行）：engine 的 `build()` 在调用 `_load_reasoning` 时应传入 `canonical_genre` 而非 `primary_genre`，确保裁决规则匹配的是 canonical 值。
+Sửa phương thức `_load_reasoning` của `story_system_engine.py` (khoảng dòng 261-276): `build()` của engine khi gọi `_load_reasoning` phải truyền `canonical_genre` thay vì `primary_genre`, bảo đảm quy tắc phán quyết khớp theo giá trị canonical.
 
-找到 `build()` 中调用 `_load_reasoning` 的位置，将参数从 `route["meta"]["primary_genre"]` 改为 `route["meta"]["canonical_genre"]`。
+Tìm chỗ `build()` gọi `_load_reasoning`, đổi tham số từ `route["meta"]["primary_genre"]` thành `route["meta"]["canonical_genre"]`.
 
-- [ ] **Step 6: 运行全部相关测试**
+- [ ] **Step 6: Chạy toàn bộ test liên quan**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/ data_modules/tests/test_csv_config.py -v`
 Expected: ALL PASS
 
-- [ ] **Step 7: 提交**
+- [ ] **Step 7: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
-git add webnovel-writer/references/csv/题材与调性推理.csv webnovel-writer/scripts/reference_search.py webnovel-writer/scripts/data_modules/story_system_engine.py
+git add webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv webnovel-writer/scripts/reference_search.py webnovel-writer/scripts/data_modules/story_system_engine.py
 git commit -m "feat: add canonical_genre column to route table, thread through engine"
 ```
 
 ---
 
-### Task 6: 迁移现有 CSV 的 适用题材 列到 canonical 枚举
+### Task 6: Chuyển cột Thể loại áp dụng của các CSV hiện có sang enum canonical
 
 **Files:**
-- Modify: `webnovel-writer/references/csv/命名规则.csv`
-- Modify: `webnovel-writer/references/csv/场景写法.csv`
-- Modify: `webnovel-writer/references/csv/写作技法.csv`
-- Modify: `webnovel-writer/references/csv/桥段套路.csv`
-- Modify: `webnovel-writer/references/csv/人设与关系.csv`
-- Modify: `webnovel-writer/references/csv/爽点与节奏.csv`
-- Modify: `webnovel-writer/references/csv/金手指与设定.csv`
-- Modify: `webnovel-writer/references/csv/裁决规则.csv`
+- Modify: `webnovel-writer/references/csv/Quy-tắc-đặt-tên.csv`
+- Modify: `webnovel-writer/references/csv/Cách-viết-cảnh.csv`
+- Modify: `webnovel-writer/references/csv/Kỹ-thuật-viết.csv`
+- Modify: `webnovel-writer/references/csv/Môtíp-tình-tiết.csv`
+- Modify: `webnovel-writer/references/csv/Nhân-vật-và-quan-hệ.csv`
+- Modify: `webnovel-writer/references/csv/Điểm-sảng-và-nhịp-truyện.csv`
+- Modify: `webnovel-writer/references/csv/Bàn-tay-vàng-và-thiết-lập.csv`
+- Modify: `webnovel-writer/references/csv/Quy-tắc-phán-quyết.csv`
 
-**注意：此任务是手工数据修改。每个 CSV 需要逐行检查 `适用题材` 列，将非 canonical 值替换为 canonical 枚举值。**
+**Lưu ý: nhiệm vụ này là sửa dữ liệu bằng tay. Mỗi CSV cần kiểm từng dòng cột `Thể loại áp dụng`, thay giá trị không canonical bằng giá trị enum canonical.**
 
-- [ ] **Step 1: 运行 validate_csv.py 获取完整 warning 列表**
+- [ ] **Step 1: Chạy validate_csv.py lấy danh sách warning đầy đủ**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python validate_csv.py --format json > /tmp/csv_warnings.json`
 
-这将输出所有 `适用题材值不在 canonical 枚举中` 的 warning，作为迁移工作清单。
+Lệnh này in ra mọi warning `giá trị Thể loại áp dụng không nằm trong enum canonical`, làm danh sách việc cần chuyển đổi.
 
-- [ ] **Step 2: 按迁移映射表逐文件修改**
+- [ ] **Step 2: Sửa từng tệp theo bảng ánh xạ chuyển đổi**
 
-打开每个 CSV 文件，根据 `genre-canonical.md` 的"现有非枚举值迁移映射"表做替换：
+Mở từng tệp CSV, thay theo bảng "Ánh xạ chuyển đổi các giá trị ngoài enum hiện có" trong `genre-canonical.md`:
 
-迁移原则：
-- `谍战` → `历史`
-- `刑侦|惊悚|推理|规则怪谈` → `悬疑`
-- `末世|赛博朋克` → `科幻`
-- `军事|武侠` → `历史`
-- `网游|电竞|竞技|体育` → `游戏`
-- `高武` → `都市`
-- `系统文|无限流` → 改为实际背景题材（`玄幻`/`都市`/`悬疑`）
-- `狗血|爽文|深度剧情|现实向|群像|史诗` → 删除该值，改为具体适用题材或 `全部`
-- `动作|心理|战争|灾难|长篇|知乎短篇` → 删除该值，改为具体适用题材或 `全部`
-- `校园|青春|娱乐圈|职场` → `现言`
-- `商战|商业` → `都市` 或 `现言`
-- `同人|轻小说` → `衍生`
+Nguyên tắc chuyển đổi:
+- `Điệp chiến` → `Lịch sử`
+- `Hình sự trinh thám|Kinh dị|Suy luận|Quy tắc quái đàm` → `Huyền nghi`
+- `Mạt thế|Cyberpunk` → `Khoa huyễn`
+- `Quân sự|Võ hiệp` → `Lịch sử`
+- `Võng du|eSports|Thi đấu|Thể thao` → `Trò chơi`
+- `Cao võ` → `Đô thị`
+- `Truyện hệ thống|Dòng vô hạn` → đổi thành thể loại theo bối cảnh thật (`Huyền huyễn`/`Đô thị`/`Huyền nghi`)
+- `Cẩu huyết|Truyện sảng|Kịch tính sâu|Hướng hiện thực|Quần tượng|Sử thi` → xóa giá trị đó, đổi thành thể loại áp dụng cụ thể hoặc `Tất cả`
+- `Hành động|Tâm lý|Chiến tranh|Thảm họa|Trường thiên|Truyện ngắn kiểu Zhihu` → xóa giá trị đó, đổi thành thể loại áp dụng cụ thể hoặc `Tất cả`
+- `Học đường|Thanh xuân|Giới giải trí|Công sở` → `Ngôn tình hiện đại`
+- `Thương chiến|Kinh doanh` → `Đô thị` hoặc `Ngôn tình hiện đại`
+- `Fanfic|Light novel` → `Đồng nhân`
 
-每个文件改完后保存（保持 UTF-8 with BOM 编码）。
+Sửa xong mỗi tệp thì lưu (giữ mã hóa UTF-8 with BOM).
 
-- [ ] **Step 3: 运行 validate_csv.py 确认 warnings 归零或大幅减少**
+- [ ] **Step 3: Chạy validate_csv.py xác nhận warnings về 0 hoặc giảm mạnh**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python validate_csv.py`
-Expected: 0 errors, `适用题材` 相关 warnings 归零（只剩裁决规则覆盖 warnings）
+Expected: 0 errors, warnings liên quan `Thể loại áp dụng` về 0 (chỉ còn warnings về độ phủ của bảng phán quyết)
 
-- [ ] **Step 4: 运行现有搜索测试确认不回归**
+- [ ] **Step 4: Chạy test tìm kiếm hiện có xác nhận không hồi quy**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py -v`
 Expected: ALL PASS
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
 git add webnovel-writer/references/csv/*.csv
-git commit -m "refactor: migrate all CSV 适用题材 values to canonical genre enum"
+git commit -m "refactor: migrate all CSV Thể loại áp dụng values to canonical genre enum"
 ```
 
 ---
 
-### Task 7: 更新 CSV README 的题材分类章节
+### Task 7: Cập nhật mục phân loại thể loại trong CSV README
 
 **Files:**
 - Modify: `webnovel-writer/references/csv/README.md:166-170`
 
-- [ ] **Step 1: 替换旧的番茄分类为新的 canonical 枚举引用**
+- [ ] **Step 1: Thay phân loại Cà Chua cũ bằng tham chiếu enum canonical mới**
 
-将 README.md 第 166-170 行的旧分类：
-
-```markdown
-## 适用题材（番茄分类）
-
-**男频：** 都市、玄幻、仙侠、奇幻、武侠、历史、军事、科幻、悬疑、游戏、体育、轻小说
-
-**女频：** 现言、古言、幻言、悬疑、轻小说
-```
-
-替换为：
+Phân loại cũ ở dòng 166-170 của README.md:
 
 ```markdown
-## 适用题材枚举
+## Thể loại áp dụng (phân loại Cà Chua)
 
-`适用题材` 列只允许填写以下 15 个 canonical 值或 `全部`：
+**Nam tần:** Đô thị, Huyền huyễn, Tiên hiệp, Kỳ huyễn, Võ hiệp, Lịch sử, Quân sự, Khoa huyễn, Huyền nghi, Trò chơi, Thể thao, Light novel
 
-```
-都市  玄幻  仙侠  奇幻  科幻
-历史  悬疑  游戏  古言  现言
-幻言  年代  种田  快穿  衍生
+**Nữ tần:** Hiện ngôn, Cổ ngôn, Huyễn ngôn, Huyền nghi, Light novel
 ```
 
-完整的两层题材体系（canonical + 番茄 platform_tag 映射）见 `genre-canonical.md`。
+thay bằng:
 
-**禁止**在 `适用题材` 列中填写：
-- 番茄子分类名（如"都市日常""战神赘婿"）——这些是 platform_tag，只用于路由表
-- 套路名（如"退婚流""系统流"）——这些住在 `桥段套路.csv`
-- 调性/场景/形式标签（如"爽文""动作""短篇"）——不属于题材体系
+```markdown
+## Enum thể loại áp dụng
+
+Cột `Thể loại áp dụng` chỉ được điền 15 giá trị canonical dưới đây hoặc `Tất cả`:
+
+```
+Đô thị  Huyền huyễn  Tiên hiệp  Kỳ huyễn  Khoa huyễn
+Lịch sử  Huyền nghi  Trò chơi  Ngôn tình cổ đại  Ngôn tình hiện đại
+Ngôn tình kỳ ảo  Niên đại  Điền văn  Xuyên nhanh  Đồng nhân
 ```
 
-- [ ] **Step 2: 提交**
+Hệ thống thể loại hai tầng đầy đủ (canonical + ánh xạ platform_tag của Cà Chua) xem `genre-canonical.md`.
+
+**Cấm** điền vào cột `Thể loại áp dụng`:
+- Tên tiểu mục Cà Chua (như "Đô thị đời thường", "Chiến thần ở rể") - đây là platform_tag, chỉ dùng cho bảng định tuyến
+- Tên môtíp (như "Dòng từ hôn", "Dòng hệ thống") - nhóm này nằm trong `Môtíp-tình-tiết.csv`
+- Nhãn tông truyện/loại cảnh/hình thức (như "Truyện sảng", "Hành động", "Truyện ngắn") - không thuộc hệ thống thể loại
+```
+
+- [ ] **Step 2: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -878,54 +878,54 @@ git commit -m "docs: update CSV README genre section to reference canonical enum
 
 ---
 
-### Task 8: 创建 references/README.md 顶层索引
+### Task 8: Tạo chỉ mục cấp cao nhất references/README.md
 
 **Files:**
 - Create: `webnovel-writer/references/README.md`
 
-- [ ] **Step 1: 创建文件**
+- [ ] **Step 1: Tạo tệp**
 
 ```markdown
 # References
 
-本目录存放 webnovel-writer 的所有参考资料，供 skills 和 scripts 在运行时读取。
+Thư mục này lưu mọi tài liệu tham chiếu của webnovel-writer, để skills và scripts đọc lúc chạy.
 
-## 目录结构
+## Cấu trúc thư mục
 
-| 子目录/文件 | 职责 | 消费方式 |
+| Thư mục con/Tệp | Trách nhiệm | Cách tiêu dùng |
 |-------------|------|----------|
-| `csv/` | 结构化知识条目（9 张表） | `reference_search.py` BM25 检索 |
-| `csv/README.md` | CSV schema 规范与录入规则 | 人工参考 |
-| `csv/genre-canonical.md` | 题材权威枚举（canonical + platform_tag 映射） | 人工参考 + 代码常量对照 |
-| `genre-profiles.md` | 题材 profile（fallback，高频题材已迁入 Story Contracts） | ContextManager 直接 Read |
-| `reading-power-taxonomy.md` | 追读力分类学 | Skills 直接 Read |
-| `review-schema.md` | 审查输出格式定义 | webnovel-review Read |
-| `index/` | 元数据索引（loading-map、gap-register） | 人工参考 |
-| `outlining/` | 大纲相关参考 | webnovel-plan Read |
-| `review/` | 审查相关参考 | webnovel-review Read |
-| `shared/` | 跨 skill 共享参考 | 多 skill Read |
+| `csv/` | Mục tri thức có cấu trúc (9 bảng) | `reference_search.py` tìm kiếm BM25 |
+| `csv/README.md` | Quy chuẩn schema CSV và quy tắc nhập liệu | Người đọc tham khảo |
+| `csv/genre-canonical.md` | Enum thể loại chuẩn (canonical + ánh xạ platform_tag) | Người đọc tham khảo + đối chiếu hằng số trong mã |
+| `genre-profiles.md` | Hồ sơ thể loại (fallback, thể loại tần suất cao đã chuyển vào Story Contracts) | ContextManager Read trực tiếp |
+| `reading-power-taxonomy.md` | Phân loại học về sức hút đọc tiếp | Skills Read trực tiếp |
+| `review-schema.md` | Định nghĩa định dạng đầu ra thẩm định | webnovel-review Read |
+| `index/` | Chỉ mục siêu dữ liệu (loading-map, gap-register) | Người đọc tham khảo |
+| `outlining/` | Tham chiếu liên quan dàn ý | webnovel-plan Read |
+| `review/` | Tham chiếu liên quan thẩm định | webnovel-review Read |
+| `shared/` | Tham chiếu dùng chung giữa các skill | nhiều skill Read |
 
-## md vs CSV 边界
+## Ranh giới md và CSV
 
-- **md**：流程规范、方法论、审查 schema、硬约束、润色指导
-- **CSV**：可条目化的写作知识、命名规则、场景技法、桥段模板
+- **md**: quy chuẩn quy trình, phương pháp luận, schema thẩm định, ràng buộc cứng, hướng dẫn trau chuốt
+- **CSV**: tri thức viết tách được thành mục, quy tắc đặt tên, kỹ pháp viết cảnh, mẫu tình tiết
 
-md 是写给大模型当行为闸门的，CSV 是写给搜索引擎当知识库的。
+md viết cho LLM làm cổng kiểm soát hành vi, CSV viết cho công cụ tìm kiếm làm kho tri thức.
 
-## 消费链路
+## Chuỗi tiêu dùng
 
-init → plan → write → review 的完整 reference 消费路径见 `index/reference-loading-map.md`。
+Đường tiêu dùng reference đầy đủ init → plan → write → review xem `index/reference-loading-map.md`.
 
-## 校验
+## Kiểm tra
 
 ```bash
 cd webnovel-writer/scripts
-python validate_csv.py          # 文本输出
-python validate_csv.py --format json  # JSON 输出
+python validate_csv.py          # xuất văn bản
+python validate_csv.py --format json  # xuất JSON
 ```
 ```
 
-- [ ] **Step 2: 提交**
+- [ ] **Step 2: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -935,33 +935,33 @@ git commit -m "docs: add top-level references/README.md directory index"
 
 ---
 
-### Task 9: 端到端冒烟测试
+### Task 9: Smoke test đầu cuối
 
 **Files:**
 - Test: `webnovel-writer/scripts/tests/test_reference_search.py`
 
-- [ ] **Step 1: 添加端到端冒烟测试**
+- [ ] **Step 1: Thêm smoke test đầu cuối**
 
-在 `test_reference_search.py` 末尾添加：
+Thêm vào cuối `test_reference_search.py`:
 
 ```python
 class TestEndToEndSmoke:
     """Smoke tests: full pipeline from search to result, across genres."""
 
     def test_xuanhuan_genre_returns_results(self):
-        out = run_search("--skill", "write", "--query", "升级打脸", "--genre", "玄幻")
+        out = run_search("--skill", "write", "--query", "thăng cấp tát mặt", "--genre", "Huyền huyễn")
         assert out["status"] == "success"
         assert out["data"]["total"] >= 1
 
     def test_guyan_genre_returns_results(self):
-        out = run_search("--skill", "write", "--query", "宫斗 嫡庶", "--genre", "古言")
+        out = run_search("--skill", "write", "--query", "cung đấu đích thứ", "--genre", "Ngôn tình cổ đại")
         assert out["status"] == "success"
-        # May be 0 if no 古言 rows exist yet, but must not error
+        # May be 0 if no "Ngôn tình cổ đại" rows exist yet, but must not error
         assert isinstance(out["data"]["results"], list)
 
     def test_platform_tag_as_genre(self):
-        """Using a platform_tag like 都市日常 should work as --genre."""
-        out = run_search("--skill", "write", "--query", "日常搞笑", "--genre", "都市日常")
+        """Using a platform_tag like "Đô thị đời thường" should work as --genre."""
+        out = run_search("--skill", "write", "--query", "đời thường hài hước", "--genre", "Đô thị đời thường")
         assert out["status"] == "success"
         assert isinstance(out["data"]["results"], list)
 
@@ -978,12 +978,12 @@ class TestEndToEndSmoke:
         assert len(data["errors"]) == 0, f"CSV validation errors: {data['errors']}"
 ```
 
-- [ ] **Step 2: 运行全部测试**
+- [ ] **Step 2: Chạy toàn bộ test**
 
 Run: `cd "D:/wk/novel skill/webnovel-writer/webnovel-writer/scripts" && python -m pytest tests/test_reference_search.py tests/test_validate_csv.py data_modules/tests/test_csv_config.py -v`
 Expected: ALL PASS
 
-- [ ] **Step 3: 提交**
+- [ ] **Step 3: Commit**
 
 ```bash
 cd "D:/wk/novel skill/webnovel-writer"
@@ -995,14 +995,14 @@ git commit -m "test: add end-to-end smoke tests for genre canonical pipeline"
 
 ## Task Summary
 
-| Task | 内容 | 依赖 |
+| Task | Nội dung | Phụ thuộc |
 |------|------|------|
-| 1 | GENRE_CANONICAL 常量 + PLATFORM_TO_CANONICAL 映射 + resolve_genre() | 无 |
-| 2 | _genre_matches 和 search() 接入 resolve_genre | Task 1 |
-| 3 | CSV_CONFIG 加 prefix / required_cols | 无（可与 1 并行） |
-| 4 | validate_csv.py 校验脚本 | Task 1 + 3 |
-| 5 | 题材与调性推理.csv 加 canonical_genre 列，engine 接入 | Task 1 |
-| 6 | 全部 CSV 适用题材列迁移到 canonical | Task 2 |
-| 7 | CSV README 更新题材章节 | Task 6 |
-| 8 | references/README.md 顶层索引 | 无（可与任何 task 并行） |
-| 9 | 端到端冒烟测试 | Task 2 + 4 + 6 |
+| 1 | Hằng số GENRE_CANONICAL + ánh xạ PLATFORM_TO_CANONICAL + resolve_genre() | Không |
+| 2 | _genre_matches và search() nối resolve_genre | Task 1 |
+| 3 | CSV_CONFIG thêm prefix / required_cols | Không (song song với 1 được) |
+| 4 | Script kiểm tra validate_csv.py | Task 1 + 3 |
+| 5 | Suy-luận-thể-loại-và-tông-truyện.csv thêm cột canonical_genre, nối vào engine | Task 1 |
+| 6 | Chuyển toàn bộ cột Thể loại áp dụng của CSV sang canonical | Task 2 |
+| 7 | Cập nhật mục thể loại trong CSV README | Task 6 |
+| 8 | Chỉ mục cấp cao nhất references/README.md | Không (song song với task nào cũng được) |
+| 9 | Smoke test đầu cuối | Task 2 + 4 + 6 |
