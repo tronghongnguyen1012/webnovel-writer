@@ -21,3 +21,10 @@ Tài liệu này tổng hợp các chuỗi tiếng Trung còn **giữ nguyên** 
 
 - **Tổng số mục nghi ngờ**: **10 nhóm** (trên 12 tệp Python) đã được rà soát, kiểm chứng tham chiếu toàn kho và **giữ nguyên tiếng Trung** để tránh rủi ro hỏng logic, truy hồi RAG, lược đồ SQLite/JSON hoặc kiểm thử dữ liệu.
 - **Đề xuất bước tiếp theo**: Chờ **⏸ CHỐT 2** duyệt riêng từng mục (đặc biệt các mục ghi vào SQLite/hiển thị như STT 4, 5, 6, 8, 9) nếu muốn chuyển ngữ bổ sung hoặc giữ nguyên lâu dài.
+
+## Cập nhật: đã bổ sung từ khóa tiếng Việt song song
+
+- **STT 1, 2, 3**: giữ nguyên từ khóa Trung, thêm từ khóa Việt vào `context_ranker.py`, `config.py`, `extract_chapter_context.py`.
+- **STT 4**: dàn ý tiếng Việt sinh truy vấn tiếng Việt (`Chương N ...`); dàn ý tiếng Trung giữ nguyên định dạng cũ.
+- Cùng cách làm cho cực tính quan hệ (`index_entity_mixin.py`) và phân loại cảnh (`style_sampler.py`).
+- Quy tắc khớp từ khóa nằm ở `text_utils.contains_keyword`. Các mục 5–10 chưa thay đổi.

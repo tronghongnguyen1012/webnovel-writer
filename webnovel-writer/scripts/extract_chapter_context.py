@@ -36,22 +36,32 @@ def _ensure_scripts_path():
         sys.path.insert(0, str(scripts_dir))
 
 
-_RAG_TRIGGER_KEYWORDS = (
-    "关系",
-    "恩怨",
-    "冲突",
-    "敌对",
-    "同盟",
-    "师徒",
-    "身份",
-    "线索",
-    "伏笔",
-    "回收",
-    "地点",
-    "势力",
-    "真相",
-    "来历",
+_RAG_RELATION_KEYWORDS = (
+    "关系", "师徒", "敌对", "同盟",
+    "quan hệ", "thầy trò", "sư đồ", "thù địch", "kẻ thù", "đối địch", "đồng minh", "liên minh",
 )
+_RAG_PLACE_KEYWORDS = (
+    "地点", "势力",
+    "địa điểm", "thế lực",
+)
+_RAG_FORESHADOW_KEYWORDS = (
+    "伏笔", "线索", "回收",
+    "phục bút", "manh mối", "thu hồi",
+)
+_RAG_GENERAL_KEYWORDS = (
+    "恩怨", "冲突", "身份", "真相", "来历",
+    "ân oán", "xung đột", "mâu thuẫn", "đối đầu", "thân phận", "danh tính",
+    "chân tướng", "sự thật", "lai lịch", "nguồn gốc",
+)
+# (từ khóa, chủ đề truy vấn cho dàn ý tiếng Trung, chủ đề cho dàn ý tiếng Việt), xét theo thứ tự.
+_RAG_TOPICS = (
+    (_RAG_RELATION_KEYWORDS, "人物关系与动机", "quan hệ nhân vật và động cơ"),
+    (_RAG_PLACE_KEYWORDS, "地点势力与场景约束", "địa điểm, thế lực và ràng buộc cảnh"),
+    (_RAG_FORESHADOW_KEYWORDS, "伏笔与线索", "phục bút và manh mối"),
+    (_RAG_GENERAL_KEYWORDS, "剧情关键线索", "manh mối then chốt của cốt truyện"),
+)
+# Nhãn trường chữ Hán trong dàn ý tiếng Việt ("第3章：", "- 目标：") chỉ gây nhiễu truy vấn.
+_OUTLINE_LABEL_RE = re.compile(r"第\s*\d+\s*章\s*[：:]?|(?:-\s*)?[\u4e00-\u9fff][\u4e00-\u9fff/]*\s*[：:]")
 
 
 def find_project_root(start_path: Path | None = None) -> Path:
@@ -175,19 +185,19 @@ def _build_rag_query(outline: str, chapter_num: int, min_chars: int, max_chars: 
     if not plain or len(plain) < min_chars:
         return ""
 
-    if not any(keyword in plain for keyword in _RAG_TRIGGER_KEYWORDS):
+    _ensure_scripts_path()
+    from data_modules.text_utils import contains_keyword, contains_vietnamese
+
+    for keywords, topic, topic_vi in _RAG_TOPICS:
+        if contains_keyword(plain, keywords):
+            break
+    else:
         return ""
 
-    if "关系" in plain or "师徒" in plain or "敌对" in plain or "同盟" in plain:
-        topic = "人物关系与动机"
-    elif "地点" in plain or "势力" in plain:
-        topic = "地点势力与场景约束"
-    elif "伏笔" in plain or "线索" in plain or "回收" in plain:
-        topic = "伏笔与线索"
-    else:
-        topic = "剧情关键线索"
-
     clean_max = max(40, int(max_chars))
+    if contains_vietnamese(plain):
+        body = re.sub(r"\s+", " ", _OUTLINE_LABEL_RE.sub(" ", plain)).strip()
+        return f"Chương {chapter_num} {topic_vi}: {body[:clean_max]}"
     return f"第{chapter_num}章 {topic}：{plain[:clean_max]}"
 
 

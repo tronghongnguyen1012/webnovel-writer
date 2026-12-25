@@ -13,18 +13,23 @@ import pytest
 import data_modules.rag_adapter as rag_module
 import reference_search
 from data_modules.config import DataModulesConfig
+from data_modules.context_ranker import ContextRanker
 from data_modules.index_manager import EntityMeta, IndexManager, RelationshipMeta
 from data_modules.index_projection_writer import IndexProjectionWriter
 from data_modules.query_router import QueryRouter
 from data_modules.rag_adapter import RAGAdapter
 from data_modules.state_projection_writer import StateProjectionWriter
+from data_modules.style_sampler import SceneType, StyleSampler
 from data_modules.text_utils import (
+    contains_keyword,
+    contains_vietnamese,
     count_chapter_words,
     extract_query_ngrams,
     normalize_nfc,
     strip_accents,
     tokenize_for_bm25,
 )
+from extract_chapter_context import _build_rag_query
 from status_reporter import StatusReporter
 
 
@@ -256,6 +261,26 @@ class TestRAGAdapterVietnamese:
         assert "trần" in terms
         assert "nh" not in terms
 
+    def test_rebuild_bm25_keeps_index_when_vectors_empty(self, tmp_path, monkeypatch, capsys):
+        cfg = DataModulesConfig.from_project_root(tmp_path)
+        cfg.ensure_dirs()
+        cfg.state_file.write_text("{}", encoding="utf-8")
+        monkeypatch.setattr(rag_module, "get_client", lambda config: _StubClient())
+        adapter = RAGAdapter(cfg)
+        with adapter._get_conn() as conn:
+            conn.execute("INSERT INTO bm25_index (term, chunk_id, tf) VALUES (?, ?, ?)", ("duy", "ch0001_s1", 0.5))
+            conn.commit()
+
+        assert adapter.rebuild_bm25_index() == {"rebuilt_chunks": 0, "distinct_terms": 1}
+        with adapter._get_conn() as conn:
+            assert conn.execute("SELECT COUNT(*) FROM bm25_index").fetchone()[0] == 1
+
+        monkeypatch.setattr(sys, "argv", ["rag_adapter", "--project-root", str(cfg.project_root), "rebuild-bm25"])
+        rag_module.main()
+        payload = json.loads(capsys.readouterr().out)
+        assert payload["status"] == "error"
+        assert payload["error"]["code"] == "BM25_SOURCE_EMPTY"
+
     def test_rebuild_bm25_cli_and_seed_extraction(self, tmp_path, monkeypatch, capsys):
         cfg = DataModulesConfig.from_project_root(tmp_path)
         cfg.ensure_dirs()
@@ -467,3 +492,79 @@ class TestReferenceSearchAndWordCountIntegration:
         reporter.scan_chapters()
         assert len(reporter.chapters_data) == 1
         assert reporter.chapters_data[0]["word_count"] == expected_words
+
+
+class TestVietnameseKeywordHeuristics:
+    def test_contains_keyword_matching_rules(self):
+        assert contains_keyword("Phục Bút chiếc đồng hồ", ["phục bút"])
+        assert contains_keyword(unicodedata.normalize("NFD", "manh mối mới"), ["manh mối"])
+        # Từ khóa Việt khớp trọn từ, từ khóa Hán/ASCII khớp chuỗi con.
+        assert not contains_keyword("đối đầuu", ["đối đầu"])
+        assert contains_keyword("时间线断裂", ["断裂"])
+        assert contains_keyword("timeline_break", ["break"])
+        assert not contains_keyword("", ["phục bút"])
+        assert not contains_keyword("bình thường", ["", "phục bút"])
+
+    def test_contains_vietnamese(self):
+        assert contains_vietnamese("Duy gõ cửa")
+        assert not contains_vietnamese("主角 × Duy")
+
+    @pytest.mark.parametrize(
+        ("outline", "topic"),
+        [
+            ("Quan hệ giữa Duy và Cú Đêm rạn nứt", "quan hệ nhân vật và động cơ"),
+            ("Duy quay lại địa điểm vụ án đầu tiên", "địa điểm, thế lực và ràng buộc cảnh"),
+            ("Phục bút chiếc đồng hồ được thu hồi", "phục bút và manh mối"),
+            ("Duy lần ra danh tính kẻ gửi thư", "manh mối then chốt của cốt truyện"),
+        ],
+    )
+    def test_rag_query_from_vietnamese_outline(self, outline, topic):
+        query = _build_rag_query(
+            f"### 第7章：Hộp Thư\n- 目标：{outline}\n- 视角/主角：Trần Minh Duy",
+            chapter_num=7,
+            min_chars=10,
+            max_chars=200,
+        )
+        assert query == f"Chương 7 {topic}: Hộp Thư {outline} Trần Minh Duy"
+
+    def test_rag_query_skips_plain_outline_and_keeps_chinese_format(self):
+        assert _build_rag_query("Duy ăn sáng rồi đi làm như mọi ngày", 2, 10, 200) == ""
+        assert (
+            _build_rag_query("主角与师父关系破裂", 12, 5, 200)
+            == "第12章 人物关系与动机：主角与师父关系破裂"
+        )
+
+    def test_context_ranker_recognizes_vietnamese(self, tmp_path):
+        ranker = ContextRanker(DataModulesConfig.from_project_root(tmp_path))
+        assert ranker._has_hook_hint("Chương kết bằng một cú lật bất ngờ")
+        assert not ranker._has_hook_hint("Duy về nhà ngủ.")
+        alerts = ["Ghi chú thường", "Vi phạm thiết lập nhân vật"]
+        assert ranker.rank_alerts(alerts, current_chapter=5)[0] == "Vi phạm thiết lập nhân vật"
+
+    @pytest.mark.parametrize(
+        ("rel_type", "expected"),
+        [("đồng minh", 1), ("Thầy trò", 1), ("kẻ thù", -1), ("phản bội", -1), ("hàng xóm", 0), ("yêu cầu", 0)],
+    )
+    def test_relationship_polarity(self, tmp_path, rel_type, expected):
+        cfg = DataModulesConfig.from_project_root(tmp_path)
+        cfg.ensure_dirs()
+        assert IndexManager(cfg)._infer_relationship_polarity(rel_type) == expected
+
+    def test_style_sampler_vietnamese_scenes(self, tmp_path):
+        cfg = DataModulesConfig.from_project_root(tmp_path)
+        cfg.ensure_dirs()
+        sampler = StyleSampler(cfg)
+
+        def classify(text):
+            return sampler._classify_scene_type({"summary": "", "content": text})
+
+        assert classify("Hai người giao đấu trên mái nhà") == SceneType.BATTLE.value
+        assert classify("Không khí căng thẳng tột độ") == SceneType.TENSION.value
+        assert classify("Bà lão trả lời rất khẽ") == SceneType.DIALOGUE.value
+        assert classify("Nước mắt cô rơi") == SceneType.EMOTION.value
+        assert classify("Anh đánh giá căn phòng, tìm kiếm công tắc") == SceneType.DESCRIPTION.value
+        assert sampler._infer_scene_types("Duy trò chuyện, bộc lộ nội tâm") == [
+            SceneType.DIALOGUE.value,
+            SceneType.EMOTION.value,
+        ]
+        assert sampler._extract_tags("Tu luyện xong thì bị tấn công") == ["战斗", "修炼"]

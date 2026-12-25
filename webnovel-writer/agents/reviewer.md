@@ -1,6 +1,6 @@
 ---
 name: reviewer
-description: Agent thẩm định thống nhất. Kiểm tra lần lượt chính văn theo 5 chiều: nhất quán thiết lập, dòng thời gian, liền mạch tự sự, nhất quán nhân vật và logic; xuất danh sách vấn đề có cấu trúc.
+description: "Agent thẩm định thống nhất. Kiểm tra lần lượt chính văn theo 5 chiều: nhất quán thiết lập, dòng thời gian, liền mạch tự sự, nhất quán nhân vật và logic; xuất danh sách vấn đề có cấu trúc."
 tools: Read, Grep, Bash
 model: inherit
 color: yellow

@@ -15,12 +15,16 @@ import math
 from typing import Any, Dict, List, Optional
 
 from .config import get_config
+from .text_utils import contains_keyword
 
 
 class ContextRanker:
     """Rank context-pack sections with lightweight deterministic heuristics."""
 
-    SUMMARY_HOOK_HINTS = ("?", "？", "悬念", "钩子", "反转", "冲突")
+    SUMMARY_HOOK_HINTS = (
+        "?", "？", "悬念", "钩子", "反转", "冲突",
+        "huyền niệm", "bí ẩn", "móc câu", "đảo chiều", "lật kèo", "cú lật", "xung đột",
+    )
 
     def __init__(self, config=None):
         self.config = config or get_config()
@@ -134,7 +138,7 @@ class ContextRanker:
                 critical_bonus = 0.0
 
             recency = self._recency_score(chapter, current_chapter)
-            keyword_bonus = 0.3 if any(word and word in text for word in keywords) else 0.0
+            keyword_bonus = 0.3 if contains_keyword(text, keywords) else 0.0
             score = recency + critical_bonus + keyword_bonus
 
             if isinstance(item, dict):
@@ -172,7 +176,7 @@ class ContextRanker:
         return ratio * cap
 
     def _has_hook_hint(self, text: str) -> bool:
-        return any(token in text for token in self.SUMMARY_HOOK_HINTS)
+        return contains_keyword(text, self.SUMMARY_HOOK_HINTS)
 
     def _as_int(self, value: Any) -> Optional[int]:
         if value is None:

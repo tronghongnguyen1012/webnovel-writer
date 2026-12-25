@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 import unicodedata
-from typing import List
+from typing import Iterable, List
 
 
 _CJK_CHAR_RE = re.compile(r"[\u4e00-\u9fff]")
@@ -24,6 +24,8 @@ _FENCED_CODE_RE = re.compile(r"```[\s\S]*?```")
 _HEADING_RE = re.compile(r"^#+ .*$", flags=re.MULTILINE)
 _HTML_COMMENT_RE = re.compile(r"<!--[\s\S]*?-->")
 _HRULE_LINE_RE = re.compile(r"^\s*---+\s*$", flags=re.MULTILINE)
+# Chữ Latin có dấu (tiếng Việt); loại trừ hai ký hiệu toán học "×" và "÷".
+_ACCENTED_LATIN_RE = re.compile(r"[\u00c0-\u00d6\u00d8-\u00f6\u00f8-\u024f\u1ea0-\u1eff]")
 _EDGE_PUNCT = ".,!?;:\"'()[]{}«»“”…—–"
 
 
@@ -42,6 +44,31 @@ def strip_accents(text: str) -> str:
     stripped = "".join(ch for ch in nfd if unicodedata.category(ch) != "Mn")
     stripped = stripped.replace("đ", "d").replace("Đ", "D")
     return unicodedata.normalize("NFC", stripped)
+
+
+def contains_vietnamese(text: str) -> bool:
+    """Cho biết văn bản có chữ Latin mang dấu (dấu hiệu của tiếng Việt) hay không."""
+    return bool(_ACCENTED_LATIN_RE.search(normalize_nfc(text)))
+
+
+def contains_keyword(text: str, keywords: Iterable[str]) -> bool:
+    """Kiểm tra văn bản có chứa ít nhất một từ khóa, không phân biệt hoa thường.
+
+    Từ khóa có dấu tiếng Việt phải khớp trọn từ (tránh "thù địch" khớp nhầm giữa từ khác);
+    từ khóa chữ Hán và ASCII giữ cách khớp chuỗi con như trước.
+    """
+    normalized = normalize_nfc(text).lower()
+    if not normalized:
+        return False
+    for raw in keywords:
+        keyword = normalize_nfc(raw).lower()
+        if not keyword or keyword not in normalized:
+            continue
+        if not _ACCENTED_LATIN_RE.search(keyword):
+            return True
+        if re.search(rf"(?<!\w){re.escape(keyword)}(?!\w)", normalized):
+            return True
+    return False
 
 
 def tokenize_for_bm25(text: str) -> List[str]:

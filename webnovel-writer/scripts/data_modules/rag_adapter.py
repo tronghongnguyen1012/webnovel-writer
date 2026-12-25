@@ -513,11 +513,18 @@ class RAGAdapter:
         return tokenize_for_bm25(text)
 
     def rebuild_bm25_index(self) -> Dict[str, int]:
-        """Xây dựng lại toàn bộ chỉ mục BM25 và doc_stats từ bảng vectors."""
+        """Xây dựng lại toàn bộ chỉ mục BM25 và doc_stats từ bảng vectors.
+
+        Nếu bảng vectors trống (dự án lập chỉ mục bằng bản cũ khi chưa có embedding) thì không
+        có nội dung gốc để dựng lại, nên giữ nguyên chỉ mục hiện có.
+        """
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT chunk_id, content FROM vectors")
             rows = cursor.fetchall()
+            if not rows:
+                cursor.execute("SELECT COUNT(DISTINCT term) FROM bm25_index")
+                return {"rebuilt_chunks": 0, "distinct_terms": int(cursor.fetchone()[0] or 0)}
 
             cursor.execute("DELETE FROM bm25_index")
             cursor.execute("DELETE FROM doc_stats")
@@ -1508,7 +1515,14 @@ def main():
 
     elif args.command == "rebuild-bm25":
         stats = adapter.rebuild_bm25_index()
-        emit_success(stats, message="bm25_rebuilt")
+        if stats["rebuilt_chunks"]:
+            emit_success(stats, message="bm25_rebuilt")
+        else:
+            emit_error(
+                "BM25_SOURCE_EMPTY",
+                "Không có nội dung gốc để dựng lại chỉ mục; chỉ mục hiện có được giữ nguyên",
+                suggestion="Chạy `webnovel.py projections replay --from-chapter 1 --to-chapter N` để lập lại chỉ mục từ commit",
+            )
 
     elif args.command == "index-chapter":
         scenes = load_json_arg(args.scenes, base_dir=config.project_root)

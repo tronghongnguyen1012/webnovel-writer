@@ -868,3 +868,13 @@ def test_reviewer_has_no_react_meta_narrative():
     text = _read_text(AGENTS_DIR / "reviewer.md")
     assert "ReAct" not in text, "reviewer 不应出现 ReAct 字样"
     assert "思维链" not in text and "tư duy chuỗi" not in text, "reviewer 不应保留思维链元叙述"
+
+
+@pytest.mark.parametrize("path", ALL_PROMPT_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")
+def test_frontmatter_values_with_colon_are_quoted(path):
+    """Giá trị frontmatter chứa ": " phải đặt trong ngoặc kép, nếu không YAML sẽ báo lỗi."""
+    frontmatter = path.read_text(encoding="utf-8").split("---", 2)[1]
+    for line in frontmatter.splitlines():
+        match = re.match(r"^[\w-]+:\s+(.*)$", line)
+        if match and not match.group(1).startswith(('"', "'")):
+            assert ": " not in match.group(1), line

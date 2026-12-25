@@ -13,7 +13,7 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from .text_utils import normalize_nfc, strip_accents
+from .text_utils import contains_keyword, normalize_nfc, strip_accents
 
 
 logger = logging.getLogger(__name__)
@@ -722,12 +722,22 @@ class IndexEntityMixin:
     def _infer_relationship_polarity(self, rel_type: str) -> int:
         """基于关系类型推断极性：-1 敌对，0 中立，1 友好。"""
         t = str(rel_type or "")
-        positive_keywords = ("盟友", "友好", "师徒", "同伴", "亲", "爱", "合作")
-        negative_keywords = ("敌", "仇", "恨", "对立", "冲突", "背叛", "追杀")
+        positive_keywords = (
+            "盟友", "友好", "师徒", "同伴", "亲", "爱", "合作",
+            "đồng minh", "hữu hảo", "thân thiện", "thân thiết", "thầy trò", "sư đồ",
+            "bạn bè", "bạn thân", "tình bạn", "đồng đội", "đồng hành", "người thân", "gia đình",
+            "vợ chồng", "cha con", "mẹ con", "người yêu", "tình yêu", "yêu nhau", "yêu thương",
+            "yêu thầm", "hợp tác", "tin tưởng",
+        )
+        negative_keywords = (
+            "敌", "仇", "恨", "对立", "冲突", "背叛", "追杀",
+            "kẻ thù", "kẻ địch", "thù địch", "thù hận", "tử địch", "đối địch", "đối đầu", "đối lập",
+            "căm ghét", "căm hận", "oán hận", "mâu thuẫn", "xung đột", "phản bội", "truy sát",
+        )
 
-        if any(k in t for k in negative_keywords):
+        if contains_keyword(t, negative_keywords):
             return -1
-        if any(k in t for k in positive_keywords):
+        if contains_keyword(t, positive_keywords):
             return 1
         return 0
 

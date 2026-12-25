@@ -225,6 +225,11 @@ class DataModulesConfig:
         "break",
         "违规",
         "断裂",
+        "xung đột",
+        "mâu thuẫn",
+        "vi phạm",
+        "đứt gãy",
+        "đứt mạch",
     )
     context_ranker_debug: bool = False
     context_reader_signal_enabled: bool = True

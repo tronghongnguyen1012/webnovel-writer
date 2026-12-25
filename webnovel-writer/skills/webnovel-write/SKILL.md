@@ -1,6 +1,6 @@
 ---
 name: webnovel-write
-description: Viết và xuất bản chương truyện hoàn chỉnh theo quy trình đầy đủ: ngữ cảnh → viết nháp → thẩm định → trau chuốt → commit → sao lưu.
+description: "Viết và xuất bản chương truyện hoàn chỉnh theo quy trình đầy đủ: ngữ cảnh → viết nháp → thẩm định → trau chuốt → commit → sao lưu."
 allowed-tools: Read Write Edit Grep Bash Agent AskUserQuestion
 argument-hint: "[số chương] [--fast|--minimal]"
 ---
