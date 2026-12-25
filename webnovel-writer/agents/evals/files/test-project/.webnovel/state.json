@@ -5,59 +5,59 @@
     "last_updated": "2026-04-01"
   },
   "project": {
-    "title": "斗破苍穹（测试）",
-    "genre": "xianxia",
+    "title": "Đấu Phá Thương Khung (kiểm thử)",
+    "genre": "Tiên hiệp",
     "author": "test"
   },
   "protagonist_state": {
-    "name": "萧炎",
-    "location": "迦南学院",
+    "name": "Tiêu Viêm",
+    "location": "Học viện Già Nam",
     "power": {
-      "realm": "斗者",
-      "layer": "九星"
+      "realm": "Đấu Giả",
+      "layer": "Chín sao"
     },
     "golden_finger": {
-      "name": "药老戒指",
+      "name": "Nhẫn Dược Lão",
       "level": 1
     }
   },
   "entities_v3": {
-    "角色": {
+    "nhân vật": {
       "xiaoyan": {
-        "name": "萧炎",
-        "canonical_name": "萧炎",
-        "tier": "核心",
-        "aliases": ["他", "少年"],
+        "name": "Tiêu Viêm",
+        "canonical_name": "Tiêu Viêm",
+        "tier": "cốt lõi",
+        "aliases": ["hắn", "thiếu niên"],
         "is_protagonist": true,
         "first_appearance": 1,
         "last_appearance": 3,
         "current": {
-          "realm": "斗者九星",
-          "location": "迦南学院"
+          "realm": "Đấu Giả chín sao",
+          "location": "Học viện Già Nam"
         }
       },
       "xuner": {
-        "name": "薰儿",
-        "canonical_name": "薰儿",
-        "tier": "核心",
-        "aliases": ["她", "少女"],
+        "name": "Huân Nhi",
+        "canonical_name": "Huân Nhi",
+        "tier": "cốt lõi",
+        "aliases": ["nàng", "thiếu nữ"],
         "first_appearance": 1,
         "last_appearance": 2,
         "current": {
-          "realm": "斗者七星",
-          "location": "萧家"
+          "realm": "Đấu Giả bảy sao",
+          "location": "Tiêu gia"
         }
       },
       "yaolao": {
-        "name": "药老",
-        "canonical_name": "药尘",
-        "tier": "核心",
-        "aliases": ["老者", "药尘"],
+        "name": "Dược Lão",
+        "canonical_name": "Dược Trần",
+        "tier": "cốt lõi",
+        "aliases": ["lão giả", "Dược Trần"],
         "first_appearance": 2,
         "last_appearance": 3,
         "current": {
-          "realm": "斗圣（封印）",
-          "location": "萧炎戒指内"
+          "realm": "Đấu Thánh (phong ấn)",
+          "location": "Trong nhẫn của Tiêu Viêm"
         }
       }
     }
@@ -72,27 +72,27 @@
   "chapter_meta": {
     "0003": {
       "hook": {
-        "type": "危机钩",
-        "content": "纳兰嫣然的信使已到萧家门口",
+        "type": "móc câu nguy cơ",
+        "content": "Sứ giả của Nạp Lan Yên Nhiên xuất hiện trước cổng học viện",
         "strength": "strong"
       },
       "pattern": {
-        "opening": "动作开场",
-        "hook": "危机钩",
-        "emotion_rhythm": "低→高",
+        "opening": "mở đầu bằng hành động",
+        "hook": "móc câu nguy cơ",
+        "emotion_rhythm": "thấp→cao",
         "info_density": "medium"
       },
       "ending": {
-        "time": "黄昏",
-        "location": "迦南学院演武场",
-        "emotion": "紧张期待"
+        "time": "hoàng hôn",
+        "location": "Diễn võ trường Học viện Già Nam",
+        "emotion": "căng thẳng, chờ đợi"
       }
     }
   },
   "plot_threads": {
     "foreshadowing": [
       {
-        "content": "三年之约即将到期",
+        "content": "Hẹn ước ba năm sắp tới hạn",
         "planted_chapter": 1,
         "target_chapter": 10,
         "resolved_chapter": null,
@@ -100,7 +100,7 @@
         "urgency": 80
       },
       {
-        "content": "药老真实身份尚未揭晓",
+        "content": "Thân phận thật của Dược Lão chưa được hé lộ",
         "planted_chapter": 2,
         "target_chapter": 20,
         "resolved_chapter": null,

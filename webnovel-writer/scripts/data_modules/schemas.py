@@ -25,7 +25,7 @@ class EntityNew(BaseModel):
     suggested_id: str
     name: str
     type: str
-    tier: str = "装饰"
+    tier: str = "trang trí"
 
 
 class StateChange(BaseModel):

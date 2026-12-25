@@ -556,7 +556,7 @@ def _run_self_tests():
     # Test 1: sanitize_filename
     assert sanitize_filename("../../../etc/passwd") == "passwd", "Lỗi kiểm thử duyệt đường dẫn"
     assert sanitize_filename("C:\\Windows\\System32") == "System32", "Lỗi kiểm thử đường dẫn Windows"
-    assert sanitize_filename("正常角色名") == "正常角色名", "Lỗi kiểm thử tên ký tự CJK"
+    assert sanitize_filename("Tên nhân vật") == "Tên nhân vật", "Lỗi kiểm thử tên có dấu tiếng Việt"
     assert sanitize_filename("/tmp/../../../../../etc/hosts") == "hosts", "Lỗi kiểm thử duyệt đường dẫn phức tạp"
     assert sanitize_filename("test///file...name") == "file_name", "Lỗi kiểm thử ký tự đặc biệt"  # Dấu . sẽ bị thay thế
     print("  ✅ sanitize_filename: tất cả kiểm thử đều đạt")
@@ -587,7 +587,7 @@ def _run_self_tests():
     test_file = test_dir / "test_state.json"
 
     # 写入测试
-    test_data = {"chapter": 10, "中文键": "中文值"}
+    test_data = {"chapter": 10, "khóa tiếng Việt": "giá trị tiếng Việt"}
     atomic_write_json(test_file, test_data, use_lock=False, backup=False)
     assert test_file.exists(), "Ghi nguyên tử không tạo được tệp"
 

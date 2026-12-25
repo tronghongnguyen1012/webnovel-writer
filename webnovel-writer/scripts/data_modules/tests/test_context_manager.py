@@ -29,21 +29,21 @@ def temp_project(tmp_path):
 
 def test_context_manager_build_and_filter(temp_project):
     state = {
-        "protagonist_state": {"name": "萧炎", "location": {"current": "天云宗"}},
-        "chapter_meta": {"0001": {"hook": "测试"}},
+        "protagonist_state": {"name":"Tiêu Viêm","location": {"current":"Thiên Vân Tông"}},
+        "chapter_meta": {"0001": {"hook":"Thử nghiệm"}},
     }
     temp_project.state_file.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
 
     # preferences and memory
-    (temp_project.webnovel_dir / "preferences.json").write_text(json.dumps({"tone": "热血"}, ensure_ascii=False), encoding="utf-8")
+    (temp_project.webnovel_dir / "preferences.json").write_text(json.dumps({"tone":"nhiệt huyết"}, ensure_ascii=False), encoding="utf-8")
     (temp_project.webnovel_dir / "project_memory.json").write_text(json.dumps({"patterns": []}, ensure_ascii=False), encoding="utf-8")
 
     idx = IndexManager(temp_project)
     idx.upsert_entity(
         EntityMeta(
             id="xiaoyan",
-            type="角色",
-            canonical_name="萧炎",
+            type="nhân vật",
+            canonical_name="Tiêu Viêm",
             current={},
             first_appearance=1,
             last_appearance=1,
@@ -52,16 +52,16 @@ def test_context_manager_build_and_filter(temp_project):
     idx.upsert_entity(
         EntityMeta(
             id="bad",
-            type="角色",
-            canonical_name="坏人",
+            type="nhân vật",
+            canonical_name="kẻ xấu",
             current={},
             first_appearance=1,
             last_appearance=1,
         )
     )
-    idx.record_appearance("xiaoyan", 1, ["萧炎"], 1.0)
-    idx.record_appearance("bad", 1, ["坏人"], 1.0)
-    invalid_id = idx.mark_invalid_fact("entity", "bad", "错误")
+    idx.record_appearance("xiaoyan", 1, ["Tiêu Viêm"], 1.0)
+    idx.record_appearance("bad", 1, ["kẻ xấu"], 1.0)
+    invalid_id = idx.mark_invalid_fact("entity","bad","sai")
     idx.resolve_invalid_fact(invalid_id, "confirm")
 
     manager = ContextManager(temp_project)
@@ -69,13 +69,13 @@ def test_context_manager_build_and_filter(temp_project):
     characters = payload["scene"]["appearing_characters"]
     assert any(c.get("entity_id") == "xiaoyan" for c in characters)
     assert not any(c.get("entity_id") == "bad" for c in characters)
-    assert payload["preferences"].get("tone") == "热血"
+    assert payload["preferences"].get("tone") == "nhiệt huyết"
     assert "long_term_memory" in payload
 
 
 def test_context_manager_uses_memory_orchestrator_for_working_when_enabled(temp_project, monkeypatch):
     state = {
-        "protagonist_state": {"name": "旧快照"},
+        "protagonist_state": {"name":"bản chụp cũ"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -91,7 +91,7 @@ def test_context_manager_uses_memory_orchestrator_for_working_when_enabled(temp_
                     "layer": "working",
                     "source": "state_export",
                     "chapter": chapter,
-                    "content": {"protagonist_state": {"name": "新快照"}},
+                    "content": {"protagonist_state": {"name":"bản chụp mới"}},
                 },
                 {"layer": "working", "source": "summary", "chapter": chapter - 1, "content": "FAKE_SUMMARY"},
             ],
@@ -112,13 +112,13 @@ def test_context_manager_uses_memory_orchestrator_for_working_when_enabled(temp_
 
     assert "working_memory" in long_term_memory
     assert core["chapter_outline"] == "FAKE_OUTLINE"
-    assert core["protagonist_snapshot"] == {"name": "新快照"}
+    assert core["protagonist_snapshot"] == {"name":"bản chụp mới"}
     assert core["recent_summaries"] == [{"chapter": 0, "summary": "FAKE_SUMMARY"}]
 
 
 def test_context_manager_skips_memory_orchestrator_when_disabled(temp_project, monkeypatch):
     state = {
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -127,7 +127,7 @@ def test_context_manager_skips_memory_orchestrator_when_disabled(temp_project, m
     temp_project.context_use_memory_orchestrator = False
 
     def _boom(self, chapter, task_type="write"):
-        raise AssertionError("context_use_memory_orchestrator=false 时不应调用 orchestrator")
+        raise AssertionError("context_use_memory_orchestrator=false thì không được gọi orchestrator")
 
     monkeypatch.setattr("data_modules.memory.orchestrator.MemoryOrchestrator.build_memory_pack", _boom)
     manager = ContextManager(temp_project)
@@ -150,8 +150,8 @@ def test_context_manager_loads_volume_outline_file(temp_project):
     }
     temp_project.state_file.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     temp_project.outline_dir.mkdir(parents=True, exist_ok=True)
-    (temp_project.outline_dir / "第1卷-详细大纲.md").write_text(
-        "### 第2章：测试标题\n测试大纲\n\n### 第3章：下一章",
+    (temp_project.outline_dir / "Quyển-1-Dàn-ý-chi-tiết.md").write_text(
+        "### Chương 2: Tiêu đề thử nghiệm\ndàn ý thử nghiệm\n\n### Chương 3: chương sau",
         encoding="utf-8",
     )
 
@@ -159,16 +159,16 @@ def test_context_manager_loads_volume_outline_file(temp_project):
     payload = manager.build_context(2)
 
     outline = payload["core"]["chapter_outline"]
-    assert "### 第2章：测试标题" in outline
-    assert "测试大纲" in outline
+    assert "### Chương 2: Tiêu đề thử nghiệm" in outline
+    assert "dàn ý thử nghiệm" in outline
 
 
 def test_context_manager_includes_story_contract_and_prewrite_validation(temp_project):
     state = {
         "progress": {"volumes_planned": [{"volume": 1, "chapters_range": "1-10"}]},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
-        "disambiguation_warnings": [{"mention": "宗主"}],
+        "disambiguation_warnings": [{"mention":"tông chủ"}],
         "disambiguation_pending": [],
     }
     temp_project.state_file.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
@@ -179,8 +179,8 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING"},
-                "route": {"primary_genre": "玄幻退婚流"},
-                "master_constraints": {"core_tone": "先压后爆"},
+                "route": {"primary_genre":"huyền huyễn dòng từ hôn"},
+                "master_constraints": {"core_tone":"nén trước bùng nổ sau"},
                 "base_context": [],
                 "source_trace": [],
                 "override_policy": {},
@@ -194,7 +194,7 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "CHAPTER_BRIEF", "chapter": 3},
-                "override_allowed": {"chapter_focus": "发现陷阱"},
+                "override_allowed": {"chapter_focus":"phát hiện cạm bẫy"},
                 "dynamic_context": [],
                 "source_trace": [],
             },
@@ -207,9 +207,9 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "VOLUME_BRIEF"},
-                "volume_goal": {"summary": "卷一试压"},
-                "selected_tropes": ["退婚反击"],
-                "selected_pacing": {"wave": "先压后爆"},
+                "volume_goal": {"summary":"quyển một thử thách áp lực"},
+                "selected_tropes": ["phản kích từ hôn"],
+                "selected_pacing": {"wave":"nén trước bùng nổ sau"},
                 "selected_scenes": [],
                 "anti_patterns": [],
                 "system_constraints": [],
@@ -224,8 +224,8 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "REVIEW_CONTRACT"},
-                "must_check": ["发现陷阱"],
-                "blocking_rules": ["不可提前摊牌"],
+                "must_check": ["phát hiện cạm bẫy"],
+                "blocking_rules": ["không được lật bài sớm"],
                 "genre_specific_risks": [],
                 "anti_patterns": [],
                 "system_constraints": [],
@@ -237,8 +237,8 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
         encoding="utf-8",
     )
     temp_project.outline_dir.mkdir(parents=True, exist_ok=True)
-    (temp_project.outline_dir / "第1卷-详细大纲.md").write_text(
-        "### 第3章：试炼\n必须覆盖节点：发现陷阱\n本章禁区：不可提前摊牌",
+    (temp_project.outline_dir / "Quyển-1-Dàn-ý-chi-tiết.md").write_text(
+        "### Chương 3: thí luyện\nNút bắt buộc phải chạm: phát hiện cạm bẫy\nVùng cấm của chương: không được lật bài sớm",
         encoding="utf-8",
     )
 
@@ -248,7 +248,7 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
     assert "story_contract" in payload
     assert "prewrite_validation" in payload
     assert payload["story_contract"]["review_contract"]["meta"]["contract_type"] == "REVIEW_CONTRACT"
-    assert payload["prewrite_validation"]["fulfillment_seed"]["planned_nodes"] == ["发现陷阱"]
+    assert payload["prewrite_validation"]["fulfillment_seed"]["planned_nodes"] == ["phát hiện cạm bẫy"]
     payload_keys = list(payload.keys())
     assert payload_keys.index("story_contract") < payload_keys.index("scene")
 
@@ -256,12 +256,12 @@ def test_context_manager_includes_story_contract_and_prewrite_validation(temp_pr
 def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_project):
     refs_dir = temp_project.project_root / ".claude" / "references"
     refs_dir.mkdir(parents=True, exist_ok=True)
-    (refs_dir / "genre-profiles.md").write_text("## 都市\n- 旧画像提示", encoding="utf-8")
-    (refs_dir / "reading-power-taxonomy.md").write_text("## 都市\n- 旧分类", encoding="utf-8")
+    (refs_dir / "genre-profiles.md").write_text("## Đô thị\n- gợi ý hồ sơ cũ", encoding="utf-8")
+    (refs_dir / "reading-power-taxonomy.md").write_text("## Đô thị\n- phân loại cũ", encoding="utf-8")
 
     state = {
-        "project": {"genre": "都市"},
-        "protagonist_state": {"name": "林默"},
+        "project": {"genre": "Đô thị"},
+        "protagonist_state": {"name":"Lâm Mặc"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -274,8 +274,8 @@ def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_p
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING"},
-                "route": {"primary_genre": "都市异能"},
-                "master_constraints": {"core_tone": "先压后爆"},
+                "route": {"primary_genre": "Đô thị dị năng"},
+                "master_constraints": {"core_tone":"nén trước bùng nổ sau"},
             },
             ensure_ascii=False,
         ),
@@ -285,9 +285,9 @@ def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_p
     manager = ContextManager(temp_project)
     payload = manager.build_context(3)
 
-    assert payload["story_contract"]["master_setting"]["route"]["primary_genre"] == "都市异能"
-    assert payload["genre_profile"]["genre"] == "都市异能"
-    assert payload["writing_guidance"]["signals_used"]["genre"] == "都市异能"
+    assert payload["story_contract"]["master_setting"]["route"]["primary_genre"] == "Đô thị dị năng"
+    assert payload["genre_profile"]["genre"] == "Đô thị dị năng"
+    assert payload["writing_guidance"]["signals_used"]["genre"] == "Đô thị dị năng"
     assert payload["runtime_status"]["fallback_sources"] == [
         "missing_volume_contract",
         "missing_chapter_contract",
@@ -298,9 +298,9 @@ def test_context_manager_prefers_contract_route_over_legacy_genre_profile(temp_p
 
 def test_context_manager_exposes_latest_rejected_commit_not_last_accepted(temp_project):
     state = {
-        "project": {"genre": "修仙"},
+        "project": {"genre": "Tu tiên"},
         "progress": {"current_chapter": 2},
-        "protagonist_state": {"name": "韩立"},
+        "protagonist_state": {"name":"Hàn Lập"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -315,7 +315,7 @@ def test_context_manager_exposes_latest_rejected_commit_not_last_accepted(temp_p
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING"},
-                "route": {"primary_genre": "修仙"},
+                "route": {"primary_genre": "Tu tiên"},
             },
             ensure_ascii=False,
         ),
@@ -363,7 +363,7 @@ def test_context_manager_exposes_latest_rejected_commit_not_last_accepted(temp_p
 
 def test_context_manager_blocks_when_story_contract_missing(temp_project):
     state = {
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -380,9 +380,9 @@ def test_context_manager_blocks_when_story_contract_missing(temp_project):
 
 def test_query_router():
     router = QueryRouter()
-    assert router.route("角色是谁") == "entity"
-    assert router.route("发生了什么剧情") == "plot"
-    intent = router.route_intent("第10-20章萧炎和药老关系图谱")
+    assert router.route("nhân vật này là ai") == "entity"
+    assert router.route("đã xảy ra tình tiết gì") == "plot"
+    intent = router.route_intent("Chương 10-20sơ đồ quan hệ giữa Tiêu Viêm và Dược Lão")
     assert intent["intent"] == "relationship"
     assert intent["needs_graph"] is True
     assert intent["time_scope"]["from_chapter"] == 10
@@ -395,14 +395,14 @@ def test_query_router():
 
 def test_context_manager_applies_ranker_and_contract_meta(temp_project):
     state = {
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {
-            "0002": {"hook": "平稳"},
-            "0003": {"hook": "留下悬念"},
+            "0002": {"hook":"bình ổn"},
+            "0003": {"hook":"để lại huyền nghi"},
         },
         "disambiguation_warnings": [
-            {"chapter": 1, "message": "普通告警"},
-            {"chapter": 3, "message": "critical 冲突告警", "severity": "high"},
+            {"chapter": 1,"message":"cảnh báo thường"},
+            {"chapter": 3,"message":"critical cảnh báo xung đột","severity":"high"},
         ],
         "disambiguation_pending": [],
     }
@@ -424,7 +424,7 @@ def test_context_manager_applies_ranker_and_contract_meta(temp_project):
 def test_context_manager_includes_reader_signal_and_genre_profile(temp_project):
     state = {
         "project": {"genre": "xuanhuan"},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -435,9 +435,9 @@ def test_context_manager_includes_reader_signal_and_genre_profile(temp_project):
     idx.save_chapter_reading_power(
         ChapterReadingPowerMeta(
             chapter=3,
-            hook_type="悬念钩",
+            hook_type="móc câu huyền nghi",
             hook_strength="strong",
-            coolpoint_patterns=["身份掉马"],
+            coolpoint_patterns=["lộ thân phận"],
         )
     )
     idx.save_review_metrics(
@@ -447,7 +447,7 @@ def test_context_manager_includes_reader_signal_and_genre_profile(temp_project):
             overall_score=72,
             dimension_scores={"plot": 72},
             severity_counts={"high": 1},
-            critical_issues=["节奏拖沓"],
+            critical_issues=["nhịp lê thê"],
         )
     )
 
@@ -474,20 +474,20 @@ def test_context_manager_genre_section_and_refs_extraction(temp_project):
     (refs_dir / "genre-profiles.md").write_text(
         """
 ## shuangwen
-- 节奏快
-- 打脸密集
+- nhịp nhanh
+- tát mặt dày đặc
 
 ## xuanhuan
-- 升级线清晰
-- 资源争夺
+- tuyến thăng cấp rõ ràng
+- tranh đoạt tài nguyên
 """.strip(),
         encoding="utf-8",
     )
     (refs_dir / "reading-power-taxonomy.md").write_text(
         """
 ## xuanhuan
-- 钩子强度优先 strong
-- 爽点使用战力跨级
+- ưu tiên độ mạnh móc câu strong
+- điểm sảng dùng vượt cấp chiến lực
 """.strip(),
         encoding="utf-8",
     )
@@ -496,8 +496,8 @@ def test_context_manager_genre_section_and_refs_extraction(temp_project):
 
     profile = manager._load_genre_profile({"project": {"genre": "xuanhuan"}})
     assert profile["genre"] == "xuanhuan"
-    assert "升级线清晰" in profile["profile_excerpt"]
-    assert "钩子强度" in profile["taxonomy_excerpt"]
+    assert "tuyến thăng cấp rõ ràng" in profile["profile_excerpt"]
+    assert "ưu tiên độ mạnh móc câu" in profile["taxonomy_excerpt"]
     assert isinstance(profile["reference_hints"], list)
     assert profile["reference_hints"]
 
@@ -522,7 +522,7 @@ def test_context_manager_reader_signal_with_debt_and_disable_switch(temp_project
 def test_context_manager_includes_writing_guidance(temp_project):
     state = {
         "project": {"genre": "xuanhuan"},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -533,9 +533,9 @@ def test_context_manager_includes_writing_guidance(temp_project):
     idx.save_chapter_reading_power(
         ChapterReadingPowerMeta(
             chapter=3,
-            hook_type="悬念钩",
+            hook_type="móc câu huyền nghi",
             hook_strength="strong",
-            coolpoint_patterns=["身份掉马"],
+            coolpoint_patterns=["lộ thân phận"],
         )
     )
     idx.save_review_metrics(
@@ -545,7 +545,7 @@ def test_context_manager_includes_writing_guidance(temp_project):
             overall_score=70,
             dimension_scores={"plot": 70},
             severity_counts={"high": 1},
-            critical_issues=["节奏拖沓"],
+            critical_issues=["nhịp lê thê"],
         )
     )
 
@@ -581,27 +581,27 @@ def test_context_manager_dynamic_weights_and_composite_genre(temp_project):
     (refs_dir / "genre-profiles.md").write_text(
         """
 ## xuanhuan
-- 升级线清晰
+- tuyến thăng cấp rõ ràng
 
 ## realistic
-- 社会议题映射
+- phản chiếu vấn đề xã hội
 """.strip(),
         encoding="utf-8",
     )
     (refs_dir / "reading-power-taxonomy.md").write_text(
         """
 ## xuanhuan
-- 钩子强度优先
+- ưu tiên độ mạnh móc câu
 
 ## realistic
-- 人物动机一致
+- động cơ nhân vật nhất quán
 """.strip(),
         encoding="utf-8",
     )
 
     state = {
         "project": {"genre": "xuanhuan+realistic"},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -629,28 +629,28 @@ def test_context_manager_genre_alias_guidance_and_heading_extraction(temp_projec
     refs_dir.mkdir(parents=True, exist_ok=True)
     (refs_dir / "genre-profiles.md").write_text(
         """
-### 电竞
-- 联赛升级
+### eSports
+- thăng cấp giải đấu
 
-### 直播文
-- 反馈闭环
+### Truyện livestream
+- vòng phản hồi khép kín
 
-### 克苏鲁
-- 真相代价
+### Cthulhu
+- cái giá của chân tướng
 """.strip(),
         encoding="utf-8",
     )
     (refs_dir / "reading-power-taxonomy.md").write_text(
         """
-### 电竞
-- 战术决策点
+### eSports
+- điểm quyết sách chiến thuật
 """.strip(),
         encoding="utf-8",
     )
 
     state = {
-        "project": {"genre": "电竞"},
-        "protagonist_state": {"name": "林燃"},
+        "project": {"genre": "eSports"},
+        "protagonist_state": {"name":"Lâm Nhiên"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -672,43 +672,43 @@ def test_context_manager_genre_aliases_normalized_for_profile_lookup(temp_projec
     refs_dir.mkdir(parents=True, exist_ok=True)
     (refs_dir / "genre-profiles.md").write_text(
         """
-## 电竞
-- 联赛升级
+## eSports
+- thăng cấp giải đấu
 
-## 直播文
-- 实时反馈
+## Truyện livestream
+- phản hồi tức thời
 
-## 克苏鲁
-- 真相代价
+## Cthulhu
+- cái giá của chân tướng
 """.strip(),
         encoding="utf-8",
     )
     (refs_dir / "reading-power-taxonomy.md").write_text(
         """
-## 电竞
-- 决策后果
+## eSports
+- hậu quả quyết sách
 
-## 直播文
-- 数据闭环
+## Truyện livestream
+- vòng dữ liệu khép kín
 
-## 克苏鲁
-- 规则优先
+## Cthulhu
+- quy tắc là trên hết
 """.strip(),
         encoding="utf-8",
     )
 
     manager = ContextManager(temp_project)
 
-    assert manager._parse_genre_tokens("电竞文") == ["电竞"]
-    assert manager._parse_genre_tokens("直播") == ["直播文"]
-    assert manager._parse_genre_tokens("克系") == ["克苏鲁"]
-    assert manager._parse_genre_tokens("修仙/玄幻") == ["修仙"]
-    assert manager._parse_genre_tokens("都市修真") == ["都市异能"]
-    assert manager._parse_genre_tokens("古言脑洞") == ["古言"]
+    assert manager._parse_genre_tokens("Truyện eSports") == ["eSports"]
+    assert manager._parse_genre_tokens("Livestream") == ["Truyện livestream"]
+    assert manager._parse_genre_tokens("Dòng Cthulhu") == ["Cthulhu"]
+    assert manager._parse_genre_tokens("Tu tiên/Huyền huyễn") == ["Tu tiên"]
+    assert manager._parse_genre_tokens("Đô thị tu chân") == ["Đô thị dị năng"]
+    assert manager._parse_genre_tokens("Cổ ngôn não động") == ["Ngôn tình cổ đại"]
 
     state = {
-        "project": {"genre": "电竞文+直播"},
-        "protagonist_state": {"name": "叶修"},
+        "project": {"genre": "Truyện eSports+Livestream"},
+        "protagonist_state": {"name":"Diệp Tu"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -718,14 +718,14 @@ def test_context_manager_genre_aliases_normalized_for_profile_lookup(temp_projec
     payload = manager.build_context(20, template="plot")
     profile = payload["genre_profile"]
 
-    assert profile.get("genre") == "电竞"
-    assert "直播文" in (profile.get("genres") or [])
+    assert profile.get("genre") == "eSports"
+    assert "Truyện livestream" in (profile.get("genres") or [])
 
 
 def test_context_manager_enables_methodology_for_xianxia(temp_project):
     state = {
-        "project": {"genre": "修仙"},
-        "protagonist_state": {"name": "韩立"},
+        "project": {"genre": "Tu tiên"},
+        "protagonist_state": {"name":"Hàn Lập"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -748,7 +748,7 @@ def test_context_manager_enables_methodology_for_xianxia(temp_project):
 def test_context_manager_enables_methodology_for_non_xianxia_by_default(temp_project):
     state = {
         "project": {"genre": "xuanhuan"},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -767,8 +767,8 @@ def test_context_manager_enables_methodology_for_non_xianxia_by_default(temp_pro
 
 def test_context_manager_allows_methodology_whitelist_restriction(temp_project):
     state = {
-        "project": {"genre": "直播文"},
-        "protagonist_state": {"name": "林默"},
+        "project": {"genre": "Truyện livestream"},
+        "protagonist_state": {"name":"Lâm Mặc"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -818,13 +818,13 @@ def test_context_manager_composite_genre_boundary_three_plus(temp_project):
     manager.config.context_genre_profile_support_composite = True
     manager.config.context_genre_profile_max_genres = 3
 
-    genre_raw = "电竞文+直播+克系+修仙/玄幻+电竞文"
+    genre_raw = "Truyện eSports+Livestream+Dòng Cthulhu+Tu tiên/Huyền huyễn+Truyện eSports"
     tokens = manager._parse_genre_tokens(genre_raw)
-    assert tokens[:4] == ["电竞", "直播文", "克苏鲁", "修仙"]
+    assert tokens[:4] == ["eSports", "Truyện livestream", "Cthulhu", "Tu tiên"]
 
     state = {
         "project": {"genre": genre_raw},
-        "protagonist_state": {"name": "主角"},
+        "protagonist_state": {"name": "nhân vật chính"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -832,8 +832,8 @@ def test_context_manager_composite_genre_boundary_three_plus(temp_project):
 
     profile = manager._load_genre_profile(state)
     assert profile.get("composite") is True
-    assert profile.get("genres") == ["电竞", "直播文", "克苏鲁"]
-    assert profile.get("secondary_genres") == ["直播文", "克苏鲁"]
+    assert profile.get("genres") == ["eSports", "Truyện livestream", "Cthulhu"]
+    assert profile.get("secondary_genres") == ["Truyện livestream", "Cthulhu"]
 
     profile_again = manager._load_genre_profile(state)
     assert profile_again.get("genres") == profile.get("genres")
@@ -878,22 +878,22 @@ def test_context_manager_genre_profile_prefers_project_info_over_project(temp_pr
 def test_context_manager_includes_plot_structure_when_outline_has_nodes(temp_project):
     state = {
         "project": {"genre": "xuanhuan"},
-        "protagonist_state": {"name": "萧炎"},
+        "protagonist_state": {"name":"Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
     }
     temp_project.state_file.write_text(json.dumps(state, ensure_ascii=False), encoding="utf-8")
     temp_project.outline_dir.mkdir(parents=True, exist_ok=True)
-    (temp_project.outline_dir / "第1卷-详细大纲.md").write_text(
-        """### 第4章：试炼
-CBN：进入试炼场
+    (temp_project.outline_dir / "Quyển-1-Dàn-ý-chi-tiết.md").write_text(
+        """### Chương 4: thí luyện
+CBN: vào thí luyện trường
 CPNs：
-- 观察规则
-- 发现陷阱
-CEN：决定将计就计
-必须覆盖节点：发现陷阱
-本章禁区：不能直接翻脸
+- quan sát quy tắc
+- phát hiện cạm bẫy
+CEN: quyết định tương kế tựu kế
+Nút bắt buộc phải chạm: phát hiện cạm bẫy
+Vùng cấm của chương: không được trở mặt ngay
 """,
         encoding="utf-8",
     )
@@ -902,8 +902,8 @@ CEN：决定将计就计
     payload = manager.build_context(4)
 
     plot_structure = payload["plot_structure"]
-    assert plot_structure.get("cbn") == "进入试炼场"
-    assert plot_structure.get("cpns") == ["观察规则", "发现陷阱"]
-    assert plot_structure.get("cen") == "决定将计就计"
-    assert plot_structure.get("mandatory_nodes") == ["发现陷阱"]
-    assert plot_structure.get("prohibitions") == ["不能直接翻脸"]
+    assert plot_structure.get("cbn") == "vào thí luyện trường"
+    assert plot_structure.get("cpns") == ["quan sát quy tắc","phát hiện cạm bẫy"]
+    assert plot_structure.get("cen") == "quyết định tương kế tựu kế"
+    assert plot_structure.get("mandatory_nodes") == ["phát hiện cạm bẫy"]
+    assert plot_structure.get("prohibitions") == ["không được trở mặt ngay"]

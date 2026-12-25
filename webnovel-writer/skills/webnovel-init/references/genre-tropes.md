@@ -9,7 +9,7 @@ Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô h�
 
 <instructions>
 
-## Môtíp thể loại Tu tiên (`修仙` / `仙侠`)
+## Môtíp thể loại Tu tiên (`Tu tiên` / `Tiên hiệp`)
 
 ### Bàn tay vàng kinh điển
 
@@ -23,12 +23,12 @@ Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô h�
 
 ### Môtíp cốt truyện tiêu biểu
 
-**Dòng từ hôn (`退婚流`)**: Bội ước từ hôn → Nhân vật chính quật khởi → Tát mặt → Đối phương hối hận
+**Dòng từ hôn**: Bội ước từ hôn → Nhân vật chính quật khởi → Tát mặt → Đối phương hối hận
 **Dòng tát mặt kẻ qua đường**: Bị chế nhạo → Phô diễn thực lực → Chấn động / quỳ sụp
 **Dòng đoạt bảo bí cảnh**: Tiến vào → Gặp hiểm cảnh → Tranh đoạt → Lấy bảo vật → Thực lực tăng vọt
 **Dòng đại hội tông môn**: Đăng ký bị cười nhạo → Thắng liên tiếp → Lội ngược dòng ở chung kết → Chấn động toàn trường
 
-## Môtíp thể loại Đô thị (`都市`)
+## Môtíp thể loại Đô thị
 
 ### Bàn tay vàng kinh điển
 
@@ -44,7 +44,7 @@ Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô h�
 **Dòng ra vẻ tát mặt**: Bị khinh thường → Lộ thân phận thật → Chấn động, hối hận muộn màng
 **Dòng giả heo ăn thịt hổ**: Giấu kín thân phận → Bộc lộ ở khoảnh khắc then chốt → Đám đông quỳ rạp
 
-## Môtíp thể loại Truyện thế thân (`替身文`)
+## Môtíp thể loại Truyện thế thân
 
 ### Tuyến tình cảm cốt lõi
 
@@ -67,7 +67,7 @@ Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô h�
 - Thức tỉnh ký ức (vén màn thân phận ẩn giấu)
 - Hệ thống hỗ trợ (tăng tốc quá trình tự trưởng thành)
 
-## Môtíp thể loại Đa tử đa phúc (`多子多福`)
+## Môtíp thể loại Đa tử đa phúc
 
 ### Cơ chế hệ thống cốt lõi
 
@@ -89,7 +89,7 @@ Tệp này dùng để tham khảo môtíp (sáo lộ) theo thể loại. Mô h�
 - Bảng độ thiện cảm (hỗ trợ chinh phục)
 - Hệ thống thiên phú hậu duệ (trực quan hóa quá trình trưởng thành)
 
-## Môtíp Đề tài hắc ám (`黑暗题材`)
+## Môtíp Đề tài hắc ám
 
 ### Sức hút cốt lõi
 

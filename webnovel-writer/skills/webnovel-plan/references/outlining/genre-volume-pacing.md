@@ -73,7 +73,7 @@ Dùng cho Step 3/4 của `webnovel-plan`: chốt nhịp độ cấp quyển trư
 
 ```markdown
 ## Thẻ nhịp độ quyển {volume_id}
-- Thể loại: {电竞 (eSports) | 直播文 (Livestream) | 克苏鲁 (Cthulhu)}
+- Thể loại: {eSports | Truyện livestream | Cthulhu}
 - Nhiệm vụ chính của quyển: {một câu ngắn gọn}
 - Tỷ lệ Strand: Quest {x}% / Fire {y}% / Constellation {z}%
 - Các cột mốc then chốt:

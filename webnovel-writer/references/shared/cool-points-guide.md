@@ -12,37 +12,37 @@ Lưu ý: Tệp này là nguồn chuẩn duy nhất (single source of truth) dùn
 
 ## I. Sáu mẫu thực thi điểm sảng
 
-### 1. Ra vẻ tát mặt (`装逼打脸`)
+### 1. Ra vẻ tát mặt
 ```
 Đối phương khinh thường → Nhân vật chính lộ thực lực → Đối phương chấn động / hối hận
 ```
 **Phù hợp**: Đô thị, Huyền huyễn, Công sở
 
-### 2. Giả heo ăn thịt hổ (`扮猪吃虎`)
+### 2. Giả heo ăn thịt hổ
 ```
 Bề ngoài tỏ ra yếu thế → Thời khắc then chốt bùng nổ → Đám đông kinh ngạc thán phục
 ```
 **Phù hợp**: Trọng sinh, Giấu thân phận, Dòng kín tiếng
 
-### 3. Vượt cấp phản sát (`越级反杀`)
+### 3. Vượt cấp phản sát
 ```
 Thực lực chênh lệch rõ rệt → Nhân vật chính lội ngược dòng → Kẻ địch không dám tin
 ```
 **Phù hợp**: Huyền huyễn, Võ hiệp, Thi đấu đối kháng
 
-### 4. Phản bác quyền uy (`打脸权威`)
+### 4. Phản bác quyền uy
 ```
 Giới quyền uy nghi ngờ → Nhân vật chính dùng thực lực chứng minh → Quyền uy phải công nhận / bẽ mặt
 ```
 **Phù hợp**: Công sở, Học viện, Dòng kỹ thuật
 
-### 5. Phản diện lật xe (`反派翻车`)
+### 5. Phản diện lật xe
 ```
 Phản diện đắc ý → Kế hoạch phá sản → Phản diện thê thảm ê chề
 ```
 **Phù hợp**: Mọi thể loại
 
-### 6. Ngọt ngào vượt kỳ vọng (`甜蜜超预期`)
+### 6. Ngọt ngào vượt kỳ vọng
 ```
 Đời thường bình lặng → Bất ngờ ngọt ngào → Tình cảm thăng hoa
 ```
@@ -69,7 +69,7 @@ Phản diện đắc ý → Kế hoạch phá sản → Phản diện thê thả
 
 ---
 
-## III. Kiểm soát tỷ lệ đè nén / bùng nổ (`压扬比例`)
+## III. Kiểm soát tỷ lệ đè nén / bùng nổ
 
 ### Tiêu chuẩn tỷ lệ đè nén / bùng nổ
 | Nhóm thể loại | Tỷ lệ đè nén / bùng nổ | Giải thích |
@@ -229,9 +229,9 @@ Khi sáng tác bắt buộc tuân thủ:
 
 | Tầng | Chu kỳ thu hồi | Ví dụ |
 |---|---|---|
-| Cốt lõi (`核心`) | 50–300 chương | Thân thế nhân vật chính / kẻ địch tối hậu / lai lịch bàn tay vàng |
-| Tuyến phụ (`支线`) | 30–100 chương | Động cơ nhân vật phụ / vật phẩm bí ẩn / bí mật sư môn |
-| Trang trí (`装饰`) | 10–30 chương | Chi tiết bối cảnh / thói quen nhỏ / lời người qua đường nhắc thoáng qua |
+| Cốt lõi | 50–300 chương | Thân thế nhân vật chính / kẻ địch tối hậu / lai lịch bàn tay vàng |
+| Tuyến phụ | 30–100 chương | Động cơ nhân vật phụ / vật phẩm bí ẩn / bí mật sư môn |
+| Trang trí | 10–30 chương | Chi tiết bối cảnh / thói quen nhỏ / lời người qua đường nhắc thoáng qua |
 
 </instructions>
 

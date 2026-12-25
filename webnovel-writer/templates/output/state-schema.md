@@ -42,7 +42,7 @@
     "locations": []
   },
   "review_checkpoints": [
-    {"chapters": "1-5", "report": "审查报告/第1-5章审查报告.md", "reviewed_at": "2026-02-26 20:00:00"}
+    {"chapters": "1-5", "report": "Báo-cáo-thẩm-định/Chương-1-5-báo-cáo-thẩm-định.md", "reviewed_at": "2026-02-26 20:00:00"}
   ],
   "strand_tracker": {
     "last_quest_chapter": 0,
@@ -60,14 +60,14 @@
   "disambiguation_pending": [],
   "chapter_meta": {
     "0001": {
-      "hook": {"type": "危机钩", "content": "...", "strength": "strong"},
+      "hook": {"type": "móc câu nguy cơ", "content": "...", "strength": "strong"},
       "pattern": {
-        "opening": "冲突开场",
-        "hook": "危机钩",
-        "emotion_rhythm": "低→高",
+        "opening": "mở đầu bằng xung đột",
+        "hook": "móc câu nguy cơ",
+        "emotion_rhythm": "thấp→cao",
         "info_density": "medium"
       },
-      "ending": {"time": "夜晚", "location": "宗门大殿", "emotion": "紧张"}
+      "ending": {"time": "ban đêm", "location": "đại điện tông môn", "emotion": "căng thẳng"}
     }
   }
 }

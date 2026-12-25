@@ -30,7 +30,13 @@ import re
 # 安全修复：导入安全工具函数
 from security_utils import sanitize_commit_message, atomic_write_json, is_git_available
 from project_locator import write_current_project_pointer
-from genre_taxonomy import resolve_genre_input, resolve_template_stems
+from genre_taxonomy import (
+    find_profile_key,
+    resolve_genre_input,
+    resolve_template_stems,
+    split_genre_input,
+    template_label,
+)
 
 
 # Windows 编码兼容性修复
@@ -38,15 +44,13 @@ if sys.platform == "win32":
     enable_windows_utf8_stdio()
 
 
-_ASCII_LETTER_RE = re.compile(r"[A-Za-z]")
-
-
 def _validate_initial_genre_source(genre: str) -> str:
     normalized = str(genre or "").strip()
-    if _ASCII_LETTER_RE.search(normalized):
+    profile_key = find_profile_key(normalized)
+    if profile_key:
         raise SystemExit(
-            "Thể loại phải dùng tên tiếng Trung, không được dùng profile key tiếng Anh "
-            f"'{normalized}'. Ví dụ: 规则怪谈、悬疑、玄幻."
+            "Thể loại phải dùng tên tiếng Việt, không được dùng mã hồ sơ tiếng Anh "
+            f"'{profile_key}'. Ví dụ: Quy tắc quái đàm, Huyền nghi, Huyền huyễn."
         )
     return normalized
 
@@ -65,14 +69,8 @@ def _write_text_if_missing(path: Path, content: str) -> None:
 
 
 def _split_genre_keys(genre: str) -> list[str]:
-    raw = (genre or "").strip()
-    if not raw:
-        return []
-    # 支持复合题材：A+B / A+B / A、B / A与B
-    raw = re.sub(r"[＋/、]", "+", raw)
-    raw = raw.replace("与", "+")
-    parts = [p.strip() for p in raw.split("+") if p.strip()]
-    return parts or [raw]
+    # Hỗ trợ thể loại kết hợp: A+B / A, B / A và B
+    return split_genre_input(genre)
 
 
 def _normalize_genre_key(key: str) -> str:
@@ -89,10 +87,10 @@ def _apply_label_replacements(text: str, replacements: Dict[str, str]) -> str:
         for label, value in replacements.items():
             if not value:
                 continue
-            prefix = f"- {label}："
+            prefix = f"- {label}:"
             if stripped.startswith(prefix):
                 leading = line[: len(line) - len(stripped)]
-                lines[i] = f"{leading}{prefix}{value}"
+                lines[i] = f"{leading}{prefix} {value}"
     return "\n".join(lines)
 
 
@@ -106,18 +104,22 @@ def _parse_tier_map(raw: str) -> Dict[str, str]:
             continue
         if ":" in part:
             key, val = part.split(":", 1)
-            result[key.strip()] = val.strip()
+            result[key.strip().lower()] = val.strip()
     return result
 
 
 def _needs_protagonist_group(protagonist_structure: str) -> bool:
-    text = (protagonist_structure or "").strip()
-    return any(marker in text for marker in ("主角组", "双主角", "多主角", "群像主角"))
+    text = (protagonist_structure or "").strip().lower()
+    markers = (
+        "nhóm nhân vật chính", "hai nhân vật chính", "song nhân vật chính",
+        "nhiều nhân vật chính", "đa nhân vật chính", "quần tượng",
+    )
+    return any(marker in text for marker in markers)
 
 
 def _needs_heroine_card(heroine_config: str, heroine_names: str) -> bool:
     text = (heroine_config or "").strip().lower()
-    if text in {"无", "无女主", "none", "no heroine"}:
+    if text in {"không", "không có", "không nữ chính", "không có nữ chính", "none", "no heroine"}:
         return False
     return bool((heroine_names or "").strip() or text)
 
@@ -126,7 +128,7 @@ def _render_team_rows(names: List[str], roles: List[str]) -> List[str]:
     rows = []
     for idx, name in enumerate(names):
         role = roles[idx] if idx < len(roles) else ""
-        rows.append(f"| {name} | {role or '主线/副线'} | | | |")
+        rows.append(f"| {name} | {role or 'Tuyến chính/Tuyến phụ'} | | | |")
     return rows
 
 
@@ -215,7 +217,7 @@ def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_pe
     lines = template_text.splitlines()
     header_idx = None
     for i, line in enumerate(lines):
-        if line.strip().startswith("| 卷号"):
+        if line.strip().startswith("| Số quyển"):
             header_idx = i
             break
     if header_idx is None:
@@ -223,7 +225,7 @@ def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_pe
 
     insert_idx = header_idx + 2 if header_idx + 1 < len(lines) else len(lines)
     end = min(chapters_per_volume, target_chapters) if target_chapters > 0 else chapters_per_volume
-    rows = [f"| 1 | | 第1-{end}章 | | |"]
+    rows = [f"| 1 | | Chương 1-{end} | | |"]
 
     # 避免重复插入（若模板已有数据行）
     existing = {line.strip() for line in lines}
@@ -282,10 +284,10 @@ def init_project(
         ".webnovel/backups",
         ".webnovel/archive",
         ".webnovel/summaries",
-        "设定集",
-        "大纲",
-        "正文",
-        "审查报告",
+        "Thiết-lập",
+        "Dàn-ý",
+        "Chính-văn",
+        "Báo-cáo-thẩm-định",
     ]
     for dir_path in directories:
         (project_path / dir_path).mkdir(parents=True, exist_ok=True)
@@ -316,7 +318,7 @@ def init_project(
                 "route": genre_resolution.route_tags,
                 "trope": genre_resolution.trope_tags,
                 "format": genre_resolution.format_tags,
-                "templates": [Path(name).stem for name in genre_resolution.template_files],
+                "templates": [template_label(name) for name in genre_resolution.template_files],
             },
             "created_at": created_at,
             "target_words": int(target_words),
@@ -354,8 +356,8 @@ def init_project(
         state["protagonist_state"]["name"] = protagonist_name
 
     gf_type_norm = (golden_finger_type or "").strip()
-    if gf_type_norm in {"无", "无金手指", "none"}:
-        state["protagonist_state"]["golden_finger"]["name"] = "无金手指"
+    if gf_type_norm in {"không", "không có", "không bàn tay vàng", "không có bàn tay vàng", "none"}:
+        state["protagonist_state"]["golden_finger"]["name"] = "Không có bàn tay vàng"
         state["protagonist_state"]["golden_finger"]["level"] = 0
         state["protagonist_state"]["golden_finger"]["cooldown"] = 0
     elif golden_finger_name:
@@ -363,7 +365,7 @@ def init_project(
 
     # 确保 golden_finger 字段存在且可编辑
     if not state["protagonist_state"]["golden_finger"].get("name"):
-        state["protagonist_state"]["golden_finger"]["name"] = "未命名金手指"
+        state["protagonist_state"]["golden_finger"]["name"] = "Bàn tay vàng chưa đặt tên"
 
     state["progress"]["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -377,7 +379,7 @@ def init_project(
     genre_key = (genre or "").strip()
     template_files = list(genre_resolution.template_files)
     if not template_files:
-        template_files = [f"{_normalize_genre_key(k)}.md" for k in _split_genre_keys(genre_key)]
+        template_files = [f"{_normalize_genre_key(k).replace(' ', '-')}.md" for k in _split_genre_keys(genre_key)]
     genre_templates = []
     seen = set()
     for template_file in template_files:
@@ -388,13 +390,13 @@ def init_project(
         if template_text:
             genre_templates.append(template_text.strip())
     genre_template = "\n\n---\n\n".join(genre_templates)
-    output_worldview = _read_text_if_exists(output_templates_dir / "设定集-世界观.md")
-    output_power = _read_text_if_exists(output_templates_dir / "设定集-力量体系.md")
-    output_protagonist = _read_text_if_exists(output_templates_dir / "设定集-主角卡.md")
-    output_heroine = _read_text_if_exists(output_templates_dir / "设定集-女主卡.md")
-    output_team = _read_text_if_exists(output_templates_dir / "设定集-主角组.md")
-    output_outline = _read_text_if_exists(output_templates_dir / "大纲-总纲.md")
-    output_antagonist = _read_text_if_exists(output_templates_dir / "设定集-反派设计.md")
+    output_worldview = _read_text_if_exists(output_templates_dir / "Thiết-lập-Thế-giới-quan.md")
+    output_power = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hệ-thống-sức-mạnh.md")
+    output_protagonist = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hồ-sơ-nhân-vật-chính.md")
+    output_heroine = _read_text_if_exists(output_templates_dir / "Thiết-lập-Hồ-sơ-nữ-chính.md")
+    output_team = _read_text_if_exists(output_templates_dir / "Thiết-lập-Nhóm-nhân-vật-chính.md")
+    output_outline = _read_text_if_exists(output_templates_dir / "Dàn-ý-Tổng-cương.md")
+    output_antagonist = _read_text_if_exists(output_templates_dir / "Thiết-lập-Thiết-kế-phản-diện.md")
 
     # 基础文件（只在缺失时生成，避免覆盖已有内容）
     now = datetime.now().strftime("%Y-%m-%d")
@@ -428,13 +430,13 @@ def init_project(
         worldview_content = _apply_label_replacements(
             worldview_content,
             {
-                "大陆/位面数量": world_scale,
-                "核心势力": factions,
-                "社会阶层": social_class,
-                "资源分配规则": resource_distribution,
-                "宗门/组织层级": sect_hierarchy,
-                "货币体系": currency_system,
-                "兑换规则": currency_exchange,
+                "Số lượng đại lục/vị diện": world_scale,
+                "Thế lực cốt lõi": factions,
+                "Tầng lớp xã hội": social_class,
+                "Quy tắc phân phối tài nguyên": resource_distribution,
+                "Phân cấp tông môn/tổ chức": sect_hierarchy,
+                "Hệ thống tiền tệ": currency_system,
+                "Quy tắc quy đổi": currency_exchange,
             },
         )
         if genre_template:
@@ -445,7 +447,7 @@ def init_project(
                 + "\n"
             )
     _write_text_if_missing(
-        project_path / "设定集" / "世界观.md",
+        project_path / "Thiết-lập" / "Thế-giới-quan.md",
         worldview_content,
     )
 
@@ -475,13 +477,13 @@ def init_project(
         power_content = _apply_label_replacements(
             power_content,
             {
-                "体系类型": power_system_type,
-                "典型境界链（可选）": cultivation_chain,
-                "小境界划分": cultivation_subtiers,
+                "Loại hình hệ thống": power_system_type,
+                "Chuỗi cảnh giới điển hình (tùy chọn)": cultivation_chain,
+                "Phân chia tiểu cảnh giới": cultivation_subtiers,
             },
         )
     _write_text_if_missing(
-        project_path / "设定集" / "力量体系.md",
+        project_path / "Thiết-lập" / "Hệ-thống-sức-mạnh.md",
         power_content,
     )
 
@@ -515,13 +517,13 @@ def init_project(
         protagonist_content = _apply_label_replacements(
             protagonist_content,
             {
-                "姓名": protagonist_name,
-                "真正渴望（可能不自知）": protagonist_desire,
-                "性格缺陷": protagonist_flaw,
+                "Họ tên": protagonist_name,
+                "Khát vọng thật sự (có thể không tự biết)": protagonist_desire,
+                "Khuyết điểm tính cách": protagonist_flaw,
             },
         )
     _write_text_if_missing(
-        project_path / "设定集" / "主角卡.md",
+        project_path / "Thiết-lập" / "Hồ-sơ-nhân-vật-chính.md",
         protagonist_content,
     )
 
@@ -530,11 +532,11 @@ def init_project(
         heroine_content = _apply_label_replacements(
             heroine_content,
             {
-                "姓名": heroine_names,
-                "与主角关系定位（对手/盟友/共谋/牵制）": heroine_role,
+                "Họ tên": heroine_names,
+                "Định vị quan hệ với nhân vật chính (đối thủ/đồng minh/đồng mưu/kìm chế)": heroine_role,
             },
         )
-        _write_text_if_missing(project_path / "设定集" / "女主卡.md", heroine_content)
+        _write_text_if_missing(project_path / "Thiết-lập" / "Hồ-sơ-nữ-chính.md", heroine_content)
 
     team_content = output_team.strip() if output_team else ""
     if team_content and _needs_protagonist_group(protagonist_structure):
@@ -546,16 +548,16 @@ def init_project(
             replaced = False
             out_lines: List[str] = []
             for line in lines:
-                if line.strip().startswith("| 主角A"):
+                if line.strip().startswith("| Nhân vật chính A"):
                     out_lines.extend(new_rows)
                     replaced = True
                     continue
-                if replaced and line.strip().startswith("| 主角"):
+                if replaced and line.strip().startswith("| Nhân vật chính"):
                     continue
                 out_lines.append(line)
             team_content = "\n".join(out_lines)
         _write_text_if_missing(
-            project_path / "设定集" / "主角组.md",
+            project_path / "Thiết-lập" / "Nhóm-nhân-vật-chính.md",
             team_content,
         )
 
@@ -581,28 +583,31 @@ def init_project(
             lines = antagonist_content.splitlines()
             out_lines = []
             for line in lines:
-                if line.strip().startswith("| 小反派"):
-                    name = tier_map.get("小反派", "")
-                    out_lines.append(f"| 小反派 | {name} | 前期 | | |")
-                    continue
-                if line.strip().startswith("| 中反派"):
-                    name = tier_map.get("中反派", "")
-                    out_lines.append(f"| 中反派 | {name} | 中期 | | |")
-                    continue
-                if line.strip().startswith("| 大反派"):
-                    name = tier_map.get("大反派", "")
-                    out_lines.append(f"| 大反派 | {name} | 后期 | | |")
+                tier_label, stage = next(
+                    (
+                        (label, phase)
+                        for label, phase in (
+                            ("Tiểu phản diện", "Giai đoạn đầu"),
+                            ("Trung phản diện", "Giai đoạn giữa"),
+                            ("Đại phản diện", "Giai đoạn sau"),
+                        )
+                        if line.strip().startswith(f"| {label}")
+                    ),
+                    ("", ""),
+                )
+                if tier_label:
+                    out_lines.append(f"| {tier_label} | {tier_map.get(tier_label.lower(), '')} | {stage} | | |")
                     continue
                 out_lines.append(line)
             antagonist_content = "\n".join(out_lines)
-    _write_text_if_missing(project_path / "设定集" / "反派设计.md", antagonist_content)
+    _write_text_if_missing(project_path / "Thiết-lập" / "Thiết-kế-phản-diện.md", antagonist_content)
 
     outline_content = output_outline.strip() if output_outline else ""
     if outline_content:
         outline_content = _inject_volume_rows(outline_content, int(target_chapters)).rstrip() + "\n"
     else:
         outline_content = _build_master_outline(int(target_chapters))
-    _write_text_if_missing(project_path / "大纲" / "总纲.md", outline_content)
+    _write_text_if_missing(project_path / "Dàn-ý" / "Tổng-cương.md", outline_content)
 
     # 生成环境变量模板（不写入真实密钥）
     _write_text_if_missing(
@@ -693,10 +698,10 @@ __pycache__/
     print(f"\nĐã khởi tạo dự án tại: {project_path}")
     print("Các tệp chính:")
     print(" - .webnovel/state.json")
-    print(" - 设定集/世界观.md")
-    print(" - 设定集/力量体系.md")
-    print(" - 设定集/主角卡.md")
-    print(" - 大纲/总纲.md")
+    print(" - Thiết-lập/Thế-giới-quan.md")
+    print(" - Thiết-lập/Hệ-thống-sức-mạnh.md")
+    print(" - Thiết-lập/Hồ-sơ-nhân-vật-chính.md")
+    print(" - Dàn-ý/Tổng-cương.md")
 
 
 def main() -> None:
@@ -705,7 +710,7 @@ def main() -> None:
     parser.add_argument("title", help="Tên truyện")
     parser.add_argument(
         "genre",
-        help="Thể loại (bắt buộc tên tiếng Trung, có thể ghép bằng '+' như 都市脑洞+规则怪谈; ví dụ: 修仙/系统流/都市异能/古言/现实题材)",
+        help="Thể loại, có thể ghép bằng '+' như 'Đô thị não động+Quy tắc quái đàm'; ví dụ: Tiên hiệp, Dòng hệ thống, Đô thị dị năng, Ngôn tình cổ đại, Đề tài hiện thực",
     )
 
     parser.add_argument("--protagonist-name", default="", help="Tên nhân vật chính")
@@ -713,16 +718,16 @@ def main() -> None:
     parser.add_argument("--target-chapters", type=int, default=600, help="Tổng số chương mục tiêu (mặc định 600)")
 
     parser.add_argument("--golden-finger-name", default="", help="Tên gọi bàn tay vàng / tên hệ thống (khuyến nghị dùng tên hiển thị cho độc giả)")
-    parser.add_argument("--golden-finger-type", default="", help="Loại hình bàn tay vàng (ví dụ: 系统流/鉴定流/签到流)")
+    parser.add_argument("--golden-finger-type", default="", help="Loại hình bàn tay vàng (ví dụ: hệ thống / giám định / điểm danh)")
     parser.add_argument("--golden-finger-style", default="", help="Phong cách bàn tay vàng (ví dụ: công cụ lạnh lùng / mồm độc châm biếm)")
     parser.add_argument("--core-selling-points", default="", help="Điểm bán cốt lõi (phân tách bằng dấu phẩy)")
-    parser.add_argument("--protagonist-structure", default="", help="Cấu trúc nhân vật chính (单主角/多主角)")
-    parser.add_argument("--heroine-config", default="", help="Cấu hình nữ chính (无女主/单女主/多女主)")
+    parser.add_argument("--protagonist-structure", default="", help="Cấu trúc nhân vật chính (một nhân vật chính / nhiều nhân vật chính)")
+    parser.add_argument("--heroine-config", default="", help="Cấu hình nữ chính (không nữ chính / một nữ chính / nhiều nữ chính)")
     parser.add_argument("--heroine-names", default="", help="Tên nữ chính (nhiều người phân tách bằng dấu phẩy)")
     parser.add_argument("--heroine-role", default="", help="Định vị nữ chính (tuyến sự nghiệp / tuyến tình cảm / tuyến đối kháng)")
     parser.add_argument("--co-protagonists", default="", help="Tên các nhân vật chính phụ (phân tách bằng dấu phẩy)")
     parser.add_argument("--co-protagonist-roles", default="", help="Định vị các nhân vật chính phụ (phân tách bằng dấu phẩy)")
-    parser.add_argument("--antagonist-tiers", default="", help="Phân tầng phản diện (ví dụ: 小反派:Trương Tam;中反派:Lý Tứ;大反派:Vương Ngũ)")
+    parser.add_argument("--antagonist-tiers", default="", help="Phân tầng phản diện (ví dụ: tiểu phản diện:Trương Tam;trung phản diện:Lý Tứ;đại phản diện:Vương Ngũ)")
     parser.add_argument("--world-scale", default="", help="Quy mô thế giới")
     parser.add_argument("--factions", default="", help="Cục diện thế lực / thế lực cốt lõi")
     parser.add_argument("--power-system-type", default="", help="Loại hình hệ thống sức mạnh")

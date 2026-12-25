@@ -47,7 +47,7 @@
       "code": "artifact.schema_error",
       "match": {
         "codes": ["artifact.schema_error", "schema_error"],
-        "contains": ["schema error", "missing field", "字段"]
+        "contains": ["schema error", "missing field", "trường dữ liệu"]
       },
       "severity": "must_handle",
       "title": "Định dạng kết quả trung gian chưa đầy đủ",

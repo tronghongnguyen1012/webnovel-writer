@@ -45,6 +45,7 @@ from datetime import datetime
 
 from .config import get_config
 from .commit_artifacts import entity_delta_metadata
+from .text_utils import normalize_label
 from .index_chapter_mixin import IndexChapterMixin
 from .index_entity_mixin import IndexEntityMixin
 from .index_debt_mixin import IndexDebtMixin
@@ -86,13 +87,17 @@ class EntityMeta:
     id: str
     type: str  # 角色/地点/物品/势力/招式
     canonical_name: str
-    tier: str = "装饰"  # 核心/重要/次要/装饰
+    tier: str = "trang trí"  # 核心/重要/次要/装饰
     desc: str = ""
     current: Dict = field(default_factory=dict)  # 当前状态 (realm/location/items等)
     first_appearance: int = 0
     last_appearance: int = 0
     is_protagonist: bool = False
     is_archived: bool = False
+
+    def __post_init__(self) -> None:
+        self.type = normalize_label(self.type)
+        self.tier = normalize_label(self.tier)
 
 
 @dataclass
@@ -302,7 +307,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                     id TEXT PRIMARY KEY,
                     type TEXT NOT NULL,
                     canonical_name TEXT NOT NULL,
-                    tier TEXT DEFAULT '装饰',
+                    tier TEXT DEFAULT 'trang trí',
                     desc TEXT,
                     current_json TEXT,
                     first_appearance INTEGER DEFAULT 0,
@@ -677,18 +682,16 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
         canonical_name = str(
             metadata.get("canonical_name", existing.get("canonical_name")) or entity_id
         ).strip() or entity_id
-        tier = str(metadata.get("tier", existing.get("tier")) or "装饰").strip() or "装饰"
+        tier = normalize_label(metadata.get("tier", existing.get("tier"))) or "trang trí"
         # 显式布尔值优先；未提供时才从本次 tier 或已有标记推断。
         if "is_protagonist" in metadata:
             is_protagonist = bool(metadata["is_protagonist"])
-        elif metadata.get("tier") is not None and tier == "主角":
+        elif metadata.get("tier") is not None and tier == "nhân vật chính":
             is_protagonist = True
         else:
             is_protagonist = bool(existing.get("is_protagonist"))
 
-        entity_type = str(
-            metadata.get("type", existing.get("type")) or "角色"
-        ).strip() or "角色"
+        entity_type = normalize_label(metadata.get("type", existing.get("type"))) or "nhân vật"
 
         entity = EntityMeta(
             id=entity_id,
@@ -769,7 +772,7 @@ def main():
     # 按类型获取实体
     type_parser = subparsers.add_parser("get-entities-by-type")
     type_parser.add_argument(
-        "--type", required=True, help="Loại thực thể (角色/地点/物品/势力/招式)"
+        "--type", required=True, help="Loại thực thể (nhân vật/địa điểm/vật phẩm/thế lực/chiêu thức)"
     )
     type_parser.add_argument("--include-archived", action="store_true")
 
@@ -1157,7 +1160,7 @@ def main():
             id=data["id"],
             type=data["type"],
             canonical_name=data["canonical_name"],
-            tier=data.get("tier", "装饰"),
+            tier=data.get("tier", "trang trí"),
             desc=data.get("desc", ""),
             current=data.get("current", {}),
             first_appearance=data.get("first_appearance", 0),

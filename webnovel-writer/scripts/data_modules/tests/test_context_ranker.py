@@ -10,9 +10,9 @@ def test_rank_recent_summaries_prefers_recency_and_hook(tmp_path):
     ranker = ContextRanker(cfg)
 
     items = [
-        {"chapter": 8, "summary": "平稳推进"},
-        {"chapter": 9, "summary": "最后留下悬念？"},
-        {"chapter": 7, "summary": "老信息"},
+        {"chapter": 8,"summary":"đẩy tiến bình ổn"},
+        {"chapter": 9,"summary":"cuối cùng để lại huyền nghi?"},
+        {"chapter": 7,"summary":"thông tin cũ"},
     ]
 
     ranked = ranker.rank_recent_summaries(items, current_chapter=10)

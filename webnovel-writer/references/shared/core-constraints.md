@@ -37,7 +37,7 @@ Quy tắc hiện hành: chính văn không còn yêu cầu gắn thẻ XML nữa
 - Đạt ngưỡng dễ hiểu: độc giả phải trả lời được "chuyện gì vừa xảy ra / ai đang làm gì / vì sao".
 - Chương phải có tiến triển rõ ràng: nhận diện được ít nhất một trong các yếu tố gồm vấn đề, mục tiêu, cái giá, thay đổi quan hệ hoặc thay đổi thông tin.
 - Nếu chương trước có lời hứa rõ ràng (móc câu / câu hỏi mở cuối chương), chương này bắt buộc phải đáp lại (có thể trả thưởng một phần, không nhất thiết giải quyết dứt điểm một lần).
-- Cấm xuất chính văn giữ chỗ (như `[待补充]`, `[Cần bổ sung]`, `[TODO]`, `...（省略）...`, `...(lược bỏ)...`).
+- Cấm xuất chính văn giữ chỗ (như `[Chờ bổ sung]`, `[Cần bổ sung]`, `[TODO]`, `...(lược bỏ)...`).
 
 ### Soft (Khuyến khích)
 
@@ -77,7 +77,7 @@ Quy tắc hiện hành: chính văn không còn yêu cầu gắn thẻ XML nữa
 
 ## Các điều cấm
 
-- Giữ nguyên khối giữ chỗ như `[待补充]`, `[Cần bổ sung]`, `[TODO]`, `...（省略）...` → phải viết đầy đủ thành văn hoàn chỉnh.
+- Giữ nguyên khối giữ chỗ như `[Chờ bổ sung]`, `[Cần bổ sung]`, `[TODO]` → phải viết đầy đủ thành văn hoàn chỉnh.
 - Đánh xong trận không có đoạn thu dọn hậu chiến (đặc biệt với thể loại đô thị dị năng).
 
 </instructions>

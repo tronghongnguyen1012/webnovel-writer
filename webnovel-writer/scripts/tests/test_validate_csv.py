@@ -52,9 +52,9 @@ class TestValidateCsvRuns:
 
     def test_phase2_row_count_thresholds(self):
         csv_dir = Path(CSV_DIR)
-        with open(csv_dir / "题材与调性推理.csv", "r", encoding="utf-8-sig", newline="") as f:
+        with open(csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv", "r", encoding="utf-8-sig", newline="") as f:
             route_rows = list(csv.DictReader(f))
-        with open(csv_dir / "裁决规则.csv", "r", encoding="utf-8-sig", newline="") as f:
+        with open(csv_dir / "Quy-tắc-phán-quyết.csv", "r", encoding="utf-8-sig", newline="") as f:
             reasoning_rows = list(csv.DictReader(f))
 
         assert len(route_rows) >= 16
@@ -62,11 +62,11 @@ class TestValidateCsvRuns:
 
     def test_detects_extra_csv_fields(self):
         tmp_path = _make_local_tmp_path()
-        (tmp_path / "命名规则.csv").write_text(
+        (tmp_path / "Quy-tắc-đặt-tên.csv").write_text(
             "\n".join(
                 [
-                    "编号,适用技能,分类,层级,关键词,意图与同义词,适用题材,大模型指令,核心摘要,详细展开,命名对象,规则,正例,反例,毒点",
-                    "NR-999,write,测试,知识补充,角色命名,,玄幻,指令,摘要,详细,人名,规则,正例,反例,毒点,EXTRA",
+                    "Mã số,Skill áp dụng,Phân loại,Tầng,Từ khóa,Ý định và từ đồng nghĩa,Thể loại áp dụng,Chỉ dẫn cho LLM,Tóm tắt cốt lõi,Triển khai chi tiết,Đối tượng đặt tên,Quy tắc,Ví dụ đúng,Ví dụ sai,Độc điểm",
+                    "NR-999,write,Thử nghiệm,bổ sung tri thức,đặt tên nhân vật,,Huyền huyễn,chỉ dẫn,tóm tắt,chi tiết,tên người,Quy tắc,Ví dụ đúng,Ví dụ sai,Độc điểm,EXTRA",
                 ]
             ),
             encoding="utf-8-sig",
@@ -85,11 +85,11 @@ class TestValidateCsvRuns:
 
     def test_detects_invalid_skill_and_level(self):
         tmp_path = _make_local_tmp_path()
-        (tmp_path / "命名规则.csv").write_text(
+        (tmp_path / "Quy-tắc-đặt-tên.csv").write_text(
             "\n".join(
                 [
-                    "编号,适用技能,分类,层级,关键词,意图与同义词,适用题材,大模型指令,核心摘要,详细展开,命名对象,规则,正例,反例,毒点",
-                    "NR-998,bogus,测试,推理层,角色命名,,玄幻,指令,摘要,详细,人名,规则,正例,反例,毒点",
+                    "Mã số,Skill áp dụng,Phân loại,Tầng,Từ khóa,Ý định và từ đồng nghĩa,Thể loại áp dụng,Chỉ dẫn cho LLM,Tóm tắt cốt lõi,Triển khai chi tiết,Đối tượng đặt tên,Quy tắc,Ví dụ đúng,Ví dụ sai,Độc điểm",
+                    "NR-998,bogus,Thử nghiệm,tầng suy luận,đặt tên nhân vật,,Huyền huyễn,chỉ dẫn,tóm tắt,chi tiết,tên người,Quy tắc,Ví dụ đúng,Ví dụ sai,Độc điểm",
                 ]
             ),
             encoding="utf-8-sig",
@@ -104,5 +104,5 @@ class TestValidateCsvRuns:
         import json
 
         data = json.loads(result.stdout)
-        assert any("giá trị 适用技能 'bogus' không hợp lệ" in error for error in data["errors"])
-        assert any("giá trị 层级 '推理层' không hợp lệ" in error for error in data["errors"])
+        assert any("giá trị Skill áp dụng 'bogus' không hợp lệ" in error for error in data["errors"])
+        assert any("giá trị Tầng 'tầng suy luận' không hợp lệ" in error for error in data["errors"])

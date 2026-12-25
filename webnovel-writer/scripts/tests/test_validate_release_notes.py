@@ -28,40 +28,40 @@ def _write_release_files(root: Path, *, version: str = "1.2.3", previous_tag: st
         {"name": "webnovel-writer", "version": version, "description": "desc"},
     )
     (root / "CHANGELOG.md").write_text(
-        f"""# 更新日志
+        f"""# Nhật ký thay đổi
 
-## v{version} - 写章结果更清楚
+## v{version} - Kết quả viết chương rõ ràng hơn
 
-发版范围：`{previous_tag}..v{version}`。
+Phạm vi phát hành: `{previous_tag}..v{version}`.
 
-### 给作者看的变化
+### Thay đổi dành cho tác giả
 
-- 作者写章反馈更清楚。
+- Phản hồi viết chương cho tác giả rõ ràng hơn.
 """,
         encoding="utf-8",
     )
     release_dir = root / "releases"
     release_dir.mkdir(parents=True, exist_ok=True)
     (release_dir / f"v{version}.md").write_text(
-        f"""# v{version} - 写章结果更清楚
+        f"""# v{version} - Kết quả viết chương rõ ràng hơn
 
-## 发版范围
+## Phạm vi phát hành
 
-本次发布覆盖从 `{previous_tag}` 到本发布提交的全部变化。
+Bản phát hành này bao gồm toàn bộ thay đổi từ `{previous_tag}` đến commit phát hành này.
 
-## 给作者看的变化
+## Thay đổi dành cho tác giả
 
-- 作者写章反馈更清楚。
+- Phản hồi viết chương cho tác giả rõ ràng hơn.
 
-## 是否需要改旧项目
+## Có cần sửa dự án cũ không
 
-不需要。
+Không cần.
 
-## 给维护者
+## Dành cho người bảo trì
 
-- 新增校验。
+- Thêm bước kiểm tra.
 
-## 验证
+## Kiểm chứng
 
 - pytest
 """,
@@ -90,7 +90,7 @@ def test_validate_release_notes_requires_release_file(tmp_path):
 def test_validate_release_notes_requires_previous_tag_in_release_note(tmp_path):
     _write_release_files(tmp_path)
     path = tmp_path / "releases" / "v1.2.3.md"
-    path.write_text(path.read_text(encoding="utf-8").replace("v1.2.2", "上个版本"), encoding="utf-8")
+    path.write_text(path.read_text(encoding="utf-8").replace("v1.2.2","phiên bản trước"), encoding="utf-8")
 
     report = validate_release_notes(tmp_path, version="1.2.3", previous_tag="v1.2.2")
 
@@ -102,19 +102,19 @@ def test_validate_release_notes_requires_previous_tag_in_current_changelog_secti
     _write_release_files(tmp_path)
     changelog = tmp_path / "CHANGELOG.md"
     changelog.write_text(
-        """# 更新日志
+        """# Nhật ký thay đổi
 
-## v1.2.3 - 写章结果更清楚
+## v1.2.3 - Kết quả viết chương rõ ràng hơn
 
-发版范围：上个版本到本版本。
+Phạm vi phát hành: từ phiên bản trước đến phiên bản này.
 
-### 给作者看的变化
+### Thay đổi dành cho tác giả
 
-- 作者写章反馈更清楚。
+- Phản hồi viết chương cho tác giả rõ ràng hơn.
 
-## v1.2.2 - 旧版本
+## v1.2.2 - phiên bản cũ
 
-发版范围：`v1.2.1..v1.2.2`。
+Phạm vi phát hành: `v1.2.1..v1.2.2`.
 """,
         encoding="utf-8",
     )

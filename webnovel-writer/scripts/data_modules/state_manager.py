@@ -47,7 +47,7 @@ class EntityState:
     id: str
     name: str
     type: str  # 角色/地点/物品/势力
-    tier: str = "装饰"  # 核心/重要/次要/装饰
+    tier: str = "trang trí"  # 核心/重要/次要/装饰
     aliases: List[str] = field(default_factory=list)
     attributes: Dict[str, Any] = field(default_factory=dict)
     first_appearance: int = 0
@@ -107,7 +107,7 @@ class StateManager:
     """状态管理器（v5.1 entities_v3 格式 + SQLite 同步，v5.4 沿用）"""
 
     # v5.0 引入的实体类型
-    ENTITY_TYPES = ["角色", "地点", "物品", "势力", "招式"]
+    ENTITY_TYPES = ["nhân vật", "địa điểm", "vật phẩm", "thế lực", "chiêu thức"]
 
     # 章节状态机（单调递进）
     CHAPTER_STATUS_ORDER = ["chapter_drafted", "chapter_reviewed", "chapter_committed"]
@@ -489,7 +489,7 @@ class StateManager:
                         id=entity_id,
                         type=entity_type,
                         name=patch.base_entity.get("canonical_name", entity_id),
-                        tier=patch.base_entity.get("tier", "装饰"),
+                        tier=patch.base_entity.get("tier", "trang trí"),
                         desc=patch.base_entity.get("desc", ""),
                         current=patch.base_entity.get("current", {}),
                         aliases=patch.base_entity.get("aliases", []),
@@ -545,7 +545,7 @@ class StateManager:
                                 id=entity_id,
                                 type=existing.get("type", entity_type),
                                 canonical_name=new_canonical_name or old_canonical_name,
-                                tier=patch.top_updates.get("tier", existing.get("tier", "装饰")),
+                                tier=patch.top_updates.get("tier", existing.get("tier", "trang trí")),
                                 desc=patch.top_updates.get("desc", existing.get("desc", "")),
                                 current=current,
                                 first_appearance=existing.get("first_appearance", 0),
@@ -602,7 +602,7 @@ class StateManager:
                 self._sql_state_manager.upsert_relationship(
                     from_entity=rel.get("from_entity", ""),
                     to_entity=rel.get("to_entity", ""),
-                    type=rel.get("type", "相识"),
+                    type=rel.get("type", "quen biết"),
                     description=rel.get("description", ""),
                     chapter=rel.get("chapter", 0)
                 )
@@ -809,7 +809,7 @@ class StateManager:
         """添加新实体（v5.0 entities_v3 格式，v5.4 沿用）"""
         entity_type = entity.type
         if entity_type not in self.ENTITY_TYPES:
-            entity_type = "角色"
+            entity_type = "nhân vật"
 
         if "entities_v3" not in self._state:
             self._state["entities_v3"] = {t: {} for t in self.ENTITY_TYPES}
@@ -868,7 +868,7 @@ class StateManager:
         if not resolved_type:
             return False
         if resolved_type not in self.ENTITY_TYPES:
-            resolved_type = "角色"
+            resolved_type = "nhân vật"
 
         # 仅在内存存在 v3 实体时才更新内存快照（不强行创建，避免 state.json 再膨胀）
         entities_v3 = self._state.get("entities_v3")
@@ -1132,7 +1132,7 @@ class StateManager:
             entity_type = entity.get("type")
             if entity_id:
                 self.update_entity_appearance(entity_id, chapter, entity_type)
-                resolved_type = entity_type or self.get_entity_type(entity_id) or "角色"
+                resolved_type = entity_type or self.get_entity_type(entity_id) or "nhân vật"
                 for alias in _unique_aliases(entity.get("mentions", [])):
                     entries = self._pending_alias_entries.setdefault(alias, [])
                     alias_entry = {"type": resolved_type, "id": entity_id}
@@ -1148,8 +1148,8 @@ class StateManager:
                 new_entity = EntityState(
                     id=entity_id,
                     name=entity.get("name", ""),
-                    type=entity.get("type", "角色"),
-                    tier=entity.get("tier", "装饰"),
+                    type=entity.get("type", "nhân vật"),
+                    tier=entity.get("tier", "trang trí"),
                     aliases=_unique_aliases(
                         entity.get("mentions", []), entity.get("aliases", [])
                     ),
@@ -1226,7 +1226,7 @@ class StateManager:
                 entities_flat[eid] = {
                     "name": e.get("canonical_name", eid),
                     "type": type_name,
-                    "tier": e.get("tier", "装饰"),
+                    "tier": e.get("tier", "trang trí"),
                     "current": e.get("current", {})
                 }
 
@@ -1257,7 +1257,7 @@ class StateManager:
         if protag_name and self._sql_state_manager:
             entities = self._sql_state_manager._index_manager.get_entities_by_alias(protag_name)
             for entry in entities:
-                if entry.get("type") == "角色":
+                if entry.get("type") == "nhân vật":
                     return entry.get("id")
 
         return None
@@ -1273,7 +1273,7 @@ class StateManager:
         if entity_id is None:
             return
 
-        entity = self.get_entity(entity_id, "角色")
+        entity = self.get_entity(entity_id, "nhân vật")
         if not entity:
             return
 
@@ -1333,7 +1333,7 @@ class StateManager:
             updates["location"] = loc["current"]
 
         if updates:
-            self.update_entity(entity_id, updates, "角色")
+            self.update_entity(entity_id, updates, "nhân vật")
 
 
 # ==================== CLI 接口 ====================

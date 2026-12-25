@@ -324,9 +324,9 @@ class MemoryContractAdapter:
         return result
 
     def _load_style_contract(self) -> str:
-        path = self.config.settings_dir / "风格契约.md"
+        path = self.config.settings_dir / "Khế-ước-văn-phong.md"
         if not path.exists():
-            matches = sorted(self.config.settings_dir.glob("*风格契约*.md")) if self.config.settings_dir.exists() else []
+            matches = sorted(self.config.settings_dir.glob("*Khế-ước-văn-phong*.md")) if self.config.settings_dir.exists() else []
             if not matches:
                 return ""
             path = matches[0]
@@ -341,7 +341,7 @@ class MemoryContractAdapter:
             if not entity:
                 return None
 
-            entity_type = sm.get_entity_type(entity_id) or "角色"
+            entity_type = sm.get_entity_type(entity_id) or "nhân vật"
             state_changes = sm.get_state_changes(entity_id)
             recent_changes = state_changes[-5:] if state_changes else []
 
@@ -349,7 +349,7 @@ class MemoryContractAdapter:
                 id=entity_id,
                 name=entity.get("name", entity_id),
                 type=entity_type,
-                tier=entity.get("tier", "核心"),
+                tier=entity.get("tier", "cốt lõi"),
                 aliases=entity.get("aliases", []),
                 attributes={k: v for k, v in entity.items()
                             if k not in ("name", "tier", "aliases", "first_appearance", "last_appearance")},

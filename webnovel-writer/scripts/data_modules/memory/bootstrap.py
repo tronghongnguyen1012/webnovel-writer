@@ -14,7 +14,7 @@ from .schema import MemoryItem
 from .store import ScratchpadManager
 
 
-FORESHADOWING_SECTION_RE = re.compile(r"##\s*伏笔\s*\r?\n(.*?)(?=\r?\n##|\Z)", re.DOTALL)
+FORESHADOWING_SECTION_RE = re.compile(r"##\s*Phục bút\s*\r?\n(.*?)(?=\r?\n##|\Z)", re.DOTALL | re.IGNORECASE)
 FORESHADOWING_BULLET_RE = re.compile(r"^\s*[-*]\s+(.+?)\s*$", re.MULTILINE)
 
 
@@ -22,7 +22,7 @@ def _extract_chapter_from_name(name: str) -> int:
     m = re.search(r"ch(\d{1,6})", name, re.IGNORECASE)
     if m:
         return int(m.group(1))
-    m = re.search(r"第\s*(\d+)\s*章", name)
+    m = re.search(r"chương[-_\s]*(\d+)", name, re.IGNORECASE)
     if m:
         return int(m.group(1))
     return 0
@@ -53,7 +53,7 @@ def bootstrap_from_index(config: DataModulesConfig | None = None) -> Dict[str, A
     created = 0
     by_category: Dict[str, int] = {}
 
-    for entity in idx.get_entities_by_type("角色", include_archived=True):
+    for entity in idx.get_entities_by_type("nhân vật", include_archived=True):
         entity_id = str(entity.get("id", "") or "").strip()
         current = entity.get("current_json") or {}
         if not entity_id or not isinstance(current, dict):

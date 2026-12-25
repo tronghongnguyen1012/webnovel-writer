@@ -140,7 +140,7 @@ Giống như bảng trạng thái RPG kết hợp với bảng điều khiển s
 - Badge bên phải hiển thị theo thời gian thực số chương hiện tại + số nút đang hiện
 - Nút: hình vuông (`symbol: 'rect'`), nhân vật chính phóng to + màu vàng kim (`#f5a524`)
 - Cạnh: đường thẳng + nhãn, `curveness: 0.1`
-- Màu phân loại: Nhân vật (`角色`) `#26a8ff`, Thế lực (`势力`) `#7f5af0`, Địa điểm (`地点`) `#2ec27e`
+- Màu phân loại: Nhân vật `#26a8ff`, Thế lực `#7f5af0`, Địa điểm `#2ec27e`
 
 ### Trang Radar nhịp truyện (PacingPage)
 

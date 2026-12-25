@@ -132,7 +132,7 @@ class StatusReporter:
         self.project_root = Path(project_root)
         self.config = get_config(self.project_root)
         self.state_file = self.project_root / ".webnovel/state.json"
-        self.chapters_dir = self.project_root / "正文"
+        self.chapters_dir = self.project_root / "Chính-văn"
 
         self.state = None
         self.chapters_data = []
@@ -175,11 +175,11 @@ class StatusReporter:
         """标准化伏笔层级并返回对应权重。"""
         tier = normalize_foreshadowing_tier(raw_tier)
 
-        if tier == "核心":
-            return "核心", self.config.foreshadowing_tier_weight_core
-        if tier == "装饰":
-            return "装饰", self.config.foreshadowing_tier_weight_decor
-        return "支线", self.config.foreshadowing_tier_weight_sub
+        if tier == "cốt lõi":
+            return "cốt lõi", self.config.foreshadowing_tier_weight_core
+        if tier == "trang trí":
+            return "trang trí", self.config.foreshadowing_tier_weight_decor
+        return "tuyến phụ", self.config.foreshadowing_tier_weight_sub
 
     def _resolve_chapter_field(self, item: Dict[str, Any], keys: List[str]) -> Optional[int]:
         """按候选键顺序读取章节号。"""
@@ -347,10 +347,10 @@ class StatusReporter:
             print(f"⚠️  Thư mục chính văn không tồn tại: {self.chapters_dir}")
             return
 
-        # 支持两种目录结构：
-        # 1) 正文/第0001章.md
-        # 2) 正文/第1卷/第001章-标题.md
-        chapter_files = sorted(self.chapters_dir.rglob("第*.md"))
+        # Hỗ trợ hai cấu trúc thư mục:
+        # 1) Chính-văn/Chương-0001.md
+        # 2) Chính-văn/Quyển-1/Chương-001-Tên chương.md
+        chapter_files = sorted(self.chapters_dir.rglob("Chương*.md"))
 
         # v5.1 引入: 从 SQLite 获取已知角色名
         known_character_names: List[str] = []
@@ -360,7 +360,7 @@ class StatusReporter:
 
         # 从 SQLite 获取所有角色的 canonical_name
         try:
-            characters_from_db = self._index_manager.get_entities_by_type("角色")
+            characters_from_db = self._index_manager.get_entities_by_type("nhân vật")
             known_character_names = [
                 c.get("canonical_name", c.get("id", ""))
                 for c in characters_from_db
@@ -382,8 +382,8 @@ class StatusReporter:
             word_count = count_chapter_words(content)
 
             # 主导 Strand / 爽点类型（优先从"本章统计"解析）
-            dominant_strand = (self._extract_stats_field(content, "主导Strand") or "").lower()
-            cool_point_type = self._extract_stats_field(content, "爽点")
+            dominant_strand = (self._extract_stats_field(content, "Strand chủ đạo") or "").lower()
+            cool_point_type = self._extract_stats_field(content, "Điểm sảng")
 
             # v5.1 引入: 角色提取从 SQLite chapters 表读取
             characters: List[str] = []
@@ -438,7 +438,7 @@ class StatusReporter:
 
         # v5.1 引入: 从 SQLite 获取所有角色
         try:
-            characters_list = self._index_manager.get_entities_by_type("角色")
+            characters_list = self._index_manager.get_entities_by_type("nhân vật")
         except Exception:
             characters_list = []
 
@@ -582,11 +582,11 @@ class StatusReporter:
 
         for entry in history:
             strand = (entry.get("strand") or entry.get("dominant") or "").lower()
-            if strand in ["quest", "主线", "战斗", "任务"]:
+            if strand in ["quest", "tuyến chính", "chiến đấu", "nhiệm vụ"]:
                 quest_count += 1
-            elif strand in ["fire", "感情", "感情线", "互动"]:
+            elif strand in ["fire", "tình cảm", "tuyến tình cảm", "tương tác"]:
                 fire_count += 1
-            elif strand in ["constellation", "世界观", "背景", "势力"]:
+            elif strand in ["constellation", "thế giới quan", "bối cảnh", "thế lực"]:
                 constellation_count += 1
 
         # 计算占比
@@ -602,7 +602,7 @@ class StatusReporter:
         max_quest_streak = 0
         for entry in history:
             strand = (entry.get("strand") or entry.get("dominant") or "").lower()
-            if strand in ["quest", "主线", "战斗", "任务"]:
+            if strand in ["quest", "tuyến chính", "chiến đấu", "nhiệm vụ"]:
                 quest_streak += 1
                 max_quest_streak = max(max_quest_streak, quest_streak)
             else:
@@ -616,7 +616,7 @@ class StatusReporter:
         max_fire_gap = 0
         for entry in history:
             strand = (entry.get("strand") or entry.get("dominant") or "").lower()
-            if strand in ["fire", "感情", "感情线", "互动"]:
+            if strand in ["fire", "tình cảm", "tuyến tình cảm", "tương tác"]:
                 max_fire_gap = max(max_fire_gap, fire_gap)
                 fire_gap = 0
             else:
@@ -631,7 +631,7 @@ class StatusReporter:
         max_const_gap = 0
         for entry in history:
             strand = (entry.get("strand") or entry.get("dominant") or "").lower()
-            if strand in ["constellation", "世界观", "背景", "势力"]:
+            if strand in ["constellation", "thế giới quan", "bối cảnh", "thế lực"]:
                 max_const_gap = max(max_const_gap, const_gap)
                 const_gap = 0
             else:

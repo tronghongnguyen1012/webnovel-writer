@@ -7,37 +7,37 @@ from chapter_outline_loader import load_chapter_execution_directive
 
 
 def test_load_chapter_execution_directive_from_volume_outline(tmp_path):
-    outline_dir = tmp_path / "大纲"
+    outline_dir = tmp_path / "Dàn-ý"
     outline_dir.mkdir()
     (tmp_path / ".webnovel").mkdir()
     (tmp_path / ".webnovel" / "state.json").write_text(
         json.dumps({"progress": {"volumes_planned": [{"volume": 1, "chapters_range": "1-50"}]}}),
         encoding="utf-8",
     )
-    (outline_dir / "第1卷-详细大纲.md").write_text(
+    (outline_dir / "Quyển-1-Dàn-ý-chi-tiết.md").write_text(
         "\n".join(
             [
-                "### 第一章：债从天降",
-                "- 目标：搞清楚借据条款的荒谬",
-                "- 阻力：杂役不能随意离开宗门",
-                "- 代价：暴露自己懂账",
-                "- 时间锚点：D-Day 清晨",
-                "- 章内跨度：一炷香",
-                "- 倒计时状态：三日内还债",
-                "- Strand：债务调查",
-                "- 反派层级：小反派",
-                "- 关键实体：陆鸣、借据、利息",
-                "- CBN：醒来发现债务",
-                "- CPNs：检查借据；发现复利陷阱",
-                "- CEN：决定去井边打听",
-                "- 必须覆盖节点：借据金额；复利算法",
-                "- 本章禁区：不得离开宗门；不得提前摊牌",
-                "- 章末未闭合问题：谁改了借据？",
-                "- 钩子类型：信息钩",
-                "- 钩子强度：中",
+                "### Chương 1: Nợ từ trên trời rơi xuống",
+                "- Mục tiêu: làm rõ sự vô lý của điều khoản giấy nợ",
+                "- Trở lực: tạp dịch không được tùy ý rời tông môn",
+                "- Cái giá: để lộ mình biết xem sổ sách",
+                "- Mốc thời gian: D-Day sáng sớm",
+                "- Khoảng thời gian trong chương: một nén nhang",
+                "- Trạng thái đếm ngược: trả nợ trong ba ngày",
+                "- Strand: điều tra nợ nần",
+                "- Tầng phản diện：tiểu phản diện",
+                "- Thực thể then chốt: Lục Minh, giấy nợ, lãi suất",
+                "- CBN: tỉnh lại phát hiện món nợ",
+                "- CPNs: kiểm tra giấy nợ; phát hiện bẫy lãi kép",
+                "- CEN: quyết định ra bên giếng dò hỏi",
+                "- Nút bắt buộc phải chạm: số tiền trên giấy nợ; cách tính lãi kép",
+                "- Vùng cấm của chương: không được rời tông môn; không được lật bài sớm",
+                "- Câu hỏi mở cuối chương: Ai đã sửa giấy nợ?",
+                "- Loại móc câu: móc câu thông tin",
+                "- Độ mạnh móc câu: trung bình",
                 "",
-                "### 第二章：井边口风",
-                "- 目标：打听债主来历",
+                "### Chương 2: Lời đồn bên giếng",
+                "- Mục tiêu: dò hỏi lai lịch chủ nợ",
             ]
         ),
         encoding="utf-8",
@@ -45,11 +45,11 @@ def test_load_chapter_execution_directive_from_volume_outline(tmp_path):
 
     directive = load_chapter_execution_directive(tmp_path, 1)
 
-    assert directive["goal"] == "搞清楚借据条款的荒谬"
-    assert directive["time_anchor"] == "D-Day 清晨"
-    assert directive["chapter_span"] == "一炷香"
-    assert directive["countdown"] == "三日内还债"
-    assert directive["cpns"] == ["检查借据", "发现复利陷阱"]
-    assert "不得离开宗门" in directive["forbidden_zones"]
-    assert "借据" in directive["key_entities"]
-    assert directive["chapter_end_open_question"] == "谁改了借据？"
+    assert directive["goal"] == "làm rõ sự vô lý của điều khoản giấy nợ"
+    assert directive["time_anchor"] == "D-Day sáng sớm"
+    assert directive["chapter_span"] == "một nén nhang"
+    assert directive["countdown"] == "trả nợ trong ba ngày"
+    assert directive["cpns"] == ["kiểm tra giấy nợ","phát hiện bẫy lãi kép"]
+    assert "không được rời tông môn" in directive["forbidden_zones"]
+    assert "giấy nợ" in directive["key_entities"]
+    assert directive["chapter_end_open_question"] == "Ai đã sửa giấy nợ?"

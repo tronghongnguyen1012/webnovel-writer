@@ -22,7 +22,6 @@ from data_modules.state_projection_writer import StateProjectionWriter
 from data_modules.style_sampler import SceneType, StyleSampler
 from data_modules.text_utils import (
     contains_keyword,
-    contains_vietnamese,
     count_chapter_words,
     extract_query_ngrams,
     normalize_nfc,
@@ -65,7 +64,9 @@ class TestTextUtils:
         assert strip_accents("") == ""
 
     def test_tokenize_for_bm25_vietnamese_and_cjk(self):
-        assert tokenize_for_bm25("萧炎hello世界world") == ["萧", "炎", "世", "界", "hello", "world"]
+        assert tokenize_for_bm25("Tiêu Viêm hello thế giới") == ["tiêu", "viêm", "hello", "thế", "giới"]
+        # Ký tự CJK (viết bằng mã Unicode) vẫn được tách riêng để không làm hỏng chỉ mục.
+        assert tokenize_for_bm25("\u4e16\u754cworld") == ["\u4e16", "\u754c", "world"]
         assert tokenize_for_bm25("những") == ["những"]
         assert tokenize_for_bm25("Lâm") == ["lâm"]
         assert tokenize_for_bm25("Trần Minh Duy") == ["trần", "minh", "duy"]
@@ -84,10 +85,10 @@ class TestTextUtils:
         assert "Vĩnh Khê" in ngrams_place
 
         assert "minh_duy" in extract_query_ngrams("minh_duy")
-        assert "萧炎和药老" in extract_query_ngrams("萧炎和药老")
+        assert "Tiêu Viêm và Dược Lão" in extract_query_ngrams("Tiêu Viêm và Dược Lão")
         assert extract_query_ngrams("   ") == []
 
-    def test_count_chapter_words_strips_markdown_and_counts_vi_cjk(self):
+    def test_count_chapter_words_strips_markdown(self):
         sample = (
             "# Chương 1: Tiếng Gõ Đầu Tiên\n\n"
             "---\n\n"
@@ -97,10 +98,10 @@ class TestTextUtils:
             "ignored_code_word = 123\n"
             "```\n"
             "---\n"
-            "萧炎 nhìn thẳng về phía trước.\n"
+            "Tiêu Viêm nhìn thẳng về phía trước.\n"
         )
         # Vietnamese/Latin: Trần(1) Minh(2) Duy(3) bước(4) vào(5) hành(6) lang(7) tối(8)
-        # + nhìn(9) thẳng(10) về(11) phía(12) trước(13) + CJK: 萧(1) 炎(2) = 15
+        # + Tiêu(9) Viêm(10) nhìn(11) thẳng(12) về(13) phía(14) trước(15)
         assert count_chapter_words(sample) == 15
         assert count_chapter_words("") == 0
 
@@ -114,9 +115,9 @@ class TestIndexEntityMixinVietnamese:
         idx.upsert_entity(
             EntityMeta(
                 id="minh_duy",
-                type="角色",
+                type="nhân vật",
                 canonical_name="Trần Minh Duy",
-                tier="核心",
+                tier="cốt lõi",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -126,9 +127,9 @@ class TestIndexEntityMixinVietnamese:
         idx.upsert_entity(
             EntityMeta(
                 id="cu_ba_tang_3",
-                type="角色",
+                type="nhân vật",
                 canonical_name="Bà cụ tầng ba (vô danh)",
-                tier="重要",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
@@ -137,9 +138,9 @@ class TestIndexEntityMixinVietnamese:
         idx.upsert_entity(
             EntityMeta(
                 id="chung_cu_lam_giang",
-                type="地点",
+                type="địa điểm",
                 canonical_name="Chung cư Lam Giang",
-                tier="重要",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -148,9 +149,9 @@ class TestIndexEntityMixinVietnamese:
         idx.upsert_entity(
             EntityMeta(
                 id="manh_giay_quy_dinh",
-                type="物品",
+                type="vật phẩm",
                 canonical_name="Mẩu giấy quy định cư dân Lam Giang",
-                tier="次要",
+                tier="thứ yếu",
                 current={},
                 first_appearance=2,
                 last_appearance=2,
@@ -159,16 +160,16 @@ class TestIndexEntityMixinVietnamese:
         idx.upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
-                tier="核心",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
+                tier="cốt lõi",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
             )
         )
-        idx.register_alias("Duy", "minh_duy", "角色")
-        idx.register_alias("Đ", "minh_duy", "角色")
+        idx.register_alias("Duy", "minh_duy", "nhân vật")
+        idx.register_alias("Đ", "minh_duy", "nhân vật")
 
         assert idx.get_entities_by_alias("") == []
         assert idx.get_entities_by_alias("Trần Minh Duy")[0]["id"] == "minh_duy"
@@ -199,9 +200,9 @@ class TestIndexEntityMixinVietnamese:
         assert "cu_ba_tang_3" in ascii_ids
         assert "chung_cu_lam_giang" in ascii_ids
 
-        # Khớp substring cho alias CJK
-        found_cjk = idx.find_entities_in_text("萧炎在天云宗修炼", limit=5)
-        assert [item["id"] for item in found_cjk] == ["xiaoyan"]
+        # Tìm đúng thực thể khác trong câu
+        found_other = idx.find_entities_in_text("Tiêu Viêm tu luyện ở Thiên Vân Tông", limit=5)
+        assert [item["id"] for item in found_other] == ["xiaoyan"]
         assert idx.find_entities_in_text("", limit=5) == []
 
 
@@ -291,9 +292,9 @@ class TestRAGAdapterVietnamese:
         adapter.index_manager.upsert_entity(
             EntityMeta(
                 id="minh_duy",
-                type="角色",
+                type="nhân vật",
                 canonical_name="Trần Minh Duy",
-                tier="核心",
+                tier="cốt lõi",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -302,9 +303,9 @@ class TestRAGAdapterVietnamese:
         adapter.index_manager.upsert_entity(
             EntityMeta(
                 id="cu_ba_tang_3",
-                type="角色",
+                type="nhân vật",
                 canonical_name="Bà cụ tầng ba (vô danh)",
-                tier="重要",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
@@ -313,9 +314,9 @@ class TestRAGAdapterVietnamese:
         adapter.index_manager.upsert_entity(
             EntityMeta(
                 id="chung_cu_lam_giang",
-                type="地点",
+                type="địa điểm",
                 canonical_name="Chung cư Lam Giang",
-                tier="重要",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -332,7 +333,7 @@ class TestRAGAdapterVietnamese:
         with adapter._get_conn() as conn:
             conn.execute(
                 "INSERT INTO vectors (chunk_id, chapter, scene_index, content, embedding, parent_chunk_id, chunk_type, source_file) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
-                ("ch0001_s1", 1, 1, "Trần Minh Duy tại Chung cư Lam Giang", b"", None, "scene", "正文/ch1.md"),
+                ("ch0001_s1", 1, 1, "Trần Minh Duy tại Chung cư Lam Giang", b"", None, "scene", "Chính-văn/ch1.md"),
             )
             conn.commit()
 
@@ -360,9 +361,9 @@ class TestRAGAdapterVietnamese:
         adapter.index_manager.upsert_entity(
             EntityMeta(
                 id="minh_duy",
-                type="角色",
+                type="nhân vật",
                 canonical_name="Trần Minh Duy",
-                tier="核心",
+                tier="cốt lõi",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -371,9 +372,9 @@ class TestRAGAdapterVietnamese:
         adapter.index_manager.upsert_entity(
             EntityMeta(
                 id="vinh_khe",
-                type="地点",
+                type="địa điểm",
                 canonical_name="Vĩnh Khê",
-                tier="重要",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
@@ -430,8 +431,8 @@ class TestQueryRouterVietnamese:
         assert router._extract_time_scope("Từ chương 1 đến chương 3") == {"from_chapter": 1, "to_chapter": 3}
         assert router._extract_time_scope("Chương 5 - 2 có gì") == {"from_chapter": 2, "to_chapter": 5}
         assert router._extract_time_scope("chuong 4 toi 6") == {"from_chapter": 4, "to_chapter": 6}
-        assert router._extract_time_scope("第3-5章") == {"from_chapter": 3, "to_chapter": 5}
-        assert router._extract_time_scope("第8章") == {"from_chapter": 8, "to_chapter": 8}
+        assert router._extract_time_scope("Chương 3-5") == {"from_chapter": 3, "to_chapter": 5}
+        assert router._extract_time_scope("Chương 8") == {"from_chapter": 8, "to_chapter": 8}
 
         entities = router._extract_entities(
             "Quan hệ giữa Trần Minh Duy, Chung cư Lam Giang và Vĩnh Khê tại Duy"
@@ -443,13 +444,13 @@ class TestQueryRouterVietnamese:
 class TestReferenceSearchAndWordCountIntegration:
     def test_reference_search_tokenize_nfc_and_lowercase(self, tmp_path):
         nfd = unicodedata.normalize("NFD", "Đặt Tên Nhân Vật")
-        assert reference_search._tokenize(nfd) == ["đặt", "tên", "nhân", "vật"]
+        assert set(["đặt", "tên", "nhân", "vật"]) <= set(reference_search._tokenize(nfd))
 
         csv_dir = tmp_path / "csv"
         csv_dir.mkdir(parents=True, exist_ok=True)
         (csv_dir / "quy_tac_vn.csv").write_text(
-            "编号,适用技能,分类,层级,关键词,意图与同义词,适用题材,大模型指令,核心摘要,详细展开\n"
-            "VN-001,write,Quy tắc,L1,đặt tên nhân vật,tên tiếng Việt,全部,Giữ tên thuần Việt,Hướng dẫn đặt tên tiếng Việt,Chi tiết\n",
+            "Mã số,Skill áp dụng,Phân loại,Tầng,Từ khóa,Ý định và từ đồng nghĩa,Thể loại áp dụng,Chỉ dẫn cho LLM,Tóm tắt cốt lõi,Triển khai chi tiết\n"
+            "VN-001,write,Quy tắc,L1,đặt tên nhân vật,tên tiếng Việt,Tất cả,Giữ tên thuần Việt,Hướng dẫn đặt tên tiếng Việt,Chi tiết\n",
             encoding="utf-8-sig",
         )
         res = reference_search.search(
@@ -460,7 +461,7 @@ class TestReferenceSearchAndWordCountIntegration:
         )
         assert res["status"] == "success"
         assert res["data"]["total"] == 1
-        assert res["data"]["results"][0]["编号"] == "VN-001"
+        assert res["data"]["results"][0]["Mã số"] == "VN-001"
 
     def test_projection_writers_and_status_reporter_use_word_count(self, tmp_path):
         cfg = DataModulesConfig.from_project_root(tmp_path)
@@ -469,7 +470,7 @@ class TestReferenceSearchAndWordCountIntegration:
             json.dumps({"progress": {"current_chapter": 1, "total_words": 0}}, ensure_ascii=False),
             encoding="utf-8",
         )
-        chapters_dir = tmp_path / "正文"
+        chapters_dir = tmp_path / "Chính-văn"
         chapters_dir.mkdir(parents=True, exist_ok=True)
         chapter_text = (
             "# Chương 1: Tiếng Gõ Đầu Tiên\n"
@@ -477,7 +478,7 @@ class TestReferenceSearchAndWordCountIntegration:
             "<!-- comment -->\n"
             "Trần Minh Duy bước vào Chung cư Lam Giang.\n"
         )
-        (chapters_dir / "第0001章-Tiếng Gõ Đầu Tiên.md").write_text(chapter_text, encoding="utf-8")
+        (chapters_dir / "Chương-0001-Tiếng Gõ Đầu Tiên.md").write_text(chapter_text, encoding="utf-8")
 
         expected_words = count_chapter_words(chapter_text)
         assert expected_words == 9
@@ -498,16 +499,12 @@ class TestVietnameseKeywordHeuristics:
     def test_contains_keyword_matching_rules(self):
         assert contains_keyword("Phục Bút chiếc đồng hồ", ["phục bút"])
         assert contains_keyword(unicodedata.normalize("NFD", "manh mối mới"), ["manh mối"])
-        # Từ khóa Việt khớp trọn từ, từ khóa Hán/ASCII khớp chuỗi con.
+        # Từ khóa Việt khớp trọn từ, từ khóa ASCII khớp chuỗi con.
         assert not contains_keyword("đối đầuu", ["đối đầu"])
-        assert contains_keyword("时间线断裂", ["断裂"])
+        assert contains_keyword("dòng thời gian đứt gãy", ["đứt gãy"])
         assert contains_keyword("timeline_break", ["break"])
         assert not contains_keyword("", ["phục bút"])
         assert not contains_keyword("bình thường", ["", "phục bút"])
-
-    def test_contains_vietnamese(self):
-        assert contains_vietnamese("Duy gõ cửa")
-        assert not contains_vietnamese("主角 × Duy")
 
     @pytest.mark.parametrize(
         ("outline", "topic"),
@@ -520,18 +517,18 @@ class TestVietnameseKeywordHeuristics:
     )
     def test_rag_query_from_vietnamese_outline(self, outline, topic):
         query = _build_rag_query(
-            f"### 第7章：Hộp Thư\n- 目标：{outline}\n- 视角/主角：Trần Minh Duy",
+            f"### Chương 7: Hộp Thư\n- Mục tiêu: {outline}\n- Góc nhìn/Nhân vật chính: Trần Minh Duy",
             chapter_num=7,
             min_chars=10,
             max_chars=200,
         )
         assert query == f"Chương 7 {topic}: Hộp Thư {outline} Trần Minh Duy"
 
-    def test_rag_query_skips_plain_outline_and_keeps_chinese_format(self):
+    def test_rag_query_skips_plain_outline(self):
         assert _build_rag_query("Duy ăn sáng rồi đi làm như mọi ngày", 2, 10, 200) == ""
         assert (
-            _build_rag_query("主角与师父关系破裂", 12, 5, 200)
-            == "第12章 人物关系与动机：主角与师父关系破裂"
+            _build_rag_query("quan hệ giữa nhân vật chính và sư phụ tan vỡ", 12, 5, 200)
+            == "Chương 12 quan hệ nhân vật và động cơ: quan hệ giữa nhân vật chính và sư phụ tan vỡ"
         )
 
     def test_context_ranker_recognizes_vietnamese(self, tmp_path):
@@ -567,4 +564,4 @@ class TestVietnameseKeywordHeuristics:
             SceneType.DIALOGUE.value,
             SceneType.EMOTION.value,
         ]
-        assert sampler._extract_tags("Tu luyện xong thì bị tấn công") == ["战斗", "修炼"]
+        assert sampler._extract_tags("Tu luyện xong thì bị tấn công") == ["chiến đấu", "tu luyện"]

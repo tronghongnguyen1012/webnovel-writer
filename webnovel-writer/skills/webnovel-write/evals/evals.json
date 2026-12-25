@@ -7,18 +7,18 @@
       "expected_output": "Hoàn tất quy trình đầy đủ từ Step 1 đến Step 6: context-agent tạo phiếu nhiệm vụ viết chương trước, rồi viết nháp chính văn chương 4, cuối cùng tạo kết quả thẩm định, tệp tóm tắt và cập nhật trạng thái",
       "files": [
         "agents/evals/files/test-project/.webnovel/state.json",
-        "agents/evals/files/test-project/大纲/总纲.md",
-        "agents/evals/files/test-project/大纲/第1卷-详细大纲.md",
-        "agents/evals/files/test-project/大纲/第1卷-时间线.md",
+        "agents/evals/files/test-project/Dàn-ý/Tổng-cương.md",
+        "agents/evals/files/test-project/Dàn-ý/Quyển-1-Dàn-ý-chi-tiết.md",
+        "agents/evals/files/test-project/Dàn-ý/Quyển-1-Dòng-thời-gian.md",
         "agents/evals/files/test-project/.webnovel/summaries/ch0003.md",
         "agents/evals/files/test-project/.webnovel/memory_scratchpad.json",
-        "agents/evals/files/test-project/设定集/世界观.md"
+        "agents/evals/files/test-project/Thiết-lập/Thế-giới-quan.md"
       ],
       "expectations": [
-        "Tệp chính văn 正文/第0004章*.md được tạo và không rỗng",
+        "Tệp chính văn Chính-văn/Chương-0004*.md được tạo và không rỗng",
         "Chính văn có nội dung Tiêu Viêm tham gia khảo hạch Học viện Già Nam (đúng dàn ý chương)",
         "Chính văn đáp lại móc câu chương trước (sứ giả của Nạp Lan Yên Nhiên)",
-        "Trong chính văn không xuất hiện placeholder [TODO] hoặc [待补充]",
+        "Trong chính văn không xuất hiện placeholder [TODO] hoặc [Chờ bổ sung]",
         "Độ dài chính văn nằm trong khoảng 1500–3000 từ",
         "Step 3 đã gọi reviewer agent để thẩm định",
         "Step 1 do context-agent tạo phiếu nhiệm vụ viết chương",
@@ -33,13 +33,13 @@
       "expected_output": "Chế độ fast bỏ qua một số chiều thẩm định nhưng vẫn hoàn tất quy trình cốt lõi",
       "files": [
         "agents/evals/files/test-project/.webnovel/state.json",
-        "agents/evals/files/test-project/大纲/第1卷-详细大纲.md"
+        "agents/evals/files/test-project/Dàn-ý/Quyển-1-Dàn-ý-chi-tiết.md"
       ],
       "expectations": [
         "Tệp chính văn được tạo và không rỗng",
         "Quy trình có chạy Step 3 (thẩm định), nhưng ở chế độ rút gọn",
         "Vẫn hoàn thành Step 5 ghi dữ kiện",
-        "Trong chính văn không xuất hiện [TODO] hoặc [待补充]"
+        "Trong chính văn không xuất hiện [TODO] hoặc [Chờ bổ sung]"
       ]
     },
     {
@@ -48,7 +48,7 @@
       "expected_output": "Chính văn tạo ra ít giọng AI, vượt qua kiểm tra anti-AI",
       "files": [
         "agents/evals/files/test-project/.webnovel/state.json",
-        "agents/evals/files/test-project/大纲/第1卷-详细大纲.md"
+        "agents/evals/files/test-project/Dàn-ý/Quyển-1-Dàn-ý-chi-tiết.md"
       ],
       "expectations": [
         "Các phó từ sáo rỗng kiểu 'chầm chậm' không xuất hiện quá 2 lần trong chính văn",

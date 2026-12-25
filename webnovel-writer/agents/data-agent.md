@@ -40,25 +40,25 @@ time: "Đêm trước"
 location: "Phòng Tiêu Viêm"
 characters: ["Tiêu Viêm", "Dược Lão"]
 state_changes: ["Tiêu Viêm: Đấu Giả 9 tinh → chuẩn bị đột phá"]
-hook_type: "危机钩"
+hook_type: "móc câu nguy cơ"
 hook_strength: "strong"
 ---
-## 剧情摘要
+## Tóm tắt cốt truyện
 {100-150 từ}
-## 伏笔
+## Phục bút
 - [Cắm] Nhắc tới hẹn ước ba năm
-## 承接点
+## Điểm nối tiếp
 {30 từ}
 ```
 
-*(Lưu ý schema: giữ nguyên các tiêu đề chuẩn `## 剧情摘要`, `## 伏笔`, `## 承接点` và giá trị `hook_type` như `"危机钩"` để `summary_projection_writer` và `extract_chapter_context` đọc khớp.)*
+*(Lưu ý schema: giữ nguyên các tiêu đề chuẩn `## Tóm tắt cốt truyện`, `## Phục bút`, `## Điểm nối tiếp` và giá trị `hook_type` như `"móc câu nguy cơ"` để `summary_projection_writer` và `extract_chapter_context` đọc khớp.)*
 
 Ký ức dài hạn chỉ chắt lọc các dữ kiện "tái sử dụng được xuyên chương", chuyển thành `events`/`deltas` ghi vào `extraction_result`. Mỗi phục bút mới cắm trong tóm tắt bắt buộc phải ghi đồng thời một mục `accepted_events[].event_type == "open_loop_created"`; nếu đã thu hồi thì dùng `promise_paid_off` hoặc event đóng tương ứng.
 
 ## 4. Đầu vào
 
 ```json
-{"chapter": 100, "chapter_file": "正文/第0100章-标题.md", "project_root": "D:/wk/Dau-Pha-Thuong-Khung"}
+{"chapter": 100, "chapter_file": "Chính-văn/Chương-0100-Tiêu đề.md", "project_root": "D:/wk/Dau-Pha-Thuong-Khung"}
 ```
 
 ## 5. Ranh giới
@@ -81,7 +81,7 @@ Cấu trúc tầng ngoài cùng của ba artifact như sau. Bộ projection ch�
 ### 7.1 Quy ước đặt tên trường
 
 - **Mục con `state_deltas`**: `entity_id` + `field` + `old` + `new`. Trường đơn viết trực tiếp (`realm`), trường lồng ghép dùng dấu chấm (`power.realm`, `location.current`), bộ projection sẽ tự động bung ra.
-- **Mục con `entity_deltas`**: `entity_id` + `action` + `entity_type` (giá trị là `角色|组织|地点|物品|势力`, ngoài ra mặc định `"角色"`) + `payload`. Metadata thực thể đặt trong `payload`: `name`, `desc`, `tier` (`核心|重要|次要|装饰`), `is_protagonist`, `is_archived`. `is_protagonist: true` đánh dấu nhân vật chính (đồng bộ sang `state.protagonist_state`), cũng tương thích `tier: "主角"`; khai báo tường minh `is_protagonist: false` được ưu tiên hơn `tier` và suy đoán từ tên.
+- **Mục con `entity_deltas`**: `entity_id` + `action` + `entity_type` (giá trị là `nhân vật|tổ chức|địa điểm|vật phẩm|thế lực`, ngoài ra mặc định `"nhân vật"`) + `payload`. Metadata thực thể đặt trong `payload`: `name`, `desc`, `tier` (`cốt lõi|quan trọng|thứ yếu|trang trí`), `is_protagonist`, `is_archived`. `is_protagonist: true` đánh dấu nhân vật chính (đồng bộ sang `state.protagonist_state`), cũng tương thích `tier: "nhân vật chính"`; khai báo tường minh `is_protagonist: false` được ưu tiên hơn `tier` và suy đoán từ tên.
 - **Cập nhật tăng dần thực thể**: chỉ ghi các trường đã xác nhận trong chương này; metadata thiếu sẽ giữ nguyên giá trị cũ, chỉ thực thể mới mới dùng mặc định. Khai báo `desc: ""` để xóa mô tả, `is_archived: false` để hủy lưu trữ. Để tương thích, có thể nhận metadata ở tầng ngoài cùng, `canonical_name`/`name`, `desc`/`description`, `type`/`entity_type`; trường ngoài cùng ưu tiên hơn `payload`, kể cả giá trị rỗng và `false`.
 - **Mục con `accepted_events`**: mỗi mục bắt buộc có `event_id` (ID ổn định trong chương, ví dụ `evt-ch100-001`) + `chapter` (số chương hiện tại) + `event_type` (enum bên dưới) + `subject` (`entity_id` của chủ thể, không dùng tên tự do) + `payload`.
 - **Enum `event_type`**: `character_state_changed`, `power_breakthrough`, `relationship_changed`, `world_rule_revealed`, `world_rule_broken`, `open_loop_created`, `open_loop_closed`, `promise_created`, `promise_paid_off`, `artifact_obtained`.
@@ -98,10 +98,10 @@ Cấu trúc tầng ngoài cùng của ba artifact như sau. Bộ projection ch�
 {
   "accepted_events": [{"event_id": "evt-ch100-001", "chapter": 100, "event_type": "open_loop_created", "subject": "three_year_promise", "payload": {"content": "Nhắc tới hẹn ước ba năm"}}],
   "state_deltas": [{"entity_id": "xiaoyan", "field": "realm", "old": "Đấu Giả", "new": "Đấu Sư"}],
-  "entity_deltas": [{"entity_id": "hongyi_girl", "action": "upsert", "entity_type": "角色", "payload": {"name": "Nữ tử áo đỏ", "desc": "Nữ tử áo đỏ chưa rõ thân phận", "tier": "重要", "is_protagonist": false, "is_archived": false}}],
-  "entities_appeared": [{"id": "xiaoyan", "type": "角色", "mentions": ["Tiêu Viêm"], "confidence": 0.95}],
+  "entity_deltas": [{"entity_id": "hongyi_girl", "action": "upsert", "entity_type": "nhân vật", "payload": {"name": "Nữ tử áo đỏ", "desc": "Nữ tử áo đỏ chưa rõ thân phận", "tier": "quan trọng", "is_protagonist": false, "is_archived": false}}],
+  "entities_appeared": [{"id": "xiaoyan", "type": "nhân vật", "mentions": ["Tiêu Viêm"], "confidence": 0.95}],
   "scenes": [{"index": 1, "start_line": 1, "end_line": 30, "location": "Phòng Tiêu Viêm", "summary": "Dược Lão nhắc tới hẹn ước ba năm", "characters": ["xiaoyan", "yaolao"]}],
-  "summary_text": "## 剧情摘要\nTóm tắt diễn biến chương"
+  "summary_text": "## Tóm tắt cốt truyện\nTóm tắt diễn biến chương"
 }
 ```
 

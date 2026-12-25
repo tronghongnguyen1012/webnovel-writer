@@ -15,13 +15,13 @@ import sync_plugin_version
 ROOT = Path(__file__).resolve().parent.parent.parent
 VERSION_RE = sync_plugin_version.VERSION_PATTERN
 REQUIRED_RELEASE_HEADINGS = (
-    "## 发版范围",
-    "## 给作者看的变化",
-    "## 是否需要改旧项目",
-    "## 给维护者",
-    "## 验证",
+    "## Phạm vi phát hành",
+    "## Thay đổi dành cho tác giả",
+    "## Có cần sửa dự án cũ không",
+    "## Dành cho người bảo trì",
+    "## Kiểm chứng",
 )
-AUTHOR_WORDS = ("作者", "写章", "网文", "故事", "正文")
+AUTHOR_WORDS = ("tác giả", "viết chương", "truyện mạng", "câu chuyện", "chính văn")
 
 
 def _issue(code: str, *, message: str, path: str = "", repair: str = "") -> dict[str, str]:
@@ -139,7 +139,7 @@ def validate_release_notes(
                     "release_note.range",
                     message=f"previous tag {previous} not mentioned",
                     path=str(release_path),
-                    repair="Trong mục '## 发版范围' hãy ghi rõ phạm vi từ tag chính thức trước đó đến bản phát hành này.",
+                    repair="Trong mục '## Phạm vi phát hành' hãy ghi rõ phạm vi từ tag chính thức trước đó đến bản phát hành này.",
                 )
             )
         if not any(word in release_text for word in AUTHOR_WORDS):

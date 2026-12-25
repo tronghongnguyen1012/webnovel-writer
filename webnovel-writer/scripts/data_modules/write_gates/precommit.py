@@ -62,9 +62,9 @@ def run_precommit_gate(project_root: Path, chapter: int) -> dict:
             issue(
                 "chapter_file_missing",
                 message=f"chapter {chapter} file missing",
-                path=str(project_root / "正文"),
+                path=str(project_root / "Chính-văn"),
                 impact="Chưa có tệp chính văn để nộp.",
-                repair="Hoàn tất bản thảo chính văn và lưu vào 正文/ trước.",
+                repair="Hoàn tất bản thảo chính văn và lưu vào Chính-văn/ trước.",
             )
         )
     elif not chapter_file.read_text(encoding="utf-8").strip():

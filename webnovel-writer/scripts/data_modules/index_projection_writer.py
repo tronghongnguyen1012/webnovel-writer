@@ -4,13 +4,14 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
 from .commit_artifacts import extraction_dict, extraction_list, extraction_text
 from .config import DataModulesConfig
 from .index_manager import ChapterMeta, IndexManager, SceneMeta, StateChangeMeta
-from .text_utils import count_chapter_words
+from .text_utils import count_chapter_words, normalize_label
 
 try:
     from chapter_paths import find_chapter_file
@@ -285,8 +286,8 @@ class IndexProjectionWriter:
             if not isinstance(delta, dict):
                 continue
             entity_id = str(delta.get("entity_id") or delta.get("id") or "").strip()
-            entity_type = str(delta.get("type") or delta.get("entity_type") or "").strip()
-            if entity_id and (not entity_type or entity_type == "角色"):
+            entity_type = normalize_label(delta.get("type") or delta.get("entity_type"))
+            if entity_id and (not entity_type or entity_type == "nhân vật"):
                 ids.append(entity_id)
         return list(dict.fromkeys(ids))
 
@@ -295,7 +296,7 @@ class IndexProjectionWriter:
         if path is None:
             return ""
         stem = path.stem
-        match = re.match(r"第0*\d+章[-_ ]+(.+)$", stem)
+        match = re.match(r"Chương[-_ ]*\d+[-_ ]+(.+)$", unicodedata.normalize("NFC", stem), re.IGNORECASE)
         return match.group(1).strip() if match else ""
 
     def _chapter_word_count(self, chapter: int) -> int:
@@ -375,7 +376,7 @@ class IndexProjectionWriter:
                     {
                         "entity_id": entity_id,
                         "canonical_name": str(payload.get("name") or event.get("subject") or entity_id).strip(),
-                        "type": str(payload.get("type") or "物品").strip() or "物品",
+                        "type": str(payload.get("type") or "vật phẩm").strip() or "vật phẩm",
                         "current": current,
                         "desc": str(payload.get("description") or "").strip(),
                         "chapter": chapter,

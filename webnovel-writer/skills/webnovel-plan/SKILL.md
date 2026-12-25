@@ -7,7 +7,7 @@ argument-hint: "[số quyển, ví dụ: 1]"
 
 # Lập kế hoạch dàn ý (Outline Planning)
 
-Trách nhiệm của agent chính: dựa trên tổng cương (`大纲/总纲.md`) để chi tiết hóa tăng dần dàn ý quyển / dòng thời gian / dàn ý chương, ghi bù thiết lập mới vào `设定集/` (bộ thiết lập) và làm mới hợp đồng viết chương của Story System. Không làm lại toàn bộ cốt truyện, không viết lại toàn bộ tổng cương hay bộ thiết lập.
+Trách nhiệm của agent chính: dựa trên tổng cương (`Dàn-ý/Tổng-cương.md`) để chi tiết hóa tăng dần dàn ý quyển / dòng thời gian / dàn ý chương, ghi bù thiết lập mới vào `Thiết-lập/` (bộ thiết lập) và làm mới hợp đồng viết chương của Story System. Không làm lại toàn bộ cốt truyện, không viết lại toàn bộ tổng cương hay bộ thiết lập.
 
 ## Nguyên tắc thực thi
 
@@ -19,7 +19,7 @@ Trách nhiệm của agent chính: dựa trên tổng cương (`大纲/总纲.md
 
 ## Điều kiện chặn
 
-- Thư mục gốc dự án không hợp lệ hoặc thiếu `大纲/总纲.md` (tổng cương).
+- Thư mục gốc dự án không hợp lệ hoặc thiếu `Dàn-ý/Tổng-cương.md` (tổng cương).
 - Tổng cương thiếu tên quyển / phạm vi chương / xung đột cốt lõi / cao trào cuối quyển → chặn và yêu cầu bạn bổ sung.
 - Step 2 / Step 8 phát hiện xung đột thiết lập → đánh dấu `BLOCKER`, đợi bạn phán quyết.
 - Khi tách dàn ý chương hàng loạt mà thời gian nhảy lùi nhưng không đánh dấu hồi tưởng (flashback) → chặn lô hiện tại.
@@ -36,7 +36,7 @@ export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WOR
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" placeholder-scan --format text
 ```
 
-Chạy `placeholder-scan` ở cả lúc bắt đầu và lúc kết thúc lập kế hoạch; nếu phát hiện placeholder ở giai đoạn `plan`, cảnh báo trước và bổ sung vào các tệp liên quan; trước khi bước vào viết chương tuyệt đối không để lại `[待...]` / `暂名` / `{占位}` ở các thực thể liên quan tới chương hiện tại.
+Chạy `placeholder-scan` ở cả lúc bắt đầu và lúc kết thúc lập kế hoạch; nếu phát hiện placeholder ở giai đoạn `plan`, cảnh báo trước và bổ sung vào các tệp liên quan; trước khi bước vào viết chương tuyệt đối không để lại `[Chờ ...]` / `(tên tạm)` / `{giữ chỗ}` ở các thực thể liên quan tới chương hiện tại.
 
 ## Chiến lược đọc tài liệu (kích hoạt theo giai đoạn, không đọc trước toàn bộ reference)
 
@@ -44,8 +44,8 @@ Mỗi tài liệu tham khảo chỉ đọc khi đúng Step tương ứng kích h
 
 | Kích hoạt | Cách đọc | Tệp |
 |---|---|---|
-| Step 4 | Toàn văn | `${SKILL_ROOT}/../../templates/output/大纲-卷节拍表.md` |
-| Step 5 | Toàn văn | `${SKILL_ROOT}/../../templates/output/大纲-卷时间线.md` |
+| Step 4 | Toàn văn | `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md` |
+| Step 5 | Toàn văn | `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md` |
 | Step 6 luôn đọc | Phân đoạn | `${SKILL_ROOT}/../../references/genre-profiles.md` (chỉ đọc mục `### 2.x` của genre hiện tại) |
 | Step 6 luôn đọc | Toàn văn | `${SKILL_ROOT}/../../references/shared/strand-weave-pattern.md` |
 | Tách dàn ý chương luôn đọc | Phân đoạn | `${SKILL_ROOT}/../../references/outlining/plot-signal-vs-spoiler.md` |
@@ -55,12 +55,12 @@ Mỗi tài liệu tham khảo chỉ đọc khi đúng Step tương ứng kích h
 | Step 7 phân tích sức hút đọc tiếp | Phân đoạn | `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` |
 | Step 7 chi tiết hóa dàn ý chương + quy chuẩn nút | Phân đoạn | `${SKILL_ROOT}/references/outlining/chapter-planning.md` |
 
-Tham khảo sáng tác dạng CSV đọc bằng truy vấn, không `cat` cả bảng (giữ nguyên tên bảng CSV và dùng mã thể loại Hán chuẩn cho `--genre` như `玄幻`, `仙侠`, `都市`):
+Tham khảo sáng tác dạng CSV đọc bằng truy vấn, không `cat` cả bảng (giữ nguyên tên bảng CSV; `--genre` dùng tên thể loại chuẩn như `"Huyền huyễn"`, `"Tiên hiệp"`, `"Đô thị"`):
 
 ```bash
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 爽点与节奏 --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 桥段套路 --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
-python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 命名规则 --query "角色命名" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Điểm-sảng-và-nhịp-truyện --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Môtíp-tình-tiết --query "{xung_đột_cốt_lõi_cấp_quyển}" --genre "${GENRE}"
+python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table Quy-tắc-đặt-tên --query "đặt tên nhân vật" --genre "${GENRE}"
 ```
 
 ## Quy trình thực thi
@@ -72,13 +72,13 @@ python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill plan --table 命名�
 cat "$PROJECT_ROOT/.webnovel/state.json"
 
 # Tổng cương (bản thiết kế toàn cục); xác nhận tên quyển/phạm vi chương/xung đột cốt lõi/cao trào cuối quyển, thiếu thì chặn
-cat "$PROJECT_ROOT/大纲/总纲.md"
+cat "$PROJECT_ROOT/Dàn-ý/Tổng-cương.md"
 
 # Thể loại (lấy từ bản chụp cấu hình init; việc truy vấn CSV và đối khớp phán quyết phía sau phụ thuộc giá trị Hán này); nguồn chuẩn trước khi viết vẫn là .story-system/
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
 ```
 
-Đọc theo nhu cầu các tệp trong `设定集/` (thư mục bộ thiết lập): `设定集/世界观.md` (thế giới quan), `设定集/力量体系.md` (hệ thống sức mạnh), `设定集/主角卡.md` (hồ sơ nhân vật chính), `设定集/反派设计.md` (thiết kế phản diện), `.webnovel/idea_bank.json`.
+Đọc theo nhu cầu các tệp trong `Thiết-lập/` (thư mục bộ thiết lập): `Thiết-lập/Thế-giới-quan.md` (thế giới quan), `Thiết-lập/Hệ-thống-sức-mạnh.md` (hệ thống sức mạnh), `Thiết-lập/Hồ-sơ-nhân-vật-chính.md` (hồ sơ nhân vật chính), `Thiết-lập/Thiết-kế-phản-diện.md` (thiết kế phản diện), `.webnovel/idea_bank.json`.
 
 **Đọc trạng thái xuyên quyển** (khi đã có quyển hoàn thành, tức có tệp trong `.webnovel/summaries/`, bắt buộc phải chạy):
 
@@ -96,12 +96,12 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" mem
 
 ### Step 2: Bổ sung nền tảng bộ thiết lập
 
-Đưa `设定集/` từ khung sườn lên trạng thái "lập kế hoạch được, viết được". Chỉ bổ sung tăng dần, không xóa trắng, không viết lại cả tệp; phát hiện xung đột thì liệt kê ra trước và chặn lại.
+Đưa `Thiết-lập/` từ khung sườn lên trạng thái "lập kế hoạch được, viết được". Chỉ bổ sung tăng dần, không xóa trắng, không viết lại cả tệp; phát hiện xung đột thì liệt kê ra trước và chặn lại.
 
-- `设定集/世界观.md`: ranh giới thế giới, cấu trúc xã hội, công dụng các địa điểm then chốt.
-- `设定集/力量体系.md`: chuỗi cảnh giới, giới hạn, cái giá và thời gian hồi.
-- `设定集/主角卡.md`: khát vọng, khuyết điểm, tài nguyên ban đầu và giới hạn.
-- `设定集/反派设计.md`: phân tầng tiểu/trung/đại phản diện và quan hệ đối xứng phản chiếu.
+- `Thiết-lập/Thế-giới-quan.md`: ranh giới thế giới, cấu trúc xã hội, công dụng các địa điểm then chốt.
+- `Thiết-lập/Hệ-thống-sức-mạnh.md`: chuỗi cảnh giới, giới hạn, cái giá và thời gian hồi.
+- `Thiết-lập/Hồ-sơ-nhân-vật-chính.md`: khát vọng, khuyết điểm, tài nguyên ban đầu và giới hạn.
+- `Thiết-lập/Thiết-kế-phản-diện.md`: phân tầng tiểu/trung/đại phản diện và quan hệ đối xứng phản chiếu.
 
 ### Step 3: Chọn quyển mục tiêu và xác nhận phạm vi
 
@@ -109,19 +109,19 @@ Xác nhận tên quyển, phạm vi chương, xung đột cốt lõi và các y�
 
 ### Step 4: Tạo bảng tiết tấu quyển
 
-Nạp mẫu `${SKILL_ROOT}/../../templates/output/大纲-卷节拍表.md`.
+Nạp mẫu `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Bảng-tiết-tấu.md`.
 
 Yêu cầu cứng: bắt buộc phải điền đảo chiều giữa quyển, nếu thật sự không có thì ghi "Không (lý do: ...)"; chuỗi khủng hoảng tăng dần ít nhất 3 nấc; móc câu (hook) mới ở cuối quyển phải hạ cánh được vào câu hỏi mở cuối chương của chương cuối cùng.
 
-Tệp đầu ra: `大纲/第{volume_id}卷-节拍表.md` (bảng tiết tấu quyển).
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md` (bảng tiết tấu quyển).
 
 ### Step 5: Tạo dòng thời gian quyển
 
-Nạp mẫu `${SKILL_ROOT}/../../templates/output/大纲-卷时间线.md`.
+Nạp mẫu `${SKILL_ROOT}/../../templates/output/Dàn-ý-Quyển-Dòng-thời-gian.md`.
 
 Yêu cầu cứng: phải xác định rõ hệ thống thời gian và độ dài thời gian của quyển này; nếu có sự kiện đếm ngược thì liệt kê và gắn nhãn `D-N`.
 
-Tệp đầu ra: `大纲/第{volume_id}卷-时间线.md` (dòng thời gian quyển).
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md` (dòng thời gian quyển).
 
 ### Step 6: Tạo khung dàn ý quyển
 
@@ -141,26 +141,26 @@ Quy tắc chia lô: mặc định `10 chương/lô`; thể loại phức tạp h
 
 Đọc theo nhu cầu `${SKILL_ROOT}/../../references/reading-power-taxonomy.md` và `${SKILL_ROOT}/references/outlining/chapter-planning.md`.
 
-Mỗi chương phải đủ thông tin: mục tiêu, trở lực, cái giá, mốc thời gian, độ dài thời gian trong chương, chênh lệch thời gian với chương trước, trạng thái đếm ngược, điểm sảng, `Strand`, cấp bậc phản diện, góc nhìn/nhân vật chính, thực thể then chốt, biến đổi trong chương, câu hỏi mở cuối chương, móc câu (hook), cùng các nút cấu trúc `CBN`, `CPNs`, `CEN`, `必须覆盖节点` (nút bắt buộc phải chạm), `本章禁区` (vùng cấm của chương).
+Mỗi chương phải đủ thông tin: mục tiêu, trở lực, cái giá, mốc thời gian, độ dài thời gian trong chương, chênh lệch thời gian với chương trước, trạng thái đếm ngược, điểm sảng, `Strand`, cấp bậc phản diện, góc nhìn/nhân vật chính, thực thể then chốt, biến đổi trong chương, câu hỏi mở cuối chương, móc câu (hook), cùng các nút cấu trúc `CBN`, `CPNs`, `CEN`, `Nút bắt buộc phải chạm`, `Vùng cấm của chương`.
 
-Khi ghi ra tệp `大纲/第{volume_id}卷-详细大纲.md`, giữ nguyên định dạng tiêu đề `### 第N章：{tiêu đề}` và các khóa đầu dòng gốc sau để `chapter_outline_loader.py` đọc lại chính xác:
-- `- 目标：` (mục tiêu chương)
-- `- 阻力：` (trở lực)
-- `- 代价：` (cái giá)
-- `- 时间锚点：` (mốc thời gian)
-- `- 章内跨度：` (độ dài thời gian trong chương)
-- `- 倒计时状态：` (trạng thái đếm ngược)
-- `- CBN：` (nút khởi đầu chương)
-- `- CPNs：` (các nút tiến triển chương)
-- `- CEN：` (nút kết thúc chương)
-- `- 必须覆盖节点：` (nút bắt buộc phải chạm)
-- `- 本章禁区：` (vùng cấm của chương)
-- `- 章末未闭合问题：` (câu hỏi mở cuối chương)
-- `- 钩子类型：` (loại móc câu)
-- `- 钩子强度：` (độ mạnh móc câu)
-- `- 关键实体：` (thực thể then chốt)
-- `- Strand：` (tuyến Strand)
-- `- 反派层级：` (cấp bậc phản diện)
+Khi ghi ra tệp `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md`, giữ nguyên định dạng tiêu đề `### Chương N: {tiêu đề}` và các nhãn đầu dòng sau để `chapter_outline_loader.py` đọc lại chính xác:
+- `- Mục tiêu:`
+- `- Trở lực:`
+- `- Cái giá:`
+- `- Mốc thời gian:`
+- `- Khoảng thời gian trong chương:`
+- `- Trạng thái đếm ngược:`
+- `- CBN:`
+- `- CPNs:`
+- `- CEN:`
+- `- Nút bắt buộc phải chạm:`
+- `- Vùng cấm của chương:`
+- `- Câu hỏi mở cuối chương:`
+- `- Loại móc câu:`
+- `- Độ mạnh móc câu:`
+- `- Thực thể then chốt:`
+- `- Strand:`
+- `- Tầng phản diện:`
 
 #### Nút cấu trúc
 
@@ -170,25 +170,25 @@ Ràng buộc cốt lõi:
 
 - Mỗi chương cố định 1 `CBN`, `2–4 CPN`, cố định 1 `CEN`; `CPNs` xếp theo thứ tự thời gian.
 - Hai chương liền kề bắt buộc phải nối khớp logic `CEN -> CBN chương sau` (trừ chương đầu và chương cuối).
-- `必须覆盖节点` (nút bắt buộc phải chạm) tối đa 4 mục, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`; nút tùy chọn chỉ làm gợi ý, không làm căn cứ đánh trượt chính.
-- `本章禁区` (vùng cấm của chương) không quá 5 điều, chỉ ghi các vùng cấm cứng tuyệt đối không được xảy ra trong chương, không ghi gợi ý về văn phong.
+- `Nút bắt buộc phải chạm` tối đa 4 mục, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`; nút tùy chọn chỉ làm gợi ý, không làm căn cứ đánh trượt chính.
+- `Vùng cấm của chương` không quá 5 điều, chỉ ghi các vùng cấm cứng tuyệt đối không được xảy ra trong chương, không ghi gợi ý về văn phong.
 - Tương thích ngược: khi dàn ý chương của dự án cũ thiếu các trường trên, luồng phía sau vẫn chạy bình thường, chỉ bỏ qua bước kiểm tra nút cấu trúc.
 
-Tệp đầu ra: `大纲/第{volume_id}卷-详细大纲.md` (dàn ý chi tiết quyển).
+Tệp đầu ra: `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md` (dàn ý chi tiết quyển).
 
 ### Step 8: Ghi bù thiết lập mới vào bộ thiết lập hiện có
 
-Đầu vào: bảng tiết tấu quyển, dòng thời gian quyển, dàn ý chi tiết quyển và các tệp trong `设定集/` hiện có.
+Đầu vào: bảng tiết tấu quyển, dòng thời gian quyển, dàn ý chi tiết quyển và các tệp trong `Thiết-lập/` hiện có.
 
-Quy tắc ghi bù: chỉ bổ sung tăng dần vào các đoạn liên quan; nhân vật mới ghi vào `主角卡.md` hoặc `主角组.md`; thế lực / địa điểm / quy tắc mới ghi vào `世界观.md` hoặc `力量体系.md`; cấp bậc phản diện mới ghi vào `反派设计.md`.
+Quy tắc ghi bù: chỉ bổ sung tăng dần vào các đoạn liên quan; nhân vật mới ghi vào `Hồ-sơ-nhân-vật-chính.md` hoặc `Nhóm-nhân-vật-chính.md`; thế lực / địa điểm / quy tắc mới ghi vào `Thế-giới-quan.md` hoặc `Hệ-thống-sức-mạnh.md`; cấp bậc phản diện mới ghi vào `Thiết-kế-phản-diện.md`.
 
 Quy tắc cứng: nếu phát hiện xung đột với tổng cương hoặc thiết lập đã có, đánh dấu `BLOCKER` và dừng cập nhật tiếp.
 
 ### Step 9: Kiểm chứng, lưu và cập nhật trạng thái
 
-Bắt buộc phải đạt: bảng tiết tấu / dòng thời gian / dàn ý chi tiết đều tồn tại và không rỗng; mỗi chương đủ trường thời gian; dòng thời gian tăng đơn điệu; đếm ngược tiến triển chính xác; thiết lập mới đã ghi bù; `BLOCKER=0`; khi có nút cấu trúc thì hai chương liền kề `CEN -> CBN` không xung đột logic rõ rệt và mỗi chương có `必须覆盖节点` không quá 4 mục.
+Bắt buộc phải đạt: bảng tiết tấu / dòng thời gian / dàn ý chi tiết đều tồn tại và không rỗng; mỗi chương đủ trường thời gian; dòng thời gian tăng đơn điệu; đếm ngược tiến triển chính xác; thiết lập mới đã ghi bù; `BLOCKER=0`; khi có nút cấu trúc thì hai chương liền kề `CEN -> CBN` không xung đột logic rõ rệt và mỗi chương có `Nút bắt buộc phải chạm` không quá 4 mục.
 
-Sau khi toàn bộ kiểm chứng đạt, tạo tệp ghi ngược có cấu trúc tường minh `大纲/第{volume_id}卷-总纲写回.json` (chỉ ghi các phục bút / vòng lặp mở được liệt kê tường minh trong quy hoạch, cấm tự suy đoán từ văn bản tự do của dàn ý quyển; giữ nguyên `"level": "持续开放环"` cho vòng lặp mở liên quyển):
+Sau khi toàn bộ kiểm chứng đạt, tạo tệp ghi ngược có cấu trúc tường minh `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json` (chỉ ghi các phục bút / vòng lặp mở được liệt kê tường minh trong quy hoạch, cấm tự suy đoán từ văn bản tự do của dàn ý quyển; giữ nguyên `"level": "vòng lặp mở kéo dài"` cho vòng lặp mở liên quyển):
 
 ```json
 {
@@ -199,20 +199,20 @@ Sau khi toàn bộ kiểm chứng đạt, tạo tệp ghi ngược có cấu tr�
     "volume_end_climax": "Cao trào cuối quyển tiếp theo"
   },
   "foreshadow_writeback": [
-    {"content": "Phục bút mới được xác định rõ trong quy hoạch quyển này", "buried_chapter": "第10章", "payoff_chapter": "", "level": "卷级"}
+    {"content": "Phục bút mới được xác định rõ trong quy hoạch quyển này", "buried_chapter": "Chương 10", "payoff_chapter": "", "level": "cấp quyển"}
   ],
   "open_loop_writeback": [
-    {"content": "Vấn đề vẫn tiếp tục mở sau khi kết thúc quyển này", "buried_chapter": "", "payoff_chapter": "", "level": "持续开放环"}
+    {"content": "Vấn đề vẫn tiếp tục mở sau khi kết thúc quyển này", "buried_chapter": "", "payoff_chapter": "", "level": "vòng lặp mở kéo dài"}
   ]
 }
 ```
 
-Thực hiện ghi ngược tối thiểu vào tổng cương (chỉ cập nhật tên quyển V+1 / xung đột cốt lõi / cao trào cuối quyển và bảng phục bút trong `大纲/总纲.md`, không tạo trước dàn ý chi tiết / bảng tiết tấu / dòng thời gian / dàn ý chương của quyển sau):
+Thực hiện ghi ngược tối thiểu vào tổng cương (chỉ cập nhật tên quyển V+1 / xung đột cốt lõi / cao trào cuối quyển và bảng phục bút trong `Dàn-ý/Tổng-cương.md`, không tạo trước dàn ý chi tiết / bảng tiết tấu / dòng thời gian / dàn ý chương của quyển sau):
 
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" master-outline-sync \
   --volume {volume_id} \
-  --writeback-file "大纲/第{volume_id}卷-总纲写回.json" \
+  --writeback-file "Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json" \
   --format text
 ```
 
@@ -226,7 +226,7 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" update-state 
 
 ### Step 10: Làm mới hợp đồng viết chương Story System (bắt buộc chạy khi lần lập kế hoạch này đã chi tiết xuống từng chương)
 
-`genre` đọc từ bản chụp cấu hình khởi tạo trong `state.json`; nguồn chuẩn trước khi viết của luồng chính là cây hợp đồng `.story-system/`. Phải tách `CHAPTER_GOAL` thực tế từ dàn ý chi tiết trước khi gọi, cấm truyền văn bản giữ chỗ như `{章纲目标}` / `第N章章纲目标`.
+`genre` đọc từ bản chụp cấu hình khởi tạo trong `state.json`; nguồn chuẩn trước khi viết của luồng chính là cây hợp đồng `.story-system/`. Phải tách `CHAPTER_GOAL` thực tế từ dàn ý chi tiết trước khi gọi, cấm truyền văn bản giữ chỗ như `{Mục tiêu chương}` / `Chương N mục tiêu chương`.
 
 ```bash
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -235,7 +235,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" sto
   --genre "${GENRE}" --chapter {chapter_num} --persist --emit-runtime-contracts --format both
 ```
 
-Sau khi tạo xong, phải coi `.story-system/MASTER_SETTING.json`, `.story-system/volumes/`, `.story-system/chapters/`, `.story-system/reviews/` là đầu vào luồng chính cho bước viết chương sau đó. Trước khi bước vào viết chương không được còn `[待...]` / `暂名` / `{占位}` của các thực thể liên quan tới chương hiện tại.
+Sau khi tạo xong, phải coi `.story-system/MASTER_SETTING.json`, `.story-system/volumes/`, `.story-system/chapters/`, `.story-system/reviews/` là đầu vào luồng chính cho bước viết chương sau đó. Trước khi bước vào viết chương không được còn `[Chờ ...]` / `(tên tạm)` / `{giữ chỗ}` của các thực thể liên quan tới chương hiện tại.
 
 ## Điều kiện thất bại cứng
 
@@ -295,11 +295,11 @@ III. Đề xuất bước tiếp theo
 ```
 
 Bắt buộc phải báo cáo:
-- `大纲/第{volume_id}卷-节拍表.md`.
-- `大纲/第{volume_id}卷-时间线.md`.
-- `大纲/第{volume_id}卷-详细大纲.md`.
-- Thiết lập mới đã được ghi bù vào những tệp nào trong `设定集/`.
-- `大纲/第{volume_id}卷-总纲写回.json`.
+- `Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md`.
+- `Dàn-ý/Quyển-{volume_id}-Dàn-ý-chi-tiết.md`.
+- Thiết lập mới đã được ghi bù vào những tệp nào trong `Thiết-lập/`.
+- `Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json`.
 - `master-outline-sync`, `update-state` và việc làm mới hợp đồng Story System đã hoàn tất hay chưa.
 - Kiểm tra placeholder, dòng thời gian và nối tiếp các nút có đạt hay không.
 

@@ -10,10 +10,10 @@ from typing import Any
 
 try:
     from chapter_outline_loader import volume_num_for_chapter_from_state
-    from chapter_paths import find_chapter_file, volume_num_for_chapter
+    from chapter_paths import chapter_num_from_name, find_chapter_file, volume_num_for_chapter
 except ImportError:  # pragma: no cover
     from scripts.chapter_outline_loader import volume_num_for_chapter_from_state
-    from scripts.chapter_paths import find_chapter_file, volume_num_for_chapter
+    from scripts.chapter_paths import chapter_num_from_name, find_chapter_file, volume_num_for_chapter
 
 from .projection_log import latest_projection_run, projection_status_from_run
 
@@ -47,19 +47,19 @@ INIT_REQUIRED_DIRS = (
     ".webnovel/backups",
     ".webnovel/archive",
     ".webnovel/summaries",
-    "设定集",
-    "大纲",
-    "正文",
-    "审查报告",
+    "Thiết-lập",
+    "Dàn-ý",
+    "Chính-văn",
+    "Báo-cáo-thẩm-định",
 )
 
 INIT_REQUIRED_FILES = (
     ".webnovel/state.json",
-    "设定集/世界观.md",
-    "设定集/力量体系.md",
-    "设定集/主角卡.md",
-    "设定集/反派设计.md",
-    "大纲/总纲.md",
+    "Thiết-lập/Thế-giới-quan.md",
+    "Thiết-lập/Hệ-thống-sức-mạnh.md",
+    "Thiết-lập/Hồ-sơ-nhân-vật-chính.md",
+    "Thiết-lập/Thiết-kế-phản-diện.md",
+    "Dàn-ý/Tổng-cương.md",
     ".env.example",
 )
 
@@ -223,18 +223,14 @@ def _latest_story_system_chapter(project_root: Path) -> int:
 
 
 def _latest_draft_chapter(project_root: Path) -> int:
-    chapters_dir = project_root / "正文"
+    chapters_dir = project_root / "Chính-văn"
     if not chapters_dir.is_dir():
         return 0
     chapters: list[int] = []
-    for path in chapters_dir.rglob("第*章*.md"):
-        match = re.search(r"第0*(\d+)章", path.name)
-        if not match:
-            continue
-        try:
-            chapters.append(int(match.group(1)))
-        except ValueError:
-            continue
+    for path in chapters_dir.rglob("*.md"):
+        chapter_num = chapter_num_from_name(path.name)
+        if chapter_num is not None:
+            chapters.append(chapter_num)
     return max(chapters or [0])
 
 
@@ -375,7 +371,7 @@ def resolve_project_phase(project_root: str | Path | None, chapter: int | None =
         phase = PHASE_DRAFT_IN_PROGRESS
     elif not contract_missing:
         phase = PHASE_CHAPTER_CONTRACT_READY
-    elif (root / ".story-system" / "MASTER_SETTING.json").is_file() or any((root / "大纲").glob("第*卷*大纲.md")):
+    elif (root / ".story-system" / "MASTER_SETTING.json").is_file() or any((root / "Dàn-ý").glob("Quyển*Dàn-ý-chi-tiết.md")):
         phase = PHASE_PLAN_IN_PROGRESS
     else:
         phase = PHASE_INIT_READY

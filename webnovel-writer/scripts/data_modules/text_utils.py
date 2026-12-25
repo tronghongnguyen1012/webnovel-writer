@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Tiện ích xử lý văn bản Unicode cho tiếng Việt có dấu và chữ Hán (CJK).
+Tiện ích xử lý văn bản Unicode cho tiếng Việt có dấu (vẫn đếm/tách được ký tự CJK nếu lẫn vào).
 
 Chỉ sử dụng thư viện chuẩn Python (`re`, `unicodedata`, `typing`).
 """
@@ -36,6 +36,15 @@ def normalize_nfc(text: str) -> str:
     return unicodedata.normalize("NFC", str(text))
 
 
+def normalize_label(value: object) -> str:
+    """Đưa nhãn phân loại (loại, tầng...) về một dạng: NFC, chữ thường, một khoảng trắng.
+
+    LLM có thể viết "Nhân vật", "nhân vật" hoặc dạng tổ hợp dấu; mọi nơi ghi và so sánh
+    nhãn thực thể đều đi qua hàm này để không bị lệch.
+    """
+    return " ".join(normalize_nfc(str(value or "")).lower().split())
+
+
 def strip_accents(text: str) -> str:
     """Loại bỏ dấu thanh tiếng Việt và chuẩn hóa `đ/Đ` về `d/D`."""
     if not text:
@@ -46,16 +55,11 @@ def strip_accents(text: str) -> str:
     return unicodedata.normalize("NFC", stripped)
 
 
-def contains_vietnamese(text: str) -> bool:
-    """Cho biết văn bản có chữ Latin mang dấu (dấu hiệu của tiếng Việt) hay không."""
-    return bool(_ACCENTED_LATIN_RE.search(normalize_nfc(text)))
-
-
 def contains_keyword(text: str, keywords: Iterable[str]) -> bool:
     """Kiểm tra văn bản có chứa ít nhất một từ khóa, không phân biệt hoa thường.
 
     Từ khóa có dấu tiếng Việt phải khớp trọn từ (tránh "thù địch" khớp nhầm giữa từ khác);
-    từ khóa chữ Hán và ASCII giữ cách khớp chuỗi con như trước.
+    từ khóa ASCII khớp chuỗi con.
     """
     normalized = normalize_nfc(text).lower()
     if not normalized:
@@ -72,7 +76,7 @@ def contains_keyword(text: str, keywords: Iterable[str]) -> bool:
 
 
 def tokenize_for_bm25(text: str) -> List[str]:
-    """Tách token phục vụ BM25 cho cả chữ Hán CJK và tiếng Việt/Latin có dấu."""
+    """Tách token phục vụ BM25 cho tiếng Việt/Latin có dấu; ký tự CJK (nếu có) tách từng chữ."""
     normalized = normalize_nfc(text)
     if not normalized:
         return []

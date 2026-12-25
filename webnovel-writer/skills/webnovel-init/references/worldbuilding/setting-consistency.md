@@ -136,21 +136,21 @@ v1.2 (Mỗi khi sửa thiết lập phải nâng số phiên bản và ghi lại
 
 ---
 
-## 4. Duy trì động: Cấu trúc tệp trong `设定集/` (Bộ thiết lập)
+## 4. Duy trì động: Cấu trúc tệp trong `Thiết-lập/` (Bộ thiết lập)
 
-Trong dự án được tạo bởi `/webnovel-init`, hệ thống thư mục `设定集/` nên quản lý rõ ràng các thiết lập cốt lõi:
+Trong dự án được tạo bởi `/webnovel-init`, hệ thống thư mục `Thiết-lập/` nên quản lý rõ ràng các thiết lập cốt lõi:
 
 ```text
-设定集/  (thư mục bộ thiết lập)
-├── 世界观.md            # Quy luật vật lý, địa lý, lịch sử (tệp chuẩn do init tạo)
-├── 力量体系.md          # Cảnh giới, công pháp, bảng đối chiếu chiến lực
-├── 主角卡.md            # Hồ sơ nhân vật chính
-├── 反派设计.md          # Phân tầng & thiết kế phản diện
-├── 人物卡/              # Tùy chọn mở rộng: mỗi nhân vật phụ quan trọng một tệp
-│   ├── 反派-叶良辰.md
-│   └── 师尊-云仙子.md
-├── 时间轴.md            # Trục thời gian tuyến chính + tuyến phụ
-└── 设定变更日志.md      # Nhật ký ghi nhận lý do mỗi lần sửa thiết lập
+Thiết-lập/  (thư mục bộ thiết lập)
+├── Thế-giới-quan.md            # Quy luật vật lý, địa lý, lịch sử (tệp chuẩn do init tạo)
+├── Hệ-thống-sức-mạnh.md          # Cảnh giới, công pháp, bảng đối chiếu chiến lực
+├── Hồ-sơ-nhân-vật-chính.md            # Hồ sơ nhân vật chính
+├── Thiết-kế-phản-diện.md          # Phân tầng & thiết kế phản diện
+├── Hồ-sơ-nhân-vật/      # Tùy chọn mở rộng: mỗi nhân vật phụ quan trọng một tệp
+│   ├── Phản-diện-Diệp-Lương-Thần.md
+│   └── Sư-tôn-Vân-tiên-tử.md
+├── Trục-thời-gian.md     # Trục thời gian tuyến chính + tuyến phụ
+└── Nhật-ký-đổi-thiết-lập.md # Nhật ký ghi nhận lý do mỗi lần sửa thiết lập
 ```
 
 ### Mẫu nhật ký thay đổi thiết lập
@@ -175,9 +175,9 @@ Trong dự án được tạo bởi `/webnovel-init`, hệ thống thư mục `�
 ## 5. Quy trình kiểm tra thời gian thực (dùng ngay khi đang viết)
 
 ### Trước mỗi lần viết chương mới
-1. **Xem lại `设定集/` (bộ thiết lập)**: Xác nhận các thiết lập liên quan đến chương này (cảnh giới / thế lực / thời gian).
+1. **Xem lại `Thiết-lập/` (bộ thiết lập)**: Xác nhận các thiết lập liên quan đến chương này (cảnh giới / thế lực / thời gian).
 2. **Tìm kiếm trong các chương cũ**: Dùng từ khóa tra xem trước đây đã từng viết thiết lập tương tự chưa.
-3. **Đánh dấu điểm mâu thuẫn**: Nếu phát hiện trước sau đá nhau, ghi ngay vào nhật ký thay đổi thiết lập (`设定变更日志.md`).
+3. **Đánh dấu điểm mâu thuẫn**: Nếu phát hiện trước sau đá nhau, ghi ngay vào nhật ký thay đổi thiết lập (`Nhật-ký-đổi-thiết-lập.md`).
 
 ### Sau mỗi lần hoàn tất một chặng cốt truyện lớn
 1. **Cập nhật trục thời gian**: Ghi nhận mốc thời gian diễn ra tình tiết vừa rồi.

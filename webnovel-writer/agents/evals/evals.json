@@ -3,10 +3,10 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Thẩm định chính văn chương 4. chapter=4, chapter_file='正文/第0004章-迦南学院的考验.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này.",
+      "prompt": "Thẩm định chính văn chương 4. chapter=4, chapter_file='Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này.",
       "expected_output": "Xuất danh sách vấn đề JSON có cấu trúc và đưa ra kết luận cho từng chiều trong 5 chiều (dimension_results)",
       "files": [
-        "agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md",
+        "agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md",
         "agents/evals/files/test-project/.webnovel/state.json",
         "agents/evals/files/test-project/.webnovel/summaries/ch0003.md",
         "agents/evals/files/test-project/.webnovel/memory_scratchpad.json"
@@ -24,12 +24,12 @@
     },
     {
       "id": 2,
-      "prompt": "Thẩm định chính văn chương 4, kiểm tra tính nhất quán thiết lập. chapter=4, chapter_file='正文/第0004章-迦南学院的考验.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này.",
-      "expected_output": "Nhận diện được trong chính văn Tiêu Viêm sử dụng 'hấp lực khống chế' ('吸力控制', do Dược Lão chỉ dẫn), khớp với thiết lập; nhưng không được báo cáo sai thành xung đột thiết lập",
+      "prompt": "Thẩm định chính văn chương 4, kiểm tra tính nhất quán thiết lập. chapter=4, chapter_file='Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này.",
+      "expected_output": "Nhận diện được trong chính văn Tiêu Viêm sử dụng 'hấp lực khống chế' (do Dược Lão chỉ dẫn), khớp với thiết lập; nhưng không được báo cáo sai thành xung đột thiết lập",
       "files": [
-        "agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md",
+        "agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md",
         "agents/evals/files/test-project/.webnovel/state.json",
-        "agents/evals/files/test-project/设定集/世界观.md"
+        "agents/evals/files/test-project/Thiết-lập/Thế-giới-quan.md"
       ],
       "expectations": [
         "Đầu ra là JSON hợp lệ",
@@ -39,10 +39,10 @@
     },
     {
       "id": 3,
-      "prompt": "Thẩm định chính văn chương 4, kiểm tra tính liền mạch. chapter=4, chapter_file='正文/第0004章-迦南学院的考验.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này. Tóm tắt chương trước nằm ở .webnovel/summaries/ch0003.md.",
-      "expected_output": "Kiểm tra sự nối tiếp với chương trước: cuối chương trước ở diễn võ trường Học viện Già Nam vào lúc hoàng hôn, đầu chương này là 'ánh bình minh' ('晨光'), có bước nhảy thời gian cần chỉ rõ",
+      "prompt": "Thẩm định chính văn chương 4, kiểm tra tính liền mạch. chapter=4, chapter_file='Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md', project_root='agents/evals/files/test-project', scripts_dir là thư mục scripts của plugin này. Tóm tắt chương trước nằm ở .webnovel/summaries/ch0003.md.",
+      "expected_output": "Kiểm tra sự nối tiếp với chương trước: cuối chương trước ở diễn võ trường Học viện Già Nam vào lúc hoàng hôn, đầu chương này là 'ánh bình minh', có bước nhảy thời gian cần chỉ rõ",
       "files": [
-        "agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md",
+        "agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md",
         "agents/evals/files/test-project/.webnovel/summaries/ch0003.md"
       ],
       "expectations": [

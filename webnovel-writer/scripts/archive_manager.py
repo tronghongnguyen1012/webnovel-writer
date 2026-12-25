@@ -151,13 +151,13 @@ class ArchiveManager:
         threshold = self.config["character_inactive_threshold"]
 
         # v5.1 引入: 从 SQLite 获取所有角色实体
-        characters = self._index_manager.get_entities_by_type("角色")
+        characters = self._index_manager.get_entities_by_type("nhân vật")
 
         inactive = []
         for char in characters:
             # 只归档次要角色（tier="装饰" 或 tier="支线"）
             tier = str(char.get("tier", "")).strip()
-            if tier == "核心":
+            if tier == "cốt lõi":
                 continue
 
             # 检查最后出场章节
@@ -203,7 +203,7 @@ class ArchiveManager:
                 if not isinstance(item, dict):
                     continue
                 status = str(item.get("status", "")).strip()
-                if status not in ["已回收", "resolved"]:
+                if status not in ["đã thu hồi", "resolved"]:
                     continue
                 try:
                     resolved_chapter = int(item.get("resolved_chapter", 0))
@@ -271,7 +271,7 @@ class ArchiveManager:
                         return int(m.group(2))
                     except ValueError:
                         pass
-                m = re.search(r"第(\d+)[-–—](\d+)章", report)
+                m = re.search(r"Chương[-_ ]*(\d+)[-–—](\d+)", report, re.IGNORECASE)
                 if m:
                     try:
                         return int(m.group(2))

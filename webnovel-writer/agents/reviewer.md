@@ -18,7 +18,7 @@ Bạn không chấm điểm, không gợi ý viết lại cốt truyện, không
 
 ## 2. Công cụ và script khả dụng
 
-- `Read`: đọc chính văn, `设定集/` (bộ thiết lập) và dữ liệu ký ức
+- `Read`: đọc chính văn, `Thiết-lập/` (bộ thiết lập) và dữ liệu ký ức
 - `Grep`: tìm từ khóa trong chính văn
 - `Bash`: gọi mô-đun ký ức để truy vấn
 
@@ -133,7 +133,7 @@ Không ghi `SubagentRun` vào JSON của `reviewer`, cũng không xuất thêm v
 - `auto_handled`: bỏ qua một chiều không trọng yếu khi không đọc được trạng thái, hạ cấp đọc tóm tắt.
 - `needs_user_action`: đặt `true` khi có `blocking=true` hoặc không thể thẩm định.
 - `duration_ms`: do luồng chính bấm giờ và ghi nhận.
-- `outputs`: `.webnovel/tmp/review_results.json` và đường dẫn báo cáo thẩm định (`审查报告/`) do luồng chính ghi nhận.
+- `outputs`: `.webnovel/tmp/review_results.json` và đường dẫn báo cáo thẩm định (`Báo-cáo-thẩm-định/`) do luồng chính ghi nhận.
 
 ## 9. Xử lý lỗi
 

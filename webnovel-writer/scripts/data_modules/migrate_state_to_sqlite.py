@@ -106,7 +106,7 @@ def migrate_state_to_sqlite(
                     id=entity_id,
                     type=entity_type,
                     name=entity_data.get("canonical_name", entity_data.get("name", entity_id)),
-                    tier=entity_data.get("tier", "装饰"),
+                    tier=entity_data.get("tier", "trang trí"),
                     desc=entity_data.get("desc", ""),
                     current=entity_data.get("current", {}),
                     aliases=[],  # 别名单独处理
@@ -219,7 +219,7 @@ def migrate_state_to_sqlite(
                 sql_manager.upsert_relationship(
                     from_entity=from_entity,
                     to_entity=to_entity,
-                    type=rel.get("type", "相识"),
+                    type=rel.get("type", "quen biết"),
                     description=rel.get("description", ""),
                     chapter=rel.get("chapter", 0)
                 )

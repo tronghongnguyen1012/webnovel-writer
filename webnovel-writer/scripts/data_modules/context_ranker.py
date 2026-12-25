@@ -22,7 +22,7 @@ class ContextRanker:
     """Rank context-pack sections with lightweight deterministic heuristics."""
 
     SUMMARY_HOOK_HINTS = (
-        "?", "？", "悬念", "钩子", "反转", "冲突",
+        "?",
         "huyền niệm", "bí ẩn", "móc câu", "đảo chiều", "lật kèo", "cú lật", "xung đột",
     )
 

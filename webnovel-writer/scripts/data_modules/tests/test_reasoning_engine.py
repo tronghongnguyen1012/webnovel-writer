@@ -14,123 +14,123 @@ def _write_csv(path, headers, rows):
 
 
 def _setup_csvs(csv_dir):
-    """Create fixture CSVs for 题材与调性推理, 裁决规则, 桥段套路, 爽点与节奏."""
+    """Create fixture CSVs for Suy-luận-thể-loại-và-tông-truyện, Quy-tắc-phán-quyết, Môtíp-tình-tiết, Điểm-sảng-và-nhịp-truyện."""
     csv_dir.mkdir(exist_ok=True)
 
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "题材别名", "核心调性",
-            "节奏策略", "毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp", "Độc điểm", "Bảng tra cơ bản", "Bảng tra động", "Từ khóa mặc định",
         ],
         [
             {
-                "编号": "GR-001",
-                "适用技能": "write|plan",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "玄幻|退婚",
-                "意图与同义词": "玄幻怎么写",
-                "适用题材": "玄幻",
-                "大模型指令": "先给压抑，再给爆发兑现。",
-                "核心摘要": "玄幻退婚流需要耻辱起手和强兑现。",
-                "详细展开": "",
-                "题材/流派": "玄幻",
-                "题材别名": "退婚流",
-                "核心调性": "压抑蓄势后爆裂反击",
-                "节奏策略": "前压后爆",
-                "毒点": "打脸节奏不能缺最后一拍补刀",
-                "推荐基础检索表": "命名规则|人设与关系",
-                "推荐动态检索表": "桥段套路|爽点与节奏",
-                "默认查询词": "退婚|打脸",
+                "Mã số": "GR-001",
+                "Skill áp dụng": "write|plan",
+                "Phân loại":"định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"Huyền huyễn|từ hôn",
+                "Ý định và từ đồng nghĩa":"huyền huyễn viết thế nào",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM":"Nén cảm xúc trước, rồi mới bùng nổ trả thưởng.",
+                "Tóm tắt cốt lõi":"Huyền huyễn dòng từ hôn cần mở đầu bằng sỉ nhục và trả thưởng thật mạnh.",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện": "Huyền huyễn",
+                "Tên gọi khác":"Dòng từ hôn",
+                "Tông truyện cốt lõi":"kìm nén tích lực rồi bùng nổ phản kích",
+                "Chiến lược nhịp":"trước nén sau nổ",
+                "Độc điểm":"nhịp tát mặt không được thiếu nhát bồi cuối cùng",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ",
+                "Bảng tra động": "Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện",
+                "Từ khóa mặc định":"từ hôn|tát mặt",
             },
             {
-                "编号": "GR-002",
-                "适用技能": "story-system",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "末日|末日求生",
-                "意图与同义词": "末世求生",
-                "适用题材": "科幻",
-                "大模型指令": "",
-                "核心摘要": "末日求生需要资源压力和秩序崩塌。",
-                "详细展开": "",
-                "题材/流派": "末日求生",
-                "题材别名": "末世",
-                "核心调性": "资源压力下的秩序重建",
-                "节奏策略": "先生存后扩张",
-                "毒点": "",
-                "推荐基础检索表": "命名规则|人设与关系",
-                "推荐动态检索表": "桥段套路|爽点与节奏",
-                "默认查询词": "末日|生存",
-            },
-        ],
-    )
-
-    _write_csv(
-        csv_dir / "裁决规则.csv",
-        [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材", "风格优先级", "爽点优先级",
-            "节奏默认策略", "毒点权重", "冲突裁决", "contract注入层", "反模式",
-        ],
-        [
-            {
-                "编号": "RS-001",
-                "适用技能": "write|plan",
-                "分类": "裁决",
-                "层级": "推理层",
-                "关键词": "玄幻",
-                "意图与同义词": "玄幻怎么写",
-                "适用题材": "玄幻",
-                "大模型指令": "按冲突裁决排序命中条目",
-                "核心摘要": "玄幻裁决规则",
-                "详细展开": "",
-                "题材": "玄幻",
-                "风格优先级": "热血冲突 > 冷硬算计",
-                "爽点优先级": "实力碾压 > 逆境翻盘",
-                "节奏默认策略": "快推慢收",
-                "毒点权重": "圣母病 > 情绪标签化 > 逻辑断裂",
-                "冲突裁决": "爽点与节奏 > 桥段套路 > 写作技法",
-                "contract注入层": "CHAPTER_BRIEF.writing_guidance",
-                "反模式": "情绪标签化|角色行为无逻辑",
+                "Mã số": "GR-002",
+                "Skill áp dụng": "story-system",
+                "Phân loại":"định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"tận thế|sinh tồn tận thế",
+                "Ý định và từ đồng nghĩa": "Mạt thế cầu sinh",
+                "Thể loại áp dụng": "Khoa huyễn",
+                "Chỉ dẫn cho LLM": "",
+                "Tóm tắt cốt lõi":"Sinh tồn tận thế cần áp lực tài nguyên và trật tự sụp đổ.",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện":"sinh tồn tận thế",
+                "Tên gọi khác": "Mạt thế",
+                "Tông truyện cốt lõi":"tái lập trật tự dưới áp lực tài nguyên",
+                "Chiến lược nhịp":"sinh tồn trước, mở rộng sau",
+                "Độc điểm": "",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ",
+                "Bảng tra động": "Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện",
+                "Từ khóa mặc định":"tận thế|sinh tồn",
             },
         ],
     )
 
     _write_csv(
-        csv_dir / "桥段套路.csv",
-        ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "桥段名称", "毒点"],
+        csv_dir / "Quy-tắc-phán-quyết.csv",
+        [
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại", "Ưu tiên văn phong", "Ưu tiên điểm sảng",
+            "Chiến lược nhịp mặc định", "Trọng số độc điểm", "Phân xử xung đột", "Tầng chèn contract", "Anti-pattern",
+        ],
         [
             {
-                "编号": "TR-001",
-                "适用技能": "write",
-                "分类": "桥段",
-                "层级": "知识补充",
-                "关键词": "退婚|打脸",
-                "适用题材": "玄幻",
-                "核心摘要": "退婚现场要给足羞辱和反击空间",
-                "桥段名称": "退婚反击",
-                "毒点": "主角还没反打就被配角替他出手",
+                "Mã số": "RS-001",
+                "Skill áp dụng": "write|plan",
+                "Phân loại":"phán quyết",
+                "Tầng": "tầng suy luận",
+                "Từ khóa": "Huyền huyễn",
+                "Ý định và từ đồng nghĩa":"huyền huyễn viết thế nào",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM": "Sắp xếp các mục trúng theo phán quyết xung đột",
+                "Tóm tắt cốt lõi":"quy tắc phán quyết huyền huyễn",
+                "Triển khai chi tiết": "",
+                "Thể loại": "Huyền huyễn",
+                "Ưu tiên văn phong":"xung đột nhiệt huyết > tính toán lạnh lùng",
+                "Ưu tiên điểm sảng":"nghiền ép bằng thực lực > lật ngược nghịch cảnh",
+                "Chiến lược nhịp mặc định":"đẩy nhanh thu chậm",
+                "Trọng số độc điểm":"bệnh thánh mẫu > dán nhãn cảm xúc > đứt gãy logic",
+                "Phân xử xung đột": "Điểm-sảng-và-nhịp-truyện > Môtíp-tình-tiết > Kỹ-thuật-viết",
+                "Tầng chèn contract": "CHAPTER_BRIEF.writing_guidance",
+                "Anti-pattern":"dán nhãn cảm xúc|hành vi nhân vật thiếu logic",
             },
         ],
     )
 
     _write_csv(
-        csv_dir / "爽点与节奏.csv",
-        ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "毒点", "节奏类型"],
+        csv_dir / "Môtíp-tình-tiết.csv",
+        ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Tên tình tiết", "Độc điểm"],
         [
             {
-                "编号": "PA-001",
-                "适用技能": "write",
-                "分类": "节奏",
-                "层级": "知识补充",
-                "关键词": "打脸|兑现",
-                "适用题材": "玄幻",
-                "核心摘要": "兑现必须补刀",
-                "毒点": "打脸收尾太软，没有读者情绪补刀",
-                "节奏类型": "爆发期",
+                "Mã số": "TR-001",
+                "Skill áp dụng": "write",
+                "Phân loại":"môtíp tình tiết",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"từ hôn|tát mặt",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Tóm tắt cốt lõi":"Cảnh từ hôn phải dành đủ không gian cho sỉ nhục và phản kích",
+                "Tên tình tiết":"phản kích từ hôn",
+                "Độc điểm":"nhân vật chính chưa kịp phản đòn đã bị nhân vật phụ ra tay thay",
+            },
+        ],
+    )
+
+    _write_csv(
+        csv_dir / "Điểm-sảng-và-nhịp-truyện.csv",
+        ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Độc điểm", "Loại nhịp"],
+        [
+            {
+                "Mã số": "PA-001",
+                "Skill áp dụng": "write",
+                "Phân loại":"nhịp điệu",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"tát mặt|trả thưởng",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Tóm tắt cốt lõi":"trả thưởng phải có nhát bồi",
+                "Độc điểm":"kết màn tát mặt quá mềm, thiếu nhát bồi cảm xúc cho độc giả",
+                "Loại nhịp":"giai đoạn bùng nổ",
             },
         ],
     )
@@ -141,11 +141,11 @@ def test_build_with_reasoning_includes_reasoning_rule_in_source_trace(tmp_path):
     _setup_csvs(csv_dir)
 
     engine = StorySystemEngine(csv_dir=csv_dir)
-    contract = engine.build(query="玄幻", genre=None, chapter=1)
+    contract = engine.build(query="Huyền huyễn", genre=None, chapter=1)
 
     source_trace = contract["master_setting"]["source_trace"]
-    reasoning_entries = [e for e in source_trace if e.get("reasoning_rule") == "玄幻"]
-    assert len(reasoning_entries) > 0, f"Expected reasoning_rule='玄幻' in source_trace, got {source_trace}"
+    reasoning_entries = [e for e in source_trace if e.get("reasoning_rule") == "Huyền huyễn"]
+    assert len(reasoning_entries) > 0, f"Expected reasoning_rule='Huyền huyễn' in source_trace, got {source_trace}"
     assert reasoning_entries[0]["inject_target"] == "CHAPTER_BRIEF.writing_guidance"
 
 
@@ -154,15 +154,15 @@ def test_reasoning_anti_patterns_sorted_by_weight(tmp_path):
     _setup_csvs(csv_dir)
 
     engine = StorySystemEngine(csv_dir=csv_dir)
-    contract = engine.build(query="玄幻", genre=None, chapter=None)
+    contract = engine.build(query="Huyền huyễn", genre=None, chapter=None)
 
     anti_patterns = contract["anti_patterns"]
     assert len(anti_patterns) > 0, "Expected non-empty anti_patterns"
 
-    # Check that reasoning 反模式 entries are present
+    # Check that reasoning Anti-pattern entries are present
     texts = [a["text"] for a in anti_patterns]
-    assert "情绪标签化" in texts or "角色行为无逻辑" in texts, (
-        f"Expected reasoning 反模式 in anti_patterns, got {texts}"
+    assert "dán nhãn cảm xúc" in texts or "hành vi nhân vật thiếu logic" in texts, (
+        f"Expected reasoning Anti-pattern in anti_patterns, got {texts}"
     )
 
 
@@ -171,10 +171,10 @@ def test_reasoning_not_found_falls_back_gracefully(tmp_path):
     _setup_csvs(csv_dir)
 
     engine = StorySystemEngine(csv_dir=csv_dir)
-    # 末日 has no matching row in 裁决规则.csv fixture
-    contract = engine.build(query="末日求生", genre="末日", chapter=None)
+    # tận thế không có dòng tương ứng trong fixture Quy-tắc-phán-quyết.csv
+    contract = engine.build(query="sinh tồn tận thế", genre="tận thế", chapter=None)
 
     assert contract["master_setting"] is not None
     assert contract["anti_patterns"] is not None
     # Should still produce a valid contract without errors
-    assert contract["meta"]["explicit_genre"] == "末日"
+    assert contract["meta"]["explicit_genre"] == "tận thế"

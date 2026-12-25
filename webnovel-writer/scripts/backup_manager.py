@@ -198,7 +198,7 @@ __pycache__/
             backup_path.mkdir(parents=True, exist_ok=True)
             copied = []
 
-            for folder_name in ("正文", "大纲", "设定集"):
+            for folder_name in ("Chính-văn", "Dàn-ý", "Thiết-lập"):
                 source_dir = self.project_root / folder_name
                 if source_dir.exists():
                     shutil.copytree(source_dir, backup_path / folder_name)
@@ -222,7 +222,7 @@ __pycache__/
             if copied:
                 print(f"📦 Đã sao lưu: {', '.join(copied)}")
             else:
-                print("⚠️  Không tìm thấy 正文/大纲/设定集 hoặc state.json để sao lưu")
+                print("⚠️  Không tìm thấy Chính-văn/Dàn-ý/Thiết-lập hoặc state.json để sao lưu")
             return True
         except OSError as e:
             print(f"❌ Sao lưu cục bộ thất bại: {e}")
@@ -334,7 +334,7 @@ __pycache__/
 
         print(f"✅ Đã khôi phục về chương {chapter_num} trên nhánh {branch.strip()}!")
         print("\n💡 Gợi ý:")
-        print("  - Mọi tệp (state.json + 正文/*.md) đã được khôi phục đồng bộ")
+        print("  - Mọi tệp (state.json + Chính-văn/*.md) đã được khôi phục đồng bộ")
         print("  - Lịch sử commit được giữ nguyên, có thể dùng git log để xem bản ghi khôi phục")
 
         return True

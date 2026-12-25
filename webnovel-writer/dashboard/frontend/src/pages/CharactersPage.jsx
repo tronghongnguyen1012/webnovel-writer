@@ -13,42 +13,51 @@ import { formatChapterLabel, formatJSONText } from '../lib/format.js'
 import { getLatestChapter } from '../lib/story.js'
 
 const TYPE_COLORS = {
-    角色: '#26a8ff',
-    势力: '#7f5af0',
-    地点: '#2ec27e',
-    法宝: '#f5a524',
+    'nhân vật': '#26a8ff',
+    'thế lực': '#7f5af0',
+    'địa điểm': '#2ec27e',
+    'pháp bảo': '#f5a524',
 }
 
-const CATEGORY_NAMES = ['角色', '势力', '地点', '其他']
+const CATEGORY_NAMES = ['nhân vật', 'thế lực', 'địa điểm', 'khác']
 
 const ENTITY_TYPE_LABELS = {
-    角色: 'Nhân vật',
-    势力: 'Thế lực',
-    地点: 'Địa điểm',
-    法宝: 'Pháp bảo',
-    物品: 'Vật phẩm',
-    组织: 'Tổ chức',
-    招式: 'Chiêu thức',
-    其他: 'Khác',
+    'nhân vật': 'Nhân vật',
+    'thế lực': 'Thế lực',
+    'địa điểm': 'Địa điểm',
+    'pháp bảo': 'Pháp bảo',
+    'vật phẩm': 'Vật phẩm',
+    'tổ chức': 'Tổ chức',
+    'chiêu thức': 'Chiêu thức',
+    'khác': 'Khác',
 }
 
 const ENTITY_TIER_LABELS = {
-    主角: 'Nhân vật chính',
-    核心: 'Cốt lõi',
-    重要: 'Quan trọng',
-    支线: 'Tuyến phụ',
-    次要: 'Thứ yếu',
-    装饰: 'Trang trí',
+    'nhân vật chính': 'Nhân vật chính',
+    'cốt lõi': 'Cốt lõi',
+    'quan trọng': 'Quan trọng',
+    'tuyến phụ': 'Tuyến phụ',
+    'thứ yếu': 'Thứ yếu',
+    'trang trí': 'Trang trí',
+}
+
+function capitalize(value) {
+    const text = String(value)
+    return text.charAt(0).toUpperCase() + text.slice(1)
+}
+
+function normalizeKey(value) {
+    return String(value || '').normalize('NFC').trim().toLowerCase()
 }
 
 function getEntityTypeLabel(type) {
     if (!type) return 'Chưa rõ'
-    return ENTITY_TYPE_LABELS[type] || type
+    return ENTITY_TYPE_LABELS[normalizeKey(type)] || capitalize(type)
 }
 
 function getEntityTierLabel(tier) {
     if (!tier) return '—'
-    return ENTITY_TIER_LABELS[tier] || tier
+    return ENTITY_TIER_LABELS[normalizeKey(tier)] || tier
 }
 
 function parsePositiveChapter(value) {
@@ -57,10 +66,8 @@ function parsePositiveChapter(value) {
 }
 
 function resolveCategory(type) {
-    if (type === '角色') return '角色'
-    if (type === '势力') return '势力'
-    if (type === '地点') return '地点'
-    return '其他'
+    const key = normalizeKey(type)
+    return CATEGORY_NAMES.includes(key) ? key : 'khác'
 }
 
 function buildGraphData(entities, relationships, events, currentChapter) {

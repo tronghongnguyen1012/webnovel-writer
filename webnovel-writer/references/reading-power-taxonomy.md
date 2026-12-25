@@ -16,9 +16,9 @@
 
 | Loại cũ | Taxonomy mới | Mô tả |
 |---|---|---|
-| Dạng nguy cơ (`危机型`) | **Móc câu nguy cơ** (Crisis Hook) | Kẻ địch xuất hiện / hiểm cảnh ập tới |
-| Dạng bất thường (`反常型`) | **Móc câu huyền nghi** (Mystery Hook) | Khoảng trống thông tin / bí ẩn chưa lời giải |
-| Dạng lợi ích (`利益型`) | **Móc câu kỳ vọng** (Desire Hook) | Điều tốt đẹp sắp đến / phần thưởng trong tầm tay |
+| Dạng nguy cơ | **Móc câu nguy cơ** (Crisis Hook) | Kẻ địch xuất hiện / hiểm cảnh ập tới |
+| Dạng bất thường | **Móc câu huyền nghi** (Mystery Hook) | Khoảng trống thông tin / bí ẩn chưa lời giải |
+| Dạng lợi ích | **Móc câu kỳ vọng** (Desire Hook) | Điều tốt đẹp sắp đến / phần thưởng trong tầm tay |
 
 ### 1.2 Các loại mở rộng
 
@@ -246,7 +246,7 @@
 
 ### 3.1 Định nghĩa
 
-**Vi trả thưởng (`微兑现`)**: "Thu hoạch nhỏ" trao cho độc giả ngay trong từng chương để họ cảm thấy "đọc chương này không uổng công".
+**Vi trả thưởng**: "Thu hoạch nhỏ" trao cho độc giả ngay trong từng chương để họ cảm thấy "đọc chương này không uổng công".
 
 > Khác với đại điểm sảng, vi trả thưởng nhẹ hơn và xuất hiện dày hơn, dùng để giữ nhịp nhập tâm trong chương.
 
@@ -275,9 +275,9 @@
 
 | Thể loại | Điểm kích hoạt đọc tiếp then chốt | Móc câu ưu tiên | Trọng tâm vi trả thưởng |
 |---|---|---|---|
-| eSports (`电竞`) | Thắng thua trận đấu và quyết định lâm trận | Móc câu nguy cơ / móc câu lựa chọn | Trả thưởng công nhận / trả thưởng thông tin |
-| Truyện livestream (`直播文`) | Phản hồi thời gian thực và đảo chiều dư luận | Móc câu nguy cơ / móc câu cảm xúc | Trả thưởng tài nguyên / trả thưởng công nhận |
-| Cthulhu (`克苏鲁`) | Sự thật quy tắc và cái giá leo thang | Móc câu huyền nghi / móc câu nguy cơ | Trả thưởng manh mối / trả thưởng cảm xúc |
+| eSports | Thắng thua trận đấu và quyết định lâm trận | Móc câu nguy cơ / móc câu lựa chọn | Trả thưởng công nhận / trả thưởng thông tin |
+| Truyện livestream | Phản hồi thời gian thực và đảo chiều dư luận | Móc câu nguy cơ / móc câu cảm xúc | Trả thưởng tài nguyên / trả thưởng công nhận |
+| Cthulhu | Sự thật quy tắc và cái giá leo thang | Móc câu huyền nghi / móc câu nguy cơ | Trả thưởng manh mối / trả thưởng cảm xúc |
 
 **Gợi ý thực thi**:
 - *eSports*: Mỗi chương thi đấu nên có ít nhất 1 điểm ra quyết định kiểm chứng được (cấm chọn BP / chiến thuật / thực thi) kèm hệ quả rõ ràng.

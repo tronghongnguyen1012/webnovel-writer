@@ -20,7 +20,7 @@ import sys
 from pathlib import Path
 from typing import Any, Dict, List
 
-from chapter_outline_loader import load_chapter_outline, load_chapter_plot_structure
+from chapter_outline_loader import OUTLINE_FIELD_LABELS, load_chapter_outline, load_chapter_plot_structure
 
 from runtime_compat import enable_windows_utf8_stdio
 
@@ -37,31 +37,39 @@ def _ensure_scripts_path():
 
 
 _RAG_RELATION_KEYWORDS = (
-    "关系", "师徒", "敌对", "同盟",
     "quan hệ", "thầy trò", "sư đồ", "thù địch", "kẻ thù", "đối địch", "đồng minh", "liên minh",
 )
 _RAG_PLACE_KEYWORDS = (
-    "地点", "势力",
     "địa điểm", "thế lực",
 )
 _RAG_FORESHADOW_KEYWORDS = (
-    "伏笔", "线索", "回收",
     "phục bút", "manh mối", "thu hồi",
 )
 _RAG_GENERAL_KEYWORDS = (
-    "恩怨", "冲突", "身份", "真相", "来历",
     "ân oán", "xung đột", "mâu thuẫn", "đối đầu", "thân phận", "danh tính",
     "chân tướng", "sự thật", "lai lịch", "nguồn gốc",
 )
-# (từ khóa, chủ đề truy vấn cho dàn ý tiếng Trung, chủ đề cho dàn ý tiếng Việt), xét theo thứ tự.
+# (từ khóa, chủ đề truy vấn), xét theo thứ tự.
 _RAG_TOPICS = (
-    (_RAG_RELATION_KEYWORDS, "人物关系与动机", "quan hệ nhân vật và động cơ"),
-    (_RAG_PLACE_KEYWORDS, "地点势力与场景约束", "địa điểm, thế lực và ràng buộc cảnh"),
-    (_RAG_FORESHADOW_KEYWORDS, "伏笔与线索", "phục bút và manh mối"),
-    (_RAG_GENERAL_KEYWORDS, "剧情关键线索", "manh mối then chốt của cốt truyện"),
+    (_RAG_RELATION_KEYWORDS, "quan hệ nhân vật và động cơ"),
+    (_RAG_PLACE_KEYWORDS, "địa điểm, thế lực và ràng buộc cảnh"),
+    (_RAG_FORESHADOW_KEYWORDS, "phục bút và manh mối"),
+    (_RAG_GENERAL_KEYWORDS, "manh mối then chốt của cốt truyện"),
 )
-# Nhãn trường chữ Hán trong dàn ý tiếng Việt ("第3章：", "- 目标：") chỉ gây nhiễu truy vấn.
-_OUTLINE_LABEL_RE = re.compile(r"第\s*\d+\s*章\s*[：:]?|(?:-\s*)?[\u4e00-\u9fff][\u4e00-\u9fff/]*\s*[：:]")
+# Nhãn trường của dàn ý ("Chương 3:", "- Mục tiêu:") chỉ gây nhiễu truy vấn.
+_OUTLINE_LABELS = sorted(
+    {
+        *OUTLINE_FIELD_LABELS,
+        "Góc nhìn/Nhân vật chính", "Góc nhìn", "Điểm sảng", "Biến đổi trong chương", "Móc câu", "Strand",
+        "Chênh lệch thời gian với chương trước", "Xung đột cốt lõi",
+    },
+    key=len,
+    reverse=True,
+)
+_OUTLINE_LABEL_RE = re.compile(
+    r"^Chương\s*\d+\s*:|(?:^|(?<=\s))-\s*(?:%s)\s*:" % "|".join(re.escape(label) for label in _OUTLINE_LABELS),
+    re.IGNORECASE,
+)
 
 
 def find_project_root(start_path: Path | None = None) -> Path:
@@ -85,7 +93,7 @@ def _load_summary_file(project_root: Path, chapter_num: int) -> str:
         return ""
 
     text = summary_path.read_text(encoding="utf-8")
-    summary_match = re.search(r"##\s*剧情摘要\s*\r?\n(.+?)(?=\r?\n##|$)", text, re.DOTALL)
+    summary_match = re.search(r"##\s*Tóm tắt cốt truyện\s*\r?\n(.+?)(?=\r?\n##|$)", text, re.DOTALL | re.IGNORECASE)
     if summary_match:
         return summary_match.group(1).strip()
     return ""
@@ -103,11 +111,11 @@ def extract_chapter_summary(project_root: Path, chapter_num: int) -> str:
 
     content = chapter_file.read_text(encoding="utf-8")
 
-    summary_match = re.search(r"##\s*本章摘要\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL)
+    summary_match = re.search(r"##\s*Tóm tắt chương này\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL | re.IGNORECASE)
     if summary_match:
         return summary_match.group(1).strip()
 
-    stats_match = re.search(r"##\s*本章统计\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL)
+    stats_match = re.search(r"##\s*Thống kê chương này\s*\r?\n(.+?)(?=\r?\n##|$)", content, re.DOTALL | re.IGNORECASE)
     if stats_match:
         return f"[Không có tóm tắt, chỉ có thống kê]\n{stats_match.group(1).strip()}"
 
@@ -159,7 +167,7 @@ def extract_state_summary(project_root: Path) -> str:
     plot_threads = state.get("plot_threads", {}) if isinstance(state.get("plot_threads"), dict) else {}
     foreshadowing = plot_threads.get("foreshadowing", [])
     if isinstance(foreshadowing, list) and foreshadowing:
-        active = [row for row in foreshadowing if row.get("status") in {"active", "未回收"}]
+        active = [row for row in foreshadowing if row.get("status") in {"active", "chưa thu hồi"}]
         urgent = [row for row in active if row.get("urgency", 0) > 50]
         if urgent:
             urgent_list = [
@@ -186,19 +194,17 @@ def _build_rag_query(outline: str, chapter_num: int, min_chars: int, max_chars: 
         return ""
 
     _ensure_scripts_path()
-    from data_modules.text_utils import contains_keyword, contains_vietnamese
+    from data_modules.text_utils import contains_keyword
 
-    for keywords, topic, topic_vi in _RAG_TOPICS:
+    for keywords, topic in _RAG_TOPICS:
         if contains_keyword(plain, keywords):
             break
     else:
         return ""
 
     clean_max = max(40, int(max_chars))
-    if contains_vietnamese(plain):
-        body = re.sub(r"\s+", " ", _OUTLINE_LABEL_RE.sub(" ", plain)).strip()
-        return f"Chương {chapter_num} {topic_vi}: {body[:clean_max]}"
-    return f"第{chapter_num}章 {topic}：{plain[:clean_max]}"
+    body = re.sub(r"\s+", " ", _OUTLINE_LABEL_RE.sub(" ", plain)).strip()
+    return f"Chương {chapter_num} {topic}: {body[:clean_max]}"
 
 
 def _search_with_rag(

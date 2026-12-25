@@ -19,7 +19,7 @@ Tệp này dùng để tham khảo định dạng XML tag.
 
 | Tag | Công dụng | Thuộc tính bắt buộc |
 |---|---|---|
-| `<entity>` | Tạo mới / tự động cập nhật thực thể (`角色` [nhân vật] / `地点` [địa điểm] / `物品` [vật phẩm] / `势力` [thế lực] / `招式` [chiêu thức]) | `type`, `name` |
+| `<entity>` | Tạo mới / tự động cập nhật thực thể (`nhân vật` / `địa điểm` / `vật phẩm` / `thế lực` / `chiêu thức`) | `type`, `name` |
 | `<entity-alias>` | Đăng ký biệt danh / danh hiệu cho thực thể | `id`/`ref`, `alias` |
 | `<entity-update>` | Cập nhật thuộc tính thực thể (hỗ trợ `set`/`unset`/`add`/`remove`/`inc` + theo dõi lịch sử) | `id`/`ref`, `<set>`, v.v. |
 | `<skill>` | Kỹ năng của bàn tay vàng | `name`, `level`, `desc`, `cooldown` |
@@ -30,12 +30,12 @@ Tệp này dùng để tham khảo định dạng XML tag.
 ## Giải thích chi tiết thuộc tính
 
 ### `tier` (tầng phân cấp — giữ nguyên giá trị enum)
-- **`核心`** (cốt lõi): Ảnh hưởng trực tiếp đến tuyến chính, bắt buộc phải theo dõi
-- **`支线`** (tuyến phụ): Làm phong phú cốt truyện, nên theo dõi
-- **`装饰`** (trang trí): Tăng tính chân thực, theo dõi tùy chọn
+- **`cốt lõi`**: Ảnh hưởng trực tiếp đến tuyến chính, bắt buộc phải theo dõi
+- **`tuyến phụ`**: Làm phong phú cốt truyện, nên theo dõi
+- **`trang trí`**: Tăng tính chân thực, theo dõi tùy chọn
 
 ### `type` (loại thực thể — giữ nguyên giá trị enum)
-`角色` (nhân vật) / `地点` (địa điểm) / `物品` (vật phẩm) / `势力` (thế lực) / `招式` (chiêu thức)
+`nhân vật` / `địa điểm` / `vật phẩm` / `thế lực` / `chiêu thức`
 
 ### `id` / `ref` (tham chiếu thực thể)
 - **`id` (khuyến nghị)**: Mã định danh duy nhất ổn định (tiện cho việc cập nhật / thêm biệt danh về sau)
@@ -65,11 +65,11 @@ Tệp này dùng để tham khảo định dạng XML tag.
 Nội dung chính văn...
 
 <!--
-<entity type="角色" id="luchen" name="Lục Thần" desc="Nhân vật chính, thức tỉnh năng lực thời không" tier="核心"/>
+<entity type="nhân vật" id="luchen" name="Lục Thần" desc="Nhân vật chính, thức tỉnh năng lực thời không" tier="cốt lõi"/>
 <entity-alias id="luchen" alias="Đội trưởng Lục" context="Sau khi gia nhập đội đặc nhiệm"/>
 <entity-update id="luchen"><set key="realm" value="Cấp F - Giác Tỉnh Giả" reason="Hoàn thành thức tỉnh"/></entity-update>
 <skill name="Quay Ngược Thời Gian" level="1" desc="Trở về 10 giây trước" cooldown="24 giờ"/>
-<foreshadow content="Miếng ngọc bội của ông lão bí ẩn" tier="核心" target="50"/>
+<foreshadow content="Miếng ngọc bội của ông lão bí ẩn" tier="cốt lõi" target="50"/>
 <relationship char1_id="luchen" char2_id="liwe" type="ally" intensity="60" desc="Hợp tác bước đầu"/>
 -->
 ```
@@ -82,9 +82,9 @@ Nội dung chính văn...
 <input>Đánh dấu nhân vật mới</input>
 <output>
 ```xml
-<entity type="角色" id="luchen" name="Lục Thần" desc="Nhân vật chính, sinh viên đại học thức tỉnh năng lực thời không" tier="核心"/>
-<entity type="角色" id="liwe" name="Lý Vi" desc="Nữ chính, hoa khôi trường mang bối cảnh bí ẩn" tier="核心"/>
-<entity type="角色" name="Ông chủ quán cà phê" desc="Bề ngoài bình thường nhưng thực chất sâu không lường được" tier="装饰"/>
+<entity type="nhân vật" id="luchen" name="Lục Thần" desc="Nhân vật chính, sinh viên đại học thức tỉnh năng lực thời không" tier="cốt lõi"/>
+<entity type="nhân vật" id="liwe" name="Lý Vi" desc="Nữ chính, hoa khôi trường mang bối cảnh bí ẩn" tier="cốt lõi"/>
+<entity type="nhân vật" name="Ông chủ quán cà phê" desc="Bề ngoài bình thường nhưng thực chất sâu không lường được" tier="trang trí"/>
 ```
 </output>
 </example>
@@ -126,9 +126,9 @@ Nội dung chính văn...
 <input>Cắm phục bút</input>
 <output>
 ```xml
-<foreshadow content="Miếng ngọc bội ông lão bí ẩn để lại bắt đầu phát sáng" tier="核心" target="50" location="Phòng thí nghiệm bỏ hoang"/>
-<foreshadow content="Hình xăm kỳ lạ trên cổ tay Lý Vi" tier="支线" target="30" characters="Lý Vi,Lục Thần"/>
-<foreshadow content="Ánh mắt đầy ẩn ý của ông chủ quán cà phê" tier="装饰"/>
+<foreshadow content="Miếng ngọc bội ông lão bí ẩn để lại bắt đầu phát sáng" tier="cốt lõi" target="50" location="Phòng thí nghiệm bỏ hoang"/>
+<foreshadow content="Hình xăm kỳ lạ trên cổ tay Lý Vi" tier="tuyến phụ" target="30" characters="Lý Vi,Lục Thần"/>
+<foreshadow content="Ánh mắt đầy ẩn ý của ông chủ quán cà phê" tier="trang trí"/>
 ```
 </output>
 </example>
@@ -146,9 +146,9 @@ Nội dung chính văn...
 </examples>
 
 <errors>
-❌ `<entity type='角色' .../>` → ✅ Dùng ngoặc kép chuẩn `type="角色"`
-❌ `<entity type="角色" ...>` → ✅ Tự đóng thẻ `.../>` hoặc bổ sung thẻ đóng `</entity>`
-❌ `<Entity type="角色" .../>` → ✅ Tên tag viết thường `<entity`
-❌ `[NEW_ENTITY: 角色, Lục Thần, ...]` → ✅ Dùng định dạng XML
+❌ `<entity type='nhân vật' .../>` → ✅ Dùng ngoặc kép chuẩn `type="nhân vật"`
+❌ `<entity type="nhân vật" ...>` → ✅ Tự đóng thẻ `.../>` hoặc bổ sung thẻ đóng `</entity>`
+❌ `<Entity type="nhân vật" .../>` → ✅ Tên tag viết thường `<entity`
+❌ `[NEW_ENTITY: nhân vật, Lục Thần, ...]` → ✅ Dùng định dạng XML
 ❌ `<entity-update ref="xxx"></entity-update>` → ✅ Phải chứa tối thiểu một thẻ `<set key="..." value="..."/>`
 </errors>

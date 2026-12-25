@@ -114,15 +114,15 @@ class DataModulesConfig:
 
     @property
     def chapters_dir(self) -> Path:
-        return self.project_root / "正文"
+        return self.project_root / "Chính-văn"
 
     @property
     def settings_dir(self) -> Path:
-        return self.project_root / "设定集"
+        return self.project_root / "Thiết-lập"
 
     @property
     def outline_dir(self) -> Path:
-        return self.project_root / "大纲"
+        return self.project_root / "Dàn-ý"
 
     @property
     def story_system_dir(self) -> Path:
@@ -219,12 +219,8 @@ class DataModulesConfig:
     context_ranker_hook_bonus: float = 0.2
     context_ranker_length_bonus_cap: float = 0.2
     context_ranker_alert_critical_keywords: tuple[str, ...] = (
-        "冲突",
-        "矛盾",
         "critical",
         "break",
-        "违规",
-        "断裂",
         "xung đột",
         "mâu thuẫn",
         "vi phạm",
@@ -278,8 +274,6 @@ class DataModulesConfig:
         "/",
         "|",
         ",",
-        "，",
-        "、",
     )
     context_use_memory_orchestrator: bool = False
     memory_orchestrator_max_items: int = 30

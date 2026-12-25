@@ -21,7 +21,7 @@ Tệp này dùng cho giai đoạn trau chuốt ở Step 4, mục tiêu là "sử
 
 ```json
 {
-  "chapter_file": "正文/第0123章-章节标题.md",
+  "chapter_file": "Chính-văn/Chương-0123-Tiêu đề chương.md",
   "issues": [
     {"severity": "critical", "category": "setting", "location": "Đoạn 6", "description": "Vượt cấp cảnh giới", "evidence": "Đấu Giả hiện tại lại dùng kỹ năng cấp Đấu Sư", "fix_hint": "Đổi thành kỹ năng hợp lệ ở cảnh giới hiện tại", "blocking": true},
     {"severity": "high", "category": "character", "location": "Đoạn 9", "description": "Lệch giọng điệu nhân vật", "evidence": "Tiêu Viêm dùng văn phong quá sách vở", "fix_hint": "Đổi sang khẩu ngữ đúng tính cách nhân vật"}
@@ -30,7 +30,7 @@ Tệp này dùng cho giai đoạn trau chuốt ở Step 4, mục tiêu là "sử
 }
 ```
 
-`chapter_file` bắt buộc phải là đường dẫn tệp thực tế của chương hiện tại trong `正文/` (thư mục chính văn); nếu dự án chưa chuyển sang tên tệp có kèm tiêu đề thì cũng có thể truyền `正文/第0123章.md`. Định dạng issue xem tại `review-schema.md`.
+`chapter_file` bắt buộc phải là đường dẫn tệp thực tế của chương hiện tại trong `Chính-văn/` (thư mục chính văn); nếu dự án chưa chuyển sang tên tệp có kèm tiêu đề thì cũng có thể truyền `Chính-văn/Chương-0123.md`. Định dạng issue xem tại `review-schema.md`.
 
 ## 2. Thứ tự thực hiện (bắt buộc theo thứ tự)
 

@@ -314,9 +314,9 @@ Ví dụ:
 - `Dược Lão | Nảy sinh với Tiêu Viêm | Sự hứng thú rõ rệt`
 - `Tiêu Viêm | Nhận thức được | Kỳ khảo hạch của học viện khắc nghiệt hơn dự tính rất nhiều`
 
-Ý nghĩa các trường (giữ nguyên khóa đầu dòng tiếng Trung khi ghi vào `第N卷-详细大纲.md` để `chapter_outline_loader.py` đọc lại tự động):
+Ý nghĩa các trường (giữ nguyên nhãn đầu dòng khi ghi vào `Quyển-N-Dàn-ý-chi-tiết.md` để `chapter_outline_loader.py` đọc lại tự động):
 - `CBN` (điểm khởi đầu chương): Mỗi chương cố định 1 nút, nối tiếp với `CEN` của chương trước.
 - `CPNs` (các nút đẩy tiến): Mỗi chương 2–4 nút, sắp xếp theo trình tự thời gian.
 - `CEN` (điểm kết thúc chương): Mỗi chương cố định 1 nút, rơi đúng vào câu hỏi mở cuối chương.
-- `必须覆盖节点` (nút bắt buộc phải chạm): Mỗi chương tối đa 4 nút, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`.
-- `本章禁区` (vùng cấm của chương): Không quá 5 mục, chỉ ghi những vùng cấm cứng tuyệt đối không được vi phạm.
+- `Nút bắt buộc phải chạm`: Mỗi chương tối đa 4 nút, khuyến nghị `CBN + CEN + 1~2 CPN cốt lõi`.
+- `Vùng cấm của chương`: Không quá 5 mục, chỉ ghi những vùng cấm cứng tuyệt đối không được vi phạm.

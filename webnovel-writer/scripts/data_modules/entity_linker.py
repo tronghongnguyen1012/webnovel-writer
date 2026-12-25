@@ -42,7 +42,7 @@ class EntityLinker:
 
     # ==================== 别名管理 (v5.1 SQLite，v5.4 沿用) ====================
 
-    def register_alias(self, entity_id: str, alias: str, entity_type: str = "角色") -> bool:
+    def register_alias(self, entity_id: str, alias: str, entity_type: str = "nhân vật") -> bool:
         """注册新别名（v5.1 引入：写入 index.db aliases 表）"""
         if not alias or not entity_id:
             return False
@@ -159,7 +159,7 @@ class EntityLinker:
             if not entity_id or entity_id == "NEW":
                 continue
 
-            entity_type = entity.get("type", "角色")
+            entity_type = entity.get("type", "nhân vật")
 
             # 注册主名称
             name = entity.get("name", "")
@@ -194,7 +194,7 @@ def main():
     register_parser = subparsers.add_parser("register-alias")
     register_parser.add_argument("--entity", required=True, help="ID thực thể")
     register_parser.add_argument("--alias", required=True, help="Bí danh")
-    register_parser.add_argument("--type", default="角色", help="Loại thực thể (mặc định: 角色)")
+    register_parser.add_argument("--type", default="nhân vật", help="Loại thực thể (mặc định: nhân vật)")
 
     # 查找别名
     lookup_parser = subparsers.add_parser("lookup")
@@ -242,7 +242,7 @@ def main():
         )
 
     if args.command == "register-alias":
-        entity_type = getattr(args, "type", "角色")
+        entity_type = getattr(args, "type", "nhân vật")
         success = linker.register_alias(args.entity, args.alias, entity_type)
         if success:
             emit_success({"entity": args.entity, "alias": args.alias, "type": entity_type}, message="alias_registered")

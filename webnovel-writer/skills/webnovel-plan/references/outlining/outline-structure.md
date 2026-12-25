@@ -129,16 +129,16 @@
 
 ### Công cụ A: Markdown + Git
 ```text
-大纲/  (thư mục dàn ý)
-├── 骨架大纲.md  (dàn ý khung xương)
-├── 分卷大纲/  (dàn ý phân quyển)
-│   ├── 第1卷.md
-│   ├── 第2卷.md
-│   └── 第3卷.md
-├── 章节大纲/  (dàn ý chương)
-│   ├── 001-050章.md
-│   └── 051-100章.md
-└── 大纲变更日志.md  (nhật ký thay đổi dàn ý)
+Dàn-ý/  (thư mục dàn ý)
+├── Dàn-ý-khung-xương.md
+├── Dàn-ý-phân-quyển/
+│   ├── Quyển-1.md
+│   ├── Quyển-2.md
+│   └── Quyển-3.md
+├── Dàn-ý-chương/
+│   ├── Chương-001-050.md
+│   └── Chương-051-100.md
+└── Nhật-ký-đổi-dàn-ý.md
 ```
 **Ưu điểm**: Thuần văn bản, rất dễ kiểm soát phiên bản và tìm kiếm
 
@@ -163,13 +163,13 @@ Tuyến chính: Cứu em gái
 
 ---
 
-## 5. Liên kết giữa dàn ý và bộ thiết lập (`设定集/`)
+## 5. Liên kết giữa dàn ý và bộ thiết lập (`Thiết-lập/`)
 
-Dàn ý không đứng cô lập mà bắt buộc phải ăn khớp với bộ thiết lập (`设定集/`):
+Dàn ý không đứng cô lập mà bắt buộc phải ăn khớp với bộ thiết lập (`Thiết-lập/`):
 
 ### Danh sách kiểm tra
-- [ ] **Hồ sơ nhân vật**: Trước khi mỗi nhân vật quan trọng xuất hiện, đã lập hồ sơ nhân vật trong `设定集/` chưa?
-- [ ] **Quan hệ thế lực**: Khi đụng tới xung đột thế lực, có khớp với mạng lưới quan hệ thế lực trong `设定集/` không?
+- [ ] **Hồ sơ nhân vật**: Trước khi mỗi nhân vật quan trọng xuất hiện, đã lập hồ sơ nhân vật trong `Thiết-lập/` chưa?
+- [ ] **Quan hệ thế lực**: Khi đụng tới xung đột thế lực, có khớp với mạng lưới quan hệ thế lực trong `Thiết-lập/` không?
 - [ ] **Hệ thống sức mạnh**: Tốc độ thăng cấp cảnh giới của nhân vật chính có tuân theo nhịp điệu đã định trong hệ thống sức mạnh không?
 - [ ] **Trục thời gian**: Khoảng thời gian kéo dài của mỗi quyển có hợp lý không? (Đừng đột ngột nhảy cóc cả chục năm)
 

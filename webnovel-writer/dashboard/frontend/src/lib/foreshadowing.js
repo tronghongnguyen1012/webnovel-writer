@@ -1,11 +1,11 @@
-const RESOLVED_STATUS = new Set(['已回收', '已完成', '已解决', 'resolved', 'done', 'complete'])
-const CORE_TIER = new Set(['核心', 'core', 'main'])
-const DECOR_TIER = new Set(['装饰', 'decor', 'decoration'])
+const RESOLVED_STATUS = new Set(['đã thu hồi', 'đã hoàn thành', 'đã giải quyết', 'resolved', 'done', 'complete'])
+const CORE_TIER = new Set(['cốt lõi', 'core', 'main'])
+const DECOR_TIER = new Set(['trang trí', 'decor', 'decoration'])
 
 export const TIER_LABELS = {
-    核心: 'Cốt lõi',
-    支线: 'Tuyến phụ',
-    装饰: 'Trang trí',
+    'cốt lõi': 'Cốt lõi',
+    'tuyến phụ': 'Tuyến phụ',
+    'trang trí': 'Trang trí',
 }
 
 export const URGENCY_BADGE_LABELS = {
@@ -39,21 +39,21 @@ function resolveChapterField(item, keys) {
 }
 
 function isResolvedStatus(status) {
-    const text = String(status || '').trim()
+    const text = String(status || '').normalize('NFC').trim()
     return RESOLVED_STATUS.has(text) || RESOLVED_STATUS.has(text.toLowerCase())
 }
 
 function normalizeTier(rawTier) {
-    const text = String(rawTier || '').trim()
+    const text = String(rawTier || '').normalize('NFC').trim()
     const lowered = text.toLowerCase()
-    if (CORE_TIER.has(text) || CORE_TIER.has(lowered)) return '核心'
-    if (DECOR_TIER.has(text) || DECOR_TIER.has(lowered)) return '装饰'
-    return '支线'
+    if (CORE_TIER.has(text) || CORE_TIER.has(lowered)) return 'cốt lõi'
+    if (DECOR_TIER.has(text) || DECOR_TIER.has(lowered)) return 'trang trí'
+    return 'tuyến phụ'
 }
 
 function tierWeight(tier) {
-    if (tier === '核心') return 3
-    if (tier === '装饰') return 1
+    if (tier === 'cốt lõi') return 3
+    if (tier === 'trang trí') return 1
     return 2
 }
 

@@ -15,9 +15,9 @@ Tệp này dùng để tham khảo cấu trúc dữ liệu của dự án. Mô h
 
 ```text
 Thư mục gốc dự án/
-├── 正文/           # Tệp chương truyện (第0001章.md hoặc 第1卷/第001章-标题.md) [Chính văn]
-├── 大纲/           # Dàn ý quyển / dàn ý chương / dàn ý cảnh [Dàn ý]
-├── 设定集/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật / vật phẩm [Bộ thiết lập]
+├── Chính-văn/           # Tệp chương truyện (Chương-0001.md hoặc Quyển-1/Chương-001-Tiêu đề.md) [Chính văn]
+├── Dàn-ý/           # Dàn ý quyển / dàn ý chương / dàn ý cảnh [Dàn ý]
+├── Thiết-lập/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật / vật phẩm [Bộ thiết lập]
 └── .webnovel/
     ├── state.json          # Trạng thái tinh gọn (< 5KB): tiến độ / nhân vật chính / strand_tracker / khử nhập nhằng
     ├── index.db            # Kho lưu trữ SQLite chính: thực thể / biệt danh / quan hệ / biến đổi trạng thái / chương / cảnh
@@ -161,9 +161,9 @@ Context Agent (Đọc) ←→ index.db + state.json ←→ Data Agent (Ghi)
 -- Bảng thực thể (entities)
 CREATE TABLE entities (
     id TEXT PRIMARY KEY,
-    type TEXT NOT NULL,           -- 角色 (nhân vật) / 地点 (địa điểm) / 物品 (vật phẩm) / 势力 (thế lực) / 招式 (chiêu thức)
+    type TEXT NOT NULL,           -- nhân vật / địa điểm / vật phẩm / thế lực / chiêu thức
     canonical_name TEXT NOT NULL,
-    tier TEXT DEFAULT '装饰',     -- 核心 (cốt lõi) / 重要 (quan trọng) / 次要 (thứ yếu) / 装饰 (trang trí)
+    tier TEXT DEFAULT 'trang trí',     -- cốt lõi / quan trọng / thứ yếu / trang trí
     desc TEXT,
     current_json TEXT,            -- JSON: {realm, location, ...}
     first_appearance INTEGER,
@@ -225,7 +225,7 @@ Luồng chính hiện tại không bắt buộc gắn XML tag, do Data Agent tr�
 
 | Trường | Giá trị chuẩn (giữ nguyên enum) | Giá trị tương thích (lịch sử) |
 |---|---|---|
-| `status` | `未回收` (chưa thu hồi) / `已回收` (đã thu hồi) | `待回收` / `进行中` / `active` / `pending` |
+| `status` | `chưa thu hồi` / `đã thu hồi` | `chờ thu hồi` / `đang diễn ra` / `active` / `pending` |
 
 **Các trường khuyến nghị**: `content`, `status`, `planted_chapter`, `target_chapter`, `tier`
 
@@ -233,15 +233,15 @@ Luồng chính hiện tại không bắt buộc gắn XML tag, do Data Agent tr�
 
 ```json
 {
-  "Lâm Thiên": [{"type": "角色", "id": "lintian"}],
+  "Lâm Thiên": [{"type": "nhân vật", "id": "lintian"}],
   "Thiên Vân Tông": [
-    {"type": "地点", "id": "loc_tianyunzong"},
-    {"type": "势力", "id": "faction_tianyunzong"}
+    {"type": "địa điểm", "id": "loc_tianyunzong"},
+    {"type": "thế lực", "id": "faction_tianyunzong"}
   ]
 }
 ```
 
-Cùng một biệt danh có thể ánh xạ tới nhiều thực thể; khi khử nhập nhằng sẽ dựa theo `type` hoặc ngữ cảnh để phán đoán (lưu ý giữ nguyên giá trị enum `"角色"`, `"地点"`, `"势力"` trong dữ liệu).
+Cùng một biệt danh có thể ánh xạ tới nhiều thực thể; khi khử nhập nhằng sẽ dựa theo `type` hoặc ngữ cảnh để phán đoán (giữ nguyên giá trị enum `"nhân vật"`, `"địa điểm"`, `"thế lực"` trong dữ liệu).
 
 </instructions>
 
@@ -262,10 +262,10 @@ cat "$PROJECT_ROOT/.webnovel/state.json" | jq '.progress'
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-entity --id "xiaoyan"
-# Đầu ra: {"id": "xiaoyan", "type": "角色", "canonical_name": "Tiêu Viêm", ...}
+# Đầu ra: {"id": "xiaoyan", "type": "nhân vật", "canonical_name": "Tiêu Viêm", ...}
 
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-core-entities
-# Đầu ra: Toàn bộ thực thể cốt lõi (nhân vật chính + tier=核心/重要)
+# Đầu ra: Toàn bộ thực thể cốt lõi (nhân vật chính + tier=cốt lõi/quan trọng)
 ```
 </output>
 </example>
@@ -275,7 +275,7 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-cor
 <output>
 ```bash
 python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" index get-by-alias --alias "Thiên Vân Tông"
-# Đầu ra: [{"id": "loc_tianyunzong", "type": "地点"}, {"id": "faction_tianyunzong", "type": "势力"}]
+# Đầu ra: [{"id": "loc_tianyunzong", "type": "địa điểm"}, {"id": "faction_tianyunzong", "type": "thế lực"}]
 ```
 </output>
 </example>
@@ -331,7 +331,7 @@ python "${SCRIPTS_DIR}/webnovel.py" --project-root "$PROJECT_ROOT" migrate -- --
 </examples>
 
 <errors>
-❌ Ghi trạng thái phục bút là `"待回收"` → ✅ Dùng giá trị chuẩn `"未回收"` (chưa thu hồi)
+❌ Ghi trạng thái phục bút là `"chờ thu hồi"` → ✅ Dùng giá trị chuẩn `"chưa thu hồi"`
 ❌ Cập nhật thủ công quên thêm `planted_chapter` → ✅ Script đã tự động điền bổ sung
 ❌ Nhầm lẫn đường dẫn lưu trữ → ✅ Cố định là `.webnovel/archive/*.json`
 ❌ Kỳ vọng `alias_index` trả về một đối tượng đơn → ✅ Cấu trúc hiện tại dùng định dạng mảng (một-nhiều)

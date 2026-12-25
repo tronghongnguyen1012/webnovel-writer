@@ -33,7 +33,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "{project_root}" memo
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "{project_root}" index get-reader-signals --limit 5 --last-n 20
 ```
 
-`load-context` đã bao gồm (không tra lặp): `story_contracts` (MASTER/volume/chapter/review), `recent_summaries`, `urgent_loops`, `active_rules`, `protagonist`, `memory_pack` (sức hút đọc tiếp), `genre_profile_excerpt`, `author_style_patterns` (chỉnh sửa văn phong tác giả tích lũy từ `/webnovel-learn`), `style_contract` (`设定集/风格契约.md` — khế ước văn phong trong bộ thiết lập). Chỉ dùng `Read` đọc trực tiếp `.story-system/*.json` khi lệnh trả về `contracts` rỗng.
+`load-context` đã bao gồm (không tra lặp): `story_contracts` (MASTER/volume/chapter/review), `recent_summaries`, `urgent_loops`, `active_rules`, `protagonist`, `memory_pack` (sức hút đọc tiếp), `genre_profile_excerpt`, `author_style_patterns` (chỉnh sửa văn phong tác giả tích lũy từ `/webnovel-learn`), `style_contract` (`Thiết-lập/Khế-ước-văn-phong.md` — khế ước văn phong trong bộ thiết lập). Chỉ dùng `Read` đọc trực tiếp `.story-system/*.json` khi lệnh trả về `contracts` rỗng.
 
 Tầng phán quyết (đối tượng `reasoning` trong hợp đồng chương): `style_priority`, `pacing_strategy`, `genre` bắt buộc phải được dùng ở phần 4. Các mục phái sinh từ CSV như `chapter_focus` / `dynamic_context` chỉ dùng tham khảo cách viết, không được ghi đè ràng buộc của dàn ý chương và `chapter_directive.goal`.
 
@@ -41,7 +41,7 @@ Tầng phán quyết (đối tượng `reasoning` trong hợp đồng chương):
 
 1. Chạy `load-context --chapter {NNNN}` lấy gói cơ sở; dùng `Read` đọc nguyên văn dàn ý chương (`outline` trong `load-context` có thể bị cắt ngắn).
 2. Xác định số quyển: ưu tiên `runtime contracts` / `latest commit`; khi cần mới đọc tương thích bản chiếu `state.json`.
-3. Tra sâu theo nhu cầu: nhân vật phụ → `query-entity`; quy tắc → `query-rules`; khoảng thời gian → `get-timeline` hoặc đọc tệp dòng thời gian (`大纲/`). Quy tắc thời gian: qua đêm phải có chuyển tiếp, bộ đếm ngược không nhảy cóc, không nhảy lùi thời gian.
+3. Tra sâu theo nhu cầu: nhân vật phụ → `query-entity`; quy tắc → `query-rules`; khoảng thời gian → `get-timeline` hoặc đọc tệp dòng thời gian (`Dàn-ý/`). Quy tắc thời gian: qua đêm phải có chuyển tiếp, bộ đếm ngược không nhảy cóc, không nhảy lùi thời gian.
 4. Phục bút: `urgent_loops` đã có trong gói cơ sở; các mục `remaining ≤ 5` hoặc quá hạn bắt buộc phải xử lý, phục bút tùy chọn tối đa 5 mục.
 5. Lắp ghép: động cơ = mục tiêu + hoàn cảnh + áp lực móc câu (hook); nền cảm xúc = kết chương trước + hướng đi; năng lực khả dụng = cảnh giới + giới hạn cấm dùng trong thiết lập. Hợp nhất `reasoning` + `anti_patterns` + `author_style_patterns` + `style_contract` (quy tắc văn phong cấp dự án do tác giả tích lũy, chỉ tiêu thụ nội dung, không làm lộ tên tệp).
 6. Kiểm tra lằn ranh đỏ (mục 6); bất kỳ mục nào không đạt quay lại bước 5 lắp ghép lại.

@@ -103,7 +103,7 @@ class VectorProjectionWriter:
             text = str(scene.get("summary") or scene.get("content") or "").strip()
             location = str(scene.get("location") or "").strip()
             if location and text:
-                text = f"{location}：{text}"
+                text = f"{location}: {text}"
             if not text:
                 continue
             chunk_id = self._chunk_id("scene", chapter, scene_index)
@@ -150,7 +150,7 @@ class VectorProjectionWriter:
                 or payload.get("new_state")
                 or ""
             ).strip()
-            return f"第{chapter}章：{subject}突破至{new_val}" if new_val else ""
+            return f"Chương {chapter}: {subject} đột phá lên {new_val}" if new_val else ""
         elif event_type == "character_state_changed":
             field = str(
                 payload.get("field") or payload.get("field_path") or ""
@@ -164,16 +164,16 @@ class VectorProjectionWriter:
             ).strip()
             description = str(payload.get("description") or "").strip()
             if field and new_val:
-                return f"第{chapter}章：{subject}的{field}变为{new_val}"
+                return f"Chương {chapter}: {field} của {subject} đổi thành {new_val}"
             if new_val:
-                return f"第{chapter}章：{subject}变化为{new_val}"
+                return f"Chương {chapter}: {subject} chuyển thành {new_val}"
             if description:
-                return f"第{chapter}章：{subject}：{description}"
+                return f"Chương {chapter}: {subject}: {description}"
             return ""
         elif event_type == "relationship_changed":
             to_entity = str(payload.get("to_entity") or payload.get("to") or "").strip()
             rel_type = str(payload.get("relationship_type") or payload.get("type") or "").strip()
-            return f"第{chapter}章：{subject}与{to_entity}关系变为{rel_type}" if to_entity else ""
+            return f"Chương {chapter}: quan hệ giữa {subject} và {to_entity} đổi thành {rel_type}" if to_entity else ""
         elif event_type in ("world_rule_revealed", "world_rule_broken"):
             desc = str(
                 payload.get("description")
@@ -181,8 +181,8 @@ class VectorProjectionWriter:
                 or payload.get("rule_content")
                 or ""
             ).strip()
-            action = "揭示" if "revealed" in event_type else "打破"
-            return f"第{chapter}章：{action}世界规则——{desc}" if desc else ""
+            action = "hé lộ" if "revealed" in event_type else "phá vỡ"
+            return f"Chương {chapter}: {action} quy tắc thế giới - {desc}" if desc else ""
         elif event_type == "open_loop_created":
             description = str(
                 payload.get("description")
@@ -190,11 +190,11 @@ class VectorProjectionWriter:
                 or payload.get("content")
                 or ""
             ).strip()
-            return f"第{chapter}章：{subject}埋下悬念——{description}" if description else ""
+            return f"Chương {chapter}: {subject} gieo nghi vấn - {description}" if description else ""
         elif event_type == "artifact_obtained":
             name = str(payload.get("name") or subject or "").strip()
             owner = str(payload.get("owner") or payload.get("holder") or "").strip()
-            return f"第{chapter}章：{owner}获得{name}" if owner else f"第{chapter}章：获得{name}"
+            return f"Chương {chapter}: {owner} nhận được {name}" if owner else f"Chương {chapter}: nhận được {name}"
         return ""
 
     def _delta_to_text(self, delta: dict) -> str:
@@ -204,12 +204,12 @@ class VectorProjectionWriter:
         rel = str(delta.get("relationship_type") or "").strip()
 
         if from_e and to_e and rel:
-            return f"第{chapter}章：{from_e}与{to_e}关系变为{rel}"
+            return f"Chương {chapter}: quan hệ giữa {from_e} và {to_e} đổi thành {rel}"
 
         entity_id = str(delta.get("entity_id") or "").strip()
         canonical = str(delta.get("canonical_name") or entity_id).strip()
         if entity_id:
-            return f"第{chapter}章：实体变更——{canonical}"
+            return f"Chương {chapter}: thay đổi thực thể - {canonical}"
         return ""
 
     def _run_store_coro(self, coro: Coroutine[Any, Any, int]) -> int:

@@ -9,9 +9,9 @@ from pathlib import Path
 from typing import Any, Dict
 
 try:
-    from chapter_paths import volume_num_for_chapter
+    from chapter_paths import OUTLINE_DIRNAME, iter_chapter_files, volume_num_for_chapter
 except ImportError:  # pragma: no cover
-    from scripts.chapter_paths import volume_num_for_chapter
+    from scripts.chapter_paths import OUTLINE_DIRNAME, iter_chapter_files, volume_num_for_chapter
 
 
 _CHAPTER_RANGE_RE = re.compile(r"^\s*(\d+)\s*-\s*(\d+)\s*$")
@@ -74,71 +74,51 @@ def volume_num_for_chapter_from_state(project_root: Path, chapter_num: int) -> i
 
 
 def _find_split_outline_file(outline_dir: Path, chapter_num: int) -> Path | None:
-    patterns = [
-        f"第{chapter_num}章*.md",
-        f"第{chapter_num:02d}章*.md",
-        f"第{chapter_num:03d}章*.md",
-        f"第{chapter_num:04d}章*.md",
-    ]
-    for pattern in patterns:
-        matches = sorted(outline_dir.glob(pattern))
-        if matches:
-            return matches[0]
-    return None
+    return next(iter_chapter_files(outline_dir, chapter_num), None)
 
 
 def _find_volume_outline_file(project_root: Path, chapter_num: int) -> Path | None:
-    outline_dir = project_root / "大纲"
+    outline_dir = project_root / OUTLINE_DIRNAME
     volume_num = volume_num_for_chapter_from_state(project_root, chapter_num) or volume_num_for_chapter(chapter_num)
     candidates = [
-        outline_dir / f"第{volume_num}卷-详细大纲.md",
-        outline_dir / f"第{volume_num}卷 - 详细大纲.md",
-        outline_dir / f"第{volume_num}卷 详细大纲.md",
+        outline_dir / f"Quyển-{volume_num}-Dàn-ý-chi-tiết.md",
+        outline_dir / f"Quyển {volume_num} - Dàn ý chi tiết.md",
+        outline_dir / f"Quyển {volume_num} Dàn ý chi tiết.md",
     ]
     return next((path for path in candidates if path.exists()), None)
 
 
 def _extract_outline_section(content: str, chapter_num: int) -> str | None:
-    patterns = [
-        rf"###\s*第\s*{chapter_num}\s*章[：:]\s*(.+?)(?=###\s*第\s*\d+\s*章|##\s|$)",
-        rf"###\s*第{chapter_num}章[：:]\s*(.+?)(?=###\s*第\d+章|##\s|$)",
-    ]
-    for pattern in patterns:
-        match = re.search(pattern, content, re.DOTALL)
-        if match:
-            return match.group(0).strip()
-    return None
+    pattern = rf"###\s*Chương\s*0*{chapter_num}\s*:\s*(.+?)(?=###\s*Chương\s*\d+|##\s|$)"
+    match = re.search(pattern, content, re.DOTALL | re.IGNORECASE)
+    return match.group(0).strip() if match else None
 
 
-def _parse_chinese_chapter_num(value: str) -> int | None:
-    text = str(value or "").strip()
+def _parse_chapter_num(value: str) -> int | None:
+    """Đọc số chương viết bằng chữ số hoặc bằng chữ tiếng Việt ("12", "mười hai", "hai mươi mốt")."""
+    text = " ".join(str(value or "").strip().lower().split())
     if not text:
         return None
     if text.isdigit():
         return int(text)
-    if text in _CHINESE_NUMERAL_DIGITS:
-        return _CHINESE_NUMERAL_DIGITS[text]
-    if text == "十":
-        return 10
-    if "十" in text:
-        left, _, right = text.partition("十")
-        tens = _CHINESE_NUMERAL_DIGITS.get(left, 1 if not left else 0)
-        ones = _CHINESE_NUMERAL_DIGITS.get(right, 0) if right else 0
-        parsed = tens * 10 + ones
-        return parsed or None
-    parsed = 0
-    for char in text:
-        digit = _CHINESE_NUMERAL_DIGITS.get(char)
-        if digit is None:
-            return None
-        parsed = parsed * 10 + digit
-    return parsed or None
+
+    words = text.split(" ")
+    if len(words) == 1:
+        return 10 if words[0] == "mười" else _VIETNAMESE_NUMERALS.get(words[0])
+    if words[0] == "mười":
+        ones = _VIETNAMESE_NUMERALS.get(words[1]) if len(words) == 2 else None
+        return 10 + ones if ones else None
+    tens = _VIETNAMESE_NUMERALS.get(words[0])
+    if not tens or words[1] != "mươi" or len(words) > 3:
+        return None
+    ones = _VIETNAMESE_NUMERALS.get(words[2]) if len(words) == 3 else 0
+    return None if ones is None else tens * 10 + ones
 
 
 def _extract_directive_section(content: str, chapter_num: int) -> str | None:
     matches = list(_CHAPTER_HEADING_RE.finditer(content))
     for index, match in enumerate(matches):
-        parsed = _parse_chinese_chapter_num(match.group(2))
+        parsed = _parse_chapter_num(match.group(2))
         if parsed != chapter_num:
             continue
         end = matches[index + 1].start() if index + 1 < len(matches) else len(content)
@@ -147,7 +127,7 @@ def _extract_directive_section(content: str, chapter_num: int) -> str | None:
 
 
 def load_chapter_outline(project_root: Path, chapter_num: int, max_chars: int | None = 1500) -> str:
-    outline_dir = project_root / "大纲"
+    outline_dir = project_root / OUTLINE_DIRNAME
 
     split_outline = _find_split_outline_file(outline_dir, chapter_num)
     if split_outline is not None:
@@ -169,57 +149,61 @@ _PLOT_SECTION_FIELD_MAP = {
     "cbn": "cbn",
     "cpns": "cpns",
     "cen": "cen",
-    "必须覆盖节点": "mandatory_nodes",
-    "本章禁区": "prohibitions",
+    "Nút bắt buộc phải chạm": "mandatory_nodes",
+    "Vùng cấm của chương": "prohibitions",
 }
 
+_NUMERAL_WORD = r"(?:mười|mươi|một|mốt|hai|ba|bốn|tư|năm|lăm|sáu|bảy|tám|chín)"
 _CHAPTER_HEADING_RE = re.compile(
-    r"^(#{1,6})\s*第\s*([0-9零〇一二两三四五六七八九十]+)\s*章\b.*$",
-    re.MULTILINE,
+    rf"^(#{{1,6}})\s*Chương\s+(\d+(?!\d)|{_NUMERAL_WORD}(?:[ \t]+{_NUMERAL_WORD}){{0,2}}(?=[ \t]*(?:[:.\-–—]|$))).*$",
+    re.MULTILINE | re.IGNORECASE,
 )
 
-_CHINESE_NUMERAL_DIGITS = {
-    "零": 0,
-    "〇": 0,
-    "一": 1,
-    "二": 2,
-    "两": 2,
-    "三": 3,
-    "四": 4,
-    "五": 5,
-    "六": 6,
-    "七": 7,
-    "八": 8,
-    "九": 9,
+_VIETNAMESE_NUMERALS = {
+    "một": 1,
+    "mốt": 1,
+    "hai": 2,
+    "ba": 3,
+    "bốn": 4,
+    "tư": 4,
+    "năm": 5,
+    "lăm": 5,
+    "sáu": 6,
+    "bảy": 7,
+    "tám": 8,
+    "chín": 9,
 }
 
 _DIRECTIVE_FIELD_MAP = {
-    "目标": "goal",
-    "本章目标": "goal",
-    "章目标": "goal",
-    "阻力": "obstacles",
-    "障碍": "obstacles",
-    "代价": "cost",
-    "时间锚点": "time_anchor",
-    "时间": "time_anchor",
-    "章内跨度": "chapter_span",
-    "章节跨度": "chapter_span",
-    "倒计时状态": "countdown",
-    "倒计时": "countdown",
+    "Mục tiêu": "goal",
+    "Mục tiêu chương này": "goal",
+    "Mục tiêu chương": "goal",
+    "Trở lực": "obstacles",
+    "Chướng ngại": "obstacles",
+    "Cái giá": "cost",
+    "Mốc thời gian": "time_anchor",
+    "Thời gian": "time_anchor",
+    "Khoảng thời gian trong chương": "chapter_span",
+    "Khoảng thời gian của chương": "chapter_span",
+    "Trạng thái đếm ngược": "countdown",
+    "Đếm ngược": "countdown",
     "cbn": "cbn",
     "cpns": "cpns",
     "cen": "cen",
-    "必须覆盖节点": "must_cover_nodes",
-    "本章禁区": "forbidden_zones",
-    "章末未闭合问题": "chapter_end_open_question",
-    "章末问题": "chapter_end_open_question",
-    "钩子类型": "hook_type",
-    "钩子强度": "hook_strength",
-    "关键实体": "key_entities",
-    "涉及实体": "key_entities",
+    "Nút bắt buộc phải chạm": "must_cover_nodes",
+    "Vùng cấm của chương": "forbidden_zones",
+    "Câu hỏi mở cuối chương": "chapter_end_open_question",
+    "Câu hỏi cuối chương": "chapter_end_open_question",
+    "Loại móc câu": "hook_type",
+    "Độ mạnh móc câu": "hook_strength",
+    "Thực thể then chốt": "key_entities",
+    "Thực thể liên quan": "key_entities",
     "strand": "strand",
-    "反派层级": "antagonist_tier",
+    "Tầng phản diện": "antagonist_tier",
 }
+
+# Nhãn trường mà phần mềm nhận trong dàn ý chương, dài trước ngắn sau để khớp trọn nhãn.
+OUTLINE_FIELD_LABELS = tuple(sorted({*_PLOT_SECTION_FIELD_MAP, *_DIRECTIVE_FIELD_MAP}, key=len, reverse=True))
 
 _DIRECTIVE_LIST_FIELDS = {"cpns", "must_cover_nodes", "forbidden_zones", "key_entities"}
 
@@ -286,7 +270,7 @@ def parse_chapter_plot_structure(outline_text: str) -> Dict[str, Any]:
         if not stripped:
             current_field = ""
             continue
-        if re.match(r"^#{1,6}\s*第\s*\d+\s*章", stripped):
+        if re.match(r"^#{1,6}\s*Chương\s*\d+", stripped, re.IGNORECASE):
             current_field = ""
             continue
 
@@ -379,7 +363,7 @@ def parse_chapter_execution_directive(outline_text: str) -> Dict[str, Any]:
 
 
 def load_chapter_execution_directive(project_root: Path, chapter_num: int) -> Dict[str, Any]:
-    outline_dir = project_root / "大纲"
+    outline_dir = project_root / OUTLINE_DIRNAME
     split_outline = _find_split_outline_file(outline_dir, chapter_num)
     if split_outline is not None:
         return parse_chapter_execution_directive(split_outline.read_text(encoding="utf-8"))

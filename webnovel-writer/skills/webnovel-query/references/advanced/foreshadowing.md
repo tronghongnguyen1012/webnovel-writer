@@ -13,9 +13,9 @@ Tệp này dùng để tham khảo quản lý phục bút. Mô hình đã nắm 
 
 | Tầng (giữ nguyên enum) | Chu kỳ thu hồi | Trọng số | Ví dụ |
 |---|---|---|---|
-| **`核心`** (cốt lõi) | 50–300 chương | 3.0x | Thân thế nhân vật chính, trùm cuối, lai lịch bàn tay vàng |
-| **`支线`** (tuyến phụ) | 30–100 chương | 2.0x | Động cơ nhân vật phụ, vật phẩm bí ẩn, bí mật sư môn |
-| **`装饰`** (trang trí) | 10–30 chương | 1.0x | Chi tiết bối cảnh, thói quen nhỏ, câu nhắc của người qua đường |
+| **`cốt lõi`** | 50–300 chương | 3.0x | Thân thế nhân vật chính, trùm cuối, lai lịch bàn tay vàng |
+| **`tuyến phụ`** | 30–100 chương | 2.0x | Động cơ nhân vật phụ, vật phẩm bí ẩn, bí mật sư môn |
+| **`trang trí`** | 10–30 chương | 1.0x | Chi tiết bối cảnh, thói quen nhỏ, câu nhắc của người qua đường |
 
 ## Công thức tính độ khẩn cấp
 
@@ -24,8 +24,8 @@ Tệp này dùng để tham khảo quản lý phục bút. Mô hình đã nắm 
 ```
 
 **Đánh giá trạng thái**:
-- 🔴 Critical: Vượt quá chương mục tiêu HOẶC phục bút `核心` (cốt lõi) quá 50 chương chưa thu hồi
-- 🟡 Warning: >80% chương mục tiêu HOẶC phục bút `支线` (tuyến phụ) quá 80 chương chưa thu hồi
+- 🔴 Critical: Vượt quá chương mục tiêu HOẶC phục bút `cốt lõi` quá 50 chương chưa thu hồi
+- 🟡 Warning: >80% chương mục tiêu HOẶC phục bút `tuyến phụ` quá 80 chương chưa thu hồi
 - 🟢 Normal: Đang nằm trong kế hoạch
 
 ## Kỹ thuật cắm phục bút
@@ -83,15 +83,15 @@ Tệp này dùng để tham khảo quản lý phục bút. Mô hình đã nắm 
 <input>Phân tích độ khẩn cấp phục bút</input>
 <output>
 **Chương hiện tại**: 80
-**Phục bút F-001**: Ngọc bội bí ẩn (`核心` [cốt lõi], target=50)
+**Phục bút F-001**: Ngọc bội bí ẩn (`cốt lõi`, target=50)
   Độ khẩn cấp = (80/50) × 3.0 = 4.8
   Trạng thái: 🔴 Critical (Đã quá hạn mục tiêu!)
 
-**Phục bút F-002**: Thân phận sư muội (`支线` [tuyến phụ], target=100)
+**Phục bút F-002**: Thân phận sư muội (`tuyến phụ`, target=100)
   Độ khẩn cấp = (80/100) × 2.0 = 1.6
   Trạng thái: 🟡 Warning (>80%)
 
-**Phục bút F-003**: Chi tiết miếu đổ (`装饰` [trang trí], target=120)
+**Phục bút F-003**: Chi tiết miếu đổ (`trang trí`, target=120)
   Độ khẩn cấp = (80/120) × 1.0 = 0.67
   Trạng thái: 🟢 Normal
 </output>

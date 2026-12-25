@@ -10,7 +10,7 @@ import filelock
 
 from .commit_artifacts import entity_delta_metadata, extraction_dict, extraction_list, extraction_text
 from .story_contracts import read_json_if_exists
-from .text_utils import count_chapter_words
+from .text_utils import count_chapter_words, normalize_label
 
 try:
     from chapter_paths import find_chapter_file
@@ -243,10 +243,10 @@ class StateProjectionWriter:
                 else:
                     ids.discard(eid)
                 continue
-            tier = str(metadata.get("tier") or "").strip()
+            tier = normalize_label(metadata.get("tier"))
             canonical = str(metadata.get("canonical_name") or "").strip()
             if (
-                tier == "主角"
+                tier == "nhân vật chính"
                 or (protagonist_name and canonical == protagonist_name)
             ):
                 ids.add(eid)
@@ -313,7 +313,7 @@ class StateProjectionWriter:
                 )
                 if target > 0:
                     new_row["target_chapter"] = target
-                tier = str(payload.get("tier") or "").strip()
+                tier = normalize_label(payload.get("tier"))
                 if tier:
                     new_row["tier"] = tier
                 rows.append(new_row)

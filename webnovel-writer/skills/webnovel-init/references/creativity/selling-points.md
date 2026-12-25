@@ -226,7 +226,7 @@ Mỗi lần nâng cấp đều gia cố trực tiếp cho điểm bán cốt lõ
 
 **Cơ chế quán triệt trên tuyến chính**:
 - **Mục tiêu lớn + Vòng lặp nhỏ**: Mỗi nút cốt truyện đều phải làm nổi bật điểm bán cốt lõi.
-- **Quản lý kỳ vọng độc giả**: Điểm sảng đã hứa bắt buộc phải có màn ra mắt đầu tiên ngay trong "ba chương vàng" (`黄金三章`), và trả thưởng đều đặn ở các chương tiếp theo theo tần suất ổn định.
+- **Quản lý kỳ vọng độc giả**: Điểm sảng đã hứa bắt buộc phải có màn ra mắt đầu tiên ngay trong "ba chương vàng", và trả thưởng đều đặn ở các chương tiếp theo theo tần suất ổn định.
 
 **Ví dụ (Truyện trọng sinh báo thù)**:
 

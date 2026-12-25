@@ -118,7 +118,7 @@ def persist_amend_proposals(
                 "AMEND_PROPOSAL",
                 str(proposal.get("proposal_id") or ""),
                 "story_amend_proposal",
-                f"事件触发合同修订提案: {proposal.get('proposal_id')}",
+                f"Sự kiện kích hoạt đề xuất sửa hợp đồng: {proposal.get('proposal_id')}",
                 "",
                 chapter,
                 "pending",

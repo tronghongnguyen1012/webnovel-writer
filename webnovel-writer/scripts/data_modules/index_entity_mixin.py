@@ -13,7 +13,7 @@ import sqlite3
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
-from .text_utils import contains_keyword, normalize_nfc, strip_accents
+from .text_utils import contains_keyword, normalize_label, normalize_nfc, strip_accents
 
 
 logger = logging.getLogger(__name__)
@@ -42,7 +42,7 @@ class IndexEntityMixin:
             INSERT OR IGNORE INTO aliases (alias, entity_id, entity_type)
             VALUES (?, ?, ?)
         """,
-            (alias, entity_id, entity_type),
+            (alias, entity_id, normalize_label(entity_type)),
         )
         return cursor.rowcount > 0
 
@@ -59,7 +59,7 @@ class IndexEntityMixin:
                 self._register_alias_with_cursor(cursor, alias, entity.id, entity.type)
 
     def _protagonist_aliases(self, entity: EntityMeta, canonical_name: str) -> List[str]:
-        aliases = ["protagonist", "主角"]
+        aliases = ["protagonist", "nhân vật chính"]
         compact_id = str(entity.id or "").replace("_", "").replace("-", "").strip()
         if compact_id and compact_id != entity.id:
             aliases.append(compact_id)
@@ -215,7 +215,7 @@ class IndexEntityMixin:
                     SELECT * FROM entities WHERE type = ?
                     ORDER BY last_appearance DESC
                 """,
-                    (entity_type,),
+                    (normalize_label(entity_type),),
                 )
             else:
                 cursor.execute(
@@ -223,7 +223,7 @@ class IndexEntityMixin:
                     SELECT * FROM entities WHERE type = ? AND is_archived = 0
                     ORDER BY last_appearance DESC
                 """,
-                    (entity_type,),
+                    (normalize_label(entity_type),),
                 )
             return [
                 self._row_to_dict(row, parse_json=["current_json"])
@@ -239,7 +239,7 @@ class IndexEntityMixin:
                 SELECT * FROM entities WHERE tier = ? AND is_archived = 0
                 ORDER BY last_appearance DESC
             """,
-                (tier,),
+                (normalize_label(tier),),
             )
             return [
                 self._row_to_dict(row, parse_json=["current_json"])
@@ -252,7 +252,7 @@ class IndexEntityMixin:
             cursor = conn.cursor()
             cursor.execute("""
                 SELECT * FROM entities
-                WHERE (tier IN ('核心', '重要') OR is_protagonist = 1) AND is_archived = 0
+                WHERE (tier IN ('cốt lõi', 'quan trọng') OR is_protagonist = 1) AND is_archived = 0
                 ORDER BY is_protagonist DESC, tier, last_appearance DESC
             """)
             return [
@@ -391,9 +391,9 @@ class IndexEntityMixin:
                     e.is_archived ASC,
                     e.is_protagonist DESC,
                     CASE e.tier
-                        WHEN '核心' THEN 0
-                        WHEN '重要' THEN 1
-                        WHEN '次要' THEN 2
+                        WHEN 'cốt lõi' THEN 0
+                        WHEN 'quan trọng' THEN 1
+                        WHEN 'thứ yếu' THEN 2
                         ELSE 3
                     END,
                     e.last_appearance DESC,
@@ -417,9 +417,9 @@ class IndexEntityMixin:
                     e.is_archived ASC,
                     e.is_protagonist DESC,
                     CASE e.tier
-                        WHEN '核心' THEN 0
-                        WHEN '重要' THEN 1
-                        WHEN '次要' THEN 2
+                        WHEN 'cốt lõi' THEN 0
+                        WHEN 'quan trọng' THEN 1
+                        WHEN 'thứ yếu' THEN 2
                         ELSE 3
                     END,
                     e.last_appearance DESC,
@@ -467,9 +467,9 @@ class IndexEntityMixin:
                     e.is_archived ASC,
                     e.is_protagonist DESC,
                     CASE e.tier
-                        WHEN '核心' THEN 0
-                        WHEN '重要' THEN 1
-                        WHEN '次要' THEN 2
+                        WHEN 'cốt lõi' THEN 0
+                        WHEN 'quan trọng' THEN 1
+                        WHEN 'thứ yếu' THEN 2
                         ELSE 3
                     END,
                     e.last_appearance DESC,
@@ -723,14 +723,12 @@ class IndexEntityMixin:
         """基于关系类型推断极性：-1 敌对，0 中立，1 友好。"""
         t = str(rel_type or "")
         positive_keywords = (
-            "盟友", "友好", "师徒", "同伴", "亲", "爱", "合作",
             "đồng minh", "hữu hảo", "thân thiện", "thân thiết", "thầy trò", "sư đồ",
             "bạn bè", "bạn thân", "tình bạn", "đồng đội", "đồng hành", "người thân", "gia đình",
             "vợ chồng", "cha con", "mẹ con", "người yêu", "tình yêu", "yêu nhau", "yêu thương",
             "yêu thầm", "hợp tác", "tin tưởng",
         )
         negative_keywords = (
-            "敌", "仇", "恨", "对立", "冲突", "背叛", "追杀",
             "kẻ thù", "kẻ địch", "thù địch", "thù hận", "tử địch", "đối địch", "đối đầu", "đối lập",
             "căm ghét", "căm hận", "oán hận", "mâu thuẫn", "xung đột", "phản bội", "truy sát",
         )
@@ -1107,8 +1105,8 @@ class IndexEntityMixin:
                     entity_map[str(row["id"])] = {
                         "id": str(row["id"]),
                         "name": str(row["canonical_name"] or row["id"]),
-                        "type": str(row["type"] or "未知"),
-                        "tier": str(row["tier"] or "装饰"),
+                        "type": str(row["type"] or "không rõ"),
+                        "tier": str(row["tier"] or "trang trí"),
                         "last_appearance": int(row["last_appearance"] or 0),
                     }
 
@@ -1127,9 +1125,9 @@ class IndexEntityMixin:
                 nodes.append(
                     {
                         "id": entity_id,
-                        "name": entity_id or "未知",
-                        "type": "未知",
-                        "tier": "装饰",
+                        "name": entity_id or "không rõ",
+                        "type": "không rõ",
+                        "tier": "trang trí",
                         "last_appearance": 0,
                     }
                 )
@@ -1158,7 +1156,7 @@ class IndexEntityMixin:
         edges = graph.get("edges") or []
 
         if not nodes:
-            lines.append("    EMPTY[暂无关系数据]")
+            lines.append("    EMPTY[Chưa có dữ liệu quan hệ]")
             lines.append("```")
             return "\n".join(lines)
 
@@ -1177,7 +1175,7 @@ class IndexEntityMixin:
             to_entity = str(edge.get("to") or "")
             if from_entity not in node_alias or to_entity not in node_alias:
                 continue
-            edge_type = str(edge.get("type") or "关联")
+            edge_type = str(edge.get("type") or "liên quan")
             chapter = edge.get("chapter")
             chapter_suffix = f"@{chapter}" if chapter not in (None, "") else ""
             label = f"{edge_type}{chapter_suffix}".replace('"', "'")

@@ -197,7 +197,7 @@ class IndexDebtMixin:
                 "created",
                 debt.original_amount,
                 debt.source_chapter,
-                f"创建债务: {debt.debt_type}",
+                f"Tạo nợ: {debt.debt_type}",
             )
             conn.commit()
             return debt_id
@@ -305,7 +305,7 @@ class IndexDebtMixin:
                     "interest_accrued",
                     interest,
                     current_chapter,
-                    f"利息: {interest:.2f} (利率: {interest_rate * 100:.0f}%)",
+                    f"Tiền lãi: {interest:.2f} (lãi suất: {interest_rate * 100:.0f}%)",
                 )
 
                 result["debts_processed"] += 1
@@ -328,7 +328,7 @@ class IndexDebtMixin:
                             "overdue",
                             new_amount,
                             current_chapter,
-                            f"债务逾期 (截止: 第{due_chapter}章)",
+                            f"Nợ quá hạn (hạn chót: Chương {due_chapter})",
                         )
 
             conn.commit()
@@ -382,7 +382,7 @@ class IndexDebtMixin:
                     (debt_id,),
                 )
                 self._record_debt_event(
-                    cursor, debt_id, "full_payment", amount, chapter, "债务已完全偿还"
+                    cursor, debt_id, "full_payment", amount, chapter, "Đã trả hết nợ"
                 )
 
                 # 原子检查并标记 Override 为 fulfilled
@@ -422,7 +422,7 @@ class IndexDebtMixin:
                     "partial_payment",
                     amount,
                     chapter,
-                    f"部分偿还，剩余: {remaining:.2f}",
+                    f"Trả một phần, còn lại: {remaining:.2f}",
                 )
 
             conn.commit()

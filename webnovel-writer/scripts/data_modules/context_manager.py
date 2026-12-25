@@ -92,7 +92,7 @@ class ContextManager:
         "preferences",
         "alerts",
     ]
-    SUMMARY_SECTION_RE = re.compile(r"##\s*剧情摘要\s*\r?\n(.*?)(?=\r?\n##|\Z)", re.DOTALL)
+    SUMMARY_SECTION_RE = re.compile(r"##\s*Tóm tắt cốt truyện\s*\r?\n(.*?)(?=\r?\n##|\Z)", re.DOTALL | re.IGNORECASE)
 
     def __init__(self, config=None):
         self.config = config or get_config()
@@ -220,9 +220,9 @@ class ContextManager:
         latest_commit = runtime_sources.latest_commit or {}
 
         global_ctx = {
-            "worldview_skeleton": self._load_setting("世界观"),
-            "power_system_skeleton": self._load_setting("力量体系"),
-            "style_contract_ref": self._load_setting("风格契约"),
+            "worldview_skeleton": self._load_setting("Thế-giới-quan"),
+            "power_system_skeleton": self._load_setting("Hệ-thống-sức-mạnh"),
+            "style_contract_ref": self._load_setting("Khế-ước-văn-phong"),
         }
 
         preferences = self._load_json_optional(self.config.webnovel_dir / "preferences.json")

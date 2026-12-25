@@ -392,8 +392,8 @@ class MemoryWriter:
                     or row.get("name")
                     or row.get("entity_id")
                     or row.get("id"),
-                    "type": row.get("type") or row.get("entity_type") or "角色",
-                    "tier": row.get("tier") or "装饰",
+                    "type": row.get("type") or row.get("entity_type") or "nhân vật",
+                    "tier": row.get("tier") or "trang trí",
                 }
                 for row in entity_deltas
                 if isinstance(row, dict)

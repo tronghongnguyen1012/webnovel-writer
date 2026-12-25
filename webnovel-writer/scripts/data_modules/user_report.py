@@ -14,9 +14,9 @@ if __package__ in {None, ""}:  # pragma: no cover - direct script entry
         sys.path.insert(0, str(scripts_dir))
 
 try:
-    from chapter_paths import find_chapter_file
+    from chapter_paths import find_chapter_file, iter_chapter_files
 except ImportError:  # pragma: no cover
-    from scripts.chapter_paths import find_chapter_file
+    from scripts.chapter_paths import find_chapter_file, iter_chapter_files
 
 if __package__ in {None, ""}:  # pragma: no cover - direct script entry
     from data_modules.artifact_validator import (
@@ -353,16 +353,10 @@ def _find_review_report(project_root: Path, chapter: int) -> Path | None:
     path = _review_report_path_from_metrics(project_root, metrics)
     if path and path.is_file():
         return path
-    reports_dir = project_root / "审查报告"
+    reports_dir = project_root / "Báo-cáo-thẩm-định"
     if not reports_dir.is_dir():
         return None
-    patterns = (f"*第{chapter}章*.md", f"*第{chapter:02d}章*.md", f"*第{chapter:03d}章*.md")
-    for pattern in patterns:
-        matches = sorted(reports_dir.rglob(pattern))
-        for item in matches:
-            if item.is_file():
-                return item
-    return None
+    return next(iter_chapter_files(reports_dir, chapter, recursive=True), None)
 
 
 def _commit_path(project_root: Path, chapter: int) -> Path:
@@ -450,7 +444,7 @@ def _add_projection_issues(
 def _backup_evidence(project_root: Path, chapter: int) -> tuple[bool, str]:
     backup_dir = project_root / ".webnovel" / "backups"
     if backup_dir.is_dir():
-        patterns = (f"ch{chapter:04d}*", f"*{chapter:04d}*", f"*第{chapter}章*")
+        patterns = (f"ch{chapter:04d}*", f"*{chapter:04d}*", f"*Chương-{chapter}", f"*Chương-{chapter}[!0-9]*")
         for pattern in patterns:
             if any(backup_dir.glob(pattern)):
                 return True, _rel(project_root, backup_dir)
@@ -493,7 +487,7 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
         core_files += 1
         _add_file(report, label="Chính văn", path=_rel(project_root, chapter_file), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="Chính văn", path=_rel(project_root, project_root / "正文"), status="missing", note="Chưa tìm thấy chính văn chương này")
+        _add_file(report, label="Chính văn", path=_rel(project_root, project_root / "Chính-văn"), status="missing", note="Chưa tìm thấy chính văn chương này")
         _add_manual_issue(
             report,
             "must_handle",
@@ -503,14 +497,14 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
             impact="Chương hiện tại chưa thể lưu thành dữ kiện cốt truyện.",
             next_action="Chạy lại đúng lệnh viết chương vừa dùng để hệ thống tiếp tục từ bước viết chính văn.",
             command=f"/webnovel-write {chapter}",
-            path="正文",
+            path="Chính-văn",
         )
 
     review_report = _find_review_report(project_root, chapter)
     if review_report:
         _add_file(report, label="Báo cáo thẩm định", path=_rel(project_root, review_report), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="Báo cáo thẩm định", path="审查报告", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
+        _add_file(report, label="Báo cáo thẩm định", path="Báo-cáo-thẩm-định", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
 
     artifact_results: dict[str, dict[str, Any]] = {}
     commit_has_artifact_snapshots = not commit_error and any(
@@ -692,7 +686,7 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
         if found:
             _add_file(report, label="Tệp báo cáo thẩm định", path=_rel(project_root, found), status="completed", note="Đã tạo")
         else:
-            _add_file(report, label="Tệp báo cáo thẩm định", path="审查报告", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
+            _add_file(report, label="Tệp báo cáo thẩm định", path="Báo-cáo-thẩm-định", status="missing", note="Chưa tìm thấy tệp báo cáo thẩm định")
             _add_manual_issue(
                 report,
                 "needs_confirmation",
@@ -703,7 +697,7 @@ def build_review_report(project_root: Path, *, chapter: int, volume: int | None 
                 next_action="Chạy lại quy trình thẩm định và chỉ định report file.",
                 command="/webnovel-review",
                 source="review",
-                path="审查报告",
+                path="Báo-cáo-thẩm-định",
             )
 
     report["overall_status"] = _status_from_issues(report, core_file_count=core_files)
@@ -754,13 +748,13 @@ def build_plan_report(project_root: Path, *, chapter: int | None = None, volume:
     target_chapter = int(chapter or 1)
     report = _new_report(project_root, stage="plan", chapter=target_chapter, volume=volume)
     core_files = 0
-    outline_path = project_root / "大纲" / "总纲.md"
+    outline_path = project_root / "Dàn-ý" / "Tổng-cương.md"
     if outline_path.is_file():
         core_files += 1
         _add_file(report, label="Tổng cương", path=_rel(project_root, outline_path), status="completed", note="Đã tạo")
     else:
-        _add_file(report, label="Tổng cương", path="大纲/总纲.md", status="missing", note="Thiếu tổng cương")
-        _add_classified_issue(report, {"code": "mainline_ready=false", "message": "missing outline"}, source="plan", path="大纲/总纲.md")
+        _add_file(report, label="Tổng cương", path="Dàn-ý/Tổng-cương.md", status="missing", note="Thiếu tổng cương")
+        _add_classified_issue(report, {"code": "mainline_ready=false", "message": "missing outline"}, source="plan", path="Dàn-ý/Tổng-cương.md")
 
     for label, path in contract_files_for_chapter(project_root, target_chapter).items():
         if path.is_file():

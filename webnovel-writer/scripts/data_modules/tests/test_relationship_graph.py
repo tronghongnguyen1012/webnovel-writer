@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-关系事件与关系图谱测试
+Kiểm thử sự kiện quan hệ và sơ đồ quan hệ
 """
 
 import json
@@ -33,9 +33,9 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
     manager.upsert_entity(
         EntityMeta(
             id="xiaoyan",
-            type="角色",
-            canonical_name="萧炎",
-            tier="核心",
+            type="nhân vật",
+            canonical_name="Tiêu Viêm",
+            tier="cốt lõi",
             current={},
             first_appearance=1,
             last_appearance=10,
@@ -45,9 +45,9 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
     manager.upsert_entity(
         EntityMeta(
             id="yaolao",
-            type="角色",
-            canonical_name="药老",
-            tier="重要",
+            type="nhân vật",
+            canonical_name="Dược Lão",
+            tier="quan trọng",
             current={},
             first_appearance=1,
             last_appearance=10,
@@ -56,9 +56,9 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
     manager.upsert_entity(
         EntityMeta(
             id="lintian",
-            type="角色",
-            canonical_name="林天",
-            tier="重要",
+            type="nhân vật",
+            canonical_name="Lâm Thiên",
+            tier="quan trọng",
             current={},
             first_appearance=2,
             last_appearance=10,
@@ -68,8 +68,8 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
         RelationshipMeta(
             from_entity="xiaoyan",
             to_entity="yaolao",
-            type="师徒",
-            description="正式拜师",
+            type="thầy trò",
+            description="chính thức bái sư",
             chapter=3,
         )
     )
@@ -77,8 +77,8 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
         RelationshipMeta(
             from_entity="yaolao",
             to_entity="lintian",
-            type="敌对",
-            description="理念冲突",
+            type="đối địch",
+            description="xung đột quan niệm",
             chapter=5,
         )
     )
@@ -86,13 +86,13 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
         RelationshipEventMeta(
             from_entity="xiaoyan",
             to_entity="yaolao",
-            type="师徒",
+            type="thầy trò",
             chapter=3,
             action="create",
             polarity=1,
             strength=0.9,
-            description="拜师",
-            evidence="公开收徒",
+            description="bái sư",
+            evidence="công khai thu đồ đệ",
             confidence=0.95,
         )
     )
@@ -101,13 +101,13 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
         RelationshipEventMeta(
             from_entity="yaolao",
             to_entity="lintian",
-            type="敌对",
+            type="đối địch",
             chapter=5,
             action="create",
             polarity=-1,
             strength=0.8,
-            description="结怨",
-            evidence="比斗失手",
+            description="kết oán",
+            evidence="lỡ tay khi tỷ thí",
             confidence=0.8,
         )
     )
@@ -116,7 +116,7 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
     assert events
     timeline = manager.get_relationship_timeline("xiaoyan", "yaolao", limit=20)
     assert timeline
-    assert timeline[0]["type"] == "师徒"
+    assert timeline[0]["type"] == "thầy trò"
 
     graph = manager.build_relationship_subgraph("xiaoyan", depth=2, chapter=10, top_edges=10)
     node_ids = {n["id"] for n in graph["nodes"]}
@@ -126,7 +126,7 @@ def test_relationship_events_timeline_and_subgraph(temp_project):
     assert graph["edges"]
     mermaid = manager.render_relationship_subgraph_mermaid(graph)
     assert "mermaid" in mermaid
-    assert "师徒" in mermaid
+    assert "thầy trò" in mermaid
 
 
 def test_relationship_subgraph_respects_chapter_slice(temp_project):
@@ -134,8 +134,8 @@ def test_relationship_subgraph_respects_chapter_slice(temp_project):
     manager.upsert_entity(
         EntityMeta(
             id="a",
-            type="角色",
-            canonical_name="甲",
+            type="nhân vật",
+            canonical_name="Giáp",
             current={},
             first_appearance=1,
             last_appearance=3,
@@ -145,8 +145,8 @@ def test_relationship_subgraph_respects_chapter_slice(temp_project):
     manager.upsert_entity(
         EntityMeta(
             id="b",
-            type="角色",
-            canonical_name="乙",
+            type="nhân vật",
+            canonical_name="Ất",
             current={},
             first_appearance=1,
             last_appearance=3,
@@ -156,7 +156,7 @@ def test_relationship_subgraph_respects_chapter_slice(temp_project):
         RelationshipEventMeta(
             from_entity="a",
             to_entity="b",
-            type="同盟",
+            type="đồng minh",
             chapter=1,
             action="create",
             polarity=1,
@@ -167,7 +167,7 @@ def test_relationship_subgraph_respects_chapter_slice(temp_project):
         RelationshipEventMeta(
             from_entity="a",
             to_entity="b",
-            type="同盟",
+            type="đồng minh",
             chapter=2,
             action="remove",
             polarity=0,
@@ -186,8 +186,8 @@ def test_relationship_subgraph_fallbacks_to_snapshot_when_events_missing(temp_pr
     manager.upsert_entity(
         EntityMeta(
             id="a",
-            type="角色",
-            canonical_name="甲",
+            type="nhân vật",
+            canonical_name="Giáp",
             current={},
             first_appearance=1,
             last_appearance=5,
@@ -197,20 +197,20 @@ def test_relationship_subgraph_fallbacks_to_snapshot_when_events_missing(temp_pr
     manager.upsert_entity(
         EntityMeta(
             id="b",
-            type="角色",
-            canonical_name="乙",
+            type="nhân vật",
+            canonical_name="Ất",
             current={},
             first_appearance=1,
             last_appearance=5,
         )
     )
-    # 只写 relationships 快照，不写 relationship_events
+    # Chỉ ghi bản chụp relationships, không ghi relationship_events
     manager.upsert_relationship(
         RelationshipMeta(
             from_entity="a",
             to_entity="b",
-            type="同盟",
-            description="旧版快照数据",
+            type="đồng minh",
+            description="dữ liệu bản chụp phiên bản cũ",
             chapter=3,
         )
     )
@@ -218,7 +218,7 @@ def test_relationship_subgraph_fallbacks_to_snapshot_when_events_missing(temp_pr
     graph = manager.build_relationship_subgraph("a", depth=1, chapter=3, top_edges=10)
     assert graph["edges"]
     assert graph["edges"][0]["action"] == "snapshot"
-    assert graph["edges"][0]["type"] == "同盟"
+    assert graph["edges"][0]["type"] == "đồng minh"
 
 
 def test_relationship_graph_cli_commands(temp_project, monkeypatch, capsys):
@@ -226,8 +226,8 @@ def test_relationship_graph_cli_commands(temp_project, monkeypatch, capsys):
     manager.upsert_entity(
         EntityMeta(
             id="hero",
-            type="角色",
-            canonical_name="主角",
+            type="nhân vật",
+            canonical_name="nhân vật chính",
             current={},
             first_appearance=1,
             last_appearance=1,
@@ -237,8 +237,8 @@ def test_relationship_graph_cli_commands(temp_project, monkeypatch, capsys):
     manager.upsert_entity(
         EntityMeta(
             id="mentor",
-            type="角色",
-            canonical_name="师父",
+            type="nhân vật",
+            canonical_name="sư phụ",
             current={},
             first_appearance=1,
             last_appearance=1,
@@ -248,7 +248,7 @@ def test_relationship_graph_cli_commands(temp_project, monkeypatch, capsys):
         RelationshipEventMeta(
             from_entity="hero",
             to_entity="mentor",
-            type="师徒",
+            type="thầy trò",
             chapter=1,
             action="create",
             polarity=1,
@@ -324,7 +324,7 @@ def test_relationship_graph_cli_commands(temp_project, monkeypatch, capsys):
             json.dumps(
                 {
                     "from_entity": "hero",
-                    "type": "师徒",
+                    "type": "thầy trò",
                     "chapter": 1,
                 },
                 ensure_ascii=False,

@@ -20,13 +20,20 @@ from typing import Iterable, Optional
 
 
 GENRE_CANONICAL: set[str] = {
-    "都市", "玄幻", "仙侠", "奇幻", "科幻",
-    "历史", "悬疑", "游戏", "古言", "现言",
-    "幻言", "年代", "种田", "快穿", "衍生",
+    "Đô thị", "Huyền huyễn", "Tiên hiệp", "Kỳ huyễn", "Khoa huyễn",
+    "Lịch sử", "Huyền nghi", "Trò chơi", "Ngôn tình cổ đại", "Ngôn tình hiện đại",
+    "Ngôn tình kỳ ảo", "Niên đại", "Điền văn", "Xuyên nhanh", "Đồng nhân",
 }
+GENRE_ALL = "Tất cả"
 
-_INPUT_SPLIT_RE = re.compile(r"[+＋/、,，|]+|与")
-_VALUE_SPLIT_RE = re.compile(r"[;；|]+")
+# Mã hồ sơ nội bộ trong references/genre-profiles.md; không phải tên thể loại dành cho người dùng.
+GENRE_PROFILE_KEYS: frozenset[str] = frozenset({
+    "shuangwen", "xianxia", "romance", "mystery", "rules-mystery", "urban-power", "zhihu-short",
+    "substitute", "esports", "livestream", "cosmic-horror", "history-travel", "game-lit",
+})
+
+_INPUT_SPLIT_RE = re.compile(r"[+/|,;]+|\s+và\s+", re.IGNORECASE)
+_VALUE_SPLIT_RE = re.compile(r"[;|]+")
 _HIGH_PRIORITY_TYPES = {"route", "platform", "canonical", "preset", "legacy"}
 _TYPE_PRIORITY = {
     "route": 0,
@@ -87,8 +94,14 @@ def _split_list(value: object) -> tuple[str, ...]:
 
 
 def _normalize_lookup_key(value: object) -> str:
+    """Khóa tra cứu: bỏ phân biệt hoa thường, coi gạch nối và khoảng trắng như nhau."""
     text = unicodedata.normalize("NFKC", str(value or "")).strip().lower()
-    return re.sub(r"\s+", "", text)
+    return re.sub(r"[\s\-_]+", " ", text).strip()
+
+
+def template_label(template_file: str) -> str:
+    """Tên thể loại đọc được từ tên tệp mẫu (`Quy-tắc-quái-đàm.md` -> `Quy tắc quái đàm`)."""
+    return Path(template_file).stem.replace("-", " ")
 
 
 def _read_taxonomy(path: Path) -> tuple[GenreEntry, ...]:
@@ -102,7 +115,7 @@ def _read_taxonomy(path: Path) -> tuple[GenreEntry, ...]:
         canonical = str(row.get("canonical_genre") or "").strip()
         if not label:
             raise ValueError(f"{path}: line {line_no} missing label")
-        if canonical not in GENRE_CANONICAL and canonical != "全部":
+        if canonical not in GENRE_CANONICAL and canonical != GENRE_ALL:
             raise ValueError(f"{path}: line {line_no} invalid canonical_genre {canonical!r}")
         entries.append(
             GenreEntry(
@@ -180,9 +193,9 @@ def resolve_genre_input(raw_label: Optional[str], *, index_path: Optional[str] =
     resolution = GenreResolution(raw_label=raw)
     if not raw:
         return resolution
-    if raw == "全部":
-        resolution.canonical_genre = "全部"
-        resolution.matched_labels.append("全部")
+    if _normalize_lookup_key(raw) == _normalize_lookup_key(GENRE_ALL):
+        resolution.canonical_genre = GENRE_ALL
+        resolution.matched_labels.append(GENRE_ALL)
         return resolution
 
     taxonomy = load_genre_taxonomy(index_path)
@@ -212,14 +225,20 @@ def resolve_genre_input(raw_label: Optional[str], *, index_path: Optional[str] =
             add_match(entry, token)
 
         if not matched:
+            # Nhãn dài khớp trước và che phần chữ của nó, để "đô thị dị năng" không khớp thêm "đô thị";
+            # kết quả xếp theo thứ tự xuất hiện trong câu của tác giả.
             lookup_items = sorted(taxonomy.lookup.items(), key=lambda item: len(item[0]), reverse=True)
-            consumed: set[str] = set()
+            remaining = raw_key
+            found: list[tuple[int, GenreEntry]] = []
             for key, entry in lookup_items:
-                if len(key) < 2 or key in consumed:
+                if len(key) < 2:
                     continue
-                if key in raw_key:
-                    add_match(entry, entry.label)
-                    consumed.add(key)
+                hit = re.search(rf"(?<!\w){re.escape(key)}(?!\w)", remaining)
+                if hit:
+                    found.append((hit.start(), entry))
+                    remaining = remaining[: hit.start()] + "\0" * len(key) + remaining[hit.end():]
+            for _, entry in sorted(found, key=lambda item: item[0]):
+                add_match(entry, entry.label)
         if not matched:
             resolution.unresolved = unresolved_tokens or [raw]
 
@@ -231,6 +250,30 @@ def resolve_genre_input(raw_label: Optional[str], *, index_path: Optional[str] =
         if entry.template_file:
             _append_unique(resolution.template_files, [entry.template_file])
     return resolution
+
+
+def find_profile_key(raw_label: Optional[str], *, index_path: Optional[str] = None) -> str:
+    """Trả về mã hồ sơ tiếng Anh bị dùng nhầm làm tên thể loại (ví dụ `xianxia`), hoặc chuỗi rỗng."""
+    lookup = load_genre_taxonomy(index_path).lookup
+    for token in split_genre_input(str(raw_label or "")):
+        if token.lower() in GENRE_PROFILE_KEYS and _normalize_lookup_key(token) not in lookup:
+            return token
+    return ""
+
+
+def find_genre_label(text: Optional[str], *, index_path: Optional[str] = None) -> str:
+    """Tìm tên thể loại xuất hiện trọn từ trong câu bất kỳ, trả về thể loại chuẩn (ưu tiên tên dài nhất).
+
+    Chỉ dò theo nhãn chính; bí danh như "hệ thống", "kinh doanh" quá phổ thông để suy ra thể loại.
+    """
+    haystack = _normalize_lookup_key(text)
+    if not haystack:
+        return ""
+    entries = load_genre_taxonomy(index_path).entries
+    for entry in sorted(entries, key=lambda item: len(item.label), reverse=True):
+        if re.search(rf"(?<!\w){re.escape(_normalize_lookup_key(entry.label))}(?!\w)", haystack):
+            return entry.canonical_genre
+    return ""
 
 
 def resolve_canonical_genre(genre: Optional[str], *, index_path: Optional[str] = None) -> Optional[str]:
@@ -250,7 +293,7 @@ def resolve_template_files(genre: Optional[str], *, index_path: Optional[str] = 
 def resolve_template_stems(genre: Optional[str], *, index_path: Optional[str] = None) -> list[str]:
     stems: list[str] = []
     for template_file in resolve_template_files(genre, index_path=index_path):
-        stem = Path(template_file).stem
+        stem = template_label(template_file)
         if stem and stem not in stems:
             stems.append(stem)
     return stems
@@ -262,7 +305,7 @@ def normalize_genre_label_for_profile(genre: str, *, index_path: Optional[str] =
         return ""
     resolved = resolve_genre_input(raw, index_path=index_path)
     if resolved.template_files:
-        return Path(resolved.template_files[0]).stem
+        return template_label(resolved.template_files[0])
     if resolved.matched_labels:
         return resolved.matched_labels[0]
     return raw

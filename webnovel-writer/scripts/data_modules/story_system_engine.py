@@ -7,31 +7,36 @@ import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
+from genre_taxonomy import GENRE_ALL, find_genre_label, find_profile_key
 from reference_search import (
     CSV_CONFIG,
     GENRE_CANONICAL,
+    extract_search_terms,
     resolve_genre,
     search as search_reference,
     split_multi_value,
 )
 
 from .story_contracts import merge_anti_patterns
+from .text_utils import contains_keyword
 
 
 ANTI_PATTERN_SOURCE_FIELDS = {
-    "场景写法": ["毒点"],
-    "写作技法": ["毒点"],
-    "爽点与节奏": ["毒点"],
-    "人设与关系": ["毒点"],
-    "桥段套路": ["毒点"],
-    "题材与调性推理": ["毒点"],
-    "命名规则": ["毒点"],
-    "金手指与设定": ["毒点"],
+    "Cách-viết-cảnh": ["Độc điểm"],
+    "Kỹ-thuật-viết": ["Độc điểm"],
+    "Điểm-sảng-và-nhịp-truyện": ["Độc điểm"],
+    "Nhân-vật-và-quan-hệ": ["Độc điểm"],
+    "Môtíp-tình-tiết": ["Độc điểm"],
+    "Suy-luận-thể-loại-và-tông-truyện": ["Độc điểm"],
+    "Quy-tắc-đặt-tên": ["Độc điểm"],
+    "Bàn-tay-vàng-và-thiết-lập": ["Độc điểm"],
 }
 
-_TEXT_TOKEN_RE = re.compile(r"[\s|,，、/；;：:（）()【】\[\]<>《》\"'!?！？。…]+")
-_PLACEHOLDER_QUERY_RE = re.compile(r"^\s*(\{[^{}]*章纲目标[^{}]*\}|第\s*\d+\s*章\s*章纲目标)\s*$")
-_ASCII_LETTER_RE = re.compile(r"[A-Za-z]")
+_TEXT_CHUNK_RE = re.compile(r"[|,/;:()\[\]<>\"'!?.…\n]+")
+_PLACEHOLDER_QUERY_RE = re.compile(
+    r"^\s*(\{[^{}]*mục tiêu[^{}]*\}|(?:Chương\s*\d+\s*[:\-]?\s*)?mục tiêu(?: dàn ý)? chương(?:\s*\d+)?)\s*$",
+    re.IGNORECASE,
+)
 
 
 def is_placeholder_query(query: str) -> bool:
@@ -49,11 +54,12 @@ def _validate_explicit_genre_source(genre: Optional[str]) -> Optional[str]:
     normalized = str(genre or "").strip()
     if not normalized:
         return None
-    if _ASCII_LETTER_RE.search(normalized):
+    profile_key = find_profile_key(normalized)
+    if profile_key:
         raise StorySystemRoutingError(
-            "Tham số thể loại của story-system phải dùng tên tiếng Trung, không dùng profile key tiếng Anh "
-            f"'{normalized}'. Sẽ không tạo .story-system contracts. "
-            "Ví dụ: 规则怪谈, 悬疑, 玄幻."
+            "Tham số thể loại của story-system phải dùng tên tiếng Việt, không dùng mã hồ sơ tiếng Anh "
+            f"'{profile_key}'. Sẽ không tạo .story-system contracts. "
+            "Ví dụ: Quy tắc quái đàm, Huyền nghi, Huyền huyễn."
         )
     return normalized
 
@@ -146,10 +152,10 @@ class StorySystemEngine:
                     "source_trace": source_trace,
                     "reasoning": (
                         {
-                            "genre": reasoning.get("题材", ""),
+                            "genre": reasoning.get("Thể loại", ""),
                             "inject_target": self._reasoning_inject_target(reasoning),
-                            "style_priority": reasoning.get("风格优先级", ""),
-                            "pacing_strategy": reasoning.get("节奏默认策略", ""),
+                            "style_priority": reasoning.get("Ưu tiên văn phong", ""),
+                            "pacing_strategy": reasoning.get("Chiến lược nhịp mặc định", ""),
                         }
                         if reasoning
                         else {}
@@ -162,7 +168,7 @@ class StorySystemEngine:
         }
 
     def _route(self, query: str, genre: Optional[str]) -> Dict[str, Any]:
-        route_rows = self._load_csv_rows("题材与调性推理")
+        route_rows = self._load_csv_rows("Suy-luận-thể-loại-và-tông-truyện")
         query_text = self._normalize_text(" ".join([query or "", genre or ""]))
         inferred_canonical = "" if genre else self._infer_genre_from_text(query)
 
@@ -170,11 +176,11 @@ class StorySystemEngine:
         route_source = ""
         for row in route_rows:
             aliases = (
-                self._split_multi_value(row.get("关键词"))
-                + self._split_multi_value(row.get("意图与同义词"))
-                + self._split_multi_value(row.get("题材别名"))
+                self._split_multi_value(row.get("Từ khóa"))
+                + self._split_multi_value(row.get("Ý định và từ đồng nghĩa"))
+                + self._split_multi_value(row.get("Tên gọi khác"))
             )
-            if any(alias and self._normalize_text(alias) in query_text for alias in aliases):
+            if contains_keyword(query_text, aliases):
                 matched = row
                 route_source = "keyword_or_alias_match"
                 break
@@ -189,45 +195,45 @@ class StorySystemEngine:
         if matched is None:
             raise self._routing_error(query=query, genre=genre, route_rows=route_rows)
 
-        primary_genre = str(matched.get("题材/流派") or genre or "").strip()
+        primary_genre = str(matched.get("Thể loại/Dòng truyện") or genre or "").strip()
         explicit_canonical = self._primary_resolved_genre(genre)
         canonical_genre = str(matched.get("canonical_genre") or "").strip()
         row_canonicals = [
             resolved
-            for raw in self._split_genre_value(matched.get("适用题材"))
+            for raw in self._split_genre_value(matched.get("Thể loại áp dụng"))
             for resolved in [resolve_genre(raw) or str(raw or "").strip()]
-            if resolved and resolved != "全部"
+            if resolved and resolved != GENRE_ALL
         ]
-        if explicit_canonical and explicit_canonical != "全部":
-            if not row_canonicals or explicit_canonical in row_canonicals or canonical_genre in ("", "全部"):
+        if explicit_canonical and explicit_canonical != GENRE_ALL:
+            if not row_canonicals or explicit_canonical in row_canonicals or canonical_genre in ("", GENRE_ALL):
                 canonical_genre = explicit_canonical
-        elif inferred_canonical and inferred_canonical != "全部":
-            if not row_canonicals or inferred_canonical in row_canonicals or canonical_genre in ("", "全部"):
+        elif inferred_canonical and inferred_canonical != GENRE_ALL:
+            if not row_canonicals or inferred_canonical in row_canonicals or canonical_genre in ("", GENRE_ALL):
                 canonical_genre = inferred_canonical
         if not canonical_genre:
             resolved_primary = resolve_genre(primary_genre)
             if resolved_primary in GENRE_CANONICAL:
                 canonical_genre = resolved_primary
-            elif explicit_canonical and explicit_canonical != "全部":
+            elif explicit_canonical and explicit_canonical != GENRE_ALL:
                 canonical_genre = explicit_canonical
-        genre_filter = canonical_genre if canonical_genre not in ("", "全部") else ""
+        genre_filter = canonical_genre if canonical_genre not in ("", GENRE_ALL) else ""
         return {
             "meta": {
                 "primary_genre": primary_genre,
                 "canonical_genre": canonical_genre,
                 "route_source": route_source,
                 "genre_filter": genre_filter,
-                "recommended_base_tables": self._split_multi_value(matched.get("推荐基础检索表")),
-                "recommended_dynamic_tables": self._split_multi_value(matched.get("推荐动态检索表")),
+                "recommended_base_tables": self._split_multi_value(matched.get("Bảng tra cơ bản")),
+                "recommended_dynamic_tables": self._split_multi_value(matched.get("Bảng tra động")),
             },
-            "core_tone": str(matched.get("核心调性") or "").strip(),
-            "pacing_strategy": str(matched.get("节奏策略") or "").strip(),
+            "core_tone": str(matched.get("Tông truyện cốt lõi") or "").strip(),
+            "pacing_strategy": str(matched.get("Chiến lược nhịp") or "").strip(),
             "route_anti_patterns": self._extract_route_anti_patterns(matched),
-            "recommended_base_tables": self._split_multi_value(matched.get("推荐基础检索表")),
-            "recommended_dynamic_tables": self._split_multi_value(matched.get("推荐动态检索表")),
+            "recommended_base_tables": self._split_multi_value(matched.get("Bảng tra cơ bản")),
+            "recommended_dynamic_tables": self._split_multi_value(matched.get("Bảng tra động")),
             "genre_filter": genre_filter,
-            "default_query": str(matched.get("默认查询词") or "").strip(),
-            "source_trace": [{"table": "题材与调性推理", "id": matched.get("编号", ""), "reason": route_source}],
+            "default_query": str(matched.get("Từ khóa mặc định") or "").strip(),
+            "source_trace": [{"table": "Suy-luận-thể-loại-và-tông-truyện", "id": matched.get("Mã số", ""), "reason": route_source}],
         }
 
     def _collect_tables(self, query: str, tables: List[str], genre: str, top_k: int) -> List[Dict[str, Any]]:
@@ -241,16 +247,16 @@ class StorySystemEngine:
                 genre=genre or None,
                 max_results=top_k,
             )
-            raw_rows = {str(row.get("编号") or ""): row for row in self._load_csv_rows(table_name)}
+            raw_rows = {str(row.get("Mã số") or ""): row for row in self._load_csv_rows(table_name)}
             for item in result.get("data", {}).get("results", []):
-                row_id = str(item.get("编号") or "")
+                row_id = str(item.get("Mã số") or "")
                 full_row = dict(raw_rows.get(row_id) or {})
-                full_row["_table"] = str(item.get("表") or table_name)
-                full_row["编号"] = row_id
-                full_row["核心摘要"] = str(
-                    full_row.get("核心摘要")
-                    or item.get("内容摘要")
-                    or item.get("核心摘要")
+                full_row["_table"] = str(item.get("Bảng") or table_name)
+                full_row["Mã số"] = row_id
+                full_row["Tóm tắt cốt lõi"] = str(
+                    full_row.get("Tóm tắt cốt lõi")
+                    or item.get("Tóm tắt nội dung")
+                    or item.get("Tóm tắt cốt lõi")
                     or ""
                 ).strip()
                 rows.append(full_row)
@@ -266,7 +272,7 @@ class StorySystemEngine:
                         {
                             "text": text,
                             "source_table": table_name,
-                            "source_id": row.get("编号", ""),
+                            "source_id": row.get("Mã số", ""),
                         }
                     )
         return extracted
@@ -288,8 +294,8 @@ class StorySystemEngine:
                 trace.append(
                     {
                         "table": row.get("_table", ""),
-                        "id": row.get("编号", ""),
-                        "summary": row.get("核心摘要", ""),
+                        "id": row.get("Mã số", ""),
+                        "summary": row.get("Tóm tắt cốt lõi", ""),
                     }
                 )
         return trace
@@ -305,7 +311,7 @@ class StorySystemEngine:
         return str(text or "").strip().lower()
 
     def _split_multi_value(self, raw: Any) -> List[str]:
-        return [item.strip() for item in re.split(r"[|；;]+", str(raw or "")) if item.strip()]
+        return [item.strip() for item in re.split(r"[|;]+", str(raw or "")) if item.strip()]
 
     def _split_genre_value(self, raw: Any) -> List[str]:
         return split_multi_value(raw)
@@ -321,7 +327,7 @@ class StorySystemEngine:
     def _primary_resolved_genre(self, raw: Any) -> Optional[str]:
         resolved_values = self._resolve_genre_values(raw)
         for value in resolved_values:
-            if value in GENRE_CANONICAL or value == "全部":
+            if value in GENRE_CANONICAL or value == GENRE_ALL:
                 return value
         return resolved_values[0] if resolved_values else None
 
@@ -354,8 +360,8 @@ class StorySystemEngine:
         }
         for row in rows:
             candidates = (
-                self._split_genre_value(row.get("适用题材"))
-                + self._split_genre_value(row.get("题材/流派"))
+                self._split_genre_value(row.get("Thể loại áp dụng"))
+                + self._split_genre_value(row.get("Thể loại/Dòng truyện"))
                 + self._split_genre_value(row.get("canonical_genre"))
             )
             resolved_candidates = {
@@ -370,22 +376,19 @@ class StorySystemEngine:
     def _infer_genre_from_text(self, text: str) -> str:
         """Infer a canonical genre from plain query text before default routing."""
         raw_text = str(text or "")
-        tokens = [token.strip() for token in _TEXT_TOKEN_RE.split(raw_text) if token.strip()]
-        for candidate in tokens:
+        chunks = [chunk.strip() for chunk in _TEXT_CHUNK_RE.split(raw_text) if chunk.strip()]
+        for candidate in chunks:
             resolved = resolve_genre(candidate)
             if resolved in GENRE_CANONICAL:
                 return resolved or ""
 
-        normalized = self._normalize_text(raw_text)
-        for canonical in sorted(GENRE_CANONICAL, key=len, reverse=True):
-            if self._normalize_text(canonical) in normalized:
-                return canonical
-        return ""
+        canonical = find_genre_label(raw_text)
+        return canonical if canonical in GENRE_CANONICAL else ""
 
     def _extract_route_anti_patterns(self, row: Dict[str, Any]) -> List[Dict[str, Any]]:
         return [
-            {"text": text, "source_table": "题材与调性推理", "source_id": row.get("编号", "")}
-            for text in self._split_multi_value(row.get("毒点"))
+            {"text": text, "source_table": "Suy-luận-thể-loại-và-tông-truyện", "source_id": row.get("Mã số", "")}
+            for text in self._split_multi_value(row.get("Độc điểm"))
         ]
 
     # ------------------------------------------------------------------
@@ -394,16 +397,16 @@ class StorySystemEngine:
 
     def _load_reasoning(self, genre: str) -> Dict[str, Any]:
         """Load matching row from 裁决规则.csv for *genre*."""
-        rows = self._load_csv_rows("裁决规则")
+        rows = self._load_csv_rows("Quy-tắc-phán-quyết")
         genre_norm = self._normalize_text(genre)
         if not genre_norm:
             return {}
         for row in rows:
-            if self._normalize_text(row.get("题材")) == genre_norm:
+            if self._normalize_text(row.get("Thể loại")) == genre_norm:
                 return row
             aliases = (
-                self._split_multi_value(row.get("关键词"))
-                + self._split_multi_value(row.get("意图与同义词"))
+                self._split_multi_value(row.get("Từ khóa"))
+                + self._split_multi_value(row.get("Ý định và từ đồng nghĩa"))
             )
             if any(genre_norm == self._normalize_text(a) for a in aliases):
                 return row
@@ -424,12 +427,12 @@ class StorySystemEngine:
 
         priority_order = [
             s.strip()
-            for s in str(reasoning.get("冲突裁决") or "").split(">")
+            for s in str(reasoning.get("Phân xử xung đột") or "").split(">")
             if s.strip()
         ]
         priority_map = {name: idx for idx, name in enumerate(priority_order)}
 
-        genre_label = reasoning.get("题材", "")
+        genre_label = reasoning.get("Thể loại", "")
         ranked_priorities = sorted(priority_map.values())
         max_priority = max(ranked_priorities) if ranked_priorities else 0
         max_chapter_score = 0
@@ -499,9 +502,8 @@ class StorySystemEngine:
 
         terms: List[str] = []
         for item in raw_items:
-            for token in _TEXT_TOKEN_RE.split(item):
-                token = token.strip().lower()
-                if len(token) >= 2 and token not in terms:
+            for token in extract_search_terms(item):
+                if token not in terms:
                     terms.append(token)
         return terms
 
@@ -510,9 +512,9 @@ class StorySystemEngine:
             return 0
         haystack = " ".join(
             str(row.get(field) or "")
-            for field in ("关键词", "意图与同义词", "适用场景", "核心摘要", "详细展开")
-        ).lower()
-        return sum(1 for term in terms if term and term in haystack)
+            for field in ("Từ khóa", "Ý định và từ đồng nghĩa", "Cảnh áp dụng", "Tóm tắt cốt lõi", "Triển khai chi tiết")
+        )
+        return sum(1 for term in terms if contains_keyword(haystack, (term,)))
 
     def _rank_anti_patterns(
         self,
@@ -525,14 +527,14 @@ class StorySystemEngine:
 
         weight_order = [
             s.strip()
-            for s in str(reasoning.get("毒点权重") or "").split(">")
+            for s in str(reasoning.get("Trọng số độc điểm") or "").split(">")
             if s.strip()
         ]
 
         def _sort_key(item: Dict[str, Any]) -> int:
             text = str(item.get("text") or "")
             for idx, keyword in enumerate(weight_order):
-                if keyword in text:
+                if keyword.lower() in text.lower():
                     return idx
             return len(weight_order)
 
@@ -540,10 +542,10 @@ class StorySystemEngine:
 
         # Append 反模式 entries from reasoning row
         existing_texts = {str(a.get("text") or "") for a in sorted_anti}
-        for text in self._split_multi_value(reasoning.get("反模式")):
+        for text in self._split_multi_value(reasoning.get("Anti-pattern")):
             if text and text not in existing_texts:
                 sorted_anti.append(
-                    {"text": text, "source_table": "裁决规则", "source_id": reasoning.get("编号", "")}
+                    {"text": text, "source_table": "Quy-tắc-phán-quyết", "source_id": reasoning.get("Mã số", "")}
                 )
                 existing_texts.add(text)
 
@@ -561,8 +563,8 @@ class StorySystemEngine:
             trace.append(
                 {
                     "table": row.get("_table", ""),
-                    "id": row.get("编号", ""),
-                    "summary": row.get("核心摘要", ""),
+                    "id": row.get("Mã số", ""),
+                    "summary": row.get("Tóm tắt cốt lõi", ""),
                     "reasoning_rule": row.get("_reasoning_rule", ""),
                     "priority_rank": row.get("_priority_rank", 999),
                     "chapter_keyword_score": row.get("_chapter_keyword_score", 0),
@@ -574,10 +576,10 @@ class StorySystemEngine:
 
     def _reasoning_inject_target(self, reasoning: Dict[str, Any]) -> str:
         if reasoning:
-            explicit = str(reasoning.get("contract注入层") or "").strip()
+            explicit = str(reasoning.get("Tầng chèn contract") or "").strip()
             if explicit:
                 return explicit
-        cfg = CSV_CONFIG.get("裁决规则") or {}
+        cfg = CSV_CONFIG.get("Quy-tắc-phán-quyết") or {}
         return str(cfg.get("contract_inject") or "")
 
     def _routing_error(
@@ -590,12 +592,12 @@ class StorySystemEngine:
         query_text = str(query or "").strip()
         genre_text = str(genre or "").strip()
         if not route_rows:
-            detail = "题材与调性推理.csv không có dòng định tuyến khả dụng"
+            detail = "Suy-luận-thể-loại-và-tông-truyện.csv không có dòng định tuyến khả dụng"
         else:
             detail = f"query={query_text!r}, genre={genre_text!r} không khớp dòng định tuyến nào"
         return StorySystemRoutingError(
             f"Không thể khớp tuyến thể loại story-system: {detail}. "
             "Sẽ không tạo .story-system contracts. "
-            "Vui lòng dùng thể loại/dòng truyện bằng tiếng Trung (ví dụ: 规则怪谈, 玄幻, 仙侠), "
-            "hoặc thêm dòng định tuyến vào 题材与调性推理.csv trước."
+            "Vui lòng dùng thể loại/dòng truyện có trong danh mục (ví dụ: Quy tắc quái đàm, Huyền huyễn, Tiên hiệp), "
+            "hoặc thêm dòng định tuyến vào Suy-luận-thể-loại-và-tông-truyện.csv trước."
         )

@@ -34,7 +34,7 @@ export PROJECT_ROOT="$(python "${SCRIPTS_DIR}/webnovel.py" --project-root "${WOR
 
 ### Step 2: Làm mới hợp đồng runtime khi chương mục tiêu thiếu hợp đồng
 
-Khi chương mục tiêu thiếu hợp đồng runtime, trước hết tách mục tiêu chương thực tế từ dàn ý chi tiết để làm mới (`CHAPTER_GOAL` cấm dùng văn bản giữ chỗ như `{章纲目标}` / `第N章章纲目标`; mã thể loại `GENRE` đọc từ `state.json` là mã chữ Hán chuẩn như `玄幻`, `仙侠`):
+Khi chương mục tiêu thiếu hợp đồng runtime, trước hết tách mục tiêu chương thực tế từ dàn ý chi tiết để làm mới (`CHAPTER_GOAL` cấm dùng văn bản giữ chỗ như `{Mục tiêu chương}` / `Chương N mục tiêu chương`; `GENRE` đọc từ `state.json` là tên thể loại chuẩn như `Huyền huyễn`, `Tiên hiệp`):
 
 ```bash
 GENRE="$(python -X utf8 -c "import json; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -59,7 +59,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
 cat "${PROJECT_ROOT}/.webnovel/state.json"
 ```
 
-Xác nhận số chương hiện tại và tệp chính văn tương ứng (`正文/`); thiếu chính văn hoặc thiếu tệp trạng thái tương thích thì chặn ngay lập tức.
+Xác nhận số chương hiện tại và tệp chính văn tương ứng (`Chính-văn/`); thiếu chính văn hoặc thiếu tệp trạng thái tương thích thì chặn ngay lập tức.
 
 ### Step 5: Gọi Agent thẩm định thống nhất
 
@@ -97,16 +97,16 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rev
   --chapter {chapter_num} \
   --review-results "${PROJECT_ROOT}/.webnovel/tmp/review_results.json" \
   --metrics-out "${PROJECT_ROOT}/.webnovel/tmp/review_metrics.json" \
-  --report-file "审查报告/第{chapter_num}章审查报告.md" \
+  --report-file "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md" \
   --save-metrics
 ```
 
-`review-pipeline --save-metrics` đồng thời tạo báo cáo trong `审查报告/` (thư mục báo cáo thẩm định), xuất `review_metrics.json` và ghi vào bảng `review_metrics`. Phán đoán có gây chặn hay không căn cứ theo `blocking=true` trong `review_results`.
+`review-pipeline --save-metrics` đồng thời tạo báo cáo trong `Báo-cáo-thẩm-định/` (thư mục báo cáo thẩm định), xuất `review_metrics.json` và ghi vào bảng `review_metrics`. Phán đoán có gây chặn hay không căn cứ theo `blocking=true` trong `review_results`.
 
 ### Step 7: Ghi bản ghi thẩm định tương thích
 
 ```bash
-python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" update-state -- --add-review "{chapter_num}-{chapter_num}" "审查报告/第{chapter_num}章审查报告.md"
+python "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" update-state -- --add-review "{chapter_num}-{chapter_num}" "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md"
 ```
 
 Đây chỉ là bản chiếu tương thích / read model, không phải nguồn chuẩn dữ kiện sau khi viết.
@@ -122,7 +122,7 @@ Khi có bất kỳ vấn đề `blocking=true` nào, dùng `AskUserQuestion` đ�
 
 1. Đã phân giải đúng thư mục gốc của dự án truyện thực tế.
 2. Đã xuất JSON vấn đề có cấu trúc qua `reviewer` và lưu xuống `.webnovel/tmp/review_results.json`.
-3. Đã tạo báo cáo thẩm định (`审查报告/`), ghi `review_metrics` vào `index.db` và xuất `review_metrics.json`.
+3. Đã tạo báo cáo thẩm định (`Báo-cáo-thẩm-định/`), ghi `review_metrics` vào `index.db` và xuất `review_metrics.json`.
 4. Đã ghi bản ghi thẩm định vào bản chiếu tương thích `.webnovel/state.json`.
 5. Khi có vấn đề gây chặn, bạn đã chọn rõ phương án xử lý.
 

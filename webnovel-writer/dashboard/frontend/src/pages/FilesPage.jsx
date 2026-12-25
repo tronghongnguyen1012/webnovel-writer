@@ -5,9 +5,9 @@ import { fetchFileContent, fetchFilesTree } from '../api.js'
 import { findFirstFilePath } from '../lib/files.js'
 
 const ROOT_FOLDER_LABELS = {
-    正文: '正文 (Chính văn)',
-    大纲: '大纲 (Dàn ý)',
-    设定集: '设定集 (Bộ thiết lập)',
+    'Chính-văn': 'Chính văn',
+    'Dàn-ý': 'Dàn ý',
+    'Thiết-lập': 'Bộ thiết lập',
 }
 
 function countTreeItems(items) {
@@ -142,7 +142,7 @@ export default function FilesPage() {
                             <div className="section-label">FILE TREE</div>
                             <div className="card-title">Cây thư mục</div>
                         </div>
-                        <Badge tone="cyan">正文 · 大纲 · 设定集</Badge>
+                        <Badge tone="cyan">Chính văn · Dàn ý · Bộ thiết lập</Badge>
                     </div>
 
                     <div className="folder-group-list">

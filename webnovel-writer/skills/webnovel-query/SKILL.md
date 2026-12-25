@@ -34,7 +34,7 @@ Nhận diện loại truy vấn trước, rồi dùng công cụ hẹp nhất tr
 | Quy tắc thế giới | Quy tắc sức mạnh / thiết luật thiết lập / ràng buộc hệ thống cảnh giới | `memory-contract query-rules` |
 | Phục bút / open loop | Phục bút / phục bút khẩn cấp / huyền nghi chưa khép | `memory-contract get-open-loops` |
 | Tổng hợp / phức tạp | Xuyên nhiều loại, cần kết hợp dòng thời gian + ký ức dài hạn | `memory-contract load-context` |
-| Thiết lập tĩnh | Hồ sơ nhân vật / hệ thống sức mạnh / thế giới quan / thế lực / định dạng nhãn | `Grep` + `Read` `设定集/` (bộ thiết lập) |
+| Thiết lập tĩnh | Hồ sơ nhân vật / hệ thống sức mạnh / thế giới quan / thế lực / định dạng nhãn | `Grep` + `Read` `Thiết-lập/` (bộ thiết lập) |
 
 ## Chiến lược nạp tài liệu tham khảo
 

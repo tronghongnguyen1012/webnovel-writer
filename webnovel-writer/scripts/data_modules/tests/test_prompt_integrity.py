@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Prompt 完整性静态校验。
+Kiểm tra tĩnh tính toàn vẹn của Prompt.
 
-验证 agents/*.md 和 skills/*/SKILL.md 的结构、引用、CLI 命令等，
-不需要 LLM 调用，可加入 CI。
+Kiểm tra cấu trúc, tham chiếu, lệnh CLI... của agents/*.md và skills/*/SKILL.md,
+không cần gọi LLM, có thể đưa vào CI.
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ from pathlib import Path
 import pytest
 
 # ---------------------------------------------------------------------------
-# 基础路径
+# Đường dẫn cơ sở
 # ---------------------------------------------------------------------------
 
 PLUGIN_ROOT = Path(__file__).resolve().parent.parent.parent.parent
@@ -48,7 +48,7 @@ SUBAGENT_PROMPT_FILES = (
     "deconstruction-agent.md",
 )
 
-# webnovel.py 注册的子命令（从 add_parser 提取）
+# Các lệnh con đăng ký trong webnovel.py (trích từ add_parser)
 REGISTERED_CLI_SUBCOMMANDS = {
     "where", "preflight", "project-status", "doctor", "write-gate", "projections", "user-report",
     "run-ledger", "run-log", "use",
@@ -69,7 +69,7 @@ def _read_text(path: Path) -> str:
 
 
 def _extract_frontmatter(text: str) -> dict:
-    """提取 YAML frontmatter 为 dict。"""
+    """Trích YAML frontmatter thành dict."""
     m = re.match(r"^---\s*\n(.*?)\n---", text, re.DOTALL)
     if not m:
         return {}
@@ -82,17 +82,17 @@ def _extract_frontmatter(text: str) -> dict:
 
 
 def _extract_referenced_paths(text: str, base_dir: Path) -> list[tuple[str, Path]]:
-    """从 markdown 中提取被引用的文件路径（references/, skills/, agents/ 等）。
+    """Trích các đường dẫn tệp được tham chiếu trong markdown (references/, skills/, agents/...).
 
-    返回 (raw_ref, resolved_path) 列表。
+    Trả về danh sách (raw_ref, resolved_path).
     """
     refs = []
-    # 匹配 `references/xxx.md`、`../../references/xxx.md`、`skills/xxx` 等相对路径
+    # Khớp đường dẫn tương đối như `references/xxx.md`, `../../references/xxx.md`, `skills/xxx`
     for m in re.finditer(r'[`"]((?:\.\./)*(?:references|skills|agents)/[^\s`"]+\.md)[`"]', text):
         raw = m.group(1)
         resolved = (base_dir / raw).resolve()
         refs.append((raw, resolved))
-    # 匹配 references 段落中列出的路径（不带引号）
+    # Khớp đường dẫn liệt kê trong đoạn references (không có dấu nháy)
     for m in re.finditer(r'^- `((?:\.\./)*(?:references|skills|agents)/[^\s`]+\.md)`', text, re.MULTILINE):
         raw = m.group(1)
         resolved = (base_dir / raw).resolve()
@@ -101,7 +101,7 @@ def _extract_referenced_paths(text: str, base_dir: Path) -> list[tuple[str, Path
 
 
 def _extract_cli_subcommands(text: str) -> list[str]:
-    """从 prompt 中提取 webnovel.py 调用的子命令。"""
+    """Trích các lệnh con webnovel.py được gọi trong prompt."""
     cmds = set()
     for m in re.finditer(r'webnovel\.py["\s]+--project-root\s+[^\s]+\s+([a-z][\w-]*)', text):
         cmd = m.group(1)
@@ -110,28 +110,28 @@ def _extract_cli_subcommands(text: str) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
-# 1. Frontmatter 完整性
+# 1. Tính toàn vẹn của Frontmatter
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("agent_file", AGENT_FILES, ids=lambda f: f.name)
 def test_agent_frontmatter_complete(agent_file: Path):
-    """每个 agent 必须有 name, description, tools。"""
+    """Mỗi agent phải có name, description, tools."""
     fm = _extract_frontmatter(_read_text(agent_file))
-    assert "name" in fm, f"{agent_file.name}: 缺少 name"
-    assert "description" in fm, f"{agent_file.name}: 缺少 description"
-    assert "tools" in fm, f"{agent_file.name}: 缺少 tools"
+    assert "name" in fm, f"{agent_file.name}: thiếu name"
+    assert "description" in fm, f"{agent_file.name}: thiếu description"
+    assert "tools" in fm, f"{agent_file.name}: thiếu tools"
 
 
 @pytest.mark.parametrize("skill_file", SKILL_FILES, ids=lambda f: f.parent.name)
 def test_skill_frontmatter_complete(skill_file: Path):
-    """每个 skill 必须有 name, description。"""
+    """Mỗi skill phải có name, description."""
     fm = _extract_frontmatter(_read_text(skill_file))
-    assert "name" in fm, f"{skill_file.parent.name}: 缺少 name"
-    assert "description" in fm, f"{skill_file.parent.name}: 缺少 description"
+    assert "name" in fm, f"{skill_file.parent.name}: thiếu name"
+    assert "description" in fm, f"{skill_file.parent.name}: thiếu description"
 
 
 # ---------------------------------------------------------------------------
-# 2. Agent 模板结构（≥4 段）
+# 2. Cấu trúc mẫu của Agent (≥4 mục)
 # ---------------------------------------------------------------------------
 
 EXPECTED_AGENT_SECTIONS = [
@@ -144,24 +144,24 @@ EXPECTED_AGENT_SECTIONS = [
 
 @pytest.mark.parametrize("agent_file", AGENT_FILES, ids=lambda f: f.name)
 def test_agent_template_structure(agent_file: Path):
-    """每个 agent 至少包含 4 个编号段（§12.2 松绑：不强制 8 段，避免为过测试留空段）。"""
+    """Mỗi agent có ít nhất 4 mục đánh số (§12.2 nới lỏng: không ép đủ 8 mục, tránh để mục rỗng cho qua test)."""
     text = _read_text(agent_file)
     missing = []
     for section in EXPECTED_AGENT_SECTIONS:
-        # 匹配 "## 1. 身份与目标" 或 "## 2. 可用工具与脚本"（允许后缀）
+        # Khớp "## 1. Danh tính và mục tiêu" hoặc "## 2. Công cụ và script khả dụng" (cho phép hậu tố)
         pattern = rf"^## {re.escape(section)}"
         if not re.search(pattern, text, re.MULTILINE):
             missing.append(section)
-    assert not missing, f"{agent_file.name}: 缺少段落 {missing}"
+    assert not missing, f"{agent_file.name}: thiếu mục {missing}"
 
 
 # ---------------------------------------------------------------------------
-# 3. 引用完整性
+# 3. Tính toàn vẹn của tham chiếu
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("prompt_file", ALL_PROMPT_FILES, ids=lambda f: f.name)
 def test_all_references_exist(prompt_file: Path):
-    """prompt 中引用的所有文件路径都必须真实存在。"""
+    """Mọi đường dẫn tệp được tham chiếu trong prompt phải tồn tại thật."""
     text = _read_text(prompt_file)
     base_dir = prompt_file.parent
     refs = _extract_referenced_paths(text, base_dir)
@@ -169,41 +169,41 @@ def test_all_references_exist(prompt_file: Path):
     for raw, resolved in refs:
         if not resolved.exists():
             missing.append(raw)
-    assert not missing, f"{prompt_file.name}: 引用了不存在的文件 {missing}"
+    assert not missing, f"{prompt_file.name}: tham chiếu tới tệp không tồn tại {missing}"
 
 
 # ---------------------------------------------------------------------------
-# 4. CLI 命令有效性
+# 4. Tính hợp lệ của lệnh CLI
 # ---------------------------------------------------------------------------
 
 @pytest.mark.parametrize("prompt_file", ALL_PROMPT_FILES, ids=lambda f: f.name)
 def test_cli_commands_valid(prompt_file: Path):
-    """prompt 中的 webnovel.py 子命令都必须在 CLI 注册表中。"""
+    """Mọi lệnh con webnovel.py trong prompt phải có trong bảng đăng ký CLI."""
     text = _read_text(prompt_file)
     cmds = _extract_cli_subcommands(text)
-    # 排除已知例外（如 webnovel-review 的 workflow 命令待重构）
+    # Loại trừ ngoại lệ đã biết (ví dụ lệnh workflow của webnovel-review chờ tái cấu trúc)
     skill_name = prompt_file.parent.name
     exceptions = _KNOWN_CLI_EXCEPTIONS.get(skill_name, set())
     invalid = [c for c in cmds if c not in REGISTERED_CLI_SUBCOMMANDS and c not in exceptions]
-    assert not invalid, f"{prompt_file.name}: 使用了未注册的 CLI 子命令 {invalid}"
+    assert not invalid, f"{prompt_file.name}: dùng lệnh con CLI chưa đăng ký {invalid}"
 
 
 # ---------------------------------------------------------------------------
-# 5. Review Schema 一致性
+# 5. Tính nhất quán với Review Schema
 # ---------------------------------------------------------------------------
 
 def test_review_schema_consistency():
-    """reviewer.md 输出格式中的字段必须与 review_schema.py 定义匹配。"""
+    """Trường trong định dạng đầu ra của reviewer.md phải khớp với định nghĩa trong review_schema.py."""
     reviewer_text = _read_text(AGENTS_DIR / "reviewer.md")
 
-    # 从 reviewer.md 的 JSON 示例中提取 issue 字段
+    # Trích trường issue từ ví dụ JSON trong reviewer.md
     issue_fields_in_prompt = set()
     json_block = re.search(r'"issues":\s*\[\s*\{([^}]+)\}', reviewer_text, re.DOTALL)
     if json_block:
         for m in re.finditer(r'"(\w+)":', json_block.group(1)):
             issue_fields_in_prompt.add(m.group(1))
 
-    # 从 review_schema.py 提取 ReviewIssue 字段
+    # Trích trường ReviewIssue từ review_schema.py
     schema_path = SCRIPTS_DIR / "data_modules" / "review_schema.py"
     schema_text = _read_text(schema_path)
     schema_fields = set()
@@ -219,17 +219,17 @@ def test_review_schema_consistency():
             if m:
                 schema_fields.add(m.group(1))
 
-    # reviewer prompt 中的字段应该是 schema 字段的子集
-    assert issue_fields_in_prompt, "无法从 reviewer.md 提取 issue 字段"
-    assert schema_fields, "无法从 review_schema.py 提取字段"
+    # Trường trong prompt reviewer phải là tập con của trường trong schema
+    assert issue_fields_in_prompt, "không trích được trường issue từ reviewer.md"
+    assert schema_fields, "không trích được trường từ review_schema.py"
     extra = issue_fields_in_prompt - schema_fields
-    assert not extra, f"reviewer.md 中有字段不在 review_schema.py 中: {extra}"
+    assert not extra, f"reviewer.md có trường không nằm trong review_schema.py: {extra}"
     assert "blocking_count" in reviewer_text
     assert "issues_count" in reviewer_text
 
 
 # ---------------------------------------------------------------------------
-# 6. 无残留引用（已删文件）
+# 6. Không còn tham chiếu sót (tệp đã xóa)
 # ---------------------------------------------------------------------------
 
 KNOWN_DELETED_FILES = [
@@ -249,14 +249,14 @@ _KNOWN_CLI_EXCEPTIONS = {}
 
 @pytest.mark.parametrize("prompt_file", ALL_PROMPT_FILES, ids=lambda f: f.name)
 def test_no_stale_references(prompt_file: Path):
-    """不得引用已知已删除的文件。"""
+    """Không được tham chiếu tệp đã biết là bị xóa."""
     text = _read_text(prompt_file)
     found = [name for name in KNOWN_DELETED_FILES if name in text]
-    assert not found, f"{prompt_file.name}: 残留引用已删除文件 {found}"
+    assert not found, f"{prompt_file.name}: còn sót tham chiếu tới tệp đã xóa {found}"
 
 
 def test_webnovel_review_skill_uses_unified_reviewer_pipeline():
-    """webnovel-review 必须与 webnovel-write 使用同一套 reviewer + review-pipeline 链路。"""
+    """webnovel-review phải dùng chung chuỗi reviewer + review-pipeline với webnovel-write."""
     skill_text = _read_text(SKILLS_DIR / "webnovel-review" / "SKILL.md")
 
     assert "`reviewer`" in skill_text
@@ -280,35 +280,35 @@ def test_webnovel_review_skill_uses_unified_reviewer_pipeline():
 
 
 def test_active_skills_use_agent_tool_name_not_legacy_task():
-    """Claude Code 2.1.63+ 将 Task 工具改名为 Agent；active skills 不应再声明 Task。"""
+    """Claude Code 2.1.63+ đổi tên công cụ Task thành Agent; các skill đang dùng không được khai báo Task nữa."""
     for skill_file in SKILL_FILES:
         text = _read_text(skill_file)
         fm = _extract_frontmatter(text)
         allowed_tools = fm.get("allowed-tools", "")
-        assert "Task" not in allowed_tools, f"{skill_file.parent.name}: allowed-tools 仍声明 Task"
-        assert "Task 调用" not in text and "gọi qua `Task`" not in text, (
-            f"{skill_file.parent.name}: 仍使用软性的 Task 调用描述"
+        assert "Task" not in allowed_tools, f"{skill_file.parent.name}: allowed-tools vẫn khai báo Task"
+        assert "gọi qua `Task`" not in text, (
+            f"{skill_file.parent.name}: vẫn mô tả lời gọi Task kiểu mềm"
         )
-        assert "必须通过 `Task`" not in text and "Phải gọi `Task`" not in text, (
-            f"{skill_file.parent.name}: 仍要求旧 Task 工具名"
+        assert "Phải gọi `Task`" not in text, (
+            f"{skill_file.parent.name}: vẫn yêu cầu tên công cụ Task cũ"
         )
 
 
 def test_webnovel_write_skill_uses_explicit_agent_invocation_templates():
-    """关键 subagent 必须经 Agent 工具按注册名 webnovel-writer:X 显式调用；不再用伪函数 subagent_type 块（plan §4.4.2/§8.4）。"""
+    """Subagent then chốt phải được gọi tường minh qua công cụ Agent theo tên đăng ký webnovel-writer:X; không dùng khối hàm giả subagent_type nữa (plan §4.4.2/§8.4)."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     fm = _extract_frontmatter(text)
 
     assert "Agent" in fm.get("allowed-tools", "")
     for subagent in ("context-agent", "reviewer", "data-agent"):
-        assert f"webnovel-writer:{subagent}" in text, f"缺少 {subagent} 的注册名显式调用"
-    assert "subagent_type:" not in text, "不应再使用伪函数 subagent_type 调用块"
+        assert f"webnovel-writer:{subagent}" in text, f"thiếu lời gọi tường minh theo tên đăng ký của {subagent}"
+    assert "subagent_type:" not in text, "không được dùng khối gọi hàm giả subagent_type nữa"
     assert "không được để luồng chính trả lời miệng thay cho output của subagent" in text
 
 
 @pytest.mark.parametrize("skill_name", AUTHOR_REPORT_SKILLS)
 def test_main_skills_define_author_friendly_final_report_contract(skill_name: str):
-    """四个主 Skill 必须提供作者友好的总状态 + 三段式最终报告契约。"""
+    """Bốn Skill chính phải có hợp đồng trạng thái tổng thân thiện với tác giả + báo cáo cuối ba phần."""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
 
     assert "Khế ước báo cáo cuối thân thiện với tác giả" in text
@@ -318,9 +318,9 @@ def test_main_skills_define_author_friendly_final_report_contract(skill_name: st
         "II. Vấn đề gặp phải và thời gian xử lý bất thường",
         "III. Đề xuất bước tiếp theo",
     ):
-        assert section in text, f"{skill_name}: 缺少最终报告段落 {section}"
+        assert section in text, f"{skill_name}: thiếu mục báo cáo cuối {section}"
     for issue_type in ("Đã tự động xử lý", "Đề xuất xác nhận", "Bắt buộc xử lý"):
-        assert issue_type in text, f"{skill_name}: 缺少异常分类 {issue_type}"
+        assert issue_type in text, f"{skill_name}: thiếu phân loại bất thường {issue_type}"
     assert "ngôn ngữ hành động rõ việc" in text
     assert "câu lệnh sao chép dùng ngay" in text
     assert "/webnovel-doctor" in text
@@ -328,7 +328,7 @@ def test_main_skills_define_author_friendly_final_report_contract(skill_name: st
 
 
 def test_write_skill_final_report_covers_commit_projection_and_backup():
-    """写章最终报告必须覆盖正文、审查、data artifacts、commit、projection、backup。"""
+    """Báo cáo cuối của bước viết chương phải bao phủ chính văn, thẩm định, data artifacts, commit, projection, backup."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     for required in (
         "Đường dẫn tệp chính văn",
@@ -350,7 +350,7 @@ def test_write_skill_final_report_covers_commit_projection_and_backup():
 
 
 def test_review_skill_final_report_covers_metrics_and_blocking_decision():
-    """审查最终报告必须覆盖报告、metrics、blocking 数与用户裁决状态。"""
+    """Báo cáo cuối của bước thẩm định phải bao phủ báo cáo, metrics, số blocking và trạng thái phán quyết của người dùng."""
     text = _read_text(SKILLS_DIR / "webnovel-review" / "SKILL.md")
     for required in (
         "Tệp báo cáo thẩm định",
@@ -367,7 +367,7 @@ def test_review_skill_final_report_covers_metrics_and_blocking_decision():
 
 
 def test_main_skills_record_subagent_run_summaries_for_agent_calls():
-    """主 Skill 调用 Agent 后必须记录 SubagentRun 汇总，供最终报告使用。"""
+    """Sau khi gọi Agent, Skill chính phải ghi tổng hợp SubagentRun để báo cáo cuối sử dụng."""
     expected = {
         "webnovel-init": ("deconstruction-agent",),
         "webnovel-write": ("context-agent", "reviewer", "data-agent"),
@@ -376,25 +376,25 @@ def test_main_skills_record_subagent_run_summaries_for_agent_calls():
 
     for skill_name, agents in expected.items():
         text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
-        assert "SubagentRun" in text, f"{skill_name}: 缺少 SubagentRun 汇总契约"
+        assert "SubagentRun" in text, f"{skill_name}: thiếu hợp đồng tổng hợp SubagentRun"
         for field in SUBAGENT_RUN_FIELDS:
-            assert field in text, f"{skill_name}: 缺少 SubagentRun 字段 {field}"
+            assert field in text, f"{skill_name}: thiếu trường SubagentRun {field}"
         for agent_name in agents:
             assert f'"name": "{agent_name}"' in text, (
-                f"{skill_name}: 缺少 {agent_name} 的 SubagentRun name"
+                f"{skill_name}: thiếu name SubagentRun của {agent_name}"
             )
     plan_text = _read_text(SKILLS_DIR / "webnovel-plan" / "SKILL.md")
-    assert "SubagentRun" not in plan_text, "webnovel-plan 当前不调用 Agent，不应虚构 SubagentRun"
+    assert "SubagentRun" not in plan_text, "webnovel-plan hiện không gọi Agent, không được bịa SubagentRun"
 
 
 @pytest.mark.parametrize("agent_file_name", SUBAGENT_PROMPT_FILES)
 def test_agents_expose_subagent_run_summary_signals_without_changing_outputs(agent_file_name: str):
-    """Agent prompt 必须暴露可汇总信号，但不得把 SubagentRun 写入原始产物。"""
+    """Agent prompt phải lộ ra tín hiệu tổng hợp được, nhưng không được ghi SubagentRun vào sản phẩm gốc."""
     text = _read_text(AGENTS_DIR / agent_file_name)
 
     assert "Tín hiệu có thể tổng hợp cho SubagentRun" in text
     for field in ("`status`", "`problems`", "`auto_handled`", "`needs_user_action`", "`duration_ms`", "`outputs`"):
-        assert field in text, f"{agent_file_name}: 缺少可汇总字段 {field}"
+        assert field in text, f"{agent_file_name}: thiếu trường tổng hợp được {field}"
     assert "Luồng chính" in text and "ghi nhận" in text
 
     if agent_file_name == "reviewer.md":
@@ -409,7 +409,7 @@ def test_agents_expose_subagent_run_summary_signals_without_changing_outputs(age
 
 @pytest.mark.parametrize("skill_name", AUTHOR_REPORT_SKILLS)
 def test_main_skills_define_author_friendly_progress_and_recovery_contract(skill_name: str):
-    """四个主 Skill 必须有过程提示、少打扰确认、卡住恢复和日志边界。"""
+    """Bốn Skill chính phải có nhắc tiến trình, xác nhận ít làm phiền, khôi phục khi kẹt và ranh giới log."""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
 
     for required in (
@@ -425,12 +425,12 @@ def test_main_skills_define_author_friendly_progress_and_recovery_contract(skill
         "run-log",
         "user-report",
     ):
-        assert required in text, f"{skill_name}: 缺少过程/恢复契约 {required}"
+        assert required in text, f"{skill_name}: thiếu hợp đồng tiến trình/khôi phục {required}"
     assert "không xuất trực tiếp JSON thô" in text
 
 
 def test_write_skill_progress_nodes_are_author_friendly_and_limited():
-    """写章过程节点必须压缩到不超过 6 个作者可理解阶段。"""
+    """Các nút tiến trình khi viết chương phải nén còn không quá 6 giai đoạn mà tác giả hiểu được."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     marker = "Các chặng viết chương (tối đa 6 chặng):"
     assert marker in text
@@ -447,11 +447,11 @@ def test_write_skill_progress_nodes_are_author_friendly_and_limited():
         "Lưu dữ kiện cốt truyện chương",
         "Commit và sao lưu",
     ):
-        assert any(friendly in node for node in nodes), f"缺少作者友好节点 {friendly}"
+        assert any(friendly in node for node in nodes), f"thiếu nút thân thiện với tác giả {friendly}"
 
 
 def test_write_skill_resume_contract_uses_runtime_ledger_and_confirmation_boundaries():
-    """写章重复执行必须先查可信断点，且在覆盖风险处停下确认。"""
+    """Chạy lại viết chương phải tra điểm dừng đáng tin trước, và dừng xác nhận ở chỗ có rủi ro ghi đè."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     for required in (
         "run-ledger write-resume",
@@ -501,10 +501,10 @@ def test_context_agent_prefers_contract_and_latest_commit_mainline():
 
 def test_context_agent_loads_fixed_guides_and_outputs_writer_brief():
     text = (AGENTS_DIR / "context-agent.md").read_text(encoding="utf-8")
-    # core-constraints 和 anti-ai-guide 已内化为"写作铁律"段落
+    # core-constraints và anti-ai-guide đã được đưa vào mục "luật sắt khi viết"
     assert "Thiết luật viết lách" in text or "Anti-AI" in text
     assert "phiếu nhiệm vụ viết chương" in text
-    assert "Step 2 直写提示词" not in text and "viết thẳng prompt ở Step 2" not in text
+    assert "viết thẳng prompt ở Step 2" not in text
     assert "Context Contract" not in text
 
 
@@ -526,28 +526,28 @@ def test_data_agent_is_described_as_extraction_only_not_direct_write_mainline():
     assert "event_id" in text
     assert "event_type" in text
     assert "subject" in text
-    assert "直接写入 index.db 和 state.json" not in text
+    assert "ghi trực tiếp vào index.db và state.json" not in text
     assert "ghi trực tiếp vào index.db và state.json" not in text
     for forbidden in (
-        "RAG 向量索引",
+        "chỉ mục vector RAG",
         "chỉ mục vector RAG",
         "observability",
-        "场景索引已写入",
+        "đã ghi chỉ mục cảnh",
         "chỉ mục phân cảnh đã ghi",
-        "索引失败",
+        "lập chỉ mục thất bại",
         "ghi chỉ mục thất bại",
     ):
-        assert forbidden not in text, f"data-agent.md 不应保留 projection 写入语义: {forbidden}"
-    # data-agent 不得携带可运行的 chapter-commit 命令（commit 是主流程的事实提交入口，data-agent 只产 artifact）
+        assert forbidden not in text, f"data-agent.md không được giữ ngữ nghĩa ghi projection: {forbidden}"
+    # data-agent không được mang lệnh chapter-commit chạy được (commit là cửa nộp dữ kiện của luồng chính, data-agent chỉ tạo artifact)
     assert not re.search(r"webnovel\.py[^\n]+chapter-commit", text), (
-        "data-agent.md 不应出现可运行的 webnovel.py ... chapter-commit 命令"
+        "data-agent.md không được có lệnh webnovel.py ... chapter-commit chạy được"
     )
 
 
-# (已按 plan §12.2 退役) test_webnovel_write_data_agent_prompt_requires_extraction_schema：
-# 该测试逐字要求主 Skill 写出 data artifact 的 schema 字段名，与判据一冲突。schema 字段保障已迁到
-# data-agent.md 生产方（test_data_agent_is_described_as_extraction_only_not_direct_write_mainline）
-# + precommit 负向用例（Task 7）。主 Skill 不再内联长 schema。
+# (Đã bỏ theo plan §12.2) test_webnovel_write_data_agent_prompt_requires_extraction_schema:
+# test đó đòi Skill chính viết nguyên văn tên trường schema của data artifact, trái với tiêu chí một. Việc bảo đảm trường schema đã chuyển sang
+# phía sinh data-agent.md (test_data_agent_is_described_as_extraction_only_not_direct_write_mainline)
+# + ca âm tính của precommit (Task 7). Skill chính không nhúng schema dài nữa.
 
 
 def test_dashboard_and_plan_skills_surface_story_runtime_mainline():
@@ -574,24 +574,24 @@ def test_context_agent_and_write_skill_form_isolated_write_chain():
     assert "phiếu nhiệm vụ viết chương" in skill_text
     assert "context-agent" in skill_text
     assert "Context Contract" not in context_text
-    assert "Step 2 直写提示词" not in context_text and "viết thẳng prompt ở Step 2" not in context_text
+    assert "viết thẳng prompt ở Step 2" not in context_text
 
 
 def test_no_direct_state_writes_in_write_skill():
-    """webnovel-write SKILL.md 中不应有 set-chapter-status 调用。"""
+    """webnovel-write SKILL.md không được có lời gọi set-chapter-status."""
     text = (SKILLS_DIR / "webnovel-write" / "SKILL.md").read_text(encoding="utf-8")
     assert "state set-chapter-status" not in text, (
-        "webnovel-write 中不应直接调用 state set-chapter-status，"
-        "chapter_status 由 state_projection_writer 在 commit 时自动推进"
+        "webnovel-write không được gọi trực tiếp state set-chapter-status, "
+        "chapter_status do state_projection_writer tự đẩy tiến lúc commit"
     )
 
 
 def test_no_direct_state_writes_in_agents():
-    """agents 目录中不应有直接写 state/index 的指令。"""
+    """Thư mục agents không được có chỉ dẫn ghi trực tiếp state/index."""
     for agent_file in AGENT_FILES:
         text = _read_text(agent_file)
         assert "state set-chapter-status" not in text, (
-            f"{agent_file.name}: 不应直接调用 state set-chapter-status"
+            f"{agent_file.name}: không được gọi trực tiếp state set-chapter-status"
         )
 
 
@@ -635,9 +635,9 @@ def test_deconstruction_agent_preserves_init_handoff_and_boundaries():
 
     for forbidden_path in (
         ".story-system/",
-        "设定集/",
-        "大纲/",
-        "正文/",
+        "Thiết-lập/",
+        "Dàn-ý/",
+        "Chính-văn/",
         ".webnovel/",
     ):
         assert forbidden_path in text
@@ -683,9 +683,9 @@ def test_webnovel_init_deconstruction_wiring_keeps_confirmation_gate():
     for forbidden_path in (
         "idea_bank.json",
         ".story-system",
-        "设定集",
-        "大纲",
-        "正文",
+        "Thiết-lập",
+        "Dàn-ý",
+        "Chính-văn",
         ".webnovel/state.json",
     ):
         assert forbidden_path in text
@@ -696,178 +696,178 @@ def test_webnovel_init_deconstruction_wiring_keeps_confirmation_gate():
 
 
 # ---------------------------------------------------------------------------
-# 7. A 类跨层红线：行为/契约级断言（Phase 0 守护）
-#    这些断言守护「已实现」的业务红线，全部应为绿。优先断言结构不变量
-#    （命令存在/顺序、节点 schema、变量化的真实参数），不做脆弱的文案匹配。
+# 7. Lằn ranh đỏ xuyên tầng loại A: khẳng định ở cấp hành vi/hợp đồng (canh giữ Phase 0)
+#    Các khẳng định này canh giữ lằn ranh nghiệp vụ "đã hiện thực", tất cả phải xanh. Ưu tiên khẳng định bất biến về cấu trúc
+#    (lệnh có tồn tại/đúng thứ tự, schema của nút, tham số thật được đưa vào biến), không so khớp câu chữ dễ vỡ.
 # ---------------------------------------------------------------------------
 
-# A 类红线 2：placeholder-scan 必须出现在 plan 与 write 两层的关键节点。
+# Lằn ranh A-2: placeholder-scan phải xuất hiện ở nút then chốt của cả hai tầng plan và write.
 def test_placeholder_scan_runs_in_both_plan_and_write_skills():
-    """红线 2：plan 与 write 都必须显式调用 placeholder-scan CLI。"""
+    """Lằn ranh 2: plan và write đều phải gọi tường minh placeholder-scan CLI."""
     plan_text = _read_text(SKILLS_DIR / "webnovel-plan" / "SKILL.md")
     write_text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     for name, text in (("webnovel-plan", plan_text), ("webnovel-write", write_text)):
         cmds = _extract_cli_subcommands(text)
         assert "placeholder-scan" in cmds, (
-            f"{name}: 关键节点缺少 placeholder-scan CLI 调用"
+            f"{name}: nút then chốt thiếu lời gọi placeholder-scan CLI"
         )
 
 
-# A 类红线 3：story-system 章级刷新必须传入真实 CHAPTER_GOAL 变量，
-# 不得把 {章纲目标} / 第N章章纲目标 这类占位文本当作 positional query。
+# Lằn ranh A-3: làm mới story-system cấp chương phải truyền biến CHAPTER_GOAL thật,
+# không được dùng văn bản giữ chỗ như {Mục tiêu chương} / Chương N mục tiêu chương làm positional query.
 @pytest.mark.parametrize("skill_name", ["webnovel-plan", "webnovel-write"])
 def test_story_system_chapter_refresh_uses_real_goal_not_placeholder_query(skill_name: str):
-    """红线 3：story-system 的 query 实参是 ${CHAPTER_GOAL} 变量，且禁占位文本写在命令里。"""
+    """Lằn ranh 3: đối số query của story-system là biến ${CHAPTER_GOAL}, và cấm viết văn bản giữ chỗ trong lệnh."""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
-    # 命令必须用变量化的真实目标作为 query 实参
+    # Lệnh phải dùng mục tiêu thật đã đưa vào biến làm đối số query
     assert 'story-system "${CHAPTER_GOAL}"' in text, (
-        f"{skill_name}: story-system 未使用真实 ${{CHAPTER_GOAL}} 作为 query 实参"
+        f"{skill_name}: story-system không dùng ${{CHAPTER_GOAL}} thật làm đối số query"
     )
-    # 占位 query 绝不能作为 story-system 的 positional 实参出现
-    for placeholder in ("{章纲目标}", "第N章章纲目标"):
+    # Query giữ chỗ tuyệt đối không được xuất hiện làm đối số positional của story-system
+    for placeholder in ("{Mục tiêu chương}", "Chương N mục tiêu chương"):
         assert f'story-system "{placeholder}"' not in text, (
-            f"{skill_name}: story-system 不得把占位文本 {placeholder} 当作 query"
+            f"{skill_name}: story-system không được dùng văn bản giữ chỗ {placeholder} làm query"
         )
-    # 必须显式声明「禁止占位 query」这一约束（断言事实存在，不锁具体措辞）
-    assert "{章纲目标}" in text and "第N章章纲目标" in text, (
-        f"{skill_name}: 缺少对占位 query 的明确禁止说明"
+    # Phải nêu rõ ràng buộc "cấm query giữ chỗ" (chỉ khẳng định có nêu, không khóa cách diễn đạt)
+    assert "{Mục tiêu chương}" in text and "Chương N mục tiêu chương" in text, (
+        f"{skill_name}: thiếu câu cấm rõ ràng đối với query giữ chỗ"
     )
 
 
-# A 类红线 4：story-system 章级刷新必须 --persist 且 --emit-runtime-contracts。
+# Lằn ranh A-4: làm mới story-system cấp chương phải có --persist và --emit-runtime-contracts.
 @pytest.mark.parametrize("skill_name", ["webnovel-plan", "webnovel-write"])
 def test_story_system_chapter_refresh_persists_runtime_contracts(skill_name: str):
-    """红线 4：章级 story-system 刷新必须同时 --persist 与 --emit-runtime-contracts。"""
+    """Lằn ranh 4: làm mới story-system cấp chương phải có đồng thời --persist và --emit-runtime-contracts."""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
     cmd_start = text.find('story-system "${CHAPTER_GOAL}"')
-    assert cmd_start >= 0, f"{skill_name}: 缺少章级 story-system 调用"
-    # 取该调用所在的命令行（到下一空行/段落结束），断言两个关键开关都在
+    assert cmd_start >= 0, f"{skill_name}: thiếu lời gọi story-system cấp chương"
+    # Lấy dòng lệnh chứa lời gọi (đến dòng trống kế tiếp/hết đoạn), khẳng định có đủ hai cờ then chốt
     cmd_tail = text[cmd_start:cmd_start + 400]
-    assert "--persist" in cmd_tail, f"{skill_name}: 章级 story-system 缺少 --persist"
+    assert "--persist" in cmd_tail, f"{skill_name}: story-system cấp chương thiếu --persist"
     assert "--emit-runtime-contracts" in cmd_tail, (
-        f"{skill_name}: 章级 story-system 缺少 --emit-runtime-contracts"
+        f"{skill_name}: story-system cấp chương thiếu --emit-runtime-contracts"
     )
-    assert "--chapter" in cmd_tail, f"{skill_name}: 章级 story-system 缺少 --chapter"
+    assert "--chapter" in cmd_tail, f"{skill_name}: story-system cấp chương thiếu --chapter"
 
 
-# A 类红线 5：write-gate 三道闸门必须齐全且顺序为 prewrite→precommit→postcommit。
+# Lằn ranh A-5: ba cổng write-gate phải đủ và đúng thứ tự prewrite→precommit→postcommit.
 def test_write_skill_gate_stages_ordered_prewrite_precommit_postcommit():
-    """红线 5：write-gate 三道 gate 顺序不可乱。"""
+    """Lằn ranh 5: thứ tự ba cổng write-gate không được đảo lộn."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     prewrite = text.find("write-gate --chapter {chapter_num} --stage prewrite")
     precommit = text.find("write-gate --chapter {chapter_num} --stage precommit")
     postcommit = text.find("write-gate --chapter {chapter_num} --stage postcommit")
-    assert prewrite >= 0, "缺少 prewrite gate"
-    assert precommit >= 0, "缺少 precommit gate"
-    assert postcommit >= 0, "缺少 postcommit gate"
+    assert prewrite >= 0,"thiếu prewrite gate"
+    assert precommit >= 0,"thiếu precommit gate"
+    assert postcommit >= 0,"thiếu postcommit gate"
     assert prewrite < precommit < postcommit, (
-        "write-gate 三道 gate 顺序必须为 prewrite→precommit→postcommit"
+        "thứ tự ba cổng write-gate phải là prewrite→precommit→postcommit"
     )
 
 
-# A 类红线 7：reviewer 原始 JSON 必须经 review-pipeline --save-metrics 落库（write 与 review 两层）。
+# Lằn ranh A-7: JSON gốc của reviewer phải được ghi xuống qua review-pipeline --save-metrics (cả hai tầng write và review).
 @pytest.mark.parametrize("skill_name", ["webnovel-write", "webnovel-review"])
 def test_review_pipeline_persists_metrics_in_review_chain(skill_name: str):
-    """红线 7：reviewer JSON 经 review-pipeline --save-metrics 落库。"""
+    """Lằn ranh 7: JSON của reviewer được ghi xuống qua review-pipeline --save-metrics."""
     text = _read_text(SKILLS_DIR / skill_name / "SKILL.md")
     cmds = _extract_cli_subcommands(text)
-    assert "review-pipeline" in cmds, f"{skill_name}: 缺少 review-pipeline CLI 调用"
-    assert "--save-metrics" in text, f"{skill_name}: review-pipeline 未带 --save-metrics 落库"
+    assert "review-pipeline" in cmds, f"{skill_name}: thiếu lời gọi review-pipeline CLI"
+    assert "--save-metrics" in text, f"{skill_name}: review-pipeline không kèm --save-metrics để ghi xuống"
 
 
-# A 类红线 10：postcommit 必须验证 projection 五项；失败只 projections retry。
+# Lằn ranh A-10: postcommit phải kiểm tra đủ năm phép chiếu; thất bại thì chỉ projections retry.
 def test_write_skill_postcommit_verifies_five_projections_and_retry_only():
-    """红线 10：projection 五项（state/index/summary/memory/vector）验证，失败只 retry。"""
+    """Lằn ranh 10: kiểm tra năm phép chiếu (state/index/summary/memory/vector), thất bại chỉ retry."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     assert "state/index/summary/memory/vector" in text, (
-        "缺少 projection 五项（state/index/summary/memory/vector）验证说明"
+        "thiếu phần nói về kiểm tra năm phép chiếu (state/index/summary/memory/vector)"
     )
-    # 失败兜底唯一手段是 projections retry（命令以续行书写，直接断言字面调用）
+    # Cách dự phòng duy nhất khi thất bại là projections retry (lệnh viết xuống dòng, khẳng định thẳng lời gọi)
     assert "projections retry --chapter {chapter_num}" in text, (
-        "projection 失败兜底必须是 projections retry --chapter {chapter_num}"
+        "dự phòng khi projection thất bại phải là projections retry --chapter {chapter_num}"
     )
 
 
-# A 类红线 12：plan 必须覆盖节拍表/时间线/结构化章纲节点/结构化总纲写回/状态更新。
+# Lằn ranh A-12: plan phải bao phủ bảng tiết tấu/dòng thời gian/nút dàn ý chương có cấu trúc/ghi ngược tổng cương/cập nhật trạng thái.
 def test_plan_skill_covers_outline_writeback_and_state_sync_contract():
-    """红线 12：plan 的节拍表/时间线/章纲节点/总纲写回 JSON/master-outline-sync/update-state。"""
+    """Lằn ranh 12: Bảng-tiết-tấu/Dòng-thời-gian/nút dàn ý chương/Ghi-ngược-tổng-cương JSON/master-outline-sync/update-state của plan."""
     text = _read_text(SKILLS_DIR / "webnovel-plan" / "SKILL.md")
-    # 节拍表 / 时间线 输出物
-    assert "大纲/第{volume_id}卷-节拍表.md" in text
-    assert "大纲/第{volume_id}卷-时间线.md" in text
-    # 结构化章纲节点
-    for node in ("CBN", "CPNs", "CEN", "必须覆盖节点", "本章禁区"):
-        assert node in text, f"plan 缺少结构化章纲节点标记 {node}"
-    # 结构化总纲写回文件（不可从自由文本推断伏笔）
-    assert "大纲/第{volume_id}卷-总纲写回.json" in text
-    # 设定写回 + 状态同步命令
+    # Đầu ra Bảng-tiết-tấu / Dòng-thời-gian
+    assert "Dàn-ý/Quyển-{volume_id}-Bảng-tiết-tấu.md" in text
+    assert "Dàn-ý/Quyển-{volume_id}-Dòng-thời-gian.md" in text
+    # Nút dàn ý chương có cấu trúc
+    for node in ("CBN", "CPNs", "CEN", "Nút bắt buộc phải chạm", "Vùng cấm của chương"):
+        assert node in text, f"plan thiếu ký hiệu nút dàn ý chương có cấu trúc {node}"
+    # Tệp ghi ngược tổng cương có cấu trúc (không được suy đoán phục bút từ văn bản tự do)
+    assert "Dàn-ý/Quyển-{volume_id}-Ghi-ngược-tổng-cương.json" in text
+    # Lệnh ghi bù thiết lập + đồng bộ trạng thái
     cmds = _extract_cli_subcommands(text)
-    assert "master-outline-sync" in cmds, "plan 缺少 master-outline-sync 写回命令"
-    assert "update-state" in cmds, "plan 缺少 update-state 状态更新命令"
+    assert "master-outline-sync" in cmds, "plan thiếu lệnh ghi ngược master-outline-sync"
+    assert "update-state" in cmds, "plan thiếu lệnh cập nhật trạng thái update-state"
 
 
 # ---------------------------------------------------------------------------
-# 8. B 类跨层新契约（plan §5.2-B / §4.5 写入所有权矩阵）
-#    tools↔落盘一致性现状已满足 → 作通过型守护；
-#    提交前只读 git diff 变更面校验现状缺失 → xfail，Task 5（Phase 1）落地后移除标记转正。
+# 8. Hợp đồng xuyên tầng mới loại B (plan §5.2-B / §4.5 ma trận quyền ghi)
+#    tools↔ghi đĩa hiện đã nhất quán → làm test canh giữ dạng phải đạt;
+#    bước kiểm tra phạm vi thay đổi bằng git diff chỉ đọc trước khi commit từng thiếu → xfail, Task 5 (Phase 1) xong thì bỏ nhãn.
 # ---------------------------------------------------------------------------
 
 def _agent_tools(agent_name: str) -> list[str]:
-    """解析某 agent frontmatter 的 tools 列表。"""
+    """Phân tích danh sách tools trong frontmatter của một agent."""
     fm = _extract_frontmatter(_read_text(AGENTS_DIR / f"{agent_name}.md"))
     return [t.strip() for t in fm.get("tools", "").split(",") if t.strip()]
 
 
-# B 类红线（写入所有权 ↔ tools 一致，单一写入者）：
-# data-agent 是三份 tmp artifact 的唯一写入者 → 必须持 Write；
-# reviewer/context-agent/deconstruction-agent 只返回结果、由主流程落盘 → 不得持 Write。
+# Lằn ranh B (quyền ghi ↔ tools nhất quán, một bên ghi duy nhất):
+# data-agent là bên ghi duy nhất của ba tmp artifact → bắt buộc có Write;
+# reviewer/context-agent/deconstruction-agent chỉ trả kết quả, luồng chính ghi đĩa → không được có Write.
 def test_agent_write_ownership_matches_tools_frontmatter():
-    """红线（写入所有权）：仅 data-agent 持 Write，其余三个 agent 不持 Write。"""
+    """Lằn ranh (quyền ghi): chỉ data-agent có Write, ba agent còn lại không có Write."""
     assert "Write" in _agent_tools("data-agent"), (
-        "data-agent 必须持有 Write（它是三份 tmp artifact 的唯一写入者）"
+        "data-agent phải có Write (là bên ghi duy nhất của ba tmp artifact)"
     )
     for agent_name in ("reviewer", "context-agent", "deconstruction-agent"):
         assert "Write" not in _agent_tools(agent_name), (
-            f"{agent_name} 不得持有 Write（它只返回结果，由主流程落盘）"
+            f"{agent_name} không được có Write (chỉ trả kết quả, luồng chính ghi đĩa)"
         )
 
 
-# B 类红线（提交前变更面校验）：write SKILL 在 chapter-commit 前必须执行只读 git diff 变更面校验。
-# 现状 write SKILL 尚无此步 → 标 xfail；Task 5（Phase 1）实现后移除本标记，转为硬守护。
-# B 类红线（提交前变更面校验）：write SKILL 在 chapter-commit 前必须执行只读 git diff 变更面校验。
-# Phase 1 (Task 5) 已落地 → 转为硬守护（移除 xfail 标记）。
+# Lằn ranh B (kiểm tra phạm vi thay đổi trước commit): write SKILL phải chạy git diff chỉ đọc trước chapter-commit.
+# Lúc trước write SKILL chưa có bước này → gắn xfail; Task 5 (Phase 1) hiện thực xong thì bỏ nhãn, chuyển thành canh giữ cứng.
+# Lằn ranh B (kiểm tra phạm vi thay đổi trước commit): write SKILL phải chạy git diff chỉ đọc trước chapter-commit.
+# Phase 1 (Task 5) đã xong → chuyển thành canh giữ cứng (bỏ nhãn xfail).
 def test_write_skill_has_readonly_git_diff_change_surface_check():
-    """红线（提交前变更面校验）：write SKILL 在 chapter-commit 前执行只读 git diff 校验。"""
+    """Lằn ranh (kiểm tra phạm vi thay đổi trước commit): write SKILL chạy git diff chỉ đọc trước chapter-commit."""
     text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     assert "diff --name-status" in text, (
-        "write SKILL 缺少提交前只读 git diff --name-status 变更面校验"
+        "write SKILL thiếu bước kiểm tra phạm vi thay đổi bằng git diff --name-status chỉ đọc trước commit"
     )
     assert "diff --check" in text, (
-        "write SKILL 缺少 git diff --check 空白/冲突标记校验"
+        "write SKILL thiếu bước kiểm tra khoảng trắng/dấu xung đột bằng git diff --check"
     )
 
 
-# B 类红线（写入所有权·prompt 层）：write/review 必须在文本层声明所有权，
-# 与 frontmatter（test_agent_write_ownership_matches_tools_frontmatter）+ behavior eval（artifact_ownership）三处互守。
+# Lằn ranh B (quyền ghi ở tầng prompt): write/review phải nêu quyền ghi ngay trong văn bản,
+# đối chiếu ba chiều với frontmatter (test_agent_write_ownership_matches_tools_frontmatter) + behavior eval (artifact_ownership).
 def test_write_review_skills_state_artifact_ownership():
-    """reviewer 返回 JSON、主流程落盘 review_results.json、data-agent 唯一写入者。"""
+    """reviewer trả JSON, luồng chính ghi review_results.json, data-agent là bên ghi duy nhất."""
     write_text = _read_text(SKILLS_DIR / "webnovel-write" / "SKILL.md")
     review_text = _read_text(SKILLS_DIR / "webnovel-review" / "SKILL.md")
     for name, text in (("webnovel-write", write_text), ("webnovel-review", review_text)):
         assert "luồng chính" in text and ".webnovel/tmp/review_results.json" in text, (
-            f"{name}: 缺 reviewer→主流程落盘 review_results.json 的所有权说明"
+            f"{name}: thiếu phần nêu quyền ghi reviewer→luồng chính ghi review_results.json"
         )
-    assert "bên ghi duy nhất" in write_text, "webnovel-write 缺 data-agent 唯一写入者说明"
+    assert "bên ghi duy nhất" in write_text, "webnovel-write thiếu phần nêu data-agent là bên ghi duy nhất"
     assert "luồng chính chỉ kiểm tra sự tồn tại của tệp và schema" in write_text
     assert "không ghi trực tiếp `state/index/summaries/memory/vectors/projection`" in write_text
 
 
-# §9.3/§12.3：reviewer 删除 ReAct/思维链 元叙述后的正向守护（审查只给输出合同，不教它怎么想）。
+# §9.3/§12.3: canh giữ sau khi reviewer bỏ phần tự thuật ReAct/chuỗi suy nghĩ (thẩm định chỉ đưa hợp đồng đầu ra, không dạy nó nghĩ thế nào).
 def test_reviewer_has_no_react_meta_narrative():
-    """reviewer.md 不得保留 ReAct/思维链 元叙述。"""
+    """reviewer.md không được giữ phần tự thuật ReAct/chuỗi suy nghĩ."""
     text = _read_text(AGENTS_DIR / "reviewer.md")
-    assert "ReAct" not in text, "reviewer 不应出现 ReAct 字样"
-    assert "思维链" not in text and "tư duy chuỗi" not in text, "reviewer 不应保留思维链元叙述"
+    assert "ReAct" not in text, "reviewer không được có chữ ReAct"
+    assert "tư duy chuỗi" not in text and "chuỗi suy nghĩ" not in text, "reviewer không được giữ phần tự thuật chuỗi suy nghĩ"
 
 
 @pytest.mark.parametrize("path", ALL_PROMPT_FILES, ids=lambda p: f"{p.parent.name}/{p.name}")

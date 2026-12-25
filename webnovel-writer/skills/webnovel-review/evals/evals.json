@@ -3,10 +3,10 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Dùng /webnovel-review để thẩm định chương 4 (agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md). Dự án nằm tại agents/evals/files/test-project/.",
+      "prompt": "Dùng /webnovel-review để thẩm định chương 4 (agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md). Dự án nằm tại agents/evals/files/test-project/.",
       "expected_output": "Tạo báo cáo thẩm định, nhận diện các vấn đề dữ kiện/nhất quán như dòng thời gian, đồng thời ghi chỉ số thẩm định vào index.db",
       "files": [
-        "agents/evals/files/test-project/正文/第0004章-迦南学院的考验.md",
+        "agents/evals/files/test-project/Chính-văn/Chương-0004-Thử thách của Học viện Già Nam.md",
         "agents/evals/files/test-project/.webnovel/state.json",
         "agents/evals/files/test-project/.webnovel/summaries/ch0003.md"
       ],

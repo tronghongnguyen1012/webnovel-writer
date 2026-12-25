@@ -34,7 +34,7 @@ Lâm Thiên nhìn về phía cửa động đang cuộn trào sương đen, yế
 
 - **Dùng đúng dấu câu tiếng Việt, hạn chế chuỗi dấu lửng/chấm than kéo dài**: Tránh các cụm kiểu `......`, `...!!!` hay dấu ngoặc kép/hai chấm toàn chiều rộng kiểu Trung lặp đi lặp lại trong một chương (chỉ dùng chuẩn `...` ba chấm và tối đa một dấu `!`).
 - **Câu giải thích đừng mang giọng "luận văn"**: Tránh các cụm sáo rỗng kiểu "trước tiên / thứ hai / nói tóm lại / qua đó có thể thấy".
-- **Thống nhất cách viết danh từ riêng**: Tên nhân vật / thế lực / cảnh giới / tên chiêu thức phải thống nhất một phiên bản duy nhất (ghi vào `设定集/` [bộ thiết lập], sau đó được `CHAPTER_COMMIT` đã `accepted` chiếu vào `index` / `state` / `memory`).
+- **Thống nhất cách viết danh từ riêng**: Tên nhân vật / thế lực / cảnh giới / tên chiêu thức phải thống nhất một phiên bản duy nhất (ghi vào `Thiết-lập/` [bộ thiết lập], sau đó được `CHAPTER_COMMIT` đã `accepted` chiếu vào `index` / `state` / `memory`).
 
 ---
 
@@ -52,7 +52,7 @@ Lâm Thiên nhìn về phía cửa động đang cuộn trào sương đen, yế
 2. Có đoạn dài trên 5 dòng mà tách ra được không?
 3. Có đoạn nào bị trộn thoại của nhiều nhân vật vào chung không?
 4. Có xuất hiện nhiều đoạn giải thích mang giọng "tổng kết / liệt kê" không?
-5. Danh từ riêng có khớp nhất quán với `设定集/` (bộ thiết lập) không?
+5. Danh từ riêng có khớp nhất quán với `Thiết-lập/` (bộ thiết lập) không?
 6. Có để lọt "??? / chữ giữ chỗ (placeholder)" ra cho độc giả thấy không?
 7. Chuyển cảnh đã rõ ràng chưa (dòng trống / đường ngăn cách / câu chuyển tiếp)?
 8. Trong chương có tối thiểu 1 nút thúc đẩy rõ rệt (thông tin / hành động / bước ngoặt) chưa?

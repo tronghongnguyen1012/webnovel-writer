@@ -9,7 +9,7 @@ argument-hint: "[số chương] [--fast|--minimal]"
 
 ## Mục tiêu
 
-Xuất chương hoàn chỉnh có thể đăng vào `正文/第{NNNN}章-{title}.md` (thư mục chính văn). Mặc định 2000–2500 từ; tuân theo yêu cầu riêng của bạn hoặc dàn ý nếu có quy định khác.
+Xuất chương hoàn chỉnh có thể đăng vào `Chính-văn/Chương-{NNNN}-{title}.md` (thư mục chính văn). Mặc định 2000–2500 từ; tuân theo yêu cầu riêng của bạn hoặc dàn ý nếu có quy định khác.
 
 ## Chế độ
 
@@ -37,7 +37,7 @@ Yêu cầu của bạn > Cổng kiểm tra cứng của state machine > Ràng bu
 python -X utf8 "${SCRIPTS_DIR}/reference_search.py" --skill write --table {tên_bảng_CSV} --query "{từ_khóa}" --genre {mã_thể_loại_Hán}
 ```
 
-Điều kiện kích hoạt (giữ nguyên tên bảng CSV và mã thể loại Hán chuẩn): nhân vật mới → `命名规则` (quy tắc đặt tên), chiến đấu → `场景写法` (cách viết cảnh), đối thoại nhiều nhân vật → `写作技法` (kỹ thuật viết), tả cảm xúc → `写作技法`, tình tiết tần suất cao → `场景写法`. Tham số `--genre` bắt buộc dùng mã thể loại Hán chuẩn (như `玄幻`, `仙侠`, `都市`), không truyền chữ Latinh.
+Điều kiện kích hoạt (giữ nguyên tên bảng CSV): nhân vật mới → `Quy-tắc-đặt-tên`, chiến đấu → `Cách-viết-cảnh`, đối thoại nhiều nhân vật → `Kỹ-thuật-viết`, tả cảm xúc → `Kỹ-thuật-viết`, tình tiết tần suất cao → `Cách-viết-cảnh`. Tham số `--genre` dùng tên thể loại chuẩn đặt trong nháy kép (như `"Huyền huyễn"`, `"Tiên hiệp"`, `"Đô thị"`).
 
 ## Quy trình thực thi
 
@@ -56,7 +56,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" pla
 
 ### Chuẩn bị: Làm mới cây hợp đồng
 
-`genre` đọc từ bản chụp cấu hình khởi tạo trong `.webnovel/state.json` để làm mới cây hợp đồng; nguồn chuẩn trước khi viết của luồng chính vẫn là các hợp đồng trong `.story-system/`. Trước khi gọi `story-system`, phải tách mục tiêu chương thực tế từ dàn ý chi tiết, cấm truyền chuỗi giữ chỗ như `{章纲目标}` hay `第N章章纲目标` làm query.
+`genre` đọc từ bản chụp cấu hình khởi tạo trong `.webnovel/state.json` để làm mới cây hợp đồng; nguồn chuẩn trước khi viết của luồng chính vẫn là các hợp đồng trong `.story-system/`. Trước khi gọi `story-system`, phải tách mục tiêu chương thực tế từ dàn ý chi tiết, cấm truyền chuỗi giữ chỗ như `{Mục tiêu chương}` hay `Chương N mục tiêu chương` làm query.
 
 ```bash
 GENRE="$(python -X utf8 -c "import json,sys; s=json.load(open('${PROJECT_ROOT}/.webnovel/state.json',encoding='utf-8')); pi=s.get('project_info',{}); print(pi.get('genre') or s.get('project',{}).get('genre',''))")"
@@ -155,7 +155,7 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rev
   --chapter {chapter_num} \
   --review-results "${PROJECT_ROOT}/.webnovel/tmp/review_results.json" \
   --metrics-out "${PROJECT_ROOT}/.webnovel/tmp/review_metrics.json" \
-  --report-file "审查报告/第{chapter_num}章审查报告.md" \
+  --report-file "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md" \
   --save-metrics
 ```
 
@@ -309,7 +309,7 @@ Sau mỗi bước trọng yếu, ghi `run-ledger record-write-step` với tối 
 
 Chiến lược xác nhận ít làm phiền: mặc định tiếp tục thực hiện; chỉ hỏi khi liên quan đến hướng sáng tác, tính nhất quán dữ kiện, nguy cơ ghi đè tệp hoặc có `blocking issue` không thể sửa đúng điểm. Khi cần bạn phán quyết, đưa 2–3 lựa chọn giới hạn và nêu rõ tác động của từng lựa chọn.
 
-Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục: ví dụ "Chính văn và báo cáo thẩm định (`审查报告/`) đã được giữ lại, bước lưu dữ kiện cốt truyện chương bị lỗi; chạy lại `/webnovel-write {chapter_num}` sẽ tiếp tục từ `data-agent`". Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn.
+Khi bị kẹt phải nêu rõ điểm kẹt, phần đã hoàn thành và gợi ý khôi phục: ví dụ "Chính văn và báo cáo thẩm định (`Báo-cáo-thẩm-định/`) đã được giữ lại, bước lưu dữ kiện cốt truyện chương bị lỗi; chạy lại `/webnovel-write {chapter_num}` sẽ tiếp tục từ `data-agent`". Chỉ nhắc tới `.webnovel/logs/run_last.log` trong báo cáo cuối khi gặp sự cố không thể tự khôi phục; bình thường chỉ giữ log, không làm phiền bạn.
 
 Cuối luồng phải gọi helper báo cáo cho tác giả, ưu tiên dùng kết quả từ helper để tổ chức phản hồi cuối:
 

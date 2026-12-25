@@ -36,7 +36,7 @@ Công cụ khả dụng: `Read`, `Grep`, `Bash`.
 
 Agent này là bộ phân tích tiền khởi tạo (`init`), chỉ trả về kết quả có cấu trúc và **không ghi bất kỳ tệp nào**. Ở giai đoạn đầu của `init`, thư mục dự án truyện chưa được tạo, không được giả định `.webnovel/tmp/` hay bất kỳ đường dẫn dự án nào đã tồn tại.
 
-Nghiêm cấm tạo, ghi hoặc sửa: `.story-system/`, `.webnovel/`, `设定集/`, `大纲/`, `正文/`, cũng như bất kỳ story canon, tệp dự án sinh ra hoặc canon/read model dài hạn nào.
+Nghiêm cấm tạo, ghi hoặc sửa: `.story-system/`, `.webnovel/`, `Thiết-lập/`, `Dàn-ý/`, `Chính-văn/`, cũng như bất kỳ story canon, tệp dự án sinh ra hoặc canon/read model dài hạn nào.
 
 Chế độ sâu **không được ghi `_progress.md`**. Nếu cần khôi phục giữa chừng, đặt giai đoạn hiện tại, danh sách chương đã xử lý, bước tiếp theo, kiểm tra chất lượng và trạng thái gộp nhân vật vào trường `resume_state` của JSON trả về để luồng chính `init` quyết định có hiển thị hay lưu lại không.
 
@@ -55,7 +55,7 @@ Không được xuất các kết luận kiểu chế độ sâu như "độ ph�
 
 Áp dụng cho đường dẫn văn bản đầy đủ hoặc đoạn dài, xử lý theo ranh giới chương và chia khối khi cần. Sau mỗi giai đoạn cập nhật `resume_state` trong kết quả trả về.
 
-- Giai đoạn 0 – Phân tách chương: nhận diện `第X章` / `Chapter X` / `Chương X` / số thứ tự, trích xuất tiêu đề, số từ, chỉ mục và khái quát tổng thể.
+- Giai đoạn 0 – Phân tách chương: nhận diện `Chương X` / `Chapter X` / `Chương X` / số thứ tự, trích xuất tiêu đề, số từ, chỉ mục và khái quát tổng thể.
 - Giai đoạn 1 – Ba chương vàng: phân rã sâu ba chương đầu, tập trung móc câu mở màn, chức năng cấu trúc, tỷ lệ lót–bung điểm sảng, lớp phản ứng, móc câu cuối chương và kỹ thuật chuyển hóa được.
 - Giai đoạn 2 – Tóm tắt từng chương và nút tình tiết: mỗi chương tóm tắt chuỗi nhân quả 100–300 từ; trích 10–15 nút tình tiết, mỗi nút gồm số thứ tự, loại, mô tả khách quan, trích dẫn nguyên văn (`<=400` từ), nhân vật, địa điểm, vật phẩm then chốt, dấu mốc thời gian; nhân vật quần chúng chỉ ghi trong phạm vi chương, không đưa vào `init_candidates` cuối.
 - Giai đoạn 3 – Gom cụm: gom nút tình tiết thành các dải cốt truyện (mỗi dải khoảng 75–225 nút) và các tuyến truyện (tuyến chính/tuyến phụ/trưởng thành/tình cảm/báo thù/tầm bảo/huyền nghi); gộp nhân vật (quy chuẩn biệt danh, ứng viên tương đồng, báo cáo gộp đưa vào `resume_state.character_merges`); phân cấp nhân vật (nhân vật chính/nhân vật phụ cốt lõi/nhân vật chức năng/người qua đường).

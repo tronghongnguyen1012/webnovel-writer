@@ -8,7 +8,7 @@ allowed-tools: Bash Read
 
 ## Mục tiêu
 
-- Khởi chạy bảng điều khiển Web chỉ đọc ở máy cục bộ để xem tiến độ sáng tác, từ điển thiết lập, đồ thị quan hệ, nội dung chương (`正文/`, `大纲/`, `设定集/`) và dữ liệu sức hút đọc tiếp.
+- Khởi chạy bảng điều khiển Web chỉ đọc ở máy cục bộ để xem tiến độ sáng tác, từ điển thiết lập, đồ thị quan hệ, nội dung chương (`Chính-văn/`, `Dàn-ý/`, `Thiết-lập/`) và dữ liệu sức hút đọc tiếp.
 - Hiển thị trạng thái luồng chính Story Runtime: `/api/story-runtime/health`, `latest commit` và tình trạng `fallback`.
 - Theo dõi thay đổi trong `.webnovel/`, nhưng không sửa đổi bất kỳ tệp dự án nào.
 

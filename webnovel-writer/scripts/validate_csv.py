@@ -18,17 +18,17 @@ from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from reference_search import CSV_CONFIG, GENRE_CANONICAL, split_multi_value
-from genre_taxonomy import default_taxonomy_path, load_genre_taxonomy
+from genre_taxonomy import GENRE_ALL, default_taxonomy_path, load_genre_taxonomy
 
 
-_CHINESE_COMMA_RE = re.compile(r"，")
-_MULTI_VALUE_COLUMNS = ("适用技能", "关键词", "意图与同义词", "适用题材")
-_ROUTE_TABLE = "题材与调性推理"
-_REASONING_TABLE = "裁决规则"
+_FULLWIDTH_COMMA_RE = re.compile(r"\uff0c")
+_MULTI_VALUE_COLUMNS = ("Skill áp dụng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng")
+_ROUTE_TABLE = "Suy-luận-thể-loại-và-tông-truyện"
+_REASONING_TABLE = "Quy-tắc-phán-quyết"
 _MIN_ROUTE_ROWS = 16
 _MIN_REASONING_ROWS = 14
 _VALID_SKILLS = {"init", "plan", "write", "review", "query", "learn", "dashboard", "story-system"}
-_VALID_LEVELS = {"提醒", "缺陷补偿", "知识补充"}
+_VALID_LEVELS = {"nhắc nhở", "bù khuyết điểm", "bổ sung tri thức"}
 
 
 def _split_multi_value(cell: str) -> List[str]:
@@ -73,7 +73,7 @@ def _validate_genre_taxonomy(errors: List[str], warnings: List[str]) -> None:
     for entry in taxonomy.entries:
         if entry.template_file and not entry.template_file.endswith(".md"):
             errors.append(f"[genre-index] {entry.label} template_file phải kết thúc bằng .md: {entry.template_file}")
-        if entry.canonical_genre != "全部" and entry.canonical_genre not in GENRE_CANONICAL:
+        if entry.canonical_genre != GENRE_ALL and entry.canonical_genre not in GENRE_CANONICAL:
             errors.append(f"[genre-index] {entry.label} canonical_genre không hợp lệ: {entry.canonical_genre}")
 
     if len(template_files) != 37:
@@ -84,7 +84,7 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
     errors: List[str] = []
     warnings: List[str] = []
     all_ids: Dict[str, str] = {}
-    valid_genres = GENRE_CANONICAL | {"全部"}
+    valid_genres = GENRE_CANONICAL | {GENRE_ALL}
 
     _validate_genre_taxonomy(errors, warnings)
 
@@ -112,7 +112,7 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
             errors.append(f"[{table_name}] CSV thiếu tiêu đề cột: {joined}")
 
         for line_no, row in enumerate(rows, start=2):
-            row_id = (row.get("编号") or "").strip()
+            row_id = (row.get("Mã số") or "").strip()
 
             if None in row:
                 extras = row.get(None) or []
@@ -138,36 +138,36 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
 
             for col in _MULTI_VALUE_COLUMNS:
                 value = row.get(col) or ""
-                if _CHINESE_COMMA_RE.search(value):
+                if _FULLWIDTH_COMMA_RE.search(value):
                     errors.append(
-                        f"[{table_name}] Dòng {line_no} ({row_id}) {col} chứa dấu phẩy tiếng Trung, phải dùng |"
+                        f"[{table_name}] Dòng {line_no} ({row_id}) {col} chứa dấu phẩy toàn góc (U+FF0C), phải dùng |"
                     )
 
-            skill_cell = (row.get("适用技能") or "").strip()
-            if "适用技能" in header_set:
+            skill_cell = (row.get("Skill áp dụng") or "").strip()
+            if "Skill áp dụng" in header_set:
                 skill_tokens = _split_multi_value(skill_cell)
                 if not skill_tokens:
-                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) 适用技能 bị trống")
+                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) Skill áp dụng bị trống")
                 for skill in skill_tokens:
                     if skill not in _VALID_SKILLS:
-                        errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) giá trị 适用技能 '{skill}' không hợp lệ")
+                        errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) giá trị Skill áp dụng '{skill}' không hợp lệ")
 
-            if "层级" in header_set:
-                level = (row.get("层级") or "").strip()
+            if "Tầng" in header_set:
+                level = (row.get("Tầng") or "").strip()
                 allowed_levels = set(_VALID_LEVELS)
                 if table_name == _REASONING_TABLE:
-                    allowed_levels.add("推理层")
+                    allowed_levels.add("tầng suy luận")
                 if not level:
-                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) 层级 bị trống")
+                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) Tầng bị trống")
                 elif level not in allowed_levels:
-                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) giá trị 层级 '{level}' không hợp lệ")
+                    errors.append(f"[{table_name}] Dòng {line_no} ({row_id}) giá trị Tầng '{level}' không hợp lệ")
 
-            genre_cell = (row.get("适用题材") or "").strip()
+            genre_cell = (row.get("Thể loại áp dụng") or "").strip()
             if genre_cell:
                 for genre in _split_multi_value(genre_cell):
                     if genre not in valid_genres:
                         warnings.append(
-                            f"[{table_name}] Dòng {line_no} ({row_id}) giá trị 适用题材 '{genre}' không nằm trong enum canonical"
+                            f"[{table_name}] Dòng {line_no} ({row_id}) giá trị Thể loại áp dụng '{genre}' không nằm trong enum canonical"
                         )
 
     route_path = csv_dir / f"{_ROUTE_TABLE}.csv"
@@ -180,12 +180,12 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
                 f"[{_ROUTE_TABLE}] Số dòng định tuyến {len(route_rows)} thấp hơn ngưỡng nghiệm thu Phase 2 ({_MIN_ROUTE_ROWS})"
             )
         for line_no, row in enumerate(route_rows, start=2):
-            row_id = (row.get("编号") or "").strip()
+            row_id = (row.get("Mã số") or "").strip()
             canonical = (row.get("canonical_genre") or "").strip()
             if not canonical:
                 warnings.append(f"[{_ROUTE_TABLE}] Dòng {line_no} ({row_id}) canonical_genre bị trống")
                 continue
-            if canonical == "全部":
+            if canonical == GENRE_ALL:
                 continue
             if canonical not in GENRE_CANONICAL:
                 warnings.append(
@@ -204,12 +204,12 @@ def validate(csv_dir: Path) -> Dict[str, List[str]]:
                 f"[{_REASONING_TABLE}] Số dòng phán quyết {len(reasoning_rows)} thấp hơn ngưỡng nghiệm thu Phase 2 ({_MIN_REASONING_ROWS})"
             )
         for line_no, row in enumerate(reasoning_rows, start=2):
-            row_id = (row.get("编号") or "").strip()
-            genre = (row.get("题材") or "").strip()
+            row_id = (row.get("Mã số") or "").strip()
+            genre = (row.get("Thể loại") or "").strip()
             if not genre:
                 continue
             if genre not in GENRE_CANONICAL:
-                warnings.append(f"[{_REASONING_TABLE}] Dòng {line_no} ({row_id}) 题材 '{genre}' không nằm trong enum canonical")
+                warnings.append(f"[{_REASONING_TABLE}] Dòng {line_no} ({row_id}) Thể loại '{genre}' không nằm trong enum canonical")
                 continue
             reasoning_genres.add(genre)
 

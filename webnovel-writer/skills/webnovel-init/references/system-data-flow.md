@@ -24,9 +24,9 @@ cat "${CLAUDE_PLUGIN_ROOT}/skills/webnovel-query/references/system-data-flow.md"
 ### Cấu trúc thư mục
 ```text
 Thư mục gốc dự án/
-├── 正文/           # Tệp chương truyện [Chính văn]
-├── 大纲/           # Dàn ý quyển / dàn ý chương [Dàn ý]
-├── 设定集/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật [Bộ thiết lập]
+├── Chính-văn/           # Tệp chương truyện [Chính văn]
+├── Dàn-ý/           # Dàn ý quyển / dàn ý chương [Dàn ý]
+├── Thiết-lập/         # Thế giới quan / hệ thống sức mạnh / hồ sơ nhân vật [Bộ thiết lập]
 └── .webnovel/
     ├── state.json          # Trạng thái chuẩn tinh gọn
     ├── workflow_state.json # Điểm dừng quy trình (legacy)

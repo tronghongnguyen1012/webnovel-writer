@@ -26,13 +26,13 @@ from .text_utils import contains_keyword
 
 class SceneType(Enum):
     """场景类型"""
-    BATTLE = "战斗"
-    DIALOGUE = "对话"
-    DESCRIPTION = "描写"
-    TRANSITION = "过渡"
-    EMOTION = "情感"
-    TENSION = "紧张"
-    COMEDY = "轻松"
+    BATTLE = "chiến đấu"
+    DIALOGUE = "đối thoại"
+    DESCRIPTION = "miêu tả"
+    TRANSITION = "chuyển tiếp"
+    EMOTION = "cảm xúc"
+    TENSION = "căng thẳng"
+    COMEDY = "nhẹ nhàng"
 
 
 @dataclass
@@ -211,24 +211,20 @@ class StyleSampler:
         content = scene.get("content", "").lower()
 
         # 简单关键词分类
-        # Từ khóa Việt dùng cụm từ; từ đơn như "đánh", "kiếm" dễ khớp nhầm ("đánh giá", "tìm kiếm").
+        # Dùng cụm từ; từ đơn như "đánh", "kiếm" dễ khớp nhầm ("đánh giá", "tìm kiếm").
         battle_keywords = [
-            "战斗", "攻击", "出手", "拳", "剑", "杀", "打", "斗",
             "chiến đấu", "giao chiến", "giao đấu", "giao thủ", "quyết đấu", "tấn công", "ra đòn",
             "xuất chiêu", "vung kiếm", "rút kiếm", "tung quyền", "chém giết",
         ]
         dialogue_keywords = [
-            "说道", "问道", "笑道", "冷声", "对话",
             "đối thoại", "trò chuyện", "nói chuyện", "lên tiếng", "trả lời", "đáp lời", "hỏi lại",
             "gặng hỏi", "lạnh giọng",
         ]
         emotion_keywords = [
-            "心中", "感觉", "情", "泪", "痛", "喜",
             "trong lòng", "cảm giác", "cảm xúc", "tình cảm", "nước mắt", "đau đớn", "đau lòng",
             "vui mừng", "xót xa",
         ]
         tension_keywords = [
-            "危险", "紧张", "恐惧", "压力",
             "nguy hiểm", "căng thẳng", "sợ hãi", "hoảng sợ", "kinh hãi", "rợn người", "áp lực",
         ]
 
@@ -250,14 +246,14 @@ class StyleSampler:
         tags = []
 
         # 简单标签提取
-        if contains_keyword(content, ("战斗", "攻击", "chiến đấu", "tấn công")):
-            tags.append("战斗")
-        if contains_keyword(content, ("修炼", "突破", "tu luyện", "đột phá")):
-            tags.append("修炼")
-        if contains_keyword(content, ("对话", "说道", "đối thoại", "trò chuyện", "nói chuyện")):
-            tags.append("对话")
-        if contains_keyword(content, ("描写", "景色", "miêu tả", "phong cảnh", "cảnh sắc")):
-            tags.append("描写")
+        if contains_keyword(content, ("chiến đấu", "tấn công")):
+            tags.append("chiến đấu")
+        if contains_keyword(content, ("tu luyện", "đột phá")):
+            tags.append("tu luyện")
+        if contains_keyword(content, ("đối thoại", "trò chuyện", "nói chuyện")):
+            tags.append("đối thoại")
+        if contains_keyword(content, ("miêu tả", "phong cảnh", "cảnh sắc")):
+            tags.append("miêu tả")
 
         return tags[:5]
 
@@ -292,19 +288,16 @@ class StyleSampler:
         types = []
 
         if contains_keyword(outline, (
-            "战斗", "对决", "比试", "交手",
             "chiến đấu", "giao chiến", "giao đấu", "giao thủ", "quyết đấu", "tỉ thí", "tỷ thí",
         )):
             types.append(SceneType.BATTLE.value)
 
         if contains_keyword(outline, (
-            "对话", "谈话", "商议", "讨论",
             "đối thoại", "trò chuyện", "nói chuyện", "bàn bạc", "thương lượng", "thảo luận",
         )):
             types.append(SceneType.DIALOGUE.value)
 
         if contains_keyword(outline, (
-            "情感", "感情", "心理",
             "tình cảm", "cảm xúc", "tâm lý", "nội tâm",
         )):
             types.append(SceneType.EMOTION.value)

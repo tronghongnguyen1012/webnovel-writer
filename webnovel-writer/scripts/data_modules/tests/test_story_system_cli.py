@@ -23,37 +23,37 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
     csv_dir = tmp_path / "csv"
     csv_dir.mkdir()
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "题材别名", "核心调性",
-            "节奏策略", "强制禁忌/毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp","cấm kỵ bắt buộc/Độc điểm","Bảng tra cơ bản","Bảng tra động","Từ khóa mặc định",
         ],
         [
             {
-                "编号": "GR-001",
-                "适用技能": "write",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "玄幻退婚流",
-                "意图与同义词": "退婚流",
-                "适用题材": "玄幻",
-                "大模型指令": "先压后爆",
-                "核心摘要": "退婚起手",
-                "详细展开": "",
-                "题材/流派": "玄幻退婚流",
-                "题材别名": "退婚流",
-                "核心调性": "先压后爆",
-                "节奏策略": "三章内反打",
-                "强制禁忌/毒点": "打脸不能软收尾",
-                "推荐基础检索表": "命名规则",
-                "推荐动态检索表": "桥段套路",
-                "默认查询词": "退婚|打脸",
+                "Mã số": "GR-001",
+                "Skill áp dụng": "write",
+                "Phân loại":"định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"huyền huyễn dòng từ hôn",
+                "Ý định và từ đồng nghĩa":"Dòng từ hôn",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM":"nén trước bùng nổ sau",
+                "Tóm tắt cốt lõi":"mở đầu bằng từ hôn",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện":"huyền huyễn dòng từ hôn",
+                "Tên gọi khác":"Dòng từ hôn",
+                "Tông truyện cốt lõi":"nén trước bùng nổ sau",
+                "Chiến lược nhịp":"phản đòn trong ba chương",
+                "cấm kỵ bắt buộc/Độc điểm":"tát mặt không được kết mềm",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên",
+                "Bảng tra động": "Môtíp-tình-tiết",
+                "Từ khóa mặc định":"từ hôn|tát mặt",
             }
         ],
     )
-    _write_csv(csv_dir / "命名规则.csv", ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"], [])
-    _write_csv(csv_dir / "桥段套路.csv", ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "忌讳写法"], [])
+    _write_csv(csv_dir / "Quy-tắc-đặt-tên.csv", ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"], [])
+    _write_csv(csv_dir / "Môtíp-tình-tiết.csv", ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Cách viết cần tránh"], [])
 
     from story_system import main
 
@@ -62,7 +62,7 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
         "argv",
         [
             "story_system",
-            "玄幻退婚流",
+            "huyền huyễn dòng từ hôn",
             "--project-root",
             str(project_root),
             "--chapter",
@@ -84,7 +84,7 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
     assert (story_root / "chapters" / "chapter_001.md").is_file()
 
     payload = json.loads((story_root / "MASTER_SETTING.json").read_text(encoding="utf-8"))
-    assert payload["route"]["primary_genre"] == "玄幻退婚流"
+    assert payload["route"]["primary_genre"] == "huyền huyễn dòng từ hôn"
 
 
 def test_markdown_writer_preserves_manual_notes_outside_markers(tmp_path):
@@ -92,17 +92,17 @@ def test_markdown_writer_preserves_manual_notes_outside_markers(tmp_path):
 
     target = tmp_path / "MASTER_SETTING.md"
     target.write_text(
-        "# 手工说明\n手工备注\n<!-- STORY-SYSTEM:BEGIN -->\n旧内容\n<!-- STORY-SYSTEM:END -->\n",
+        "# ghi chú thủ công\nchú thích thủ công\n<!-- STORY-SYSTEM:BEGIN -->\nnội dung cũ\n<!-- STORY-SYSTEM:END -->\n",
         encoding="utf-8",
     )
 
-    write_marked_markdown(target, "## Auto\n新内容\n")
+    write_marked_markdown(target,"## Auto\nnội dung mới\n")
 
     text = target.read_text(encoding="utf-8")
-    assert "# 手工说明" in text
-    assert "手工备注" in text
+    assert "# ghi chú thủ công" in text
+    assert "chú thích thủ công" in text
     assert "## Auto" in text
-    assert "旧内容" not in text
+    assert "nội dung cũ" not in text
 
 
 def test_story_system_default_csv_dir_routes_real_genre_seed(tmp_path, monkeypatch, capsys):
@@ -117,7 +117,7 @@ def test_story_system_default_csv_dir_routes_real_genre_seed(tmp_path, monkeypat
         "argv",
         [
             "story_system",
-            "玄幻退婚流",
+            "huyền huyễn dòng từ hôn",
             "--project-root",
             str(project_root),
             "--format",
@@ -127,7 +127,7 @@ def test_story_system_default_csv_dir_routes_real_genre_seed(tmp_path, monkeypat
     main()
 
     payload = json.loads(capsys.readouterr().out)
-    assert payload["master_setting"]["route"]["primary_genre"] == "玄幻退婚流"
+    assert payload["master_setting"]["route"]["primary_genre"] == "Huyền huyễn từ hôn"
     assert payload["master_setting"]["route"]["route_source"] != "empty_csv_fallback"
 
 
@@ -137,7 +137,7 @@ def test_story_system_warns_on_placeholder_query(tmp_path, monkeypatch, capsys):
     (project_root / ".webnovel" / "state.json").write_text("{}", encoding="utf-8")
     csv_dir = tmp_path / "csv"
     csv_dir.mkdir()
-    _write_csv(csv_dir / "题材与调性推理.csv", ["编号", "关键词"], [])
+    _write_csv(csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv", ["Mã số", "Từ khóa"], [])
 
     from story_system import main
 
@@ -146,7 +146,7 @@ def test_story_system_warns_on_placeholder_query(tmp_path, monkeypatch, capsys):
         "argv",
         [
             "story_system",
-            "{章纲目标}",
+            "{Mục tiêu chương}",
             "--project-root",
             str(project_root),
             "--chapter",
@@ -175,33 +175,33 @@ def test_story_system_persist_unroutable_exits_without_contracts(tmp_path, monke
     csv_dir = tmp_path / "csv"
     csv_dir.mkdir()
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "canonical_genre", "题材别名", "核心调性",
-            "节奏策略", "毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "canonical_genre", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp", "Độc điểm", "Bảng tra cơ bản", "Bảng tra động", "Từ khóa mặc định",
         ],
         [
             {
-                "编号": "GR-001",
-                "适用技能": "story-system",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "玄幻退婚流",
-                "意图与同义词": "退婚流",
-                "适用题材": "玄幻",
-                "大模型指令": "",
-                "核心摘要": "",
-                "详细展开": "",
-                "题材/流派": "玄幻退婚流",
-                "canonical_genre": "玄幻",
-                "题材别名": "退婚流",
-                "核心调性": "",
-                "节奏策略": "",
-                "毒点": "",
-                "推荐基础检索表": "命名规则",
-                "推荐动态检索表": "桥段套路",
-                "默认查询词": "",
+                "Mã số": "GR-001",
+                "Skill áp dụng": "story-system",
+                "Phân loại":"định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa":"huyền huyễn dòng từ hôn",
+                "Ý định và từ đồng nghĩa":"Dòng từ hôn",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM": "",
+                "Tóm tắt cốt lõi": "",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện":"huyền huyễn dòng từ hôn",
+                "canonical_genre": "Huyền huyễn",
+                "Tên gọi khác":"Dòng từ hôn",
+                "Tông truyện cốt lõi": "",
+                "Chiến lược nhịp": "",
+                "Độc điểm": "",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên",
+                "Bảng tra động": "Môtíp-tình-tiết",
+                "Từ khóa mặc định": "",
             }
         ],
     )
@@ -231,5 +231,5 @@ def test_story_system_persist_unroutable_exits_without_contracts(tmp_path, monke
     assert exc.value.code == 2
     captured = capsys.readouterr()
     assert "rules-mystery" in captured.err
-    assert "规则怪谈" in captured.err
+    assert "Quy tắc quái đàm" in captured.err
     assert not (project_root / ".story-system").exists()

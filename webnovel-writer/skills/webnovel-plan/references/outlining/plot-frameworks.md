@@ -131,7 +131,7 @@ Step 6: Bước vào vòng lặp tiếp theo
 
 ## 3. Khung cốt truyện phân theo thể loại
 
-### Khung dòng Tu tiên (`修仙`)
+### Khung dòng Tu tiên
 ```text
 Kỳ Luyện Khí (Chương 1–100): Tân Thủ Thôn, dựng hệ thống thiết lập nền
 Kỳ Trúc Cơ (Chương 101–200): Gia nhập tông môn, đứng vững gót chân
@@ -141,7 +141,7 @@ Kỳ Hóa Thần (Chương 601–800): Phiêu lưu liên vực, đối mặt k�
 Phi Thăng (Chương 801+): Phi thăng Tiên Giới, mở ra phần tiếp theo
 ```
 
-### Khung dòng Đô thị dị năng (`都市异能`)
+### Khung dòng Đô thị dị năng
 ```text
 Kỳ Thức Tỉnh (Chương 1–50): Có được dị năng, làm quen năng lực
 Kỳ Trưởng Thành (Chương 51–200): Tạo dựng tên tuổi trong giới dị năng giả
@@ -149,7 +149,7 @@ Kỳ Tranh Bá (Chương 201–500): Tham gia đại chiến dị năng giả / 
 Kỳ Đỉnh Phong (Chương 501+): Trở thành dị năng giả mạnh nhất, bảo vệ Trái Đất
 ```
 
-### Khung dòng Trò chơi / Thể thao điện tử (`游戏` / `电竞`)
+### Khung dòng Trò chơi / Thể thao điện tử
 ```text
 Kỳ Tân Thủ (Chương 1–100): Vào game, làm quen cơ chế
 Kỳ Thăng Cấp (Chương 101–300): Cày phó bản, săn trang bị, lập công hội

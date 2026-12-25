@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Data Modules 单元测试
+Kiểm thử đơn vị cho Data Modules
 """
 
 import pytest
@@ -39,7 +39,7 @@ from project_locator import write_current_project_pointer
 
 @pytest.fixture
 def temp_project():
-    """创建临时项目目录"""
+    """Tạo thư mục dự án tạm"""
     with tempfile.TemporaryDirectory() as tmpdir:
         config = DataModulesConfig.from_project_root(tmpdir)
         config.ensure_dirs()
@@ -57,41 +57,41 @@ def _ensure_project_state(config):
 
 
 class TestEntityLinker:
-    """实体链接器测试"""
+    """Kiểm thử bộ liên kết thực thể"""
 
     def test_register_and_lookup_alias(self, temp_project):
         linker = EntityLinker(temp_project)
-        # 先注册实体，否则 aliases JOIN 不会返回
+        # Phải đăng ký thực thể trước, nếu không phép JOIN aliases sẽ không trả về gì
         IndexManager(temp_project).upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
             )
         )
 
-        # canonical_name 会在实体写入时自动注册为别名
-        assert linker.lookup_alias("萧炎") == "xiaoyan"
-        assert linker.register_alias("xiaoyan", "小炎子")
+        # canonical_name được tự động đăng ký làm biệt danh khi ghi thực thể
+        assert linker.lookup_alias("Tiêu Viêm") == "xiaoyan"
+        assert linker.register_alias("xiaoyan","Tiểu Viêm Tử")
 
-        # 查找
-        assert linker.lookup_alias("萧炎") == "xiaoyan"
-        assert linker.lookup_alias("小炎子") == "xiaoyan"
-        assert linker.lookup_alias("不存在") is None
+        # Tra cứu
+        assert linker.lookup_alias("Tiêu Viêm") == "xiaoyan"
+        assert linker.lookup_alias("Tiểu Viêm Tử") == "xiaoyan"
+        assert linker.lookup_alias("không tồn tại") is None
 
     def test_alias_one_to_many(self, temp_project):
-        """v5.0: 同一别名可映射多个实体（一对多）"""
+        """v5.0: cùng một biệt danh có thể ánh xạ tới nhiều thực thể (một-nhiều)"""
         linker = EntityLinker(temp_project)
 
         idx = IndexManager(temp_project)
         idx.upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
@@ -100,18 +100,18 @@ class TestEntityLinker:
         idx.upsert_entity(
             EntityMeta(
                 id="other_person",
-                type="角色",
-                canonical_name="萧炎",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
             )
         )
 
-        # canonical_name 会自动作为别名；同一别名可绑定不同实体（一对多）
+        # canonical_name tự động là biệt danh; một biệt danh có thể gắn với nhiều thực thể (một-nhiều)
 
-        # 查找所有匹配
-        entries = linker.lookup_alias_all("萧炎")
+        # Tìm mọi kết quả khớp
+        entries = linker.lookup_alias_all("Tiêu Viêm")
         assert len(entries) == 2
 
     def test_get_all_aliases(self, temp_project):
@@ -119,38 +119,38 @@ class TestEntityLinker:
         IndexManager(temp_project).upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
             )
         )
 
-        linker.register_alias("xiaoyan", "萧炎")
-        linker.register_alias("xiaoyan", "小炎子")
-        linker.register_alias("xiaoyan", "炎哥")
+        linker.register_alias("xiaoyan","Tiêu Viêm")
+        linker.register_alias("xiaoyan","Tiểu Viêm Tử")
+        linker.register_alias("xiaoyan","Viêm ca")
 
         aliases = linker.get_all_aliases("xiaoyan")
         assert len(aliases) == 3
-        assert "萧炎" in aliases
+        assert "Tiêu Viêm" in aliases
 
     def test_confidence_evaluation(self, temp_project):
         linker = EntityLinker(temp_project)
 
-        # 高置信度
+        # Độ tin cậy cao
         action, adopt, warning = linker.evaluate_confidence(0.9)
         assert action == "auto"
         assert adopt is True
         assert warning is None
 
-        # 中置信度
+        # Độ tin cậy trung bình
         action, adopt, warning = linker.evaluate_confidence(0.6)
         assert action == "warn"
         assert adopt is True
         assert warning is not None
 
-        # 低置信度
+        # Độ tin cậy thấp
         action, adopt, warning = linker.evaluate_confidence(0.3)
         assert action == "manual"
         assert adopt is False
@@ -159,67 +159,67 @@ class TestEntityLinker:
         linker = EntityLinker(temp_project)
 
         result = linker.process_uncertain(
-            mention="那位前辈",
+            mention="vị tiền bối kia",
             candidates=["yaolao", "elder_zhang"],
             suggested="yaolao",
             confidence=0.7
         )
 
-        assert result.mention == "那位前辈"
+        assert result.mention == "vị tiền bối kia"
         assert result.entity_id == "yaolao"
         assert result.adopted is True
         assert result.warning is not None
 
 
 class TestStateManager:
-    """状态管理器测试"""
+    """Kiểm thử bộ quản lý trạng thái"""
 
     def test_add_and_get_entity(self, temp_project):
         manager = StateManager(temp_project)
 
         entity = EntityState(
             id="xiaoyan",
-            name="萧炎",
-            type="角色",
-            tier="核心"
+            name="Tiêu Viêm",
+            type="nhân vật",
+            tier="cốt lõi"
         )
         assert manager.add_entity(entity)
 
-        # 获取实体
+        # Lấy thực thể
         result = manager.get_entity("xiaoyan")
         assert result is not None
-        assert result["canonical_name"] == "萧炎"
+        assert result["canonical_name"] == "Tiêu Viêm"
 
     def test_update_entity(self, temp_project):
         manager = StateManager(temp_project)
 
-        entity = EntityState(id="xiaoyan", name="萧炎", type="角色")
+        entity = EntityState(id="xiaoyan", name="Tiêu Viêm", type="nhân vật")
         manager.add_entity(entity)
 
-        # 更新属性 (v5.0: attributes 存在 current 字段)
-        manager.update_entity("xiaoyan", {"current": {"realm": "斗师"}})
+        # Cập nhật thuộc tính (v5.0: attributes nằm trong trường current)
+        manager.update_entity("xiaoyan", {"current": {"realm":"Đấu Sư"}})
 
         result = manager.get_entity("xiaoyan")
-        assert result["current"]["realm"] == "斗师"
+        assert result["current"]["realm"] == "Đấu Sư"
 
     def test_record_state_change(self, temp_project):
         manager = StateManager(temp_project)
 
-        entity = EntityState(id="xiaoyan", name="萧炎", type="角色")
+        entity = EntityState(id="xiaoyan", name="Tiêu Viêm", type="nhân vật")
         manager.add_entity(entity)
 
         manager.record_state_change(
             entity_id="xiaoyan",
             field="realm",
-            old_value="斗者",
-            new_value="斗师",
-            reason="突破",
+            old_value="Đấu Giả",
+            new_value="Đấu Sư",
+            reason="đột phá",
             chapter=100
         )
 
         changes = manager.get_state_changes("xiaoyan")
         assert len(changes) == 1
-        assert changes[0]["new_value"] == "斗师"
+        assert changes[0]["new_value"] == "Đấu Sư"
 
     def test_add_relationship(self, temp_project):
         manager = StateManager(temp_project)
@@ -227,55 +227,55 @@ class TestStateManager:
         manager.add_relationship(
             from_entity="xiaoyan",
             to_entity="yaolao",
-            rel_type="师徒",
-            description="药老收萧炎为徒",
+            rel_type="thầy trò",
+            description="Dược Lão nhận Tiêu Viêm làm đồ đệ",
             chapter=10
         )
 
         rels = manager.get_relationships("xiaoyan")
         assert len(rels) == 1
-        assert rels[0]["type"] == "师徒"
+        assert rels[0]["type"] == "thầy trò"
 
     def test_process_chapter_result(self, temp_project):
         manager = StateManager(temp_project)
 
         result = {
             "entities_appeared": [
-                {"id": "xiaoyan", "mentions": ["萧炎", "他"]}
+                {"id":"xiaoyan","mentions": ["Tiêu Viêm","hắn"]}
             ],
             "entities_new": [
-                {"suggested_id": "hongyi_girl", "name": "红衣女子", "type": "角色", "tier": "装饰"}
+                {"suggested_id":"hongyi_girl","name":"cô gái áo đỏ","type":"nhân vật","tier":"trang trí"}
             ],
             "state_changes": [
-                {"entity_id": "xiaoyan", "field": "realm", "old": "斗者", "new": "斗师", "reason": "突破"}
+                {"entity_id":"xiaoyan","field":"realm","old":"Đấu Giả","new":"Đấu Sư","reason":"đột phá"}
             ],
             "relationships_new": [
-                {"from": "xiaoyan", "to": "hongyi_girl", "type": "相识", "description": "初次见面"}
+                {"from":"xiaoyan","to":"hongyi_girl","type":"quen biết","description":"lần đầu gặp mặt"}
             ]
         }
 
-        # 先添加萧炎
-        manager.add_entity(EntityState(id="xiaoyan", name="萧炎", type="角色"))
+        # Thêm Tiêu Viêm trước
+        manager.add_entity(EntityState(id="xiaoyan", name="Tiêu Viêm", type="nhân vật"))
 
         warnings = manager.process_chapter_result(100, result)
 
-        # 验证新实体被添加
+        # Kiểm tra thực thể mới đã được thêm
         assert manager.get_entity("hongyi_girl") is not None
 
-        # 验证状态变化
+        # Kiểm tra thay đổi trạng thái
         changes = manager.get_state_changes("xiaoyan")
         assert len(changes) == 1
 
-        # 验证进度更新
+        # Kiểm tra cập nhật tiến độ
         assert manager.get_current_chapter() == 100
 
     def test_save_state_with_init_project_schema(self, temp_project):
-        """回归：init_project 生成的 state.json，StateManager 仍应可写入。(v5.1 SQLite-only)"""
-        # v5.1: state.json 不再包含 entities_v3/alias_index，实体数据在 SQLite
+        """Hồi quy: StateManager vẫn phải ghi được vào state.json do init_project tạo ra. (v5.1 SQLite-only)"""
+        # v5.1: state.json không còn entities_v3/alias_index, dữ liệu thực thể nằm trong SQLite
         init_state = {
-            "project_info": {"title": "测试书名", "genre": "修仙/玄幻", "created_at": "2026-01-01"},
+            "project_info": {"title":"Tên sách thử nghiệm","genre":"Tu tiên/Huyền huyễn","created_at":"2026-01-01"},
             "progress": {"current_chapter": 0, "total_words": 0, "last_updated": "2026-01-01 00:00:00"},
-            "protagonist_state": {"name": "测试主角"},
+            "protagonist_state": {"name":"Nhân vật chính thử nghiệm"},
             "relationships": {},
             "world_settings": {"power_system": [], "factions": [], "locations": []},
             "plot_threads": {"active_threads": [], "foreshadowing": []},
@@ -292,17 +292,17 @@ class TestStateManager:
         assert "meta" not in saved
         assert saved["progress"]["current_chapter"] == 5
         assert saved["progress"]["total_words"] == 100
-        # v5.1: entities_v3/alias_index 不再在 state.json 中
+        # v5.1: entities_v3/alias_index không còn trong state.json
 
     def test_save_state_preserves_unrelated_fields(self, temp_project):
-        """回归：仅写入增量，不应覆盖/丢失其他模块维护的字段。(v5.1 SQLite-only)"""
+        """Hồi quy: chỉ ghi phần tăng thêm, không ghi đè/làm mất trường do mô-đun khác quản lý. (v5.1 SQLite-only)"""
         init_state = {
-            "project_info": {"title": "测试书名", "genre": "修仙/玄幻", "created_at": "2026-01-01"},
+            "project_info": {"title":"Tên sách thử nghiệm","genre":"Tu tiên/Huyền huyễn","created_at":"2026-01-01"},
             "progress": {"current_chapter": 10, "total_words": 1000, "last_updated": "2026-01-01 00:00:00"},
-            "protagonist_state": {"name": "测试主角"},
-            "relationships": {"allies": ["药老"], "enemies": []},
+            "protagonist_state": {"name":"Nhân vật chính thử nghiệm"},
+            "relationships": {"allies": ["Dược Lão"],"enemies": []},
             "world_settings": {"power_system": [], "factions": [], "locations": []},
-            "plot_threads": {"active_threads": [{"id": "t1", "title": "主线"}], "foreshadowing": []},
+            "plot_threads": {"active_threads": [{"id": "t1", "title": "tuyến chính"}], "foreshadowing": []},
             "review_checkpoints": [],
             "strand_tracker": {"current_dominant": "quest", "history": []},
             "custom_field": {"keep": True},
@@ -310,7 +310,7 @@ class TestStateManager:
         temp_project.state_file.write_text(json.dumps(init_state, ensure_ascii=False, indent=2), encoding="utf-8")
 
         manager = StateManager(temp_project)
-        manager.add_entity(EntityState(id="xiaoyan", name="萧炎", type="角色", tier="核心"))
+        manager.add_entity(EntityState(id="xiaoyan", name="Tiêu Viêm", type="nhân vật", tier="cốt lõi"))
         manager.save_state()
 
         saved = json.loads(temp_project.state_file.read_text(encoding="utf-8"))
@@ -319,7 +319,7 @@ class TestStateManager:
         assert isinstance(saved.get("relationships"), dict)
 
     def test_disambiguation_feedback_persisted(self, temp_project):
-        """回归：中/低置信度消歧必须对 Writer 可见（写入 state.json）。"""
+        """Hồi quy: khử nhập nhằng ở độ tin cậy trung bình/thấp phải hiện ra cho Writer (ghi vào state.json)."""
         manager = StateManager(temp_project)
 
         result = {
@@ -329,15 +329,15 @@ class TestStateManager:
             "relationships_new": [],
             "uncertain": [
                 {
-                    "mention": "那位前辈",
-                    "context": "那位前辈看了他一眼",
-                    "candidates": [{"type": "角色", "id": "yaolao"}, {"type": "角色", "id": "elder_zhang"}],
+                    "mention":"vị tiền bối kia",
+                    "context":"Vị tiền bối kia liếc nhìn hắn",
+                    "candidates": [{"type": "nhân vật", "id": "yaolao"}, {"type": "nhân vật", "id": "elder_zhang"}],
                     "suggested": "yaolao",
                     "confidence": 0.6,
                 },
                 {
-                    "mention": "宗主",
-                    "context": "宗主出现在血煞秘境",
+                    "mention":"tông chủ",
+                    "context":"Tông chủ xuất hiện ở bí cảnh Huyết Sát",
                     "candidates": ["xueshazonzhu", "lintian"],
                     "suggested": "xueshazonzhu",
                     "confidence": 0.4,
@@ -357,28 +357,28 @@ class TestStateManager:
 
         warn = state["disambiguation_warnings"][0]
         assert warn.get("chapter") == 100
-        assert warn.get("mention") == "那位前辈"
+        assert warn.get("mention") == "vị tiền bối kia"
         assert warn.get("chosen_id") == "yaolao"
 
         pending = state["disambiguation_pending"][0]
         assert pending.get("chapter") == 100
-        assert pending.get("mention") == "宗主"
+        assert pending.get("mention") == "tông chủ"
 
-        # 返回值也应包含可见警告，便于 CLI/日志透出
+        # Giá trị trả về cũng phải có cảnh báo nhìn thấy được để CLI/log chuyển tiếp
         assert any("Cảnh báo phân giải đồng âm" in w for w in warnings)
         assert any("cần xác nhận thủ công" in w for w in warnings)
 
 
 class TestIndexManager:
-    """索引管理器测试"""
+    """Kiểm thử bộ quản lý chỉ mục"""
 
     def test_add_and_get_chapter(self, temp_project):
         manager = IndexManager(temp_project)
 
         meta = ChapterMeta(
             chapter=100,
-            title="突破",
-            location="天云宗",
+            title="đột phá",
+            location="Thiên Vân Tông",
             word_count=3500,
             characters=["xiaoyan", "yaolao"]
         )
@@ -386,7 +386,7 @@ class TestIndexManager:
 
         result = manager.get_chapter(100)
         assert result is not None
-        assert result["title"] == "突破"
+        assert result["title"] == "đột phá"
         assert "xiaoyan" in result["characters"]
 
     def test_add_scenes(self, temp_project):
@@ -394,21 +394,21 @@ class TestIndexManager:
 
         scenes = [
             SceneMeta(chapter=100, scene_index=1, start_line=1, end_line=50,
-                     location="天云宗·闭关室", summary="萧炎闭关突破", characters=["xiaoyan"]),
+                     location="Thiên Vân Tông·Phòng bế quan", summary="Tiêu Viêm bế quan đột phá", characters=["xiaoyan"]),
             SceneMeta(chapter=100, scene_index=2, start_line=51, end_line=100,
-                     location="天云宗·演武场", summary="展示实力", characters=["xiaoyan", "lintian"])
+                     location="Thiên Vân Tông·Diễn võ trường", summary="phô diễn thực lực", characters=["xiaoyan","lintian"])
         ]
         manager.add_scenes(100, scenes)
 
         result = manager.get_scenes(100)
         assert len(result) == 2
-        assert result[0]["location"] == "天云宗·闭关室"
+        assert result[0]["location"] == "Thiên Vân Tông·Phòng bế quan"
 
     def test_record_appearance(self, temp_project):
         manager = IndexManager(temp_project)
 
-        manager.record_appearance("xiaoyan", 100, ["萧炎", "他"], 0.95)
-        manager.record_appearance("yaolao", 100, ["药老"], 0.92)
+        manager.record_appearance("xiaoyan", 100, ["Tiêu Viêm","hắn"], 0.95)
+        manager.record_appearance("yaolao", 100, ["Dược Lão"], 0.92)
 
         appearances = manager.get_chapter_appearances(100)
         assert len(appearances) == 2
@@ -421,14 +421,14 @@ class TestIndexManager:
 
         scenes = [
             SceneMeta(chapter=100, scene_index=1, start_line=1, end_line=50,
-                     location="天云宗·闭关室", summary="闭关", characters=[]),
+                     location="Thiên Vân Tông·Phòng bế quan", summary="bế quan", characters=[]),
             SceneMeta(chapter=101, scene_index=1, start_line=1, end_line=50,
-                     location="天云宗·大殿", summary="议事", characters=[])
+                     location="Thiên Vân Tông·Đại điện", summary="nghị sự", characters=[])
         ]
         manager.add_scenes(100, scenes[:1])
         manager.add_scenes(101, scenes[1:])
 
-        results = manager.search_scenes_by_location("天云宗")
+        results = manager.search_scenes_by_location("Thiên Vân Tông")
         assert len(results) == 2
 
     def test_get_stats(self, temp_project):
@@ -437,8 +437,8 @@ class TestIndexManager:
         manager.upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
@@ -460,8 +460,8 @@ class TestIndexManager:
         manager.upsert_entity(
             EntityMeta(
                 id="chenfeng",
-                type="角色",
-                canonical_name="陈锋",
+                type="nhân vật",
+                canonical_name="Trần Phong",
                 current={},
                 first_appearance=1,
                 last_appearance=1,
@@ -469,29 +469,29 @@ class TestIndexManager:
         )
 
         aliases = manager.get_entity_aliases("chenfeng")
-        assert "陈锋" in aliases
-        assert manager.get_entities_by_alias("陈锋")[0]["id"] == "chenfeng"
-        assert manager.get_entity("陈锋")["id"] == "chenfeng"
+        assert "Trần Phong" in aliases
+        assert manager.get_entities_by_alias("Trần Phong")[0]["id"] == "chenfeng"
+        assert manager.get_entity("Trần Phong")["id"] == "chenfeng"
 
     def test_entity_alias_and_relationships(self, temp_project):
         manager = IndexManager(temp_project)
 
         entity_main = EntityMeta(
             id="xiaoyan",
-            type="角色",
-            canonical_name="萧炎",
-            tier="核心",
-            desc="主角",
-            current={"realm": "斗者"},
+            type="nhân vật",
+            canonical_name="Tiêu Viêm",
+            tier="cốt lõi",
+            desc="nhân vật chính",
+            current={"realm":"Đấu Giả"},
             first_appearance=1,
             last_appearance=1,
             is_protagonist=True,
         )
         entity_other = EntityMeta(
             id="yaolao",
-            type="角色",
-            canonical_name="药老",
-            tier="重要",
+            type="nhân vật",
+            canonical_name="Dược Lão",
+            tier="quan trọng",
             current={},
             first_appearance=1,
             last_appearance=2,
@@ -500,47 +500,47 @@ class TestIndexManager:
         assert manager.upsert_entity(entity_main) is True
         assert manager.upsert_entity(entity_other) is True
 
-        # 更新 current
-        assert manager.update_entity_current("xiaoyan", {"realm": "斗师"}) is True
+        # Cập nhật current
+        assert manager.update_entity_current("xiaoyan", {"realm":"Đấu Sư"}) is True
         entity = manager.get_entity("xiaoyan")
-        assert entity["current_json"]["realm"] == "斗师"
+        assert entity["current_json"]["realm"] == "Đấu Sư"
 
-        # 元数据更新
-        entity_main.desc = "主角（更新）"
+        # Cập nhật siêu dữ liệu
+        entity_main.desc = "nhân vật chính (cập nhật)"
         entity_main.last_appearance = 3
         assert manager.upsert_entity(entity_main, update_metadata=True) is False
 
-        # 别名管理
-        assert manager.register_alias("炎帝", "xiaoyan", "角色")
-        assert "炎帝" in manager.get_entity_aliases("xiaoyan")
-        assert manager.get_entities_by_alias("炎帝")[0]["id"] == "xiaoyan"
-        assert manager.remove_alias("炎帝", "xiaoyan")
-        assert manager.get_entities_by_alias("炎帝") == []
+        # Quản lý biệt danh
+        assert manager.register_alias("Viêm Đế","xiaoyan","nhân vật")
+        assert "Viêm Đế" in manager.get_entity_aliases("xiaoyan")
+        assert manager.get_entities_by_alias("Viêm Đế")[0]["id"] == "xiaoyan"
+        assert manager.remove_alias("Viêm Đế","xiaoyan")
+        assert manager.get_entities_by_alias("Viêm Đế") == []
 
-        # 类型/层级/核心/主角查询
-        assert len(manager.get_entities_by_type("角色")) == 2
-        assert any(e["id"] == "xiaoyan" for e in manager.get_entities_by_tier("核心"))
+        # Truy vấn theo loại/tầng/cốt lõi/nhân vật chính
+        assert len(manager.get_entities_by_type("nhân vật")) == 2
+        assert any(e["id"] == "xiaoyan" for e in manager.get_entities_by_tier("cốt lõi"))
         assert any(e["id"] == "xiaoyan" for e in manager.get_core_entities())
         assert manager.get_protagonist()["id"] == "xiaoyan"
 
-        # 归档实体
+        # Lưu trữ thực thể
         assert manager.archive_entity("yaolao") is True
-        assert all(e["id"] != "yaolao" for e in manager.get_entities_by_type("角色"))
+        assert all(e["id"] != "yaolao" for e in manager.get_entities_by_type("nhân vật"))
         assert any(
             e["id"] == "yaolao"
-            for e in manager.get_entities_by_type("角色", include_archived=True)
+            for e in manager.get_entities_by_type("nhân vật", include_archived=True)
         )
 
-        # 关系管理（新建 + 更新）
+        # Quản lý quan hệ (tạo mới + cập nhật)
         rel = RelationshipMeta(
             from_entity="xiaoyan",
             to_entity="yaolao",
-            type="师徒",
-            description="收徒",
+            type="thầy trò",
+            description="thu đồ đệ",
             chapter=1,
         )
         assert manager.upsert_relationship(rel) is True
-        rel.description = "收徒（更新）"
+        rel.description = "thu đồ đệ (cập nhật)"
         rel.chapter = 2
         assert manager.upsert_relationship(rel) is False
 
@@ -555,8 +555,8 @@ class TestIndexManager:
 
         entity = EntityMeta(
             id="xiaoyan",
-            type="角色",
-            canonical_name="萧炎",
+            type="nhân vật",
+            canonical_name="Tiêu Viêm",
             current={},
             first_appearance=1,
             last_appearance=1,
@@ -566,9 +566,9 @@ class TestIndexManager:
         change = StateChangeMeta(
             entity_id="xiaoyan",
             field="realm",
-            old_value="斗者",
-            new_value="斗师",
-            reason="突破",
+            old_value="Đấu Giả",
+            new_value="Đấu Sư",
+            reason="đột phá",
             chapter=2,
         )
         change_id = manager.record_state_change(change)
@@ -578,10 +578,10 @@ class TestIndexManager:
         assert len(manager.get_recent_state_changes(limit=5)) == 1
         assert len(manager.get_chapter_state_changes(2)) == 1
 
-        # 出场记录（含 skip_if_exists 分支）
-        manager.record_appearance("xiaoyan", 2, ["萧炎"], 1.0)
-        manager.record_appearance("xiaoyan", 2, ["萧炎"], 1.0, skip_if_exists=True)
-        manager.record_appearance("xiaoyan", 3, ["萧炎"], 1.0)
+        # Ghi nhận lần xuất hiện (gồm nhánh skip_if_exists)
+        manager.record_appearance("xiaoyan", 2, ["Tiêu Viêm"], 1.0)
+        manager.record_appearance("xiaoyan", 2, ["Tiêu Viêm"], 1.0, skip_if_exists=True)
+        manager.record_appearance("xiaoyan", 3, ["Tiêu Viêm"], 1.0)
 
         assert len(manager.get_entity_appearances("xiaoyan")) == 2
         assert len(manager.get_recent_appearances(limit=5)) >= 1
@@ -593,8 +593,8 @@ class TestIndexManager:
         manager.add_chapter(
             ChapterMeta(
                 chapter=1,
-                title="起点",
-                location="天云宗",
+                title="điểm khởi đầu",
+                location="Thiên Vân Tông",
                 word_count=1000,
                 characters=["xiaoyan"],
             )
@@ -602,8 +602,8 @@ class TestIndexManager:
         manager.add_chapter(
             ChapterMeta(
                 chapter=2,
-                title="突破",
-                location="天云宗",
+                title="đột phá",
+                location="Thiên Vân Tông",
                 word_count=1200,
                 characters=["xiaoyan", "yaolao"],
             )
@@ -618,8 +618,8 @@ class TestIndexManager:
                 scene_index=1,
                 start_line=1,
                 end_line=50,
-                location="天云宗·闭关室",
-                summary="闭关",
+                location="Thiên Vân Tông·Phòng bế quan",
+                summary="bế quan",
                 characters=["xiaoyan"],
             ),
             SceneMeta(
@@ -627,24 +627,24 @@ class TestIndexManager:
                 scene_index=2,
                 start_line=51,
                 end_line=80,
-                location="天云宗·演武场",
-                summary="练习",
+                location="Thiên Vân Tông·Diễn võ trường",
+                summary="luyện tập",
                 characters=["xiaoyan"],
             ),
         ]
         manager.add_scenes(1, scenes)
         assert len(manager.get_scenes(1)) == 2
 
-        results = manager.search_scenes_by_location("天云宗")
+        results = manager.search_scenes_by_location("Thiên Vân Tông")
         assert len(results) >= 2
 
         stats = manager.process_chapter_data(
             chapter=10,
-            title="试炼",
-            location="秘境",
+            title="thí luyện",
+            location="bí cảnh",
             word_count=1500,
-            entities=[{"id": "xiaoyan", "type": "角色", "mentions": ["萧炎"]}],
-            scenes=[{"index": 1, "start_line": 1, "end_line": 20, "location": "秘境", "summary": "开场", "characters": ["xiaoyan"]}],
+            entities=[{"id":"xiaoyan","type":"nhân vật","mentions": ["Tiêu Viêm"]}],
+            scenes=[{"index": 1,"start_line": 1,"end_line": 20,"location":"bí cảnh","summary":"mở màn","characters": ["xiaoyan"]}],
         )
         assert stats["chapters"] == 1
         assert stats["scenes"] == 1
@@ -658,39 +658,39 @@ class TestIndexManager:
             constraint_type="SOFT_MICROPAYOFF",
             constraint_id="micropayoff_count",
             rationale_type="TRANSITIONAL_SETUP",
-            rationale_text="铺垫需要",
-            payback_plan="下章补偿",
+            rationale_text="cần trải đệm",
+            payback_plan="chương sau bù",
             due_chapter=3,
             status="pending",
         )
         contract_id = manager.create_override_contract(contract)
         assert contract_id > 0
 
-        # pending 状态允许更新
-        contract.rationale_text = "调整理由"
+        # Trạng thái pending được phép cập nhật
+        contract.rationale_text = "điều chỉnh lý do"
         contract.due_chapter = 4
         assert manager.create_override_contract(contract) == contract_id
         updated = manager.get_chapter_overrides(1)[0]
-        assert updated["rationale_text"] == "调整理由"
+        assert updated["rationale_text"] == "điều chỉnh lý do"
         assert updated["due_chapter"] == 4
 
-        # 终态冻结
+        # Trạng thái cuối bị đóng băng
         contract.status = "fulfilled"
-        contract.rationale_text = "终态理由"
+        contract.rationale_text = "lý do trạng thái cuối"
         contract.due_chapter = 5
         manager.create_override_contract(contract)
         frozen = manager.get_chapter_overrides(1)[0]
         assert frozen["status"] == "fulfilled"
-        assert frozen["rationale_text"] == "终态理由"
+        assert frozen["rationale_text"] == "lý do trạng thái cuối"
 
-        # 试图回写 pending，不应改动终态字段
+        # Thử ghi ngược về pending, không được làm đổi trường ở trạng thái cuối
         contract.status = "pending"
-        contract.rationale_text = "不应生效"
+        contract.rationale_text = "không được có hiệu lực"
         contract.due_chapter = 99
         manager.create_override_contract(contract)
         frozen_again = manager.get_chapter_overrides(1)[0]
         assert frozen_again["status"] == "fulfilled"
-        assert frozen_again["rationale_text"] == "终态理由"
+        assert frozen_again["rationale_text"] == "lý do trạng thái cuối"
         assert frozen_again["due_chapter"] == 5
 
         debt_contract_id = manager.create_override_contract(
@@ -699,8 +699,8 @@ class TestIndexManager:
                 constraint_type="SOFT_HOOK_STRENGTH",
                 constraint_id="hook_strength",
                 rationale_type="ARC_TIMING",
-                rationale_text="节奏安排",
-                payback_plan="后续补强",
+                rationale_text="sắp xếp nhịp điệu",
+                payback_plan="sau này tăng cường",
                 due_chapter=4,
                 status="pending",
             )
@@ -731,13 +731,13 @@ class TestIndexManager:
         assert len(manager.get_active_debts()) == 2
         assert manager.get_total_debt_balance() > 0
 
-        # 计息与幂等保护
+        # Tính lãi và bảo vệ bất biến
         result = manager.accrue_interest(current_chapter=2)
         assert result["debts_processed"] == 2
         result_again = manager.accrue_interest(current_chapter=2)
         assert result_again["skipped_already_processed"] == 2
 
-        # 逾期标记
+        # Đánh dấu quá hạn
         result_overdue = manager.accrue_interest(current_chapter=3)
         assert result_overdue["new_overdues"] >= 1
         overdue = manager.get_overdue_debts(current_chapter=3)
@@ -745,20 +745,20 @@ class TestIndexManager:
         history = manager.get_debt_history(debt_id_1)
         assert any(h["event_type"] == "interest_accrued" for h in history)
 
-        # 金额校验
+        # Kiểm tra số tiền
         error = manager.pay_debt(debt_id_1, 0, chapter=3)
         assert "error" in error
 
-        # 部分偿还
+        # Trả một phần
         partial = manager.pay_debt(debt_id_1, 0.5, chapter=3)
         assert partial["fully_paid"] is False
 
-        # 完全偿还（仍有另一笔债务时不应 fulfilled）
+        # Trả hết (vẫn còn khoản nợ khác thì chưa được fulfilled)
         full = manager.pay_debt(debt_id_1, 100, chapter=3)
         assert full["fully_paid"] is True
         assert full["override_fulfilled"] is False
 
-        # 清空最后一笔债务 -> fulfilled
+        # Trả sạch khoản nợ cuối cùng -> fulfilled
         full2 = manager.pay_debt(debt_id_2, 100, chapter=3)
         assert full2["fully_paid"] is True
         assert full2["override_fulfilled"] is True
@@ -766,14 +766,14 @@ class TestIndexManager:
     def test_reading_power_and_debt_summary(self, temp_project):
         manager = IndexManager(temp_project)
 
-        # 追读力元数据
+        # Siêu dữ liệu lực đọc tiếp
         manager.save_chapter_reading_power(
             ChapterReadingPowerMeta(
                 chapter=1,
-                hook_type="渴望钩",
+                hook_type="móc câu kỳ vọng",
                 hook_strength="strong",
-                coolpoint_patterns=["打脸权威", "身份掉马"],
-                micropayoffs=["能力兑现"],
+                coolpoint_patterns=["tát mặt kẻ quyền uy","lộ thân phận"],
+                micropayoffs=["trả thưởng năng lực"],
                 hard_violations=[],
                 soft_suggestions=["SOFT_HOOK_STRENGTH"],
                 is_transition=False,
@@ -784,10 +784,10 @@ class TestIndexManager:
         manager.save_chapter_reading_power(
             ChapterReadingPowerMeta(
                 chapter=2,
-                hook_type="悬念钩",
+                hook_type="móc câu huyền nghi",
                 hook_strength="medium",
-                coolpoint_patterns=["身份掉马"],
-                micropayoffs=["信息兑现"],
+                coolpoint_patterns=["lộ thân phận"],
+                micropayoffs=["trả thưởng thông tin"],
                 hard_violations=["HARD-004"],
                 soft_suggestions=[],
                 is_transition=True,
@@ -797,29 +797,29 @@ class TestIndexManager:
         )
 
         record = manager.get_chapter_reading_power(1)
-        assert record["hook_type"] == "渴望钩"
-        assert "身份掉马" in record["coolpoint_patterns"]
-        assert record["is_transition"] == 0  # SQLite 存储为 0/1
+        assert record["hook_type"] == "móc câu kỳ vọng"
+        assert "lộ thân phận" in record["coolpoint_patterns"]
+        assert record["is_transition"] == 0  # SQLite lưu thành 0/1
         assert manager.get_chapter_reading_power(999) is None
 
         recent = manager.get_recent_reading_power(limit=2)
         assert len(recent) == 2
 
         pattern_stats = manager.get_pattern_usage_stats(last_n_chapters=5)
-        assert pattern_stats.get("身份掉马") == 2
+        assert pattern_stats.get("lộ thân phận") == 2
 
         hook_stats = manager.get_hook_type_stats(last_n_chapters=5)
-        assert hook_stats.get("渴望钩") == 1
+        assert hook_stats.get("móc câu kỳ vọng") == 1
 
-        # 债务汇总
+        # Tổng hợp nợ
         contract_id = manager.create_override_contract(
             OverrideContractMeta(
                 chapter=3,
                 constraint_type="SOFT_HOOK_STRENGTH",
                 constraint_id="hook_strength",
                 rationale_type="ARC_TIMING",
-                rationale_text="节奏安排",
-                payback_plan="后续补强",
+                rationale_text="sắp xếp nhịp điệu",
+                payback_plan="sau này tăng cường",
                 due_chapter=5,
                 status="pending",
             )
@@ -868,8 +868,8 @@ class TestIndexManager:
                 constraint_type="SOFT_EXPECTATION_OVERLOAD",
                 constraint_id="expectation_count",
                 rationale_type="EDITORIAL_INTENT",
-                rationale_text="作者意图",
-                payback_plan="后续补足",
+                rationale_text="ý đồ của tác giả",
+                payback_plan="sau này bù đủ",
                 due_chapter=6,
                 status="pending",
             )
@@ -886,16 +886,16 @@ class TestIndexManager:
                 end_chapter=1,
                 overall_score=48,
                 dimension_scores={
-                    "爽点密度": 8,
-                    "设定一致性": 7,
-                    "节奏控制": 7,
-                    "人物塑造": 8,
-                    "连贯性": 9,
-                    "追读力": 9,
+                    "mật độ điểm sảng": 8,
+                    "tính nhất quán thiết lập": 7,
+                    "kiểm soát nhịp điệu": 7,
+                    "khắc họa nhân vật": 8,
+                    "tính liền mạch": 9,
+                    "lực đọc tiếp": 9,
                 },
                 severity_counts={"critical": 0, "high": 1, "medium": 2, "low": 0},
                 critical_issues=[],
-                report_file="审查报告/第1-1章审查报告.md",
+                report_file="Báo-cáo-thẩm-định/Chương-1-1-báo-cáo-thẩm-định.md",
             )
         )
         manager.save_review_metrics(
@@ -904,16 +904,16 @@ class TestIndexManager:
                 end_chapter=2,
                 overall_score=42,
                 dimension_scores={
-                    "爽点密度": 6,
-                    "设定一致性": 8,
-                    "节奏控制": 7,
-                    "人物塑造": 7,
-                    "连贯性": 7,
-                    "追读力": 7,
+                    "mật độ điểm sảng": 6,
+                    "tính nhất quán thiết lập": 8,
+                    "kiểm soát nhịp điệu": 7,
+                    "khắc họa nhân vật": 7,
+                    "tính liền mạch": 7,
+                    "lực đọc tiếp": 7,
                 },
                 severity_counts={"critical": 1, "high": 0, "medium": 1, "low": 2},
-                critical_issues=["设定自相矛盾"],
-                report_file="审查报告/第2-2章审查报告.md",
+                critical_issues=["thiết lập tự mâu thuẫn"],
+                report_file="Báo-cáo-thẩm-định/Chương-2-2-báo-cáo-thẩm-định.md",
             )
         )
 
@@ -923,7 +923,7 @@ class TestIndexManager:
         trends = manager.get_review_trend_stats(last_n=5)
         assert trends["count"] == 2
         assert trends["overall_avg"] > 0
-        assert "爽点密度" in trends["dimension_avg"]
+        assert "mật độ điểm sảng" in trends["dimension_avg"]
 
     def test_writing_checklist_score_persistence_and_trend(self, temp_project):
         manager = IndexManager(temp_project)
@@ -941,7 +941,7 @@ class TestIndexManager:
                 completion_rate=0.6667,
                 score=78.5,
                 score_breakdown={"weighted_completion_rate": 0.66},
-                pending_items=["段末留钩"],
+                pending_items=["để móc câu cuối đoạn"],
             )
         )
         manager.save_writing_checklist_score(
@@ -979,14 +979,14 @@ class TestIndexManager:
         root = str(temp_project.project_root)
         manager = IndexManager(temp_project)
 
-        # 基础数据
+        # Dữ liệu nền
         manager.upsert_entity(
             EntityMeta(
                 id="xiaoyan",
-                type="角色",
-                canonical_name="萧炎",
-                tier="核心",
-                current={"realm": "斗者"},
+                type="nhân vật",
+                canonical_name="Tiêu Viêm",
+                tier="cốt lõi",
+                current={"realm":"Đấu Giả"},
                 first_appearance=1,
                 last_appearance=1,
                 is_protagonist=True,
@@ -995,21 +995,21 @@ class TestIndexManager:
         manager.upsert_entity(
             EntityMeta(
                 id="yaolao",
-                type="角色",
-                canonical_name="药老",
-                tier="重要",
+                type="nhân vật",
+                canonical_name="Dược Lão",
+                tier="quan trọng",
                 current={},
                 first_appearance=1,
                 last_appearance=2,
             )
         )
 
-        manager.register_alias("炎帝", "xiaoyan", "角色")
+        manager.register_alias("Viêm Đế","xiaoyan","nhân vật")
         manager.add_chapter(
             ChapterMeta(
                 chapter=1,
-                title="起点",
-                location="天云宗",
+                title="điểm khởi đầu",
+                location="Thiên Vân Tông",
                 word_count=1000,
                 characters=["xiaoyan"],
             )
@@ -1022,20 +1022,20 @@ class TestIndexManager:
                     scene_index=1,
                     start_line=1,
                     end_line=20,
-                    location="天云宗·闭关室",
-                    summary="闭关",
+                    location="Thiên Vân Tông·Phòng bế quan",
+                    summary="bế quan",
                     characters=["xiaoyan"],
                 )
             ],
         )
-        manager.record_appearance("xiaoyan", 1, ["萧炎"], 1.0)
+        manager.record_appearance("xiaoyan", 1, ["Tiêu Viêm"], 1.0)
         manager.record_state_change(
             StateChangeMeta(
                 entity_id="xiaoyan",
                 field="realm",
-                old_value="斗者",
-                new_value="斗师",
-                reason="突破",
+                old_value="Đấu Giả",
+                new_value="Đấu Sư",
+                reason="đột phá",
                 chapter=1,
             )
         )
@@ -1043,20 +1043,20 @@ class TestIndexManager:
             RelationshipMeta(
                 from_entity="xiaoyan",
                 to_entity="yaolao",
-                type="师徒",
-                description="收徒",
+                type="thầy trò",
+                description="thu đồ đệ",
                 chapter=1,
             )
         )
 
-        # 追读力与债务
+        # Lực đọc tiếp và nợ
         manager.save_chapter_reading_power(
             ChapterReadingPowerMeta(
                 chapter=1,
-                hook_type="渴望钩",
+                hook_type="móc câu kỳ vọng",
                 hook_strength="medium",
-                coolpoint_patterns=["身份掉马"],
-                micropayoffs=["能力兑现"],
+                coolpoint_patterns=["lộ thân phận"],
+                micropayoffs=["trả thưởng năng lực"],
                 hard_violations=[],
                 soft_suggestions=[],
             )
@@ -1067,8 +1067,8 @@ class TestIndexManager:
                 constraint_type="SOFT_HOOK_STRENGTH",
                 constraint_id="hook_strength",
                 rationale_type="ARC_TIMING",
-                rationale_text="节奏安排",
-                payback_plan="后续补强",
+                rationale_text="sắp xếp nhịp điệu",
+                payback_plan="sau này tăng cường",
                 due_chapter=2,
                 status="pending",
             )
@@ -1090,15 +1090,15 @@ class TestIndexManager:
             monkeypatch.setattr(sys, "argv", ["index_manager"] + args)
             index_manager_module.main()
 
-        # 基础命令
+        # Lệnh cơ bản
         run_cli(["--project-root", root, "stats"])
         run_cli(["--project-root", root, "get-chapter", "--chapter", "1"])
         run_cli(["--project-root", root, "get-chapter", "--chapter", "99"])
         run_cli(["--project-root", root, "recent-appearances", "--limit", "5"])
         run_cli(["--project-root", root, "entity-appearances", "--entity", "xiaoyan", "--limit", "5"])
-        run_cli(["--project-root", root, "search-scenes", "--location", "天云宗", "--limit", "5"])
+        run_cli(["--project-root", root,"search-scenes","--location","Thiên Vân Tông","--limit","5"])
 
-        # 处理章节
+        # Xử lý chương
         run_cli(
             [
                 "--project-root",
@@ -1107,13 +1107,13 @@ class TestIndexManager:
                 "--chapter",
                 "2",
                 "--title",
-                "试炼",
+                "thí luyện",
                 "--location",
-                "秘境",
+                "bí cảnh",
                 "--word-count",
                 "1200",
                 "--entities",
-                json.dumps([{"id": "xiaoyan", "mentions": ["萧炎"]}], ensure_ascii=False),
+                json.dumps([{"id":"xiaoyan","mentions": ["Tiêu Viêm"]}], ensure_ascii=False),
                 "--scenes",
                 json.dumps(
                     [
@@ -1121,8 +1121,8 @@ class TestIndexManager:
                             "index": 1,
                             "start_line": 1,
                             "end_line": 10,
-                            "location": "秘境",
-                            "summary": "开场",
+                            "location":"bí cảnh",
+                            "summary":"mở màn",
                             "characters": ["xiaoyan"],
                         }
                     ],
@@ -1131,18 +1131,18 @@ class TestIndexManager:
             ]
         )
 
-        # v5.1 命令
+        # Lệnh v5.1
         run_cli(["--project-root", root, "get-entity", "--id", "xiaoyan"])
         run_cli(["--project-root", root, "get-entity", "--id", "missing"])
         run_cli(["--project-root", root, "get-core-entities"])
         run_cli(["--project-root", root, "get-protagonist"])
         run_cli(
-            ["--project-root", root, "get-entities-by-type", "--type", "角色", "--include-archived"]
+            ["--project-root", root, "get-entities-by-type", "--type", "nhân vật", "--include-archived"]
         )
-        run_cli(["--project-root", root, "get-by-alias", "--alias", "炎帝"])
-        run_cli(["--project-root", root, "get-by-alias", "--alias", "不存在"])
+        run_cli(["--project-root", root,"get-by-alias","--alias","Viêm Đế"])
+        run_cli(["--project-root", root,"get-by-alias","--alias","không tồn tại"])
         run_cli(["--project-root", root, "get-aliases", "--entity", "xiaoyan"])
-        run_cli(["--project-root", root, "register-alias", "--alias", "炎哥", "--entity", "xiaoyan", "--type", "角色"])
+        run_cli(["--project-root", root,"register-alias","--alias","Viêm ca","--entity","xiaoyan","--type","nhân vật"])
         run_cli(["--project-root", root, "get-relationships", "--entity", "xiaoyan", "--direction", "from"])
         run_cli(["--project-root", root, "get-state-changes", "--entity", "xiaoyan", "--limit", "20"])
         run_cli(
@@ -1154,10 +1154,10 @@ class TestIndexManager:
                 json.dumps(
                     {
                         "id": "lintian",
-                        "type": "角色",
-                        "canonical_name": "林天",
-                        "tier": "装饰",
-                        "current": {"realm": "斗者"},
+                        "type": "nhân vật",
+                        "canonical_name":"Lâm Thiên",
+                        "tier": "trang trí",
+                        "current": {"realm":"Đấu Giả"},
                     },
                     ensure_ascii=False,
                 ),
@@ -1173,8 +1173,8 @@ class TestIndexManager:
                     {
                         "from_entity": "xiaoyan",
                         "to_entity": "lintian",
-                        "type": "相识",
-                        "description": "初见",
+                        "type": "quen biết",
+                        "description":"mới gặp",
                         "chapter": 2,
                     },
                     ensure_ascii=False,
@@ -1191,9 +1191,9 @@ class TestIndexManager:
                     {
                         "entity_id": "xiaoyan",
                         "field": "realm",
-                        "old_value": "斗者",
-                        "new_value": "斗师",
-                        "reason": "突破",
+                        "old_value":"Đấu Giả",
+                        "new_value":"Đấu Sư",
+                        "reason":"đột phá",
                         "chapter": 2,
                     },
                     ensure_ascii=False,
@@ -1201,7 +1201,7 @@ class TestIndexManager:
             ]
         )
 
-        # v5.3 命令
+        # Lệnh v5.3
         run_cli(["--project-root", root, "get-debt-summary"])
         run_cli(["--project-root", root, "get-recent-reading-power", "--limit", "5"])
         run_cli(["--project-root", root, "get-chapter-reading-power", "--chapter", "1"])
@@ -1227,8 +1227,8 @@ class TestIndexManager:
                         "constraint_type": "SOFT_MICROPAYOFF",
                         "constraint_id": "micropayoff_count",
                         "rationale_type": "TRANSITIONAL_SETUP",
-                        "rationale_text": "铺垫",
-                        "payback_plan": "后续补偿",
+                        "rationale_text":"trải đệm",
+                        "payback_plan":"sau này bù",
                         "due_chapter": 4,
                     },
                     ensure_ascii=False,
@@ -1265,10 +1265,10 @@ class TestIndexManager:
                 json.dumps(
                     {
                         "chapter": 3,
-                        "hook_type": "悬念钩",
+                        "hook_type": "móc câu huyền nghi",
                         "hook_strength": "medium",
-                        "coolpoint_patterns": ["打脸权威"],
-                        "micropayoffs": ["信息兑现"],
+                        "coolpoint_patterns": ["tát mặt kẻ quyền uy"],
+                        "micropayoffs": ["trả thưởng thông tin"],
                         "hard_violations": [],
                         "soft_suggestions": [],
                         "is_transition": False,
@@ -1285,16 +1285,16 @@ class TestIndexManager:
             "end_chapter": 1,
             "overall_score": 50,
             "dimension_scores": {
-                "爽点密度": 8,
-                "设定一致性": 7,
-                "节奏控制": 8,
-                "人物塑造": 8,
-                "连贯性": 9,
-                "追读力": 10,
+                "mật độ điểm sảng": 8,
+                "tính nhất quán thiết lập": 7,
+                "kiểm soát nhịp điệu": 8,
+                "khắc họa nhân vật": 8,
+                "tính liền mạch": 9,
+                "lực đọc tiếp": 10,
             },
             "severity_counts": {"critical": 0, "high": 1, "medium": 2, "low": 0},
             "critical_issues": [],
-            "report_file": "审查报告/第1-1章审查报告.md",
+            "report_file": "Báo-cáo-thẩm-định/Chương-1-1-báo-cáo-thẩm-định.md",
         }
         run_cli(
             [
@@ -1320,7 +1320,7 @@ class TestIndexManager:
             "completion_rate": 0.6667,
             "score": 79.2,
             "score_breakdown": {"weighted_completion_rate": 0.73},
-            "pending_items": ["钩子差异化"],
+            "pending_items": ["đa dạng hóa móc câu"],
             "source": "context_manager",
         }
         run_cli(
@@ -1368,9 +1368,9 @@ class TestIndexManager:
                 "--chapter",
                 "2",
                 "--title",
-                "试炼",
+                "thí luyện",
                 "--location",
-                "秘境",
+                "bí cảnh",
                 "--word-count",
                 "1200",
                 "--entities",
@@ -1385,7 +1385,7 @@ class TestIndexManager:
 
 
 class TestStyleSampler:
-    """风格样本测试"""
+    """Kiểm thử mẫu văn phong"""
 
     def test_add_and_get_sample(self, temp_project):
         sampler = StyleSampler(temp_project)
@@ -1393,14 +1393,14 @@ class TestStyleSampler:
         sample = StyleSample(
             id="ch100_s1",
             chapter=100,
-            scene_type="战斗",
-            content="萧炎一拳轰出...",
+            scene_type="chiến đấu",
+            content="Tiêu Viêm tung một quyền...",
             score=0.85,
-            tags=["战斗", "激烈"]
+            tags=["chiến đấu","kịch liệt"]
         )
         assert sampler.add_sample(sample)
 
-        results = sampler.get_samples_by_type("战斗")
+        results = sampler.get_samples_by_type("chiến đấu")
         assert len(results) == 1
         assert results[0].id == "ch100_s1"
 
@@ -1408,76 +1408,76 @@ class TestStyleSampler:
         sampler = StyleSampler(temp_project)
 
         scenes = [
-            {"index": 1, "summary": "战斗场景", "content": "萧炎一拳轰出，斗气如虹，直接将对手击退三丈，周围的空气都被震得嗡嗡作响..." + "a" * 200}
+            {"index": 1,"summary":"cảnh chiến đấu","content":"Tiêu Viêm tung một quyền, đấu khí như cầu vồng, đánh thẳng đối thủ lùi ba trượng, không khí xung quanh rung lên ong ong..." + "a" * 200}
         ]
 
-        # 低分不提取
+        # Điểm thấp thì không trích
         candidates = sampler.extract_candidates(100, "", 70, scenes)
         assert len(candidates) == 0
 
-        # 高分提取
+        # Điểm cao thì trích
         candidates = sampler.extract_candidates(100, "", 85, scenes)
         assert len(candidates) == 1
-        assert candidates[0].scene_type == "战斗"
+        assert candidates[0].scene_type == "chiến đấu"
 
     def test_select_samples_for_chapter(self, temp_project):
         sampler = StyleSampler(temp_project)
 
-        # 添加一些样本
+        # Thêm vài mẫu
         for i in range(3):
             sampler.add_sample(StyleSample(
                 id=f"battle_{i}",
                 chapter=i,
-                scene_type="战斗",
-                content=f"战斗内容 {i}",
+                scene_type="chiến đấu",
+                content=f"nội dung chiến đấu {i}",
                 score=0.9,
                 tags=[]
             ))
 
-        samples = sampler.select_samples_for_chapter("本章有一场激烈的战斗")
+        samples = sampler.select_samples_for_chapter("Chương này có một trận chiến đấu kịch liệt")
         assert len(samples) <= 3
-        assert all(s.scene_type == "战斗" for s in samples)
+        assert all(s.scene_type == "chiến đấu" for s in samples)
 
 
 class TestRAGAdapter:
-    """RAG 适配器测试（不包含 API 调用）"""
+    """Kiểm thử bộ điều hợp RAG (không gọi API)"""
 
     def test_bm25_search(self, temp_project):
         adapter = RAGAdapter(temp_project)
 
-        # 手动插入一些测试数据
+        # Chèn tay vài dữ liệu thử
         with adapter._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 插入向量记录（空向量，只测试 BM25）
+            # Chèn bản ghi vector (vector rỗng, chỉ kiểm tra BM25)
             cursor.execute("""
                 INSERT INTO vectors (chunk_id, chapter, scene_index, content, embedding)
                 VALUES (?, ?, ?, ?, ?)
-            """, ("ch1_s1", 1, 1, "萧炎在天云宗修炼斗气", b""))
+            """, ("ch1_s1", 1, 1,"Tiêu Viêm tu luyện đấu khí ở Thiên Vân Tông", b""))
 
             cursor.execute("""
                 INSERT INTO vectors (chunk_id, chapter, scene_index, content, embedding)
                 VALUES (?, ?, ?, ?, ?)
-            """, ("ch1_s2", 1, 2, "药老传授炼药技巧", b""))
+            """, ("ch1_s2", 1, 2,"Dược Lão truyền thụ kỹ xảo luyện đan", b""))
 
             conn.commit()
 
-            # 更新 BM25 索引
-            adapter._update_bm25_index(cursor, "ch1_s1", "萧炎在天云宗修炼斗气")
-            adapter._update_bm25_index(cursor, "ch1_s2", "药老传授炼药技巧")
+            # Cập nhật chỉ mục BM25
+            adapter._update_bm25_index(cursor,"ch1_s1","Tiêu Viêm tu luyện đấu khí ở Thiên Vân Tông")
+            adapter._update_bm25_index(cursor,"ch1_s2","Dược Lão truyền thụ kỹ xảo luyện đan")
             conn.commit()
 
-        # BM25 搜索
-        results = adapter.bm25_search("萧炎修炼", top_k=5)
+        # Tìm kiếm BM25
+        results = adapter.bm25_search("Tiêu Viêm tu luyện", top_k=5)
         assert len(results) >= 1
         assert results[0].chunk_id == "ch1_s1"
 
     def test_tokenize(self, temp_project):
         adapter = RAGAdapter(temp_project)
 
-        tokens = adapter._tokenize("萧炎hello世界world")
-        assert "萧" in tokens
-        assert "炎" in tokens
+        tokens = adapter._tokenize("Tiêu Viêm hello thế giới world")
+        assert "tiêu" in tokens
+        assert "viêm" in tokens
         assert "hello" in tokens
         assert "world" in tokens
 

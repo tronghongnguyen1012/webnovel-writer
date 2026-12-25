@@ -71,11 +71,11 @@
 
 ## II. Profiles thể loại tích hợp sẵn
 
-### 2.1 爽文/系统流 (shuangwen) — Truyện sảng / Dòng hệ thống
+### 2.1 Truyện sảng / Dòng hệ thống (shuangwen)
 
 ```yaml
 id: shuangwen
-name: Truyện sảng / Dòng hệ thống (爽文/系统流)
+name: Truyện sảng / Dòng hệ thống
 description: Bàn tay vàng bá đạo, thăng cấp nhịp nhanh, combo tát mặt và ra vẻ liền mạch
 tags: [shuangwen]
 
@@ -117,11 +117,11 @@ override_config:
 
 ---
 
-### 2.2 修仙/玄幻 (xianxia) — Tu tiên / Huyền huyễn
+### 2.2 Tu tiên / Tiên hiệp / Huyền huyễn (xianxia)
 
 ```yaml
 id: xianxia
-name: Tu tiên / Huyền huyễn (修仙/玄幻)
+name: Tu tiên / Huyền huyễn
 description: Nghịch thiên cải mệnh, quy luật tàn khốc, cơ duyên song hành với tranh đấu
 tags: [xianxia]
 
@@ -162,11 +162,11 @@ override_config:
 
 ---
 
-### 2.3 言情/甜宠 (romance) — Ngôn tình / Ngọt sủng
+### 2.3 Ngôn tình / Ngọt sủng (romance)
 
 ```yaml
 id: romance
-name: Ngôn tình / Ngọt sủng (言情/甜宠)
+name: Ngôn tình / Ngọt sủng
 description: Tương tác cảm xúc, đẩy tiến độ quan hệ, rung động đan xen day dứt
 tags: [romance]
 
@@ -206,11 +206,11 @@ override_config:
 
 ---
 
-### 2.4 悬疑/推理 (mystery) — Huyền nghi / Suy luận
+### 2.4 Huyền nghi / Suy luận (mystery)
 
 ```yaml
 id: mystery
-name: Huyền nghi / Suy luận (悬疑/推理)
+name: Huyền nghi / Suy luận
 description: Dẫn dắt bằng câu đố, suy luận logic, từng bước lật mở sự thật
 tags: [mystery]
 
@@ -250,11 +250,11 @@ override_config:
 
 ---
 
-### 2.5 规则怪谈 (rules-mystery) — Quy tắc quái đàm
+### 2.5 Quy tắc quái đàm (rules-mystery)
 
 ```yaml
 id: rules-mystery
-name: Quy tắc quái đàm (规则怪谈)
+name: Quy tắc quái đàm
 description: Quy tắc quái dị, suy luận sinh tồn, lật kèo phản sát quái đàm
 tags: [rules-mystery, horror]
 
@@ -294,11 +294,11 @@ override_config:
 
 ---
 
-### 2.6 都市异能 (urban-power) — Đô thị dị năng
+### 2.6 Đô thị dị năng (urban-power)
 
 ```yaml
 id: urban-power
-name: Đô thị dị năng (都市异能)
+name: Đô thị dị năng
 description: Bối cảnh hiện đại, che giấu siêu năng lực, kín tiếng ra vẻ, đấu trí chuỗi ngành nghề
 tags: [urban, power, industry]
 
@@ -340,11 +340,11 @@ override_config:
 
 ---
 
-### 2.7 知乎短篇 (zhihu-short) — Truyện ngắn kiểu Zhihu
+### 2.7 Truyện ngắn kiểu Zhihu (zhihu-short)
 
 ```yaml
 id: zhihu-short
-name: Truyện ngắn kiểu Zhihu (知乎短篇)
+name: Truyện ngắn kiểu Zhihu
 description: Ngắn gọn tốc độ cao, đảo chiều gắt, đánh thẳng vào cảm xúc
 tags: [short, zhihu]
 
@@ -384,11 +384,11 @@ override_config:
 
 ---
 
-### 2.8 替身文/虐文 (substitute) — Truyện thế thân / Ngược văn
+### 2.8 Truyện thế thân / Ngược văn (substitute)
 
 ```yaml
 id: substitute
-name: Truyện thế thân / Ngược văn (替身文/虐文)
+name: Truyện thế thân / Ngược văn
 description: Vướng mắc tình cảm, hiểu lầm và đảo chiều, truy thê hỏa táng tràng
 tags: [substitute, angst]
 
@@ -428,11 +428,11 @@ override_config:
 
 ---
 
-### 2.9 电竞 (esports) — Thể thao điện tử (eSports)
+### 2.9 Thể thao điện tử (esports)
 
 ```yaml
 id: esports
-name: Thể thao điện tử (电竞)
+name: Thể thao điện tử (eSports)
 description: Đấu trí trên sàn thi đấu, ăn ý đồng đội, lật kèo thế thua và chinh phục chức vô địch
 tags: [esports, competition]
 
@@ -472,11 +472,11 @@ override_config:
 
 ---
 
-### 2.10 直播文 (livestream) — Truyện livestream
+### 2.10 Truyện livestream (livestream)
 
 ```yaml
 id: livestream
-name: Truyện livestream (直播文)
+name: Truyện livestream
 description: Đấu trí lưu lượng nền tảng, dẫn dắt bằng phản hồi tức thời, song hành hai tuyến dư luận và thương mại
 tags: [livestream, urban]
 
@@ -516,11 +516,11 @@ override_config:
 
 ---
 
-### 2.11 克苏鲁 (cosmic-horror) — Cthulhu (Kỳ bí cổ thần)
+### 2.11 Cthulhu / Kỳ bí cổ thần (cosmic-horror)
 
 ```yaml
 id: cosmic-horror
-name: Cthulhu / Kỳ bí cổ thần (克苏鲁)
+name: Cthulhu / Kỳ bí cổ thần
 description: Ô nhiễm quy tắc song hành cùng sụp đổ lý trí, càng tiến gần sự thật cái giá càng đắt
 tags: [horror, mystery, cosmic]
 
@@ -560,11 +560,11 @@ override_config:
 
 ---
 
-### 2.12 历史穿越 (history-travel) — Xuyên không lịch sử
+### 2.12 Xuyên không lịch sử (history-travel)
 
 ```yaml
 id: history-travel
-name: Xuyên không lịch sử (历史穿越)
+name: Xuyên không lịch sử
 description: Linh hồn hiện đại xuyên về cổ đại, dùng lợi thế tri thức thay đổi lịch sử, làm giàu kiến thiết và nghịch tập
 tags: [history, travel, knowledge]
 
@@ -606,11 +606,11 @@ override_config:
 
 ---
 
-### 2.13 游戏文 (game-lit) — Truyện trò chơi
+### 2.13 Truyện trò chơi (game-lit)
 
 ```yaml
 id: game-lit
-name: Truyện trò chơi (游戏文)
+name: Truyện trò chơi
 description: Thế giới quan game hóa, dẫn dắt bằng bàn tay vàng hệ thống, phản hồi chỉ số sảng khoái, khởi đầu tương phản cực mạnh
 tags: [game, system, apocalypse]
 

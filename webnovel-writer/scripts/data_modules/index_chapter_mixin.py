@@ -252,7 +252,7 @@ class IndexChapterMixin:
         stats = {"chapters": 0, "scenes": 0, "appearances": 0}
 
         # 提取出场角色
-        characters = [e.get("id") for e in entities if e.get("type") == "角色"]
+        characters = [e.get("id") for e in entities if e.get("type") == "nhân vật"]
 
         # 写入章节元数据
         self.add_chapter(

@@ -162,12 +162,12 @@
 
 **Định dạng thẻ thực thể (tùy chọn)**:
 ```xml
-<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="核心|重要|次要|装饰" unlock="Điều kiện mở khóa"/>
+<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="cốt lõi|quan trọng|thứ yếu|trang trí" unlock="Điều kiện mở khóa"/>
 
 Ví dụ:
-<entity type="Mô-đun hệ thống" name="Hệ thống Thương thành" desc="Dùng linh thạch đổi đan dược/công pháp/pháp bảo" tier="核心" unlock="Trúc Cơ kỳ"/>
-<entity type="Mô-đun hệ thống" name="Hệ thống Rút thưởng" desc="Tiêu hao điểm nhiệm vụ để quay thưởng ngẫu nhiên" tier="支线" unlock="Kim Đan kỳ"/>
-<entity type="Mô-đun hệ thống" name="Xuyên qua Không-Thời gian" desc="Có thể xuyên sang vị diện khác để rèn luyện" tier="核心" unlock="Nguyên Anh kỳ"/>
+<entity type="Mô-đun hệ thống" name="Hệ thống Thương thành" desc="Dùng linh thạch đổi đan dược/công pháp/pháp bảo" tier="cốt lõi" unlock="Trúc Cơ kỳ"/>
+<entity type="Mô-đun hệ thống" name="Hệ thống Rút thưởng" desc="Tiêu hao điểm nhiệm vụ để quay thưởng ngẫu nhiên" tier="tuyến phụ" unlock="Kim Đan kỳ"/>
+<entity type="Mô-đun hệ thống" name="Xuyên qua Không-Thời gian" desc="Có thể xuyên sang vị diện khác để rèn luyện" tier="cốt lõi" unlock="Nguyên Anh kỳ"/>
 ```
 
 **Ví dụ nâng cấp phiên bản công năng hệ thống**:
@@ -246,11 +246,11 @@ Cấp 4 → Tiểu thế giới (Cần Nguyên Anh kỳ + Cơ duyên đặc thù
 
 **Định dạng thẻ thực thể (tùy chọn)**:
 ```xml
-<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="核心|重要|次要|装饰" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
+<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="cốt lõi|quan trọng|thứ yếu|trang trí" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
 
 Ví dụ:
-<entity type="Sự kiện tương lai" name="Bí cảnh mở ra" desc="Bí cảnh sau núi Thiên Vân Tông mở, bên trong có Trúc Cơ Đan" tier="核心" time="3 tháng sau" strategy="Chuẩn bị trước lệnh bài thông hành"/>
-<entity type="Sự kiện tương lai" name="Huyết Sát Môn xâm nhập" desc="Tà đạo tập kích, gia tộc gặp đại kiếp" tier="核心" time="6 tháng sau" strategy="Di dời tộc nhân và tài sản trước"/>
+<entity type="Sự kiện tương lai" name="Bí cảnh mở ra" desc="Bí cảnh sau núi Thiên Vân Tông mở, bên trong có Trúc Cơ Đan" tier="cốt lõi" time="3 tháng sau" strategy="Chuẩn bị trước lệnh bài thông hành"/>
+<entity type="Sự kiện tương lai" name="Huyết Sát Môn xâm nhập" desc="Tà đạo tập kích, gia tộc gặp đại kiếp" tier="cốt lõi" time="6 tháng sau" strategy="Di dời tộc nhân và tài sản trước"/>
 ```
 
 ---
@@ -440,10 +440,10 @@ Cấp 1 → Cấp 2 → Cấp 3 → ... → Hình thái tối hậu
 Đối với hệ thống bàn tay vàng, có thể sử dụng các loại thẻ XML sau:
 
 ```xml
-<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="核心|重要|次要|装饰" unlock="Điều kiện mở khóa"/>
-<entity type="Tiền tệ hệ thống" name="Tên tiền tệ" desc="Cách thức thu nhận" tier="核心|重要|次要|装饰" initial="Số lượng ban đầu"/>
-<entity type="Vật phẩm hệ thống" name="Tên vật phẩm" desc="Hiệu quả" tier="核心|重要|次要|装饰" grade="Phẩm cấp" source="Nguồn gốc"/>
-<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="核心|重要|次要|装饰" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
+<entity type="Mô-đun hệ thống" name="Tên mô-đun" desc="Mô tả công năng" tier="cốt lõi|quan trọng|thứ yếu|trang trí" unlock="Điều kiện mở khóa"/>
+<entity type="Tiền tệ hệ thống" name="Tên tiền tệ" desc="Cách thức thu nhận" tier="cốt lõi|quan trọng|thứ yếu|trang trí" initial="Số lượng ban đầu"/>
+<entity type="Vật phẩm hệ thống" name="Tên vật phẩm" desc="Hiệu quả" tier="cốt lõi|quan trọng|thứ yếu|trang trí" grade="Phẩm cấp" source="Nguồn gốc"/>
+<entity type="Sự kiện tương lai" name="Tên sự kiện" desc="Mô tả sự kiện" tier="cốt lõi|quan trọng|thứ yếu|trang trí" time="Thời điểm xảy ra" strategy="Chiến lược ứng phó"/>
 ```
 
 > **Đưa vào từ v5.0 (giữ nguyên ở v5.4)**: Các thẻ này chỉ là **tùy chọn**. Data Agent có thể tự động trích xuất thực thể từ chính văn thuần; thẻ chỉ dùng trong tình huống muốn đánh dấu thủ công.

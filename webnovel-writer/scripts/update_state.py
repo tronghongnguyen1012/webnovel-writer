@@ -254,7 +254,7 @@ class StateUpdater:
         self.state["relationships"][char_name][key] = value
         print(f"📝 Cập nhật quan hệ: {char_name}.{key} = {value}")
 
-    def add_foreshadowing(self, content: str, status: str = "未回收"):
+    def add_foreshadowing(self, content: str, status: str = "chưa thu hồi"):
         """添加伏笔"""
         if "foreshadowing" not in self.state["plot_threads"]:
             self.state["plot_threads"]["foreshadowing"] = []
@@ -281,7 +281,7 @@ class StateUpdater:
             "added_at": datetime.now().strftime("%Y-%m-%d"),
             "planted_chapter": planted_chapter,
             "target_chapter": target_chapter,
-            "tier": "支线"
+            "tier": "tuyến phụ"
         })
         print(f"📝 Đã thêm phục bút: {content} ({status})")
 
@@ -293,7 +293,7 @@ class StateUpdater:
 
         for item in self.state["plot_threads"]["foreshadowing"]:
             if item.get("content") == content:
-                item["status"] = "已回收"
+                item["status"] = "đã thu hồi"
                 item["resolved_chapter"] = chapter
                 item["resolved_at"] = datetime.now().strftime("%Y-%m-%d")
                 normalize_state_runtime_sections(self.state)
@@ -403,7 +403,7 @@ Ví dụ:
   python update_state.py --relationship "Lý Tuyết" affection 95
 
   # Thêm phục bút
-  python update_state.py --add-foreshadowing "Bí mật ngọc bội thần bí" "未回收"
+  python update_state.py --add-foreshadowing "Bí mật ngọc bội thần bí" "chưa thu hồi"
 
   # Thu hồi phục bút
   python update_state.py --resolve-foreshadowing "Tung tích Thiên Lôi Quả" 45

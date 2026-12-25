@@ -34,7 +34,7 @@ class EntityData:
     id: str
     type: str  # 角色/地点/物品/势力/招式
     name: str
-    tier: str = "装饰"
+    tier: str = "trang trí"
     desc: str = ""
     current: Dict[str, Any] = field(default_factory=dict)
     aliases: List[str] = field(default_factory=list)
@@ -92,7 +92,7 @@ class SQLStateManager:
     """
 
     # v5.0 引入的实体类型
-    ENTITY_TYPES = ["角色", "地点", "物品", "势力", "招式"]
+    ENTITY_TYPES = ["nhân vật", "địa điểm", "vật phẩm", "thế lực", "chiêu thức"]
 
     def __init__(self, config=None):
         self.config = config or get_config()
@@ -324,7 +324,7 @@ class SQLStateManager:
 
             if existing:
                 self._index_manager.update_entity_current(resolved_id, {})  # 触发 updated_at
-                entity_type = entity.get("type") or existing.get("type", "角色")
+                entity_type = entity.get("type") or existing.get("type", "nhân vật")
                 for alias in self._unique_aliases(entity.get("mentions", [])):
                     if self._index_manager.register_alias(alias, resolved_id, entity_type):
                         stats["aliases"] += 1
@@ -351,9 +351,9 @@ class SQLStateManager:
 
             entity_data = EntityData(
                 id=suggested_id,
-                type=entity.get("type", "角色"),
+                type=entity.get("type", "nhân vật"),
                 name=entity.get("name", suggested_id),
-                tier=entity.get("tier", "装饰"),
+                tier=entity.get("tier", "trang trí"),
                 desc=entity.get("desc", ""),
                 current=entity.get("current", {}),
                 aliases=self._unique_aliases(
@@ -412,7 +412,7 @@ class SQLStateManager:
             to_entity = rel.get("to", rel.get("to_entity"))
             if not from_entity or not to_entity:
                 continue
-            rel_type = rel.get("type", "相识")
+            rel_type = rel.get("type", "quen biết")
             description = rel.get("description", "")
 
             # v5.5: 先记录关系事件，再更新关系快照
@@ -477,7 +477,7 @@ class SQLStateManager:
                 entity_dict = {
                     "canonical_name": e.get("canonical_name"),
                     "name": e.get("canonical_name"),  # 兼容性别名
-                    "tier": e.get("tier", "装饰"),
+                    "tier": e.get("tier", "trang trí"),
                     "aliases": e.get("aliases", []),
                     "desc": e.get("desc", ""),
                     "current": e.get("current_json", {}),

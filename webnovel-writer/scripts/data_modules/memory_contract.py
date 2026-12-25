@@ -39,8 +39,8 @@ class EntitySnapshot:
     """query_entity 的返回值。"""
     id: str
     name: str
-    type: str = "角色"
-    tier: str = "核心"
+    type: str = "nhân vật"
+    tier: str = "cốt lõi"
     aliases: List[str] = field(default_factory=list)
     attributes: Dict[str, Any] = field(default_factory=dict)
     first_appearance: int = 0

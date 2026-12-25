@@ -93,7 +93,7 @@ Ngay cả nhân vật quần chúng chỉ có vài câu thoại cũng nên cho h
 
 ## 🛠️ Mẫu hồ sơ nhân vật (Character Sheet)
 
-Trong tệp `设定集/主角卡.md` (hồ sơ nhân vật chính) do `/webnovel-init` sinh ra, nên có đầy đủ các thông tin như sau:
+Trong tệp `Thiết-lập/Hồ-sơ-nhân-vật-chính.md` (hồ sơ nhân vật chính) do `/webnovel-init` sinh ra, nên có đầy đủ các thông tin như sau:
 
 ```markdown
 **Họ tên**: Lâm Thiên

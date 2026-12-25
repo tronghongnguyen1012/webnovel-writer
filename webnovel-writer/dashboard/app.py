@@ -828,7 +828,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         """Liệt kê cây thư mục của ba thư mục 正文/, 大纲/, 设定集/."""
         root = _get_project_root()
         result = {}
-        for folder_name in ("正文", "大纲", "设定集"):
+        for folder_name in ("Chính-văn", "Dàn-ý", "Thiết-lập"):
             folder = root / folder_name
             if not folder.is_dir():
                 result[folder_name] = []
@@ -843,9 +843,9 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         resolved = safe_resolve(root, path)
 
         # Kiểm tra lần hai: chỉ cho phép 3 thư mục gốc
-        allowed_parents = [root / n for n in ("正文", "大纲", "设定集")]
+        allowed_parents = [root / n for n in ("Chính-văn", "Dàn-ý", "Thiết-lập")]
         if not any(_is_child(resolved, p) for p in allowed_parents):
-            raise HTTPException(403, "Chỉ cho phép đọc tệp trong các thư mục 正文/大纲/设定集")
+            raise HTTPException(403, "Chỉ cho phép đọc tệp trong các thư mục Chính-văn/Dàn-ý/Thiết-lập")
 
         if not resolved.is_file():
             raise HTTPException(404, "Tệp không tồn tại")

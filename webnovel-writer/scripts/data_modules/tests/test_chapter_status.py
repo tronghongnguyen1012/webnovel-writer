@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""章节状态模型测试"""
+"""Kiểm thử mô hình trạng thái chương"""
 import json
 import sys
 import pytest
