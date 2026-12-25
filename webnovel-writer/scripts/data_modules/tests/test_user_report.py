@@ -148,6 +148,9 @@ def test_render_write_report_success(tmp_path: Path) -> None:
     assert not report["issues"]["must_handle"]
     assert "/webnovel-write 2" in text
     assert "Trạng thái chung: Đã hoàn thành." in text
+    assert "- Kết quả thẩm định: " in text
+    assert "Hoàn thành (Đã được chấp nhận)" in text
+    assert "completed" not in text
     assert "I. Tệp đã tạo và tình trạng hoàn thành" in text
     assert "II. Vấn đề gặp phải và thời gian xử lý bất thường" in text
     assert "III. Đề xuất bước tiếp theo" in text

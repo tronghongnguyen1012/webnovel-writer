@@ -288,6 +288,12 @@ pre {
   gap: 12px;
 }
 
+.stat-card .stat-label,
+.stat-card .stat-value,
+.stat-card .stat-sub {
+  display: block;
+}
+
 .stat-card .stat-label {
   color: var(--text-mute);
   font-size: 13px;

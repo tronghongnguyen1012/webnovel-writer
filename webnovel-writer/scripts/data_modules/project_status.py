@@ -42,24 +42,24 @@ def next_action_for_phase(snapshot: ProjectPhaseSnapshot) -> str:
     phase = snapshot.phase
     target = snapshot.target_chapter
     if phase == PHASE_NO_PROJECT:
-        return "run /webnovel-init or webnovel.py use <project_root>"
+        return "Chạy /webnovel-init để tạo dự án mới, hoặc webnovel.py use <thư mục truyện> để chọn dự án có sẵn"
     if phase == PHASE_INIT_SCAFFOLDED:
-        return "run webnovel.py doctor --format text and fix missing init files"
+        return "Chạy webnovel.py doctor --format text rồi bổ sung các tệp khởi tạo còn thiếu"
     if phase == PHASE_INIT_READY:
-        return "run /webnovel-plan or refresh Story System contracts"
+        return "Chạy /webnovel-plan để lập dàn ý, hoặc làm mới hợp đồng Story System"
     if phase == PHASE_PLAN_IN_PROGRESS:
-        return f"finish planning and emit runtime contracts for chapter {target}"
+        return f"Hoàn thành dàn ý và tạo hợp đồng cho chương {target}"
     if phase == PHASE_CHAPTER_CONTRACT_READY:
-        return f"run /webnovel-write {target}"
+        return f"Chạy /webnovel-write {target}"
     if phase == PHASE_DRAFT_IN_PROGRESS:
-        return f"finish review/data artifacts for chapter {target}"
+        return f"Hoàn tất thẩm định và trích xuất dữ kiện cho chương {target}"
     if phase == PHASE_READY_TO_COMMIT:
-        return f"run webnovel.py chapter-commit --chapter {target}"
+        return f"Chạy webnovel.py chapter-commit --chapter {target}"
     if phase == PHASE_CHAPTER_COMMITTED:
-        return f"continue with chapter {snapshot.latest_accepted_chapter + 1}"
+        return f"Viết tiếp chương {snapshot.latest_accepted_chapter + 1}"
     if phase == PHASE_PROJECTION_FAILED:
-        return "inspect projection_log / projection_status and repair failed or pending projection"
-    return "run webnovel.py doctor --format text"
+        return "Kiểm tra projection_log / projection_status rồi chạy bù projection bị lỗi hoặc còn chờ"
+    return "Chạy webnovel.py doctor --format text"
 
 
 def build_project_status(project_root: str | Path | None, chapter: int | None = None) -> dict[str, Any]:

@@ -550,7 +550,7 @@ def build_write_report(project_root: Path, *, chapter: int, volume: int | None =
         core_files += 1
         status = str((commit_payload.get("meta") or {}).get("status") or "")
         file_status = "completed" if status == "accepted" else "failed"
-        note = f"status={status or 'missing'}"
+        note = {"accepted": "Đã được chấp nhận", "rejected": "Bị từ chối"}.get(status, f"Trạng thái: {status or 'chưa có'}")
         _add_file(report, label="Lưu dữ kiện chương này", path=_rel(project_root, commit_path), status=file_status, note=note)
         if status == "rejected":
             _add_classified_issue(
@@ -817,6 +817,20 @@ def _render_issue_bucket(title: str, items: list[dict[str, Any]]) -> list[str]:
     return [f"- {title}: {_format_issue_item(item)}" for item in items]
 
 
+_FILE_STATUS_TEXT = {
+    "completed": "Hoàn thành",
+    "failed": "Lỗi",
+    "missing": "Còn thiếu",
+    "unknown": "Chưa xác nhận",
+}
+_FILE_LABEL_TEXT = {
+    "review_result": "Kết quả thẩm định",
+    "fulfillment_result": "Kết quả đối chiếu dàn ý",
+    "disambiguation_result": "Kết quả khử nhập nhằng",
+    "extraction_result": "Dữ kiện trích xuất",
+}
+
+
 def render_user_report_text(report: dict[str, Any]) -> str:
     status = STATUS_TEXT.get(str(report.get("overall_status") or ""), "Chưa hoàn thành")
     lines = [
@@ -828,7 +842,9 @@ def render_user_report_text(report: dict[str, Any]) -> str:
     if files:
         for item in files:
             label = str(item.get("label") or "Tệp")
-            status_text = str(item.get("status") or "unknown")
+            label = _FILE_LABEL_TEXT.get(label, label)
+            file_status = str(item.get("status") or "unknown")
+            status_text = _FILE_STATUS_TEXT.get(file_status, file_status)
             path = str(item.get("path") or "")
             note = str(item.get("note") or "")
             suffix = f" ({note})" if note else ""
