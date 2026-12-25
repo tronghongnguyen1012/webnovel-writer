@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-scratchpad 持久化与查询。
+Lưu bền và truy vấn scratchpad.
 """
 from __future__ import annotations
 
@@ -76,7 +76,7 @@ class ScratchpadManager:
             for row in rows:
                 row_key = self._key_for(row)
                 if row_key == target_key and row.id != normalized.id:
-                    # 同 key 旧值降级为 outdated，保留审计轨迹
+                    # Giá trị cũ cùng key hạ xuống outdated, giữ dấu vết kiểm tra
                     if row.status != "outdated":
                         row = MemoryItem(**{**asdict(row), "status": "outdated", "updated_at": now_iso()})
                         outdated += 1

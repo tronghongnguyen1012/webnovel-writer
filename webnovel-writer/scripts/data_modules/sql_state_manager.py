@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-SQL State Manager - SQLite 状态管理模块 (v5.4)
+SQL State Manager - module quản lý trạng thái bằng SQLite (v5.4)
 
-基于 IndexManager 扩展，提供与 StateManager 兼容的高级接口，
-将大数据（实体、别名、状态变化、关系）存储到 SQLite 而非 JSON。
+Mở rộng từ IndexManager, cung cấp giao diện cấp cao tương thích StateManager,
+lưu dữ liệu lớn (thực thể, biệt danh, biến đổi trạng thái, quan hệ) vào SQLite thay vì JSON.
 
-目标（v5.1 引入，v5.4 沿用）：
-- 替代 state.json 中的大数据字段
-- 保持与 Data Agent / Context Agent 的接口兼容
-- 支持增量写入和按需查询
+Mục tiêu (có từ v5.1, giữ ở v5.4):
+- Thay các trường dữ liệu lớn trong state.json
+- Giữ tương thích giao diện với Data Agent / Context Agent
+- Hỗ trợ ghi tăng dần và truy vấn khi cần
 """
 
 import json
@@ -30,9 +30,9 @@ from .observability import safe_log_tool_call
 
 @dataclass
 class EntityData:
-    """实体数据（用于 Data Agent 输入）"""
+    """Dữ liệu thực thể (đầu vào của Data Agent)"""
     id: str
-    type: str  # 角色/地点/物品/势力/招式
+    type: str  # nhân vật/địa điểm/vật phẩm/thế lực/chiêu thức
     name: str
     tier: str = "trang trí"
     desc: str = ""
@@ -45,53 +45,53 @@ class EntityData:
 
 class SQLStateManager:
     """
-    SQLite 状态管理器（v5.1 引入，v5.4 沿用）
+    Trình quản lý trạng thái SQLite (có từ v5.1, giữ ở v5.4)
 
-    提供与 StateManager 兼容的接口，但数据存储在 SQLite (index.db) 中。
-    用于替代 state.json 中膨胀的数据结构。
+    Cung cấp giao diện tương thích StateManager, nhưng dữ liệu nằm trong SQLite (index.db).
+    Dùng để thay các cấu trúc dữ liệu phình to trong state.json.
 
-    用法:
+    Cách dùng:
     ```python
     manager = SQLStateManager(config)
 
-    # 写入实体
+    # Ghi thực thể
     manager.upsert_entity(EntityData(
         id="xiaoyan",
-        type="角色",
-        name="萧炎",
-        tier="核心",
-        current={"realm": "斗师", "location": "天云宗"},
-        aliases=["小炎子", "废柴"],
+        type="nhân vật",
+        name="Tiêu Viêm",
+        tier="cốt lõi",
+        current={"realm": "Đấu Sư", "location": "Thiên Vân Tông"},
+        aliases=["Tiểu Viêm Tử", "phế vật"],
         is_protagonist=True
     ))
 
-    # 写入状态变化
+    # Ghi biến đổi trạng thái
     manager.record_state_change(
         entity_id="xiaoyan",
         field="realm",
-        old_value="斗者",
-        new_value="斗师",
-        reason="闭关突破",
+        old_value="Đấu Giả",
+        new_value="Đấu Sư",
+        reason="bế quan đột phá",
         chapter=100
     )
 
-    # 写入关系
+    # Ghi quan hệ
     manager.upsert_relationship(
         from_entity="xiaoyan",
         to_entity="yaolao",
-        type="师徒",
-        description="药老收萧炎为徒",
+        type="thầy trò",
+        description="Dược Lão thu Tiêu Viêm làm đồ đệ",
         chapter=5
     )
 
-    # 读取
+    # Đọc
     protagonist = manager.get_protagonist()
     core_entities = manager.get_core_entities()
     changes = manager.get_recent_state_changes(limit=50)
     ```
     """
 
-    # v5.0 引入的实体类型
+    # Các loại thực thể có từ v5.0
     ENTITY_TYPES = ["nhân vật", "địa điểm", "vật phẩm", "thế lực", "chiêu thức"]
 
     def __init__(self, config=None):
@@ -99,7 +99,7 @@ class SQLStateManager:
         self._index_manager = IndexManager(config)
 
     def _unique_aliases(self, *groups: Any) -> List[str]:
-        """合并 Data Agent 传入的 aliases/mentions，保持顺序并去重。"""
+        """Gộp aliases/mentions do Data Agent truyền vào, giữ thứ tự và bỏ trùng."""
         result = []
         seen = set()
 
@@ -115,20 +115,20 @@ class SQLStateManager:
 
         return result
 
-    # ==================== 实体操作 ====================
+    # ==================== Thao tác thực thể ====================
 
     def upsert_entity(self, entity: EntityData) -> bool:
         """
-        插入或更新实体
+        Chèn hoặc cập nhật thực thể
 
-        自动处理：
-        - 实体基本信息写入 entities 表
-        - 别名写入 aliases 表
-        - canonical_name 自动添加为别名
+        Tự động xử lý:
+        - Ghi thông tin cơ bản của thực thể vào bảng entities
+        - Ghi biệt danh vào bảng aliases
+        - Tự thêm canonical_name làm biệt danh
 
-        返回: 是否为新实体
+        Trả về: có phải thực thể mới không
         """
-        # 构建 EntityMeta
+        # Dựng EntityMeta
         meta = EntityMeta(
             id=entity.id,
             type=entity.type,
@@ -144,11 +144,11 @@ class SQLStateManager:
 
         is_new = self._index_manager.upsert_entity(meta)
 
-        # 注册别名
-        # 1. canonical_name 本身作为别名
+        # Đăng ký biệt danh
+        # 1. Bản thân canonical_name cũng là biệt danh
         self._index_manager.register_alias(entity.name, entity.id, entity.type)
 
-        # 2. 其他别名
+        # 2. Các biệt danh khác
         for alias in entity.aliases:
             if alias and alias != entity.name:
                 self._index_manager.register_alias(alias, entity.id, entity.type)
@@ -156,15 +156,15 @@ class SQLStateManager:
         return is_new
 
     def get_entity(self, entity_id: str) -> Optional[Dict]:
-        """获取实体详情"""
+        """Lấy chi tiết thực thể"""
         entity = self._index_manager.get_entity(entity_id)
         if entity:
-            # 添加别名
+            # Thêm biệt danh
             entity["aliases"] = self._index_manager.get_entity_aliases(entity["id"])
         return entity
 
     def get_entities_by_type(self, entity_type: str, include_archived: bool = False) -> List[Dict]:
-        """按类型获取实体"""
+        """Lấy thực thể theo loại"""
         entities = self._index_manager.get_entities_by_type(entity_type, include_archived)
         for e in entities:
             e["aliases"] = self._index_manager.get_entity_aliases(e["id"])
@@ -172,10 +172,10 @@ class SQLStateManager:
 
     def get_core_entities(self) -> List[Dict]:
         """
-        获取核心实体（用于 Context Agent 全量加载）
+        Lấy các thực thể cốt lõi (để Context Agent nạp toàn bộ)
 
-        返回所有 tier=核心/重要 或 is_protagonist=1 的实体
-        （次要/装饰实体按需查询，不全量加载）
+        Trả về mọi thực thể có tier=cốt lõi/quan trọng hoặc is_protagonist=1
+        (thực thể thứ yếu/trang trí thì truy vấn khi cần, không nạp toàn bộ)
         """
         entities = self._index_manager.get_core_entities()
         for e in entities:
@@ -183,29 +183,29 @@ class SQLStateManager:
         return entities
 
     def get_protagonist(self) -> Optional[Dict]:
-        """获取主角实体"""
+        """Lấy thực thể nhân vật chính"""
         protagonist = self._index_manager.get_protagonist()
         if protagonist:
             protagonist["aliases"] = self._index_manager.get_entity_aliases(protagonist["id"])
         return protagonist
 
     def update_entity_current(self, entity_id: str, updates: Dict) -> bool:
-        """增量更新实体的 current 字段"""
+        """Cập nhật tăng dần trường current của thực thể"""
         return self._index_manager.update_entity_current(entity_id, updates)
 
     def resolve_alias(self, alias: str) -> List[Dict]:
         """
-        根据别名解析实体（一对多）
+        Phân giải thực thể theo biệt danh (một - nhiều)
 
-        返回所有匹配的实体
+        Trả về mọi thực thể khớp
         """
         return self._index_manager.get_entities_by_alias(alias)
 
     def register_alias(self, alias: str, entity_id: str, entity_type: str) -> bool:
-        """注册别名"""
+        """Đăng ký biệt danh"""
         return self._index_manager.register_alias(alias, entity_id, entity_type)
 
-    # ==================== 状态变化操作 ====================
+    # ==================== Thao tác biến đổi trạng thái ====================
 
     def record_state_change(
         self,
@@ -217,9 +217,9 @@ class SQLStateManager:
         chapter: int
     ) -> int:
         """
-        记录状态变化
+        Ghi biến đổi trạng thái
 
-        返回: 记录 ID
+        Trả về: ID bản ghi
         """
         change = StateChangeMeta(
             entity_id=entity_id,
@@ -232,18 +232,18 @@ class SQLStateManager:
         return self._index_manager.record_state_change(change)
 
     def get_entity_state_changes(self, entity_id: str, limit: int = 20) -> List[Dict]:
-        """获取实体的状态变化历史"""
+        """Lấy lịch sử biến đổi trạng thái của thực thể"""
         return self._index_manager.get_entity_state_changes(entity_id, limit)
 
     def get_recent_state_changes(self, limit: int = 50) -> List[Dict]:
-        """获取最近的状态变化"""
+        """Lấy các biến đổi trạng thái gần đây"""
         return self._index_manager.get_recent_state_changes(limit)
 
     def get_chapter_state_changes(self, chapter: int) -> List[Dict]:
-        """获取某章的所有状态变化"""
+        """Lấy mọi biến đổi trạng thái của một chương"""
         return self._index_manager.get_chapter_state_changes(chapter)
 
-    # ==================== 关系操作 ====================
+    # ==================== Thao tác quan hệ ====================
 
     def upsert_relationship(
         self,
@@ -254,9 +254,9 @@ class SQLStateManager:
         chapter: int
     ) -> bool:
         """
-        插入或更新关系
+        Chèn hoặc cập nhật quan hệ
 
-        返回: 是否为新关系
+        Trả về: có phải quan hệ mới không
         """
         rel = RelationshipMeta(
             from_entity=from_entity,
@@ -268,18 +268,18 @@ class SQLStateManager:
         return self._index_manager.upsert_relationship(rel)
 
     def get_entity_relationships(self, entity_id: str, direction: str = "both") -> List[Dict]:
-        """获取实体的关系"""
+        """Lấy các quan hệ của thực thể"""
         return self._index_manager.get_entity_relationships(entity_id, direction)
 
     def get_relationship_between(self, entity1: str, entity2: str) -> List[Dict]:
-        """获取两个实体之间的所有关系"""
+        """Lấy mọi quan hệ giữa hai thực thể"""
         return self._index_manager.get_relationship_between(entity1, entity2)
 
     def get_recent_relationships(self, limit: int = 30) -> List[Dict]:
-        """获取最近建立的关系"""
+        """Lấy các quan hệ mới thiết lập gần đây"""
         return self._index_manager.get_recent_relationships(limit)
 
-    # ==================== 批量写入（供 Data Agent 使用） ====================
+    # ==================== Ghi theo lô (cho Data Agent dùng) ====================
 
     def process_chapter_entities(
         self,
@@ -290,20 +290,20 @@ class SQLStateManager:
         relationships_new: List[Dict]
     ) -> Dict[str, int]:
         """
-        处理章节的实体数据（Data Agent 主入口）
+        Xử lý dữ liệu thực thể của chương (cửa vào chính của Data Agent)
 
-        参数:
-        - chapter: 章节号
-        - entities_appeared: 出场的已有实体
-          [{"id": "xiaoyan", "type": "角色", "mentions": ["萧炎", "他"], "confidence": 0.95}]
-        - entities_new: 新发现的实体
-          [{"suggested_id": "hongyi_girl", "name": "红衣女子", "type": "角色", "tier": "装饰"}]
-        - state_changes: 状态变化
-          [{"entity_id": "xiaoyan", "field": "realm", "old": "斗者", "new": "斗师", "reason": "突破"}]
-        - relationships_new: 新关系
-          [{"from": "xiaoyan", "to": "hongyi_girl", "type": "相识", "description": "初次见面"}]
+        Tham số:
+        - chapter: số chương
+        - entities_appeared: các thực thể đã có xuất hiện trong chương
+          [{"id": "xiaoyan", "type": "nhân vật", "mentions": ["Tiêu Viêm", "hắn"], "confidence": 0.95}]
+        - entities_new: các thực thể mới phát hiện
+          [{"suggested_id": "hongyi_girl", "name": "Nữ tử áo đỏ", "type": "nhân vật", "tier": "trang trí"}]
+        - state_changes: các biến đổi trạng thái
+          [{"entity_id": "xiaoyan", "field": "realm", "old": "Đấu Giả", "new": "Đấu Sư", "reason": "đột phá"}]
+        - relationships_new: các quan hệ mới
+          [{"from": "xiaoyan", "to": "hongyi_girl", "type": "quen biết", "description": "gặp nhau lần đầu"}]
 
-        返回: 写入统计
+        Trả về: thống kê ghi
         """
         stats = {
             "entities_updated": 0,
@@ -313,7 +313,7 @@ class SQLStateManager:
             "aliases": 0
         }
 
-        # 1. 处理出场实体（更新 last_appearance）
+        # 1. Xử lý thực thể xuất hiện (cập nhật last_appearance)
         for entity in entities_appeared:
             entity_id = entity.get("id")
             if not entity_id:
@@ -323,19 +323,19 @@ class SQLStateManager:
             resolved_id = existing.get("id") if existing else entity_id
 
             if existing:
-                self._index_manager.update_entity_current(resolved_id, {})  # 触发 updated_at
+                self._index_manager.update_entity_current(resolved_id, {})  # Kích hoạt updated_at
                 entity_type = entity.get("type") or existing.get("type", "nhân vật")
                 for alias in self._unique_aliases(entity.get("mentions", [])):
                     if self._index_manager.register_alias(alias, resolved_id, entity_type):
                         stats["aliases"] += 1
 
-            # 更新 last_appearance
+            # Cập nhật last_appearance
             if existing:
-                # 使用 SQL 直接更新 last_appearance
+                # Dùng SQL cập nhật thẳng last_appearance
                 self._update_last_appearance(resolved_id, chapter)
                 stats["entities_updated"] += 1
 
-            # 记录出场（保留原有逻辑）
+            # Ghi nhận xuất hiện (giữ logic sẵn có)
             self._index_manager.record_appearance(
                 entity_id=resolved_id,
                 chapter=chapter,
@@ -343,7 +343,7 @@ class SQLStateManager:
                 confidence=entity.get("confidence", 1.0)
             )
 
-        # 2. 处理新实体
+        # 2. Xử lý thực thể mới
         for entity in entities_new:
             suggested_id = entity.get("suggested_id") or entity.get("id")
             if not suggested_id:
@@ -369,13 +369,13 @@ class SQLStateManager:
             else:
                 stats["entities_updated"] += 1
 
-            # 统计别名
+            # Đếm biệt danh
             stats["aliases"] += 1 + len(entity_data.aliases)
 
-            # 记录新实体的首次出场（解决 appearances 缺失问题）
+            # Ghi lần xuất hiện đầu tiên của thực thể mới (khắc phục việc thiếu appearances)
             mentions = entity.get("mentions", [])
             if not mentions:
-                mentions = [entity_data.name]  # 至少包含实体名
+                mentions = [entity_data.name]  # Ít nhất phải có tên thực thể
             self._index_manager.record_appearance(
                 entity_id=suggested_id,
                 chapter=chapter,
@@ -383,7 +383,7 @@ class SQLStateManager:
                 confidence=entity.get("confidence", 1.0)
             )
 
-        # 3. 处理状态变化
+        # 3. Xử lý biến đổi trạng thái
         for change in state_changes:
             entity_id = change.get("entity_id")
             if not entity_id:
@@ -399,14 +399,14 @@ class SQLStateManager:
             )
             stats["state_changes"] += 1
 
-            # 同步更新实体的 current
+            # Đồng bộ cập nhật current của thực thể
             field_name = change.get("field")
             new_value = change.get("new", change.get("new_value"))
-            # 注意：new_value 可能是 0/""/False 等 falsy 值，需要用 is not None 判断
+            # Lưu ý: new_value có thể là giá trị falsy như 0/""/False, nên phải xét bằng is not None
             if field_name and new_value is not None:
                 self._index_manager.update_entity_current(entity_id, {field_name: new_value})
 
-        # 4. 处理新关系
+        # 4. Xử lý quan hệ mới
         for rel in relationships_new:
             from_entity = rel.get("from", rel.get("from_entity"))
             to_entity = rel.get("to", rel.get("to_entity"))
@@ -415,7 +415,7 @@ class SQLStateManager:
             rel_type = rel.get("type", "quen biết")
             description = rel.get("description", "")
 
-            # v5.5: 先记录关系事件，再更新关系快照
+            # v5.5: ghi sự kiện quan hệ trước, rồi cập nhật ảnh chụp quan hệ
             self._index_manager.record_relationship_event(
                 RelationshipEventMeta(
                     from_entity=from_entity,
@@ -444,7 +444,7 @@ class SQLStateManager:
         return stats
 
     def _update_last_appearance(self, entity_id: str, chapter: int):
-        """更新实体的 last_appearance"""
+        """Cập nhật last_appearance của thực thể"""
         with self._index_manager._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -455,19 +455,19 @@ class SQLStateManager:
             """, (chapter, entity_id))
             conn.commit()
 
-    # ==================== 统计 ====================
+    # ==================== Thống kê ====================
 
     def get_stats(self) -> Dict[str, int]:
-        """获取统计信息"""
+        """Lấy thông tin thống kê"""
         return self._index_manager.get_stats()
 
-    # ==================== 格式转换（兼容性） ====================
+    # ==================== Chuyển định dạng (tương thích) ====================
 
     def export_to_entities_v3_format(self) -> Dict[str, Dict[str, Dict]]:
         """
-        导出为 entities_v3 格式（用于兼容性）
+        Xuất ra định dạng entities_v3 (để tương thích)
 
-        返回: {"角色": {"xiaoyan": {...}}, "地点": {...}, ...}
+        Trả về: {"nhân vật": {"xiaoyan": {...}}, "địa điểm": {...}, ...}
         """
         result = {t: {} for t in self.ENTITY_TYPES}
 
@@ -476,12 +476,12 @@ class SQLStateManager:
             for e in entities:
                 entity_dict = {
                     "canonical_name": e.get("canonical_name"),
-                    "name": e.get("canonical_name"),  # 兼容性别名
+                    "name": e.get("canonical_name"),  # Biệt danh tương thích
                     "tier": e.get("tier", "trang trí"),
                     "aliases": e.get("aliases", []),
                     "desc": e.get("desc", ""),
                     "current": e.get("current_json", {}),
-                    "history": [],  # 历史记录需要从 state_changes 表查询
+                    "history": [],  # Lịch sử phải truy vấn từ bảng state_changes
                     "first_appearance": e.get("first_appearance", 0),
                     "last_appearance": e.get("last_appearance", 0)
                 }
@@ -493,9 +493,9 @@ class SQLStateManager:
 
     def export_to_alias_index_format(self) -> Dict[str, List[Dict[str, str]]]:
         """
-        导出为 alias_index 格式（用于兼容性）
+        Xuất ra định dạng alias_index (để tương thích)
 
-        返回: {"萧炎": [{"type": "角色", "id": "xiaoyan"}], ...}
+        Trả về: {"Tiêu Viêm": [{"type": "nhân vật", "id": "xiaoyan"}], ...}
         """
         result = {}
 
@@ -514,7 +514,7 @@ class SQLStateManager:
         return result
 
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 def main():
     import argparse
@@ -528,22 +528,22 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 获取统计
+    # Lấy thống kê
     subparsers.add_parser("stats")
 
-    # 获取主角
+    # Lấy nhân vật chính
     subparsers.add_parser("get-protagonist")
 
-    # 获取核心实体
+    # Lấy thực thể cốt lõi
     subparsers.add_parser("get-core-entities")
 
-    # 导出 entities_v3 格式
+    # Xuất định dạng entities_v3
     subparsers.add_parser("export-entities-v3")
 
-    # 导出 alias_index 格式
+    # Xuất định dạng alias_index
     subparsers.add_parser("export-alias-index")
 
-    # 处理章节数据
+    # Xử lý dữ liệu chương
     process_parser = subparsers.add_parser("process-chapter")
     process_parser.add_argument("--chapter", type=int, required=True)
     process_parser.add_argument("--data", required=True, help="Dữ liệu chương định dạng JSON")
@@ -551,10 +551,10 @@ def main():
     argv = normalize_global_project_root(sys.argv[1:])
     args = parser.parse_args(argv)
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 

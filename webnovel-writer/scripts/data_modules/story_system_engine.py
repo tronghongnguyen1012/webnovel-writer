@@ -392,11 +392,11 @@ class StorySystemEngine:
         ]
 
     # ------------------------------------------------------------------
-    # Reasoning / 裁决 layer
+    # Tầng suy luận / phân xử
     # ------------------------------------------------------------------
 
     def _load_reasoning(self, genre: str) -> Dict[str, Any]:
-        """Load matching row from 裁决规则.csv for *genre*."""
+        """Nạp hàng khớp với *genre* từ Quy-tắc-phán-quyết.csv."""
         rows = self._load_csv_rows("Quy-tắc-phán-quyết")
         genre_norm = self._normalize_text(genre)
         if not genre_norm:
@@ -419,7 +419,7 @@ class StorySystemEngine:
         dynamic_context: List[Dict[str, Any]],
         chapter_directive: Optional[Dict[str, Any]] = None,
     ) -> List[Dict[str, Any]]:
-        """Rank *base_context* + *dynamic_context* rows using 冲突裁决 priority."""
+        """Xếp hạng các hàng của *base_context* + *dynamic_context* theo thứ tự ưu tiên ở cột Phân xử xung đột."""
         combined = [dict(r) for r in base_context] + [dict(r) for r in dynamic_context]
         chapter_terms = self._chapter_keyword_terms(chapter_directive or {})
         if not reasoning and not chapter_terms:
@@ -521,7 +521,7 @@ class StorySystemEngine:
         reasoning: Dict[str, Any],
         anti_patterns: List[Dict[str, Any]],
     ) -> List[Dict[str, Any]]:
-        """Sort *anti_patterns* by 毒点权重 and append reasoning 反模式."""
+        """Sắp xếp *anti_patterns* theo Trọng số độc điểm rồi nối thêm Anti-pattern của tầng suy luận."""
         if not reasoning:
             return anti_patterns
 
@@ -540,7 +540,7 @@ class StorySystemEngine:
 
         sorted_anti = sorted(anti_patterns, key=_sort_key)
 
-        # Append 反模式 entries from reasoning row
+        # Nối các mục Anti-pattern lấy từ hàng suy luận
         existing_texts = {str(a.get("text") or "") for a in sorted_anti}
         for text in self._split_multi_value(reasoning.get("Anti-pattern")):
             if text and text not in existing_texts:

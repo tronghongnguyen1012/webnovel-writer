@@ -202,7 +202,7 @@ def generate_index_db(project_root: Path) -> None:
 
     random.seed(42)
     for ch in range(1, TOTAL_CHAPTERS + 1):
-        title = titles[(ch - 1) % len(titles)] + f"（{ch}）"
+        title = titles[(ch - 1) % len(titles)] + f" ({ch})"
         location = LOCATIONS[(ch * 3 + ch // 7) % len(LOCATIONS)]
         word_count = 2800 + int(math.sin(ch / 10) * 500) + random.randint(-200, 400)
         chars = random.sample(CHARACTERS[:6], k=random.randint(1, 3))

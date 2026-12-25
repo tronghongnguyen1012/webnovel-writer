@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Reference CSV 检索工具。
+Công cụ tra cứu CSV tham khảo.
 
-在 references/csv/ 目录下的 CSV 文件中执行 BM25 关键词搜索，
-支持按技能、题材过滤，返回 JSON 格式结果。
+Tìm kiếm từ khóa BM25 trong các tệp CSV ở thư mục references/csv/,
+hỗ trợ lọc theo skill và thể loại, trả về kết quả dạng JSON.
 
-用法:
-    python reference_search.py --skill write --query "角色命名" --genre 玄幻
-    python reference_search.py --skill write --table 命名规则 --query "战斗描写" --max-results 3
+Cách dùng:
+    python reference_search.py --skill write --query "đặt tên nhân vật" --genre "Huyền huyễn"
+    python reference_search.py --skill write --table Quy-tắc-đặt-tên --query "miêu tả chiến đấu" --max-results 3
 """
 from __future__ import annotations
 
@@ -76,12 +76,12 @@ def _split_multi_value(cell: Any) -> List[str]:
 
 
 def _skill_matches(row: Dict[str, str], skill: str) -> bool:
-    """Return True if *skill* appears in the pipe-separated ``适用技能`` column."""
+    """Trả về True nếu *skill* có trong cột ``Skill áp dụng`` (ngăn cách bằng dấu gạch đứng)."""
     return skill in _split_multi_value(row.get("Skill áp dụng", ""))
 
 
 def _genre_matches(row: Dict[str, str], genre: Optional[str]) -> bool:
-    """Return True if *genre* is None, or matches ``适用题材`` (``全部`` always matches).
+    """Trả về True nếu *genre* là None, hoặc khớp ``Thể loại áp dụng`` (``Tất cả`` thì luôn khớp).
 
     Both the input *genre* and the cell values are resolved to canonical form
     before comparison, so platform tags and legacy values work transparently.

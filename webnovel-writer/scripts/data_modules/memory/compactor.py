@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-scratchpad 压缩器。
+Bộ nén scratchpad.
 """
 from __future__ import annotations
 
@@ -25,7 +25,7 @@ def compact_scratchpad(data: ScratchpadData, max_items: int = 500) -> Scratchpad
     if data.count_items() <= max_items:
         return data
 
-    # 1) 同 key 的 outdated 只保留最新，避免历史膨胀。
+    # 1) Mục outdated cùng key chỉ giữ bản mới nhất, tránh lịch sử phình to.
     for bucket in CATEGORY_TO_BUCKET.values():
         rows: List[MemoryItem] = list(getattr(data, bucket))
         latest_outdated: Dict[Tuple, MemoryItem] = {}
@@ -41,10 +41,10 @@ def compact_scratchpad(data: ScratchpadData, max_items: int = 500) -> Scratchpad
         keep.extend(latest_outdated.values())
         setattr(data, bucket, keep)
 
-    # 2) 清理已回收伏笔。
+    # 2) Dọn phục bút đã thu hồi.
     data.open_loops = [row for row in data.open_loops if not _is_resolved_open_loop(row)]
 
-    # 3) 压缩过旧 timeline（与当前最新章节相距 50 章以上）。
+    # 3) Nén timeline quá cũ (cách chương mới nhất từ 50 chương trở lên).
     timeline = sorted(data.timeline, key=lambda x: x.source_chapter)
     if timeline:
         latest_chapter = max(x.source_chapter for x in timeline)
@@ -84,7 +84,7 @@ def compact_scratchpad(data: ScratchpadData, max_items: int = 500) -> Scratchpad
                 data.story_facts.append(summary_item)
         data.timeline = fresh
 
-    # 4) 若仍超限，按状态和新鲜度做全局截断，保证总量不超过 max_items。
+    # 4) Nếu vẫn vượt mức, cắt toàn cục theo trạng thái và độ mới, bảo đảm tổng không quá max_items.
     if data.count_items() > max_items:
         ranked: List[Tuple[str, MemoryItem]] = []
         for bucket in CATEGORY_TO_BUCKET.values():

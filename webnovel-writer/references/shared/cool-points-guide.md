@@ -268,10 +268,10 @@ Khi sáng tác bắt buộc tuân thủ:
 <example>
 <input>Ví dụ xung nhịp điệu</input>
 <output>
-【Dọn đường chậm】
+[Dọn đường chậm]
 "Ngươi á?" Vương Hạo cười khẩy, liếc Tiêu Viêm từ đầu đến chân với ánh mắt đầy khinh miệt. "Chỉ bằng một tên phế vật như ngươi mà cũng xứng đứng ở đây sao?"
 
-【Bùng nổ nhanh】
+[Bùng nổ nhanh]
 Tiêu Viêm động thủ.
 Một bước.
 Nụ cười trên mặt Vương Hạo cứng đờ.
@@ -280,12 +280,12 @@ Hai bước.
 Ba bước.
 "Bùm!"
 
-【Nhịp dừng】
+[Nhịp dừng]
 Cả quảng trường chết lặng.
 Không một ai lên tiếng.
 Thậm chí không ai dám thở mạnh.
 
-【Tăng tốc tiếp】
+[Tăng tốc tiếp]
 "Còn ai nữa không?" Tiêu Viêm nhàn nhạt lên tiếng, ánh mắt quét qua toàn trường.
 </output>
 </example>

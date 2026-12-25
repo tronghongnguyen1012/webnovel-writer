@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Style Sampler - 风格样本管理模块
+Style Sampler - module quản lý mẫu văn phong
 
-管理高质量章节片段作为风格参考：
-- 风格样本存储
-- 按场景类型分类
-- 样本选择策略
+Quản lý các đoạn chương chất lượng cao để tham khảo văn phong:
+- Lưu mẫu văn phong
+- Phân loại theo loại cảnh
+- Chiến lược chọn mẫu
 """
 
 import json
@@ -25,7 +25,7 @@ from .text_utils import contains_keyword
 
 
 class SceneType(Enum):
-    """场景类型"""
+    """Loại cảnh"""
     BATTLE = "chiến đấu"
     DIALOGUE = "đối thoại"
     DESCRIPTION = "miêu tả"
@@ -37,7 +37,7 @@ class SceneType(Enum):
 
 @dataclass
 class StyleSample:
-    """风格样本"""
+    """Mẫu văn phong"""
     id: str
     chapter: int
     scene_type: str
@@ -48,14 +48,14 @@ class StyleSample:
 
 
 class StyleSampler:
-    """风格样本管理器"""
+    """Trình quản lý mẫu văn phong"""
 
     def __init__(self, config=None):
         self.config = config or get_config()
         self._init_db()
 
     def _init_db(self):
-        """初始化数据库"""
+        """Khởi tạo cơ sở dữ liệu"""
         self.config.ensure_dirs()
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -79,7 +79,7 @@ class StyleSampler:
 
     @contextmanager
     def _get_conn(self):
-        """获取数据库连接（确保关闭，避免 Windows 下文件句柄泄漏导致无法清理临时目录）"""
+        """Lấy kết nối cơ sở dữ liệu (bảo đảm đóng lại, tránh rò handle tệp trên Windows khiến không dọn được thư mục tạm)"""
         db_path = self.config.webnovel_dir / "style_samples.db"
         conn = sqlite3.connect(str(db_path))
         try:
@@ -87,10 +87,10 @@ class StyleSampler:
         finally:
             conn.close()
 
-    # ==================== 样本管理 ====================
+    # ==================== Quản lý mẫu ====================
 
     def add_sample(self, sample: StyleSample) -> bool:
-        """添加风格样本"""
+        """Thêm mẫu văn phong"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             try:
@@ -118,7 +118,7 @@ class StyleSampler:
         limit: int = 5,
         min_score: float = 0.0
     ) -> List[StyleSample]:
-        """按场景类型获取样本"""
+        """Lấy mẫu theo loại cảnh"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -132,7 +132,7 @@ class StyleSampler:
             return [self._row_to_sample(row) for row in cursor.fetchall()]
 
     def get_best_samples(self, limit: int = 10) -> List[StyleSample]:
-        """获取最高分样本"""
+        """Lấy các mẫu điểm cao nhất"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -154,7 +154,7 @@ class StyleSampler:
         return value if isinstance(value, list) else []
 
     def _row_to_sample(self, row) -> StyleSample:
-        """将数据库行转换为样本对象"""
+        """Chuyển hàng cơ sở dữ liệu thành đối tượng mẫu"""
         return StyleSample(
             id=row[0],
             chapter=row[1],
@@ -165,7 +165,7 @@ class StyleSampler:
             created_at=row[6]
         )
 
-    # ==================== 样本提取 ====================
+    # ==================== Trích mẫu ====================
 
     def extract_candidates(
         self,
@@ -175,9 +175,9 @@ class StyleSampler:
         scenes: List[Dict]
     ) -> List[StyleSample]:
         """
-        从章节中提取风格样本候选
+        Trích các mẫu văn phong ứng viên từ chương
 
-        只有高分章节 (review_score >= 80) 才提取样本
+        Chỉ trích mẫu từ chương điểm cao (review_score >= 80)
         """
         if review_score < 80:
             return []
@@ -188,16 +188,16 @@ class StyleSampler:
             scene_type = self._classify_scene_type(scene)
             scene_content = scene.get("content", "")
 
-            # 跳过过短的场景
+            # Bỏ qua cảnh quá ngắn
             if len(scene_content) < 200:
                 continue
 
-            # 创建样本
+            # Tạo mẫu
             sample = StyleSample(
                 id=f"ch{chapter}_s{scene.get('index', 0)}",
                 chapter=chapter,
                 scene_type=scene_type,
-                content=scene_content[:2000],  # 限制长度
+                content=scene_content[:2000],  # Giới hạn độ dài
                 score=review_score / 100.0,
                 tags=self._extract_tags(scene_content)
             )
@@ -206,11 +206,11 @@ class StyleSampler:
         return candidates
 
     def _classify_scene_type(self, scene: Dict) -> str:
-        """分类场景类型"""
+        """Phân loại cảnh"""
         summary = scene.get("summary", "").lower()
         content = scene.get("content", "").lower()
 
-        # 简单关键词分类
+        # Phân loại đơn giản theo từ khóa
         # Dùng cụm từ; từ đơn như "đánh", "kiếm" dễ khớp nhầm ("đánh giá", "tìm kiếm").
         battle_keywords = [
             "chiến đấu", "giao chiến", "giao đấu", "giao thủ", "quyết đấu", "tấn công", "ra đòn",
@@ -242,10 +242,10 @@ class StyleSampler:
             return SceneType.DESCRIPTION.value
 
     def _extract_tags(self, content: str) -> List[str]:
-        """提取内容标签"""
+        """Trích nhãn nội dung"""
         tags = []
 
-        # 简单标签提取
+        # Trích nhãn đơn giản
         if contains_keyword(content, ("chiến đấu", "tấn công")):
             tags.append("chiến đấu")
         if contains_keyword(content, ("tu luyện", "đột phá")):
@@ -257,7 +257,7 @@ class StyleSampler:
 
         return tags[:5]
 
-    # ==================== 样本选择 ====================
+    # ==================== Chọn mẫu ====================
 
     def select_samples_for_chapter(
         self,
@@ -266,12 +266,12 @@ class StyleSampler:
         max_samples: int = 3
     ) -> List[StyleSample]:
         """
-        为章节写作选择合适的风格样本
+        Chọn mẫu văn phong phù hợp để viết chương
 
-        基于大纲分析需要什么类型的样本
+        Dựa vào dàn ý để phân tích cần loại mẫu nào
         """
         if target_types is None:
-            # 根据大纲推断需要的场景类型
+            # Suy ra loại cảnh cần dùng từ dàn ý
             target_types = self._infer_scene_types(chapter_outline)
 
         samples = []
@@ -284,7 +284,7 @@ class StyleSampler:
         return samples[:max_samples]
 
     def _infer_scene_types(self, outline: str) -> List[str]:
-        """从大纲推断需要的场景类型"""
+        """Suy ra loại cảnh cần dùng từ dàn ý"""
         types = []
 
         if contains_keyword(outline, (
@@ -307,10 +307,10 @@ class StyleSampler:
 
         return types
 
-    # ==================== 统计 ====================
+    # ==================== Thống kê ====================
 
     def get_stats(self) -> Dict[str, Any]:
-        """获取样本统计"""
+        """Lấy thống kê mẫu"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
@@ -334,7 +334,7 @@ class StyleSampler:
             }
 
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 def main():
     import argparse
@@ -348,21 +348,21 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 获取统计
+    # Lấy thống kê
     subparsers.add_parser("stats")
 
-    # 列出样本
+    # Liệt kê mẫu
     list_parser = subparsers.add_parser("list")
     list_parser.add_argument("--type", help="Lọc theo loại")
     list_parser.add_argument("--limit", type=int, default=10)
 
-    # 提取样本
+    # Trích mẫu
     extract_parser = subparsers.add_parser("extract")
     extract_parser.add_argument("--chapter", type=int, required=True)
     extract_parser.add_argument("--score", type=float, required=True)
     extract_parser.add_argument("--scenes", required=True, help="Danh sách cảnh định dạng JSON")
 
-    # 选择样本
+    # Chọn mẫu
     select_parser = subparsers.add_parser("select")
     select_parser.add_argument("--outline", required=True, help="Dàn ý chương")
     select_parser.add_argument("--max", type=int, default=3)
@@ -371,10 +371,10 @@ def main():
     args = parser.parse_args(argv)
     command_started_at = time.perf_counter()
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 

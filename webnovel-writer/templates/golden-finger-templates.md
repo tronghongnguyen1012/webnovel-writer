@@ -116,7 +116,7 @@
 **Cấu trúc bảng tiêu chuẩn**:
 
 ```markdown
-【Hệ thống Tu luyện v1.0】
+[Hệ thống Tu luyện v1.0]
 
 ╔═════════════════════════════════════════════╗
 ║ Thông tin Ký chủ                            ║
@@ -188,7 +188,7 @@ Ví dụ:
 **Thuộc tính không gian tiêu chuẩn**:
 
 ```markdown
-【Không gian Tùy thân】
+[Không gian Tùy thân]
 
 Thông số cơ bản:
 - Diện tích không gian: 100 m² (có thể nâng cấp)
@@ -225,7 +225,7 @@ Cấp 4 → Tiểu thế giới (Cần Nguyên Anh kỳ + Cơ duyên đặc thù
 **Các dạng tiên tri tiên giác**:
 
 ```markdown
-【Danh sách Lợi thế Trọng sinh】
+[Danh sách Lợi thế Trọng sinh]
 
 1. Ký ức mốc thời gian:
    - 3 tháng sau: Bí cảnh Thiên Vân Tông mở ra
@@ -262,7 +262,7 @@ Ví dụ:
 **Thiết kế hệ thống điểm danh**:
 
 ```markdown
-【Hệ thống Điểm danh Hằng ngày】
+[Hệ thống Điểm danh Hằng ngày]
 
 Quy tắc điểm danh:
 - Điểm danh thường: Mỗi ngày điểm danh 1 lần, nhận thưởng cơ bản
@@ -299,7 +299,7 @@ Ví dụ phần thưởng:
 **Mẫu thiết lập khí linh**:
 
 ```markdown
-【Khí linh: Kiếm Linh · Cổ Trần】
+[Khí linh: Kiếm Linh · Cổ Trần]
 
 Thông tin cơ bản:
 - Thân phận thật: Tàn hồn Kiếm Tiên Thượng Cổ
@@ -341,7 +341,7 @@ Chức năng hỗ trợ:
 
 **Ví dụ**:
 ```markdown
-【Huyết mạch: Huyết Mạch Thương Long】
+[Huyết mạch: Huyết Mạch Thương Long]
 - Điều kiện thức tỉnh: Kích hoạt khi cận kề cái chết
 - Năng lực cốt lõi: Cường độ nhục thân +200%, tốc độ +50%
 - Tác dụng phụ: Sau khi thức tỉnh phải tĩnh dưỡng 3 ngày
@@ -360,7 +360,7 @@ Chức năng hỗ trợ:
 
 **Ví dụ**:
 ```markdown
-【Dị năng: Ngưng Trệ Thời Gian (Ngắn hạn)】
+[Dị năng: Ngưng Trệ Thời Gian (Ngắn hạn)]
 - Giới hạn ban đầu: 3 giây / lần
 - Cái giá: Choáng váng 30 giây sau mỗi lần sử dụng
 - Hướng tiến hóa: Kéo dài thời gian duy trì hoặc rút ngắn thời gian hồi

@@ -1,35 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Index Manager - 索引管理模块 (v5.4)
+Index Manager - module quản lý chỉ mục (v5.4)
 
-管理 index.db (SQLite) 的读写操作：
-- 章节元数据索引
-- 实体出场记录
-- 场景索引
-- 实体存储 (从 state.json 迁移)
-- 别名索引 (一对多)
-- 状态变化记录
-- 关系存储
-- 快速查询接口
-- 追读力债务管理 (v5.3 引入，v5.4 沿用)
+Quản lý việc đọc ghi index.db (SQLite):
+- Chỉ mục siêu dữ liệu chương
+- Lịch sử xuất hiện của thực thể
+- Chỉ mục cảnh
+- Lưu thực thể (chuyển từ state.json)
+- Chỉ mục biệt danh (một - nhiều)
+- Lịch sử biến đổi trạng thái
+- Lưu quan hệ
+- Giao diện truy vấn nhanh
+- Quản lý nợ sức hút đọc tiếp (có từ v5.3, giữ ở v5.4)
 
-v5.4 变更:
-- 新增 invalid_facts 表：追踪无效事实 (pending/confirmed)
-- 新增 tool_call_stats 表：记录工具调用成功率与错误信息
-- 新增 review_metrics 表：记录审查指标与趋势数据
+Thay đổi ở v5.4:
+- Thêm bảng invalid_facts: theo dõi sự thật không còn hiệu lực (pending/confirmed)
+- Thêm bảng tool_call_stats: ghi tỷ lệ gọi công cụ thành công và thông tin lỗi
+- Thêm bảng review_metrics: ghi chỉ số thẩm định và dữ liệu xu hướng
 
-v5.3 变更:
-- 新增 override_contracts 表：记录违背软建议时的Override Contract
-- 新增 chase_debt 表：追读力债务追踪
-- 新增 debt_events 表：债务事件日志（产生/偿还/利息）
-- 新增 chapter_reading_power 表：章节追读力元数据
+Thay đổi ở v5.3:
+- Thêm bảng override_contracts: ghi Override Contract khi làm trái gợi ý mềm
+- Thêm bảng chase_debt: theo dõi nợ sức hút đọc tiếp
+- Thêm bảng debt_events: nhật ký sự kiện nợ (phát sinh/trả/lãi)
+- Thêm bảng chapter_reading_power: siêu dữ liệu sức hút đọc tiếp của chương
 
-v5.1 变更:
-- 新增 entities 表替代 state.json 中的 entities_v3
-- 新增 aliases 表替代 state.json 中的 alias_index (支持一对多)
-- 新增 state_changes 表替代 state.json 中的 state_changes
-- 新增 relationships 表替代 state.json 中的 structured_relationships
+Thay đổi ở v5.1:
+- Thêm bảng entities thay cho entities_v3 trong state.json
+- Thêm bảng aliases thay cho alias_index trong state.json (hỗ trợ một - nhiều)
+- Thêm bảng state_changes thay cho state_changes trong state.json
+- Thêm bảng relationships thay cho structured_relationships trong state.json
 """
 
 import sqlite3
@@ -57,7 +57,7 @@ from .override_ledger_service import ensure_override_ledger_columns
 
 @dataclass
 class ChapterMeta:
-    """章节元数据"""
+    """Siêu dữ liệu chương"""
 
     chapter: int
     title: str
@@ -69,7 +69,7 @@ class ChapterMeta:
 
 @dataclass
 class SceneMeta:
-    """场景元数据"""
+    """Siêu dữ liệu cảnh"""
 
     chapter: int
     scene_index: int
@@ -82,14 +82,14 @@ class SceneMeta:
 
 @dataclass
 class EntityMeta:
-    """实体元数据 (v5.1 引入)"""
+    """Siêu dữ liệu thực thể (có từ v5.1)"""
 
     id: str
-    type: str  # 角色/地点/物品/势力/招式
+    type: str  # nhân vật/địa điểm/vật phẩm/thế lực/chiêu thức
     canonical_name: str
-    tier: str = "trang trí"  # 核心/重要/次要/装饰
+    tier: str = "trang trí"  # cốt lõi/quan trọng/thứ yếu/trang trí
     desc: str = ""
-    current: Dict = field(default_factory=dict)  # 当前状态 (realm/location/items等)
+    current: Dict = field(default_factory=dict)  # Trạng thái hiện tại (realm/location/items, v.v.)
     first_appearance: int = 0
     last_appearance: int = 0
     is_protagonist: bool = False
@@ -102,7 +102,7 @@ class EntityMeta:
 
 @dataclass
 class StateChangeMeta:
-    """状态变化记录 (v5.1 引入)"""
+    """Bản ghi biến đổi trạng thái (có từ v5.1)"""
 
     entity_id: str
     field: str
@@ -114,7 +114,7 @@ class StateChangeMeta:
 
 @dataclass
 class RelationshipMeta:
-    """关系记录 (v5.1 引入)"""
+    """Bản ghi quan hệ (có từ v5.1)"""
 
     from_entity: str
     to_entity: str
@@ -125,7 +125,7 @@ class RelationshipMeta:
 
 @dataclass
 class RelationshipEventMeta:
-    """关系事件记录 (v5.5 引入)"""
+    """Bản ghi sự kiện quan hệ (có từ v5.5)"""
 
     from_entity: str
     to_entity: str
@@ -142,36 +142,36 @@ class RelationshipEventMeta:
 
 @dataclass
 class OverrideContractMeta:
-    """Override Contract (v5.3 引入)"""
+    """Override Contract (có từ v5.3)"""
 
     chapter: int
     constraint_type: str  # SOFT_HOOK_STRENGTH / SOFT_MICROPAYOFF / etc.
-    constraint_id: str  # 具体约束标识
+    constraint_id: str  # Mã ràng buộc cụ thể
     rationale_type: str  # TRANSITIONAL_SETUP / LOGIC_INTEGRITY / etc.
-    rationale_text: str  # 具体理由说明
-    payback_plan: str  # 偿还计划描述
-    due_chapter: int  # 偿还截止章节
+    rationale_text: str  # Giải thích lý do cụ thể
+    payback_plan: str  # Mô tả kế hoạch trả nợ
+    due_chapter: int  # Chương hạn chót phải trả
     status: str = "pending"  # pending / fulfilled / overdue / cancelled
 
 
 @dataclass
 class ChaseDebtMeta:
-    """追读力债务 (v5.3 引入)"""
+    """Nợ sức hút đọc tiếp (có từ v5.3)"""
 
     id: int = 0
     debt_type: str = ""  # hook_strength / micropayoff / coolpoint / etc.
-    original_amount: float = 1.0  # 初始债务量
-    current_amount: float = 1.0  # 当前债务量（含利息）
-    interest_rate: float = 0.1  # 利息率（每章）
-    source_chapter: int = 0  # 产生债务的章节
-    due_chapter: int = 0  # 截止章节
-    override_contract_id: int = 0  # 关联的Override Contract
+    original_amount: float = 1.0  # Số nợ ban đầu
+    current_amount: float = 1.0  # Số nợ hiện tại (gồm lãi)
+    interest_rate: float = 0.1  # Lãi suất (mỗi chương)
+    source_chapter: int = 0  # Chương phát sinh nợ
+    due_chapter: int = 0  # Chương hạn chót
+    override_contract_id: int = 0  # Override Contract liên quan
     status: str = "active"  # active / paid / overdue / written_off
 
 
 @dataclass
 class DebtEventMeta:
-    """债务事件日志 (v5.3 引入)"""
+    """Nhật ký sự kiện nợ (có từ v5.3)"""
 
     debt_id: int
     event_type: (
@@ -184,23 +184,23 @@ class DebtEventMeta:
 
 @dataclass
 class ChapterReadingPowerMeta:
-    """章节追读力元数据 (v5.3 引入)"""
+    """Siêu dữ liệu sức hút đọc tiếp của chương (có từ v5.3)"""
 
     chapter: int
-    hook_type: str = ""  # 章末钩子类型
+    hook_type: str = ""  # Loại móc câu cuối chương
     hook_strength: str = "medium"  # strong / medium / weak
-    coolpoint_patterns: List[str] = field(default_factory=list)  # 使用的爽点模式
-    micropayoffs: List[str] = field(default_factory=list)  # 微兑现列表
-    hard_violations: List[str] = field(default_factory=list)  # 硬约束违规
-    soft_suggestions: List[str] = field(default_factory=list)  # 软建议
-    is_transition: bool = False  # 是否为过渡章
-    override_count: int = 0  # Override Contract数量
-    debt_balance: float = 0.0  # 当前债务余额
+    coolpoint_patterns: List[str] = field(default_factory=list)  # Mô thức điểm sảng đã dùng
+    micropayoffs: List[str] = field(default_factory=list)  # Danh sách thỏa mãn nhỏ
+    hard_violations: List[str] = field(default_factory=list)  # Vi phạm ràng buộc cứng
+    soft_suggestions: List[str] = field(default_factory=list)  # Gợi ý mềm
+    is_transition: bool = False  # Có phải chương chuyển tiếp không
+    override_count: int = 0  # Số lượng Override Contract
+    debt_balance: float = 0.0  # Dư nợ hiện tại
 
 
 @dataclass
 class ReviewMetrics:
-    """审查指标记录 (v5.4 引入)"""
+    """Bản ghi chỉ số thẩm định (có từ v5.4)"""
 
     start_chapter: int
     end_chapter: int
@@ -216,7 +216,7 @@ class ReviewMetrics:
 
 @dataclass
 class WritingChecklistScoreMeta:
-    """写作清单评分记录（Context Contract v2 Phase F）"""
+    """Bản ghi điểm danh sách kiểm tra khi viết (Context Contract v2 Phase F)"""
 
     chapter: int
     template: str = "plot"
@@ -235,20 +235,20 @@ class WritingChecklistScoreMeta:
 
 
 class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexReadingMixin, IndexObservabilityMixin):
-    """索引管理器"""
+    """Trình quản lý chỉ mục"""
 
     def __init__(self, config=None):
         self.config = config or get_config()
         self._init_db()
 
     def _init_db(self):
-        """初始化数据库表"""
+        """Khởi tạo các bảng cơ sở dữ liệu"""
         self.config.ensure_dirs()
 
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 章节表
+            # Bảng chương
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS chapters (
                     chapter INTEGER PRIMARY KEY,
@@ -261,7 +261,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 场景表
+            # Bảng cảnh
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS scenes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -276,7 +276,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 实体出场表
+            # Bảng thực thể xuất hiện
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS appearances (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -288,7 +288,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 创建索引
+            # Tạo chỉ mục
             cursor.execute(
                 "CREATE INDEX IF NOT EXISTS idx_scenes_chapter ON scenes(chapter)"
             )
@@ -299,9 +299,9 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_appearances_chapter ON appearances(chapter)"
             )
 
-            # ==================== v5.1 引入表 ====================
+            # ==================== Các bảng có từ v5.1 ====================
 
-            # 实体表 (替代 state.json 中的 entities_v3)
+            # Bảng thực thể (thay cho entities_v3 trong state.json)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS entities (
                     id TEXT PRIMARY KEY,
@@ -319,7 +319,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 别名表 (替代 state.json 中的 alias_index，支持一对多)
+            # Bảng biệt danh (thay cho alias_index trong state.json, hỗ trợ một - nhiều)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS aliases (
                     alias TEXT NOT NULL,
@@ -330,7 +330,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 状态变化表 (替代 state.json 中的 state_changes)
+            # Bảng biến đổi trạng thái (thay cho state_changes trong state.json)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS state_changes (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -344,7 +344,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 关系表 (替代 state.json 中的 structured_relationships)
+            # Bảng quan hệ (thay cho structured_relationships trong state.json)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS relationships (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -358,7 +358,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # v5.1 引入索引
+            # Các chỉ mục có từ v5.1
             cursor.execute(
                 "CREATE INDEX IF NOT EXISTS idx_entities_type ON entities(type)"
             )
@@ -390,7 +390,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_relationships_chapter ON relationships(chapter)"
             )
 
-            # 关系事件表 (v5.5 引入，用于时序回放/图谱分析)
+            # Bảng sự kiện quan hệ (có từ v5.5, dùng để phát lại theo thời gian/phân tích đồ thị)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS relationship_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -421,9 +421,9 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_relationship_events_type_chapter ON relationship_events(type, chapter)"
             )
 
-            # ==================== v5.3 引入表：追读力债务管理 ====================
+            # ==================== Các bảng có từ v5.3: quản lý nợ sức hút đọc tiếp ====================
 
-            # Override Contract 表
+            # Bảng Override Contract
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS override_contracts (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -441,7 +441,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 追读力债务表
+            # Bảng nợ sức hút đọc tiếp
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS chase_debt (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -459,7 +459,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 债务事件日志表
+            # Bảng nhật ký sự kiện nợ
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS debt_events (
                     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -473,7 +473,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # 章节追读力元数据表
+            # Bảng siêu dữ liệu sức hút đọc tiếp của chương
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS chapter_reading_power (
                     chapter INTEGER PRIMARY KEY,
@@ -491,7 +491,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 )
             """)
 
-            # v5.3 引入索引
+            # Các chỉ mục có từ v5.3
             cursor.execute(
                 "CREATE INDEX IF NOT EXISTS idx_override_contracts_chapter ON override_contracts(chapter)"
             )
@@ -518,9 +518,9 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_debt_events_chapter ON debt_events(chapter)"
             )
 
-            # ==================== v5.4 新增表：无效事实与日志 ====================
+            # ==================== Các bảng thêm ở v5.4: sự thật hết hiệu lực và nhật ký ====================
 
-            # 无效事实表
+            # Bảng sự thật hết hiệu lực
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS invalid_facts (
                     id INTEGER PRIMARY KEY,
@@ -542,7 +542,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_invalid_source ON invalid_facts(source_type, source_id)"
             )
 
-            # 审查指标表
+            # Bảng chỉ số thẩm định
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS review_metrics (
                     start_chapter INTEGER NOT NULL,
@@ -562,7 +562,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_review_metrics_end ON review_metrics(end_chapter)"
             )
 
-            # RAG 查询日志
+            # Nhật ký truy vấn RAG
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS rag_query_log (
                     id INTEGER PRIMARY KEY,
@@ -582,7 +582,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_rag_query_chapter ON rag_query_log(chapter)"
             )
 
-            # 工具调用统计
+            # Thống kê gọi công cụ
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS tool_call_stats (
                     id INTEGER PRIMARY KEY,
@@ -602,7 +602,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
                 "CREATE INDEX IF NOT EXISTS idx_tool_stats_chapter ON tool_call_stats(chapter)"
             )
 
-            # 写作清单评分记录（Phase F）
+            # Bản ghi điểm danh sách kiểm tra khi viết (Phase F)
             cursor.execute("""
                 CREATE TABLE IF NOT EXISTS writing_checklist_scores (
                     chapter INTEGER PRIMARY KEY,
@@ -631,7 +631,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
 
     @contextmanager
     def _get_conn(self):
-        """获取数据库连接"""
+        """Lấy kết nối cơ sở dữ liệu"""
         conn = sqlite3.connect(str(self.config.index_db))
         conn.row_factory = sqlite3.Row
         try:
@@ -640,7 +640,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
             conn.close()
 
     def apply_entity_delta(self, delta: Dict[str, Any]) -> bool:
-        """将 commit/entity 提取产物映射为实体或关系索引更新。"""
+        """Ánh xạ sản phẩm trích xuất commit/entity thành cập nhật chỉ mục thực thể hoặc quan hệ."""
         if not isinstance(delta, dict):
             return False
 
@@ -683,7 +683,7 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
             metadata.get("canonical_name", existing.get("canonical_name")) or entity_id
         ).strip() or entity_id
         tier = normalize_label(metadata.get("tier", existing.get("tier"))) or "trang trí"
-        # 显式布尔值优先；未提供时才从本次 tier 或已有标记推断。
+        # Ưu tiên giá trị boolean khai báo rõ; không có mới suy từ tier lần này hoặc dấu đã có.
         if "is_protagonist" in metadata:
             is_protagonist = bool(metadata["is_protagonist"])
         elif metadata.get("tier") is not None and tier == "nhân vật chính":
@@ -708,9 +708,9 @@ class IndexManager(IndexChapterMixin, IndexEntityMixin, IndexDebtMixin, IndexRea
         self.upsert_entity(entity, update_metadata=True)
         return True
 
-    # ==================== 章节操作 ====================
+    # ==================== Thao tác chương ====================
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 
 
@@ -727,28 +727,28 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 获取统计
+    # Lấy thống kê
     subparsers.add_parser("stats")
 
-    # 查询章节
+    # Truy vấn chương
     chapter_parser = subparsers.add_parser("get-chapter")
     chapter_parser.add_argument("--chapter", type=int, required=True)
 
-    # 查询最近出场
+    # Truy vấn lần xuất hiện gần đây
     recent_parser = subparsers.add_parser("recent-appearances")
     recent_parser.add_argument("--limit", type=int, default=None)
 
-    # 查询实体出场
+    # Truy vấn lịch sử xuất hiện của thực thể
     entity_parser = subparsers.add_parser("entity-appearances")
     entity_parser.add_argument("--entity", required=True)
     entity_parser.add_argument("--limit", type=int, default=None)
 
-    # 搜索场景
+    # Tìm cảnh
     search_parser = subparsers.add_parser("search-scenes")
     search_parser.add_argument("--location", required=True)
     search_parser.add_argument("--limit", type=int, default=None)
 
-    # 处理章节数据 (写入)
+    # Xử lý dữ liệu chương (ghi)
     process_parser = subparsers.add_parser("process-chapter")
     process_parser.add_argument("--chapter", type=int, required=True)
     process_parser.add_argument("--title", required=True)
@@ -757,47 +757,47 @@ def main():
     process_parser.add_argument("--entities", required=True, help="Danh sách thực thể định dạng JSON")
     process_parser.add_argument("--scenes", required=True, help="Danh sách cảnh định dạng JSON")
 
-    # ==================== v5.1 引入命令 ====================
+    # ==================== Các lệnh có từ v5.1 ====================
 
-    # 获取实体
+    # Lấy thực thể
     get_entity_parser = subparsers.add_parser("get-entity")
     get_entity_parser.add_argument("--id", required=True, help="ID thực thể")
 
-    # 获取核心实体
+    # Lấy thực thể cốt lõi
     subparsers.add_parser("get-core-entities")
 
-    # 获取主角
+    # Lấy nhân vật chính
     subparsers.add_parser("get-protagonist")
 
-    # 按类型获取实体
+    # Lấy thực thể theo loại
     type_parser = subparsers.add_parser("get-entities-by-type")
     type_parser.add_argument(
         "--type", required=True, help="Loại thực thể (nhân vật/địa điểm/vật phẩm/thế lực/chiêu thức)"
     )
     type_parser.add_argument("--include-archived", action="store_true")
 
-    # 按别名查找实体
+    # Tra thực thể theo biệt danh
     alias_parser = subparsers.add_parser("get-by-alias")
     alias_parser.add_argument("--alias", required=True, help="Bí danh")
 
-    # 获取实体别名
+    # Lấy biệt danh của thực thể
     aliases_parser = subparsers.add_parser("get-aliases")
     aliases_parser.add_argument("--entity", required=True, help="ID thực thể")
 
-    # 注册别名
+    # Đăng ký biệt danh
     reg_alias_parser = subparsers.add_parser("register-alias")
     reg_alias_parser.add_argument("--alias", required=True)
     reg_alias_parser.add_argument("--entity", required=True)
     reg_alias_parser.add_argument("--type", required=True, help="Loại thực thể")
 
-    # 获取实体关系
+    # Lấy quan hệ của thực thể
     rel_parser = subparsers.add_parser("get-relationships")
     rel_parser.add_argument("--entity", required=True)
     rel_parser.add_argument(
         "--direction", choices=["from", "to", "both"], default="both"
     )
 
-    # 获取关系事件
+    # Lấy sự kiện quan hệ
     rel_events_parser = subparsers.add_parser("get-relationship-events")
     rel_events_parser.add_argument("--entity", required=True)
     rel_events_parser.add_argument("--direction", choices=["from", "to", "both"], default="both")
@@ -805,7 +805,7 @@ def main():
     rel_events_parser.add_argument("--to-chapter", type=int, default=None)
     rel_events_parser.add_argument("--limit", type=int, default=100)
 
-    # 获取关系图谱
+    # Lấy đồ thị quan hệ
     rel_graph_parser = subparsers.add_parser("get-relationship-graph")
     rel_graph_parser.add_argument("--center", required=True, help="ID thực thể trung tâm")
     rel_graph_parser.add_argument("--depth", type=int, default=2)
@@ -813,7 +813,7 @@ def main():
     rel_graph_parser.add_argument("--top-edges", type=int, default=50)
     rel_graph_parser.add_argument("--format", choices=["json", "mermaid"], default="json")
 
-    # 获取关系时间线
+    # Lấy dòng thời gian quan hệ
     rel_timeline_parser = subparsers.add_parser("get-relationship-timeline")
     rel_timeline_parser.add_argument("--a", required=True, help="Thực thể A")
     rel_timeline_parser.add_argument("--b", required=True, help="Thực thể B")
@@ -821,32 +821,32 @@ def main():
     rel_timeline_parser.add_argument("--to-chapter", type=int, default=None)
     rel_timeline_parser.add_argument("--limit", type=int, default=100)
 
-    # 写入关系事件
+    # Ghi sự kiện quan hệ
     rel_event_record_parser = subparsers.add_parser("record-relationship-event")
     rel_event_record_parser.add_argument("--data", required=True, help="Dữ liệu sự kiện quan hệ định dạng JSON")
 
-    # 获取状态变化
+    # Lấy biến đổi trạng thái
     changes_parser = subparsers.add_parser("get-state-changes")
     changes_parser.add_argument("--entity", required=True)
     changes_parser.add_argument("--limit", type=int, default=20)
 
-    # 写入实体
+    # Ghi thực thể
     upsert_entity_parser = subparsers.add_parser("upsert-entity")
     upsert_entity_parser.add_argument(
         "--data", required=True, help="Dữ liệu thực thể định dạng JSON"
     )
 
-    # 写入关系
+    # Ghi quan hệ
     upsert_rel_parser = subparsers.add_parser("upsert-relationship")
     upsert_rel_parser.add_argument("--data", required=True, help="Dữ liệu quan hệ định dạng JSON")
 
-    # 写入状态变化
+    # Ghi biến đổi trạng thái
     state_change_parser = subparsers.add_parser("record-state-change")
     state_change_parser.add_argument(
         "--data", required=True, help="Dữ liệu biến đổi trạng thái định dạng JSON"
     )
 
-    # ==================== v5.4 新增命令 ====================
+    # ==================== Các lệnh thêm ở v5.4 ====================
     invalid_parser = subparsers.add_parser("mark-invalid")
     invalid_parser.add_argument("--source-type", required=True)
     invalid_parser.add_argument("--source-id", required=True)
@@ -882,72 +882,72 @@ def main():
     checklist_score_trend_parser = subparsers.add_parser("get-writing-checklist-score-trend")
     checklist_score_trend_parser.add_argument("--last-n", type=int, default=10)
 
-    # ==================== v5.3 引入命令 ====================
+    # ==================== Các lệnh có từ v5.3 ====================
 
-    # 获取债务汇总
+    # Lấy tổng hợp nợ
     subparsers.add_parser("get-debt-summary")
 
-    # 获取最近章节追读力元数据
+    # Lấy siêu dữ liệu sức hút đọc tiếp của các chương gần đây
     reading_power_parser = subparsers.add_parser("get-recent-reading-power")
     reading_power_parser.add_argument("--limit", type=int, default=10)
 
-    # 获取章节追读力元数据
+    # Lấy siêu dữ liệu sức hút đọc tiếp của chương
     chapter_rp_parser = subparsers.add_parser("get-chapter-reading-power")
     chapter_rp_parser.add_argument("--chapter", type=int, required=True)
 
-    # 获取爽点模式使用统计
+    # Lấy thống kê mô thức điểm sảng đã dùng
     pattern_stats_parser = subparsers.add_parser("get-pattern-usage-stats")
     pattern_stats_parser.add_argument("--last-n", type=int, default=20)
 
-    # 获取钩子类型使用统计
+    # Lấy thống kê loại móc câu đã dùng
     hook_stats_parser = subparsers.add_parser("get-hook-type-stats")
     hook_stats_parser.add_argument("--last-n", type=int, default=20)
 
-    # 合并查询：追读力 + 模式统计 + 钩子统计（减少工具调用次数）
+    # Truy vấn gộp: sức hút đọc tiếp + thống kê mô thức + thống kê móc câu (giảm số lần gọi công cụ)
     reader_signals_parser = subparsers.add_parser("get-reader-signals")
     reader_signals_parser.add_argument("--limit", type=int, default=5)
     reader_signals_parser.add_argument("--last-n", type=int, default=20)
 
-    # 获取待偿还Override
+    # Lấy Override chờ trả
     pending_override_parser = subparsers.add_parser("get-pending-overrides")
     pending_override_parser.add_argument("--before-chapter", type=int, default=None)
 
-    # 获取逾期Override
+    # Lấy Override quá hạn
     overdue_override_parser = subparsers.add_parser("get-overdue-overrides")
     overdue_override_parser.add_argument("--current-chapter", type=int, required=True)
 
-    # 获取活跃债务
+    # Lấy nợ đang hoạt động
     subparsers.add_parser("get-active-debts")
 
-    # 获取逾期债务
+    # Lấy nợ quá hạn
     overdue_debt_parser = subparsers.add_parser("get-overdue-debts")
     overdue_debt_parser.add_argument("--current-chapter", type=int, required=True)
 
-    # 计算利息
+    # Tính lãi
     accrue_parser = subparsers.add_parser("accrue-interest")
     accrue_parser.add_argument("--current-chapter", type=int, required=True)
 
-    # 偿还债务
+    # Trả nợ
     pay_debt_parser = subparsers.add_parser("pay-debt")
     pay_debt_parser.add_argument("--debt-id", type=int, required=True)
     pay_debt_parser.add_argument("--amount", type=float, required=True)
     pay_debt_parser.add_argument("--chapter", type=int, required=True)
 
-    # 创建Override Contract
+    # Tạo Override Contract
     create_override_parser = subparsers.add_parser("create-override-contract")
     create_override_parser.add_argument(
         "--data", required=True, help="Dữ liệu Override Contract định dạng JSON"
     )
 
-    # 创建债务
+    # Tạo khoản nợ
     create_debt_parser = subparsers.add_parser("create-debt")
     create_debt_parser.add_argument("--data", required=True, help="Dữ liệu khoản nợ định dạng JSON")
 
-    # 标记Override已偿还
+    # Đánh dấu Override đã trả
     fulfill_override_parser = subparsers.add_parser("fulfill-override")
     fulfill_override_parser.add_argument("--contract-id", type=int, required=True)
 
-    # 保存章节追读力元数据
+    # Lưu siêu dữ liệu sức hút đọc tiếp của chương
     save_rp_parser = subparsers.add_parser("save-chapter-reading-power")
     save_rp_parser.add_argument(
         "--data", required=True, help="Metadata lực hút đọc theo chương định dạng JSON"
@@ -957,10 +957,10 @@ def main():
     args = parser.parse_args(argv)
     command_started_at = time.perf_counter()
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 
@@ -1041,7 +1041,7 @@ def main():
         )
         emit_success(stats, message="chapter_processed", chapter=args.chapter)
 
-    # ==================== v5.1 引入命令处理 ====================
+    # ==================== Xử lý các lệnh có từ v5.1 ====================
 
     elif args.command == "get-entity":
         entity = manager.get_entity(args.id)
@@ -1199,7 +1199,7 @@ def main():
         record_id = manager.record_state_change(change)
         emit_success({"id": record_id, "entity": change.entity_id, "field": change.field}, message="state_change_recorded")
 
-    # ==================== v5.4 无效事实命令处理 ====================
+    # ==================== Xử lý lệnh sự thật hết hiệu lực v5.4 ====================
 
     elif args.command == "mark-invalid":
         invalid_id = manager.mark_invalid_fact(
@@ -1284,7 +1284,7 @@ def main():
         trend = manager.get_writing_checklist_score_trend(args.last_n)
         emit_success(trend, message="writing_checklist_score_trend")
 
-    # ==================== v5.3 引入命令处理 ====================
+    # ==================== Xử lý các lệnh có từ v5.3 ====================
 
     elif args.command == "get-debt-summary":
         summary = manager.get_debt_summary()

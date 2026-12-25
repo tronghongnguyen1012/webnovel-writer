@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-memory_cli.py — MemoryContract CLI 入口。
+memory_cli.py - cửa vào CLI của MemoryContract.
 
-提供 load-context / query-entity / query-rules / read-summary /
-get-open-loops / get-timeline 六个子命令，输出 JSON。
+Cung cấp sáu lệnh con load-context / query-entity / query-rules / read-summary /
+get-open-loops / get-timeline, xuất JSON.
 """
 from __future__ import annotations
 

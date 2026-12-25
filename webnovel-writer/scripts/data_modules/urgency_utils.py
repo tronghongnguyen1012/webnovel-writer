@@ -1,23 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""urgency 字段类型规范化工具。
+"""Tiện ích chuẩn hóa kiểu của trường urgency.
 
-LLM 生成 commit 时可能把 ``urgency`` 写成自然语言字符串
-（``"high"``/``"medium"``/``"low"``），而消费端（``MemoryContractAdapter``、
-``status_reporter`` 等）一律按 0-100 数值处理。本模块提供统一入口，
-避免 ``float("high")`` 这类 ``ValueError`` 散落各处导致 ``get_open_loops()``
-之类调用因 ``except`` 兜底而静默返回空列表。
+Khi sinh commit, LLM có thể viết ``urgency`` thành chuỗi ngôn ngữ tự nhiên
+(``"high"``/``"medium"``/``"low"``), còn phía tiêu thụ (``MemoryContractAdapter``,
+``status_reporter``, v.v.) đều xử lý theo số 0-100. Module này là cửa vào thống nhất,
+tránh để ``ValueError`` kiểu ``float("high")`` rải rác khắp nơi khiến các lệnh như
+``get_open_loops()`` lặng lẽ trả về danh sách rỗng vì bị ``except`` nuốt lỗi.
 
-约定的字符串→数值映射与 ``DataModulesConfig.foreshadowing_urgency_score_*``
-对齐：``high≈100``、``medium≈60``、``low≈20``。
+Ánh xạ chuỗi → số theo quy ước, khớp với ``DataModulesConfig.foreshadowing_urgency_score_*``:
+``high≈100``, ``medium≈60``, ``low≈20``.
 """
 from __future__ import annotations
 
 from typing import Any
 
 
-# 字符串→数值映射；与 config.foreshadowing_urgency_score_* 对齐。
-# 留作模块常量是为了让调用方在需要时也能直接引用语义。
+# Ánh xạ chuỗi → số; khớp với config.foreshadowing_urgency_score_*.
+# Để ở dạng hằng của module để nơi gọi cần thì tham chiếu thẳng được ý nghĩa.
 _URGENCY_STRING_MAP = {
     "high": 100.0,
     "medium": 60.0,
@@ -26,22 +26,22 @@ _URGENCY_STRING_MAP = {
 
 
 def coerce_urgency(value: Any, default: float = 0.0) -> float:
-    """把任意输入规范化为 0-100 浮点数。
+    """Chuẩn hóa đầu vào bất kỳ thành số thực 0-100.
 
-    支持的输入：
+    Đầu vào hỗ trợ:
 
-    - ``int`` / ``float``：原样转 ``float``。
-    - 数字字面量字符串（如 ``"100"``、``"3.14"``、``"1e2"``）：``float()`` 解析后返回。
-    - 自然语言字符串（``"high"``/``"medium"``/``"low"``，大小写、空白无关）：
-      映射为预设数值。
-    - ``None``、空字符串、其他无法解析的值：返回 ``default``。
+    - ``int`` / ``float``: chuyển nguyên sang ``float``.
+    - Chuỗi dạng số (như ``"100"``, ``"3.14"``, ``"1e2"``): phân tích bằng ``float()`` rồi trả về.
+    - Chuỗi ngôn ngữ tự nhiên (``"high"``/``"medium"``/``"low"``, không phân biệt hoa thường, khoảng trắng):
+      ánh xạ thành giá trị định sẵn.
+    - ``None``, chuỗi rỗng, giá trị khác không phân tích được: trả về ``default``.
 
-    设计目标：让消费端不会因为单条字段类型异常而整体崩溃。
+    Mục tiêu thiết kế: phía tiêu thụ không sập cả loạt chỉ vì một trường sai kiểu.
     """
     if value is None:
         return default
     if isinstance(value, bool):
-        # bool 是 int 的子类，单独排除避免 True→1.0 / False→0.0 这种语义噪声。
+        # bool là lớp con của int, loại riêng ra để tránh nhiễu nghĩa kiểu True→1.0 / False→0.0.
         return default
     if isinstance(value, (int, float)):
         return float(value)

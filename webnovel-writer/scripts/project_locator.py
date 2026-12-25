@@ -24,11 +24,11 @@ from runtime_compat import normalize_windows_path
 DEFAULT_PROJECT_DIR_NAMES: tuple[str, ...] = ("webnovel-project",)
 CURRENT_PROJECT_POINTER_REL: Path = Path(".claude") / ".webnovel-current-project"
 
-# 用户级全局映射（当 skills/agents 安装在 ~/.claude 时，项目目录可能在任意盘符）
-# 该文件用于在“空上下文 + CWD 不在项目内”的情况下仍能定位到正确 project_root。
+# Ánh xạ toàn cục cấp người dùng (khi skills/agents cài ở ~/.claude, thư mục dự án có thể nằm ở ổ đĩa bất kỳ)
+# Tệp này để trong trường hợp "ngữ cảnh trống + CWD không nằm trong dự án" vẫn tìm được đúng project_root.
 GLOBAL_REGISTRY_REL: Path = Path("webnovel-writer") / "workspaces.json"
 
-# Claude Code 常见环境变量（存在时优先作为“工作区根目录”提示）
+# Biến môi trường thường gặp của Claude Code (nếu có thì ưu tiên làm gợi ý "thư mục gốc không gian làm việc")
 ENV_CLAUDE_PROJECT_DIR = "CLAUDE_PROJECT_DIR"
 ENV_CLAUDE_HOME = "CLAUDE_HOME"
 ENV_WEBNOVEL_CLAUDE_HOME = "WEBNOVEL_CLAUDE_HOME"
@@ -48,9 +48,9 @@ def _now_iso() -> str:
 
 def _normcase_path_key(p: Path) -> str:
     """
-    生成稳定的路径 key（Windows 下大小写/分隔符不敏感）。
+    Tạo key đường dẫn ổn định (trên Windows không phân biệt hoa thường/dấu phân cách).
 
-    注意：key 仅用于映射表索引，实际路径仍以原始绝对路径字符串存储。
+    Lưu ý: key chỉ dùng để tra trong bảng ánh xạ, đường dẫn thật vẫn lưu bằng chuỗi đường dẫn tuyệt đối gốc.
     """
     try:
         resolved = p.expanduser().resolve()
@@ -104,14 +104,14 @@ def _load_global_registry(path: Path) -> dict:
 
 
 def _save_global_registry(path: Path, data: dict) -> None:
-    # 写入是 best-effort：用户目录权限/只读盘符等情况不应阻断主流程。
+    # Ghi theo kiểu best-effort: thiếu quyền thư mục người dùng/ổ chỉ đọc không được chặn luồng chính.
     try:
         from security_utils import atomic_write_json
 
         data["updated_at"] = _now_iso()
         atomic_write_json(path, data, backup=False)
     except Exception:
-        # 非阻断
+        # Không chặn luồng
         return
 
 
@@ -122,11 +122,11 @@ def _resolve_project_root_from_global_registry(
     allow_last_used_fallback: bool = False,
 ) -> Optional[Path]:
     """
-    从用户级 registry 中解析 project_root。
+    Phân giải project_root từ registry cấp người dùng.
 
-    安全策略：
-    - 优先使用 workspace_hint / CLAUDE_PROJECT_DIR 提示做匹配。
-    - 默认不使用 last_used 兜底，避免在“完全无上下文”时误命中错误项目。
+    Chiến lược an toàn:
+    - Ưu tiên khớp theo gợi ý workspace_hint / CLAUDE_PROJECT_DIR.
+    - Mặc định không dùng last_used làm dự phòng, tránh trúng nhầm dự án khi "hoàn toàn không có ngữ cảnh".
     """
     reg_path = _global_registry_path()
     reg = _load_global_registry(reg_path)
@@ -142,7 +142,7 @@ def _resolve_project_root_from_global_registry(
         hints.append(workspace_hint)
     hints.append(base)
 
-    # 1) 精确匹配
+    # 1) Khớp chính xác
     for hint in hints:
         key = _normcase_path_key(hint)
         entry = workspaces.get(key)
@@ -155,7 +155,7 @@ def _resolve_project_root_from_global_registry(
                 if _is_project_root(target):
                     return target.resolve()
 
-    # 2) 前缀匹配（从 workspace 子目录运行时）
+    # 2) Khớp tiền tố (khi chạy từ thư mục con của workspace)
     for hint in hints:
         hint_key = _normcase_path_key(hint)
         best_key: Optional[str] = None
@@ -177,7 +177,7 @@ def _resolve_project_root_from_global_registry(
                     if target.is_absolute() and _is_project_root(target):
                         return target.resolve()
 
-    # 3) last_used（可选，默认关闭）
+    # 3) last_used (tùy chọn, mặc định tắt)
     if allow_last_used_fallback:
         raw = reg.get("last_used_project_root")
         if isinstance(raw, str) and raw.strip():
@@ -194,9 +194,9 @@ def update_global_registry_current_project(
     project_root: Path,
 ) -> Optional[Path]:
     """
-    更新用户级 registry：workspace -> current_project_root 映射。
+    Cập nhật registry cấp người dùng: ánh xạ workspace -> current_project_root.
 
-    返回：registry 文件路径（写入失败则返回 None）。
+    Trả về: đường dẫn tệp registry (ghi thất bại thì trả về None).
     """
     root = normalize_windows_path(project_root).expanduser()
     try:
@@ -321,15 +321,15 @@ def write_current_project_pointer(project_root: Path, *, workspace_root: Optiona
     if ws_root is None:
         ws_root = _find_workspace_root_with_claude(Path.cwd().resolve())
     if ws_root is None:
-        # 兜底：若无法找到 `.claude/`，将项目父目录视为“工作区”候选，
-        # 仅用于写入用户级 registry（不创建 `.claude/` 目录，不写 pointer 文件）。
+        # Dự phòng: nếu không tìm thấy `.claude/`, coi thư mục cha của dự án là ứng viên "không gian làm việc",
+        # chỉ để ghi registry cấp người dùng (không tạo thư mục `.claude/`, không ghi tệp pointer).
         ws_root = root.parent if root.parent != root else None
-    # 注意：ws_root 可能为 None（例如全局安装的 skills/agents，工作区内没有 `.claude/`）。
-    # 这类情况仍然需要写入用户级 registry，以支持后续“空上下文”定位。
+    # Lưu ý: ws_root có thể là None (ví dụ skills/agents cài toàn cục, không gian làm việc không có `.claude/`).
+    # Trường hợp này vẫn cần ghi registry cấp người dùng, để sau này định vị được khi "ngữ cảnh trống".
 
     pointer_file: Optional[Path] = None
     if ws_root is not None:
-        # 仅当工作区内已经存在 `.claude/` 时才写入指针，避免在任意目录下“凭空创建 .claude/”。
+        # Chỉ ghi con trỏ khi không gian làm việc đã có `.claude/`, tránh "tự dưng tạo .claude/" ở thư mục bất kỳ.
         if (ws_root / ".claude").is_dir():
             try:
                 pointer_file = ws_root / CURRENT_PROJECT_POINTER_REL
@@ -337,7 +337,7 @@ def write_current_project_pointer(project_root: Path, *, workspace_root: Optiona
             except Exception:
                 pointer_file = None
 
-    # best-effort 更新用户级 registry（不阻断）
+    # Cập nhật registry cấp người dùng theo kiểu best-effort (không chặn luồng)
     try:
         update_global_registry_current_project(workspace_root=ws_root, project_root=root)
     except Exception:
@@ -367,8 +367,8 @@ def resolve_project_root(explicit_project_root: Optional[str] = None, *, cwd: Op
         if _is_project_root(root):
             return root
 
-        # 兼容：显式传入“工作区根目录”（含 `.claude/.webnovel-current-project` 指针）
-        # 例如：D:\wk\xiaoshuo 不是项目根，但其指针指向 D:\wk\xiaoshuo\<书名>
+        # Tương thích: truyền rõ "thư mục gốc không gian làm việc" (có con trỏ `.claude/.webnovel-current-project`)
+        # Ví dụ: D:\wk\xiaoshuo không phải gốc dự án, nhưng con trỏ của nó trỏ tới D:\wk\xiaoshuo\<tên truyện>
         pointer_root = _resolve_project_root_from_pointer(root, stop_at=_find_git_root(root))
         if pointer_root is not None:
             return pointer_root
@@ -377,8 +377,8 @@ def resolve_project_root(explicit_project_root: Optional[str] = None, *, cwd: Op
         if child_root is not None:
             return child_root
 
-        # 兼容：显式传入“工作区根目录”但其 `.claude/` 在用户目录（全局安装）时，
-        # workspace 内部可能没有指针文件。此时从用户级 registry 查找。
+        # Tương thích: truyền rõ "thư mục gốc không gian làm việc" nhưng `.claude/` nằm ở thư mục người dùng (cài toàn cục),
+        # bên trong workspace có thể không có tệp con trỏ. Khi đó tra từ registry cấp người dùng.
         reg_root = _resolve_project_root_from_global_registry(
             root,
             workspace_hint=root,
@@ -404,9 +404,9 @@ def resolve_project_root(explicit_project_root: Optional[str] = None, *, cwd: Op
     if pointer_root is not None:
         return pointer_root
 
-    # 用户级 registry fallback（仅在“有上下文提示”时启用，避免误命中）
-    # - 若 CLAUDE_PROJECT_DIR 存在：认为 Claude Code 提供了工作区上下文
-    # - 否则仅在 base 位于某个已记录 workspace 内时启用（前缀匹配）
+    # Dự phòng bằng registry cấp người dùng (chỉ bật khi "có gợi ý ngữ cảnh", tránh trúng nhầm)
+    # - Nếu có CLAUDE_PROJECT_DIR: coi như Claude Code đã cung cấp ngữ cảnh không gian làm việc
+    # - Ngược lại chỉ bật khi base nằm trong một workspace đã ghi (khớp tiền tố)
     allow_last_used = bool(os.environ.get(ENV_CLAUDE_PROJECT_DIR))
     reg_root = _resolve_project_root_from_global_registry(
         base,

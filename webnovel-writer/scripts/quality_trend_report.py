@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-quality_trend_report.py - 生成章节质量趋势报告（离线）
+quality_trend_report.py - tạo báo cáo xu hướng chất lượng chương (chạy ngoại tuyến)
 
-数据来源：
+Nguồn dữ liệu:
 - index.db.review_metrics
 - index.db.writing_checklist_scores
 """
@@ -213,7 +213,7 @@ def main() -> None:
     args = parser.parse_args()
 
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện
         project_root = resolve_project_root(args.project_root)
     else:
         project_root = resolve_project_root()

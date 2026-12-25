@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Step 3 审查结果处理。
+Xử lý kết quả thẩm định ở Step 3.
 
-读取 reviewer agent 的原始输出 JSON，解析为 ReviewResult，
-生成 metrics 用于 index.db 沉淀。
+Đọc JSON đầu ra gốc của reviewer agent, phân tích thành ReviewResult,
+sinh metrics để lưu vào index.db.
 """
 from __future__ import annotations
 

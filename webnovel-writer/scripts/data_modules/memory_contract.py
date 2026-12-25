@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-记忆契约类型与 Protocol 定义。
+Định nghĩa kiểu và Protocol của contract trí nhớ.
 
-上层消费者（context-agent、data-agent、reviewer）只依赖本模块的类型和协议，
-不直接依赖 StateManager / IndexManager / ScratchpadManager 等具体实现。
+Bên dùng ở tầng trên (context-agent, data-agent, reviewer) chỉ phụ thuộc kiểu và giao thức trong module này,
+không phụ thuộc trực tiếp vào hiện thực cụ thể như StateManager / IndexManager / ScratchpadManager.
 
-具体实现见 memory_contract_adapter.py。
+Hiện thực cụ thể xem memory_contract_adapter.py.
 """
 from __future__ import annotations
 
@@ -15,12 +15,12 @@ from typing import Any, Dict, List, Optional, Protocol, runtime_checkable
 
 
 # ---------------------------------------------------------------------------
-# 契约返回类型
+# Các kiểu trả về của contract
 # ---------------------------------------------------------------------------
 
 @dataclass
 class CommitResult:
-    """commit_chapter 的返回值。"""
+    """Giá trị trả về của commit_chapter."""
     chapter: int
     entities_added: int = 0
     entities_updated: int = 0
@@ -36,7 +36,7 @@ class CommitResult:
 
 @dataclass
 class EntitySnapshot:
-    """query_entity 的返回值。"""
+    """Giá trị trả về của query_entity."""
     id: str
     name: str
     type: str = "nhân vật"
@@ -53,7 +53,7 @@ class EntitySnapshot:
 
 @dataclass
 class Rule:
-    """query_rules 的返回值项。"""
+    """Một mục trong giá trị trả về của query_rules."""
     id: str
     subject: str
     field: str
@@ -67,7 +67,7 @@ class Rule:
 
 @dataclass
 class OpenLoop:
-    """get_open_loops 的返回值项。"""
+    """Một mục trong giá trị trả về của get_open_loops."""
     id: str
     content: str
     status: str = "active"
@@ -81,7 +81,7 @@ class OpenLoop:
 
 @dataclass
 class TimelineEvent:
-    """get_timeline 的返回值项。"""
+    """Một mục trong giá trị trả về của get_timeline."""
     event: str
     chapter: int = 0
     time_hint: str = ""
@@ -93,7 +93,7 @@ class TimelineEvent:
 
 @dataclass
 class ContextPack:
-    """load_context 的返回值。sections 由调用者解释具体结构。"""
+    """Giá trị trả về của load_context. Cấu trúc cụ thể của sections do nơi gọi tự hiểu."""
     chapter: int
     sections: Dict[str, Any] = field(default_factory=dict)
     budget_used_tokens: int = 0
@@ -103,40 +103,40 @@ class ContextPack:
 
 
 # ---------------------------------------------------------------------------
-# 契约 Protocol
+# Protocol của contract
 # ---------------------------------------------------------------------------
 
 @runtime_checkable
 class MemoryContract(Protocol):
-    """记忆模块统一契约。
+    """Contract chung của module trí nhớ.
 
-    上层消费者依赖此 Protocol，不依赖具体实现类。
+    Bên dùng ở tầng trên phụ thuộc Protocol này, không phụ thuộc lớp hiện thực cụ thể.
     """
 
     def commit_chapter(self, chapter: int, result: dict) -> CommitResult:
-        """写后提交：将章节处理结果写入所有存储。"""
+        """Nộp sau khi viết: ghi kết quả xử lý chương vào mọi kho lưu trữ."""
         ...
 
     def load_context(self, chapter: int, budget_tokens: int = 4000) -> ContextPack:
-        """写前读取：加载章节上下文包。"""
+        """Đọc trước khi viết: nạp gói ngữ cảnh của chương."""
         ...
 
     def query_entity(self, entity_id: str) -> Optional[EntitySnapshot]:
-        """查询单个实体快照。"""
+        """Truy vấn ảnh chụp của một thực thể."""
         ...
 
     def query_rules(self, domain: str = "") -> List[Rule]:
-        """查询世界规则，可按 domain 过滤。"""
+        """Truy vấn quy tắc thế giới, có thể lọc theo domain."""
         ...
 
     def read_summary(self, chapter: int) -> str:
-        """读取章节摘要文本。"""
+        """Đọc văn bản tóm tắt chương."""
         ...
 
     def get_open_loops(self, status: str = "active") -> List[OpenLoop]:
-        """查询未闭合伏笔/悬念。"""
+        """Truy vấn phục bút/nghi vấn chưa khép lại."""
         ...
 
     def get_timeline(self, from_ch: int, to_ch: int) -> List[TimelineEvent]:
-        """查询章节范围内的时间线事件。"""
+        """Truy vấn sự kiện dòng thời gian trong khoảng chương."""
         ...

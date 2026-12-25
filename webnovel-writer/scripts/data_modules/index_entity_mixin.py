@@ -69,25 +69,25 @@ class IndexEntityMixin:
 
     def upsert_entity(self, entity: EntityMeta, update_metadata: bool = False) -> bool:
         """
-        插入或更新实体 (智能合并)
+        Chèn hoặc cập nhật thực thể (gộp thông minh)
 
-        - 新实体: 直接插入
-        - 已存在: 更新 current_json, last_appearance, updated_at
-        - update_metadata=True: 同时更新 canonical_name/tier/desc/is_protagonist/is_archived
+        - Thực thể mới: chèn thẳng
+        - Đã có: cập nhật current_json, last_appearance, updated_at
+        - update_metadata=True: cập nhật thêm canonical_name/tier/desc/is_protagonist/is_archived
 
-        返回是否为新实体
+        Trả về có phải thực thể mới không
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 检查是否存在
+            # Kiểm tra đã có chưa
             cursor.execute(
                 "SELECT id, current_json FROM entities WHERE id = ?", (entity.id,)
             )
             existing = cursor.fetchone()
 
             if existing:
-                # 已存在: 智能合并 current_json
+                # Đã có: gộp thông minh current_json
                 old_current = {}
                 if existing["current_json"]:
                     try:
@@ -98,11 +98,11 @@ class IndexEntityMixin:
                             exc,
                         )
 
-                # 合并 current (新值覆盖旧值)
+                # Gộp current (giá trị mới ghi đè giá trị cũ)
                 merged_current = {**old_current, **entity.current}
 
                 if update_metadata:
-                    # 完整更新（包括元数据）
+                    # Cập nhật đầy đủ (gồm siêu dữ liệu)
                     cursor.execute(
                         """
                         UPDATE entities SET
@@ -130,7 +130,7 @@ class IndexEntityMixin:
                         ),
                     )
                 else:
-                    # 只更新 current 和 last_appearance
+                    # Chỉ cập nhật current và last_appearance
                     cursor.execute(
                         """
                         UPDATE entities SET
@@ -149,7 +149,7 @@ class IndexEntityMixin:
                 conn.commit()
                 return False
             else:
-                # 新实体: 插入
+                # Thực thể mới: chèn
                 cursor.execute(
                     """
                     INSERT INTO entities
@@ -175,7 +175,7 @@ class IndexEntityMixin:
                 return True
 
     def get_entity(self, entity_id: str) -> Optional[Dict]:
-        """获取单个实体；ID 查不到时回退到别名查找。"""
+        """Lấy một thực thể; không thấy theo ID thì lùi về tra theo biệt danh."""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM entities WHERE id = ?", (entity_id,))
@@ -187,8 +187,8 @@ class IndexEntityMixin:
         if alias_matches:
             return alias_matches[0]
 
-        # ID 命名风格兜底：调用方传 'lu_ming' 但实体登记为 'luming' 时，
-        # 把分隔符（下划线/连字符）剥掉再试一次直接 ID 查询。
+        # Dự phòng cho khác biệt cách đặt ID: khi nơi gọi truyền 'lu_ming' nhưng thực thể đăng ký là 'luming',
+        # bỏ ký tự ngăn (gạch dưới/gạch nối) rồi thử tra trực tiếp theo ID thêm lần nữa.
         compact = str(entity_id or "").replace("_", "").replace("-", "").strip()
         if compact and compact != entity_id:
             with self._get_conn() as conn:
@@ -206,7 +206,7 @@ class IndexEntityMixin:
     def get_entities_by_type(
         self, entity_type: str, include_archived: bool = False
     ) -> List[Dict]:
-        """按类型获取实体"""
+        """Lấy thực thể theo loại"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             if include_archived:
@@ -231,7 +231,7 @@ class IndexEntityMixin:
             ]
 
     def get_entities_by_tier(self, tier: str) -> List[Dict]:
-        """按重要度获取实体 (核心/重要/次要/装饰)"""
+        """Lấy thực thể theo độ quan trọng (cốt lõi/quan trọng/thứ yếu/trang trí)"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -247,7 +247,7 @@ class IndexEntityMixin:
             ]
 
     def get_core_entities(self) -> List[Dict]:
-        """获取所有核心实体 (用于 Context Agent 全量加载)"""
+        """Lấy mọi thực thể cốt lõi (để Context Agent nạp toàn bộ)"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("""
@@ -261,7 +261,7 @@ class IndexEntityMixin:
             ]
 
     def get_protagonist(self) -> Optional[Dict]:
-        """获取主角实体"""
+        """Lấy thực thể nhân vật chính"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM entities WHERE is_protagonist = 1 LIMIT 1")
@@ -272,9 +272,9 @@ class IndexEntityMixin:
 
     def update_entity_current(self, entity_id: str, updates: Dict) -> bool:
         """
-        增量更新实体的 current 字段 (不覆盖其他字段)
+        Cập nhật tăng dần trường current của thực thể (không ghi đè trường khác)
 
-        例如: update_entity_current("xiaoyan", {"realm": "斗师"})
+        Ví dụ: update_entity_current("xiaoyan", {"realm": "Đấu Sư"})
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -311,7 +311,7 @@ class IndexEntityMixin:
             return True
 
     def archive_entity(self, entity_id: str) -> bool:
-        """归档实体 (不删除，只是标记)"""
+        """Lưu trữ thực thể (không xóa, chỉ đánh dấu)"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -324,13 +324,13 @@ class IndexEntityMixin:
             conn.commit()
             return cursor.rowcount > 0
 
-    # ==================== v5.1 别名操作 ====================
+    # ==================== Thao tác biệt danh v5.1 ====================
 
     def register_alias(self, alias: str, entity_id: str, entity_type: str) -> bool:
         """
-        注册别名 (支持一对多)
+        Đăng ký biệt danh (hỗ trợ một - nhiều)
 
-        同一别名可映射多个实体 (如 "天云宗" → 地点 + 势力)
+        Một biệt danh có thể trỏ tới nhiều thực thể (như "Thiên Vân Tông" → địa điểm + thế lực)
         """
         alias = str(alias).strip() if alias is not None else ""
         if not alias or not entity_id:
@@ -371,9 +371,9 @@ class IndexEntityMixin:
 
     def get_entities_by_alias(self, alias: str) -> List[Dict]:
         """
-        根据别名查找实体 (一对多)
+        Tra thực thể theo biệt danh (một - nhiều)
 
-        返回所有匹配的实体 (可能有多个不同类型)
+        Trả về mọi thực thể khớp (có thể nhiều thực thể khác loại)
         """
         alias = str(alias).strip() if alias is not None else ""
         if not alias:
@@ -507,7 +507,7 @@ class IndexEntityMixin:
         return self._format_alias_rows(ascii_rows, dedup_by_entity=True, limit=limit)
 
     def get_entity_aliases(self, entity_id: str) -> List[str]:
-        """获取实体的所有别名"""
+        """Lấy mọi biệt danh của thực thể"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -516,7 +516,7 @@ class IndexEntityMixin:
             return [row["alias"] for row in cursor.fetchall()]
 
     def remove_alias(self, alias: str, entity_id: str) -> bool:
-        """移除别名"""
+        """Gỡ biệt danh"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -526,13 +526,13 @@ class IndexEntityMixin:
             conn.commit()
             return cursor.rowcount > 0
 
-    # ==================== v5.1 状态变化操作 ====================
+    # ==================== Thao tác biến đổi trạng thái v5.1 ====================
 
     def record_state_change(self, change: StateChangeMeta) -> int:
         """
-        记录状态变化
+        Ghi biến đổi trạng thái
 
-        返回记录 ID
+        Trả về ID bản ghi
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
@@ -555,7 +555,7 @@ class IndexEntityMixin:
             return cursor.lastrowid
 
     def get_entity_state_changes(self, entity_id: str, limit: int = 20) -> List[Dict]:
-        """获取实体的状态变化历史"""
+        """Lấy lịch sử biến đổi trạng thái của thực thể"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -570,7 +570,7 @@ class IndexEntityMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_recent_state_changes(self, limit: int = 50) -> List[Dict]:
-        """获取最近的状态变化"""
+        """Lấy các biến đổi trạng thái gần đây"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -584,7 +584,7 @@ class IndexEntityMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_chapter_state_changes(self, chapter: int) -> List[Dict]:
-        """获取某章的所有状态变化"""
+        """Lấy mọi biến đổi trạng thái của một chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -597,19 +597,19 @@ class IndexEntityMixin:
             )
             return [dict(row) for row in cursor.fetchall()]
 
-    # ==================== v5.1 关系操作 ====================
+    # ==================== Thao tác quan hệ v5.1 ====================
 
     def upsert_relationship(self, rel: RelationshipMeta) -> bool:
         """
-        插入或更新关系
+        Chèn hoặc cập nhật quan hệ
 
-        相同 (from, to, type) 会更新 description 和 chapter
-        返回是否为新关系
+        Trùng (from, to, type) thì cập nhật description và chapter
+        Trả về có phải quan hệ mới không
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 检查是否存在
+            # Kiểm tra đã có chưa
             cursor.execute(
                 """
                 SELECT id FROM relationships
@@ -653,7 +653,7 @@ class IndexEntityMixin:
         self, entity_id: str, direction: str = "both"
     ) -> List[Dict]:
         """
-        获取实体的关系
+        Lấy các quan hệ của thực thể
 
         direction: "from" | "to" | "both"
         """
@@ -689,7 +689,7 @@ class IndexEntityMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_relationship_between(self, entity1: str, entity2: str) -> List[Dict]:
-        """获取两个实体之间的所有关系"""
+        """Lấy mọi quan hệ giữa hai thực thể"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -704,7 +704,7 @@ class IndexEntityMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_recent_relationships(self, limit: int = 30) -> List[Dict]:
-        """获取最近建立的关系"""
+        """Lấy các quan hệ mới thiết lập gần đây"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -717,10 +717,10 @@ class IndexEntityMixin:
             )
             return [dict(row) for row in cursor.fetchall()]
 
-    # ==================== v5.5 关系事件与图谱 ====================
+    # ==================== Sự kiện quan hệ và đồ thị v5.5 ====================
 
     def _infer_relationship_polarity(self, rel_type: str) -> int:
-        """基于关系类型推断极性：-1 敌对，0 中立，1 友好。"""
+        """Suy ra phân cực từ loại quan hệ: -1 đối địch, 0 trung lập, 1 hữu hảo."""
         t = str(rel_type or "")
         positive_keywords = (
             "đồng minh", "hữu hảo", "thân thiện", "thân thiết", "thầy trò", "sư đồ",
@@ -740,7 +740,7 @@ class IndexEntityMixin:
         return 0
 
     def record_relationship_event(self, event: RelationshipEventMeta) -> int:
-        """记录关系事件，返回事件 ID。"""
+        """Ghi sự kiện quan hệ, trả về ID sự kiện."""
         from_entity = str(getattr(event, "from_entity", "") or "").strip()
         to_entity = str(getattr(event, "to_entity", "") or "").strip()
         rel_type = str(getattr(event, "type", "") or "").strip()
@@ -822,7 +822,7 @@ class IndexEntityMixin:
         to_chapter: Optional[int] = None,
         limit: int = 100,
     ) -> List[Dict[str, Any]]:
-        """按实体查询关系事件。"""
+        """Truy vấn sự kiện quan hệ theo thực thể."""
         direction = str(direction or "both").lower()
         clauses: List[str] = []
         params: List[Any] = []
@@ -866,7 +866,7 @@ class IndexEntityMixin:
         to_chapter: Optional[int] = None,
         limit: int = 100,
     ) -> List[Dict[str, Any]]:
-        """查询两个实体之间的关系时间线。"""
+        """Truy vấn dòng thời gian quan hệ giữa hai thực thể."""
         clauses = [
             "((from_entity = ? AND to_entity = ?) OR (from_entity = ? AND to_entity = ?))"
         ]
@@ -898,7 +898,7 @@ class IndexEntityMixin:
         chapter: Optional[int] = None,
         relation_types: Optional[List[str]] = None,
     ) -> List[Dict[str, Any]]:
-        """加载指定章节截面的有效关系边。"""
+        """Nạp các cạnh quan hệ còn hiệu lực tại lát cắt chương chỉ định."""
         relation_types = [str(t) for t in (relation_types or []) if str(t).strip()]
 
         with self._get_conn() as conn:
@@ -956,7 +956,7 @@ class IndexEntityMixin:
             )
             event_rows = cursor.fetchall()
 
-            # 兼容旧数据：若事件流不完整，回退 relationships 快照补边
+            # Tương thích dữ liệu cũ: nếu luồng sự kiện không đầy đủ thì lùi về ảnh chụp relationships để bù cạnh
             snapshot_clauses = ["chapter <= ?"]
             snapshot_params: List[Any] = [int(chapter)]
             if relation_types:
@@ -974,7 +974,7 @@ class IndexEntityMixin:
             )
             snapshot_rows = cursor.fetchall()
 
-        # 章节截面：相同关系只保留“最近一次事件”，remove 视为已失效。
+        # Lát cắt chương: quan hệ giống nhau chỉ giữ "sự kiện gần nhất", remove thì coi như hết hiệu lực.
         effective: List[Dict[str, Any]] = []
         seen: set[tuple[str, str, str]] = set()
         for row in event_rows:
@@ -1004,7 +1004,7 @@ class IndexEntityMixin:
                 }
             )
 
-        # 事件流缺失时，从关系快照补齐（若 key 已出现则以事件为准）
+        # Khi thiếu luồng sự kiện, bù từ ảnh chụp quan hệ (key đã có thì lấy sự kiện làm chuẩn)
         for row in snapshot_rows:
             key = (
                 str(row["from_entity"]),
@@ -1037,7 +1037,7 @@ class IndexEntityMixin:
         top_edges: int = 50,
         relation_types: Optional[List[str]] = None,
     ) -> Dict[str, Any]:
-        """按中心实体构建关系子图。"""
+        """Dựng đồ thị con quan hệ quanh thực thể trung tâm."""
         center_entity = str(center_entity or "").strip()
         depth = max(1, int(depth or 1))
         top_edges = max(1, int(top_edges or 1))
@@ -1087,7 +1087,7 @@ class IndexEntityMixin:
         if center_entity and center_entity not in visited_nodes:
             visited_nodes.add(center_entity)
 
-        # 查询节点详情
+        # Truy vấn chi tiết nút
         entity_map: Dict[str, Dict[str, Any]] = {}
         if visited_nodes:
             with self._get_conn() as conn:
@@ -1150,7 +1150,7 @@ class IndexEntityMixin:
         return safe
 
     def render_relationship_subgraph_mermaid(self, graph: Dict[str, Any]) -> str:
-        """将关系子图渲染为 Mermaid。"""
+        """Kết xuất đồ thị con quan hệ thành Mermaid."""
         lines = ["```mermaid", "graph LR"]
         nodes = graph.get("nodes") or []
         edges = graph.get("edges") or []
@@ -1194,7 +1194,7 @@ class IndexEntityMixin:
         lines.append("```")
         return "\n".join(lines)
 
-    # ==================== v5.3 Override Contract 操作 ====================
+    # ==================== Thao tác Override Contract v5.3 ====================
 
 
     def update_entity_field(self, entity_id: str, field: str, value: Any) -> bool:

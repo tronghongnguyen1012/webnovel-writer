@@ -1,17 +1,17 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Entity Linker - 实体消歧辅助模块 (v5.4)
+Entity Linker - module hỗ trợ khử nhập nhằng thực thể (v5.4)
 
-为 Data Agent 提供实体消歧的辅助功能：
-- 置信度判断
-- 别名索引管理 (通过 index.db aliases 表)
-- 消歧结果记录
+Cung cấp cho Data Agent các chức năng hỗ trợ khử nhập nhằng thực thể:
+- Đánh giá độ tin cậy
+- Quản lý chỉ mục biệt danh (qua bảng aliases của index.db)
+- Ghi lại kết quả khử nhập nhằng
 
-v5.1 变更（v5.4 沿用）:
-- 别名存储从 state.json 迁移到 index.db aliases 表
-- 使用 IndexManager 进行别名读写
-- 移除对 state.json 的直接操作
+Thay đổi ở v5.1 (giữ ở v5.4):
+- Biệt danh chuyển từ state.json sang bảng aliases của index.db
+- Đọc ghi biệt danh bằng IndexManager
+- Bỏ thao tác trực tiếp lên state.json
 """
 
 from typing import Dict, List, Optional, Tuple
@@ -24,7 +24,7 @@ from .observability import safe_log_tool_call
 
 @dataclass
 class DisambiguationResult:
-    """消歧结果"""
+    """Kết quả khử nhập nhằng"""
     mention: str
     entity_id: Optional[str]
     confidence: float
@@ -34,22 +34,22 @@ class DisambiguationResult:
 
 
 class EntityLinker:
-    """实体链接器 - 辅助 Data Agent 进行实体消歧 (v5.1 SQLite，v5.4 沿用)"""
+    """Bộ liên kết thực thể - hỗ trợ Data Agent khử nhập nhằng thực thể (SQLite v5.1, giữ ở v5.4)"""
 
     def __init__(self, config=None):
         self.config = config or get_config()
         self._index_manager = IndexManager(self.config)
 
-    # ==================== 别名管理 (v5.1 SQLite，v5.4 沿用) ====================
+    # ==================== Quản lý biệt danh (SQLite v5.1, giữ ở v5.4) ====================
 
     def register_alias(self, entity_id: str, alias: str, entity_type: str = "nhân vật") -> bool:
-        """注册新别名（v5.1 引入：写入 index.db aliases 表）"""
+        """Đăng ký biệt danh mới (có từ v5.1: ghi vào bảng aliases của index.db)"""
         if not alias or not entity_id:
             return False
         return self._index_manager.register_alias(alias, entity_id, entity_type)
 
     def lookup_alias(self, mention: str, entity_type: str = None) -> Optional[str]:
-        """查找别名对应的实体ID（返回第一个匹配，可选按类型过滤）"""
+        """Tra ID thực thể ứng với biệt danh (trả về kết quả khớp đầu tiên, có thể lọc theo loại)"""
         entries = self._index_manager.get_entities_by_alias(mention)
         if not entries:
             return None
@@ -63,23 +63,23 @@ class EntityLinker:
             return entries[0].get("id") if entries else None
 
     def lookup_alias_all(self, mention: str) -> List[Dict]:
-        """查找别名对应的所有实体（一对多）"""
+        """Tra mọi thực thể ứng với biệt danh (một - nhiều)"""
         entries = self._index_manager.get_entities_by_alias(mention)
         return [{"type": e.get("type"), "id": e.get("id")} for e in entries]
 
     def get_all_aliases(self, entity_id: str, entity_type: str = None) -> List[str]:
-        """获取实体的所有别名"""
+        """Lấy mọi biệt danh của thực thể"""
         return self._index_manager.get_entity_aliases(entity_id)
 
-    # ==================== 置信度判断 ====================
+    # ==================== Đánh giá độ tin cậy ====================
 
     def evaluate_confidence(self, confidence: float) -> Tuple[str, bool, Optional[str]]:
         """
-        评估置信度，返回 (action, adopt, warning)
+        Đánh giá độ tin cậy, trả về (action, adopt, warning)
 
         - action: "auto" | "warn" | "manual"
-        - adopt: 是否采用
-        - warning: 警告信息
+        - adopt: có dùng hay không
+        - warning: nội dung cảnh báo
         """
         if confidence >= self.config.extraction_confidence_high:
             return ("auto", True, None)
@@ -97,9 +97,9 @@ class EntityLinker:
         context: str = ""
     ) -> DisambiguationResult:
         """
-        处理不确定的实体匹配
+        Xử lý phép khớp thực thể chưa chắc chắn
 
-        返回消歧结果，包含是否采用、警告信息等
+        Trả về kết quả khử nhập nhằng, gồm có dùng hay không, cảnh báo, v.v.
         """
         action, adopt, warning = self.evaluate_confidence(confidence)
 
@@ -114,16 +114,16 @@ class EntityLinker:
 
         return result
 
-    # ==================== 批量处理 ====================
+    # ==================== Xử lý theo lô ====================
 
     def process_extraction_result(
         self,
         uncertain_items: List[Dict]
     ) -> Tuple[List[DisambiguationResult], List[str]]:
         """
-        处理 AI 提取结果中的 uncertain 项
+        Xử lý các mục uncertain trong kết quả AI trích xuất
 
-        返回 (results, warnings)
+        Trả về (results, warnings)
         """
         results = []
         warnings = []
@@ -148,9 +148,9 @@ class EntityLinker:
         new_entities: List[Dict]
     ) -> List[str]:
         """
-        注册新实体的别名 (v5.1 引入，v5.4 沿用)
+        Đăng ký biệt danh cho thực thể mới (có từ v5.1, giữ ở v5.4)
 
-        返回注册的实体ID列表
+        Trả về danh sách ID thực thể đã đăng ký
         """
         registered = []
 
@@ -161,12 +161,12 @@ class EntityLinker:
 
             entity_type = entity.get("type", "nhân vật")
 
-            # 注册主名称
+            # Đăng ký tên chính
             name = entity.get("name", "")
             if name:
                 self.register_alias(entity_id, name, entity_type)
 
-            # 注册提及方式
+            # Đăng ký cách nhắc tới
             for mention in entity.get("mentions", []):
                 if mention and mention != name:
                     self.register_alias(entity_id, mention, entity_type)
@@ -176,7 +176,7 @@ class EntityLinker:
         return registered
 
 
-# ==================== CLI 接口 ====================
+# ==================== Giao diện CLI ====================
 
 def main():
     import argparse
@@ -190,22 +190,22 @@ def main():
 
     subparsers = parser.add_subparsers(dest="command")
 
-    # 注册别名
+    # Đăng ký biệt danh
     register_parser = subparsers.add_parser("register-alias")
     register_parser.add_argument("--entity", required=True, help="ID thực thể")
     register_parser.add_argument("--alias", required=True, help="Bí danh")
     register_parser.add_argument("--type", default="nhân vật", help="Loại thực thể (mặc định: nhân vật)")
 
-    # 查找别名
+    # Tra biệt danh
     lookup_parser = subparsers.add_parser("lookup")
     lookup_parser.add_argument("--mention", required=True, help="Văn bản được nhắc đến")
     lookup_parser.add_argument("--type", help="Lọc theo loại")
 
-    # 查找所有匹配（一对多）
+    # Tra mọi kết quả khớp (một - nhiều)
     lookup_all_parser = subparsers.add_parser("lookup-all")
     lookup_all_parser.add_argument("--mention", required=True, help="Văn bản được nhắc đến")
 
-    # 列出别名
+    # Liệt kê biệt danh
     list_parser = subparsers.add_parser("list-aliases")
     list_parser.add_argument("--entity", required=True, help="ID thực thể")
     list_parser.add_argument("--type", help="Loại thực thể")
@@ -213,10 +213,10 @@ def main():
     argv = normalize_global_project_root(sys.argv[1:])
     args = parser.parse_args(argv)
 
-    # 初始化
+    # Khởi tạo
     config = None
     if args.project_root:
-        # 允许传入“工作区根目录”，统一解析到真正的 book project_root（必须包含 .webnovel/state.json）
+        # Cho phép truyền "thư mục gốc không gian làm việc", quy về đúng project_root của truyện (phải chứa .webnovel/state.json)
         from project_locator import resolve_project_root
         from .config import DataModulesConfig
 

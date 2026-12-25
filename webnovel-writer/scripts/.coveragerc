@@ -1,7 +1,7 @@
 [run]
-# 说明：
-# - 该配置用于“在 .claude/scripts 目录内运行 pytest”时，仍能得到与仓库根目录一致的覆盖率统计。
-# - 若在仓库根目录运行 pytest，则优先使用根目录下的 .coveragerc。
+# Ghi chú:
+# - Cấu hình này để khi "chạy pytest ngay trong thư mục .claude/scripts" vẫn có số liệu độ phủ giống như chạy ở gốc repo.
+# - Nếu chạy pytest ở gốc repo thì ưu tiên dùng .coveragerc ở thư mục gốc.
 source = data_modules
 omit =
     */tests/*

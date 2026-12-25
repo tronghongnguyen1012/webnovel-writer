@@ -1,7 +1,7 @@
 """
 Webnovel Dashboard - Ứng dụng FastAPI chính
 
-仅提供 GET 接口 (chỉ đọc nghiêm ngặt); mọi thao tác đọc tệp đều qua path_guard kiểm tra phòng vượt đường dẫn.
+Chỉ cung cấp API GET (chỉ đọc nghiêm ngặt); mọi thao tác đọc tệp đều qua path_guard kiểm tra phòng vượt đường dẫn.
 """
 
 import asyncio
@@ -820,12 +820,12 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
         }
 
     # ===========================================================
-    # API: Duyệt tài liệu (正文/大纲/设定集 — chỉ đọc)
+    # API: Duyệt tài liệu (Chính-văn/Dàn-ý/Thiết-lập - chỉ đọc)
     # ===========================================================
 
     @app.get("/api/files/tree")
     def file_tree():
-        """Liệt kê cây thư mục của ba thư mục 正文/, 大纲/, 设定集/."""
+        """Liệt kê cây thư mục của ba thư mục Chính-văn/, Dàn-ý/, Thiết-lập/."""
         root = _get_project_root()
         result = {}
         for folder_name in ("Chính-văn", "Dàn-ý", "Thiết-lập"):
@@ -838,7 +838,7 @@ def create_app(project_root: str | Path | None = None) -> FastAPI:
 
     @app.get("/api/files/read")
     def file_read(path: str):
-        """Đọc nội dung một tệp ở chế độ chỉ đọc (giới hạn trong 正文/大纲/设定集)."""
+        """Đọc nội dung một tệp ở chế độ chỉ đọc (giới hạn trong Chính-văn/Dàn-ý/Thiết-lập)."""
         root = _get_project_root()
         resolved = safe_resolve(root, path)
 

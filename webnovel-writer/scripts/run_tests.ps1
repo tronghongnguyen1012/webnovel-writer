@@ -21,7 +21,7 @@ $env:TMP = $tmpRoot
 $env:TEMP = $tmpRoot
 $env:PYTHONPATH = ".claude/scripts"
 
-# 避免 Windows 下 basetemp 目录因权限/残留锁导致 rm_rf 失败（会让所有用例在 setup 阶段直接报错）。
+# Tránh việc trên Windows thư mục basetemp vướng quyền/khóa còn sót khiến rm_rf thất bại (làm mọi test báo lỗi ngay ở setup).
 $runId = Get-Date -Format "yyyyMMdd_HHmmssfff"
 $baseTemp = Join-Path $tmpRoot ("run-" + $Mode + "-" + $runId)
 
@@ -29,8 +29,8 @@ Write-Host "ProjectRoot: $ProjectRoot"
 Write-Host "TMP/TEMP: $tmpRoot"
 Write-Host "Mode: $Mode"
 
-# 预检：某些 Windows Python 发行版（尤其 WindowsApps shim）在 tempfile.mkdtemp 时会创建“不可访问目录”，
-# 会导致 pytest 在创建/清理临时目录阶段直接 WinError 5。
+# Kiểm tra trước: một số bản Python cho Windows (nhất là shim WindowsApps) tạo ra "thư mục không truy cập được" khi gọi tempfile.mkdtemp,
+# khiến pytest dính WinError 5 ngay lúc tạo/dọn thư mục tạm.
 @'
 import tempfile
 from pathlib import Path
@@ -38,7 +38,7 @@ import sys
 
 try:
     d = Path(tempfile.mkdtemp(prefix="webnovel_writer_pytest_"))
-    # 既要能列目录，也要能写文件；否则 pytest 必挂。
+    # Phải vừa liệt kê được thư mục, vừa ghi được tệp; nếu không pytest chắc chắn hỏng.
     list(d.iterdir())
     (d / "probe.txt").write_text("ok", encoding="utf-8")
 except Exception as exc:

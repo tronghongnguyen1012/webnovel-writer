@@ -73,7 +73,7 @@ _OUTLINE_LABEL_RE = re.compile(
 
 
 def find_project_root(start_path: Path | None = None) -> Path:
-    """解析真实书项目根（包含 `.webnovel/state.json` 的目录）。"""
+    """Phân giải thư mục gốc thật của dự án truyện (thư mục chứa `.webnovel/state.json`)."""
     from project_locator import resolve_project_root
 
     if start_path is None:
@@ -371,7 +371,7 @@ def build_chapter_context_payload(project_root: Path, chapter_num: int) -> Dict[
 
 
 def _render_text(payload: Dict[str, Any]) -> str:
-    """JSON 序列化输出，text 渲染由 context-agent 负责。"""
+    """Xuất tuần tự hóa JSON, phần kết xuất text do context-agent lo."""
     return json.dumps(payload, ensure_ascii=False, indent=2)
 
 

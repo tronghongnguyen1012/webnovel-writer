@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-webnovel 统一入口（面向 skills / agents 的稳定 CLI）
+Cửa vào thống nhất của webnovel (CLI ổn định dành cho skills / agents)
 
-设计目标：
-- 只有一个入口命令，避免到处拼 `python -m data_modules.xxx ...` 导致参数位置/引号/路径炸裂。
-- 自动解析正确的 book project_root（包含 `.webnovel/state.json` 的目录）。
-- 所有写入类命令在解析到 project_root 后，统一前置 `--project-root` 传给具体模块。
+Mục tiêu thiết kế:
+- Chỉ có một lệnh vào, tránh phải ghép `python -m data_modules.xxx ...` khắp nơi rồi hỏng vì vị trí tham số/dấu nháy/đường dẫn.
+- Tự phân giải đúng project_root của truyện (thư mục chứa `.webnovel/state.json`).
+- Mọi lệnh ghi, sau khi phân giải được project_root, đều đặt `--project-root` lên đầu rồi truyền cho module cụ thể.
 
-典型用法（推荐，不依赖 PYTHONPATH / 不要求 cd）：
+Cách dùng điển hình (khuyến nghị, không phụ thuộc PYTHONPATH / không cần cd):
   python "<SCRIPTS_DIR>/webnovel.py" preflight
   python "<SCRIPTS_DIR>/webnovel.py" where
   python "<SCRIPTS_DIR>/webnovel.py" use "<PROJECT_ROOT>"
@@ -16,7 +16,7 @@ webnovel 统一入口（面向 skills / agents 的稳定 CLI）
   python "<SCRIPTS_DIR>/webnovel.py" --project-root "<PROJECT_ROOT>" state process-chapter --chapter 100 --data @payload.json
   python "<SCRIPTS_DIR>/webnovel.py" --project-root "<PROJECT_ROOT>" extract-context --chapter 100 --format json
 
-也支持（不推荐，容易踩 PYTHONPATH/cd/参数顺序坑）：
+Cũng hỗ trợ (không khuyến nghị, dễ vướng PYTHONPATH/cd/thứ tự tham số):
   python -m data_modules.webnovel where
 """
 
@@ -47,7 +47,7 @@ def _scripts_dir() -> Path:
 
 
 def _resolve_root(explicit_project_root: Optional[str]) -> Path:
-    # 允许显式传入工作区根目录或书项目根目录
+    # Cho phép truyền rõ thư mục gốc không gian làm việc hoặc thư mục gốc dự án truyện
     raw = explicit_project_root
     if raw:
         return resolve_project_root(raw)
@@ -56,7 +56,7 @@ def _resolve_root(explicit_project_root: Optional[str]) -> Path:
 
 def _strip_project_root_args(argv: list[str]) -> list[str]:
     """
-    下游工具统一由本入口注入 `--project-root`，避免重复传参导致 argparse 报错/歧义。
+    Công cụ phía sau đều do cửa vào này chèn `--project-root`, tránh truyền trùng khiến argparse báo lỗi/nhập nhằng.
     """
     out: list[str] = []
     i = 0
@@ -134,7 +134,7 @@ def _run_script(script_name: str, argv: list[str]) -> int:
     """
     Run a script under `.claude/scripts/` via a subprocess.
 
-    用途：兼容没有 main() 的脚本。
+    Mục đích: tương thích với script không có main().
     """
     script_path = _scripts_dir() / script_name
     if not script_path.is_file():
@@ -423,14 +423,14 @@ def cmd_use(args: argparse.Namespace) -> int:
             print(f"⚠️ path.resolve() thất bại ({workspace_root}): {exc}", file=sys.stderr)
             workspace_root = workspace_root
 
-    # 1) 写入工作区指针（若工作区内存在 `.claude/`）
+    # 1) Ghi con trỏ không gian làm việc (nếu trong đó có `.claude/`)
     pointer_file = write_current_project_pointer(project_root, workspace_root=workspace_root)
     if pointer_file is not None:
         print(f"workspace pointer: {pointer_file}")
     else:
         print("workspace pointer: (skipped)")
 
-    # 2) 写入用户级 registry（保证全局安装/空上下文可恢复）
+    # 2) Ghi registry cấp người dùng (để cài toàn cục/ngữ cảnh trống vẫn khôi phục được)
     reg_path = update_global_registry_current_project(workspace_root=workspace_root, project_root=project_root)
     if reg_path is not None:
         print(f"global registry: {reg_path}")
@@ -620,13 +620,13 @@ def main() -> None:
     qr_parser.add_argument("--entity", required=True, help="ID thực thể")
     qr_parser.add_argument("--at-chapter", type=int, required=True, help="Số chương mục tiêu")
 
-    # 兼容：允许 `--project-root` 出现在任意位置（减少 agents/skills 拼命令的出错率）
+    # Tương thích: cho phép `--project-root` nằm ở vị trí bất kỳ (giảm lỗi khi agents/skills ghép lệnh)
     from .cli_args import normalize_global_project_root
 
     argv = normalize_global_project_root(sys.argv[1:])
     args, unknown_args = parser.parse_known_args(argv)
 
-    # where/use 直接执行
+    # where/use chạy trực tiếp
     if hasattr(args, "func"):
         if unknown_args:
             parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
@@ -638,16 +638,16 @@ def main() -> None:
         parser.error(f"unrecognized arguments: {' '.join(unknown_args)}")
 
     rest = _passthrough_tail(argv, tool) if tool in PASSTHROUGH_TOOLS else list(getattr(args, "args", []) or [])
-    # argparse.REMAINDER 可能以 `--` 开头占位，这里去掉
+    # argparse.REMAINDER có thể có `--` giữ chỗ ở đầu, bỏ đi ở đây
     if rest[:1] == ["--"]:
         rest = rest[1:]
     rest = _strip_project_root_args(rest)
 
-    # init 是创建项目，不应该依赖/注入已存在 project_root
+    # init là tạo dự án, không nên phụ thuộc/chèn project_root đã có
     if tool == "init":
         raise SystemExit(_run_script("init_project.py", rest))
 
-    # 其余工具：统一解析 project_root 后前置给下游
+    # Các công cụ còn lại: phân giải project_root chung rồi đặt lên đầu cho phía sau
     project_root = _resolve_root(args.project_root)
     legacy_markers = find_legacy_markers(project_root)
     if legacy_markers:

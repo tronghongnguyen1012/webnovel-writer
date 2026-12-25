@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-从 index.db 回填初始长期记忆。
+Nạp bù trí nhớ dài hạn ban đầu từ index.db.
 """
 from __future__ import annotations
 
@@ -74,7 +74,7 @@ def bootstrap_from_index(config: DataModulesConfig | None = None) -> Dict[str, A
             created += 1
             by_category["character_state"] = by_category.get("character_state", 0) + 1
 
-    # 回填状态变化：最新值 active，历史值 outdated。
+    # Nạp bù biến đổi trạng thái: giá trị mới nhất là active, giá trị cũ là outdated.
     changes = idx.get_recent_state_changes(limit=5000)
     changes_sorted = sorted(
         changes,
@@ -156,7 +156,7 @@ def bootstrap_from_index(config: DataModulesConfig | None = None) -> Dict[str, A
         created += 1
         by_category["relationship"] = by_category.get("relationship", 0) + 1
 
-    # 从 summaries 中抽取“伏笔”区块回填 open_loop。
+    # Trích khối "Phục bút" từ summaries để nạp bù open_loop.
     summaries_dir = cfg.webnovel_dir / "summaries"
     if summaries_dir.exists():
         for path in sorted(summaries_dir.glob("*.md")):

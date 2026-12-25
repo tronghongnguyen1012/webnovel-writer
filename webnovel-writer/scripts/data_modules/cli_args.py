@@ -1,18 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CLI 参数兼容工具。
+Tiện ích tương thích tham số CLI.
 
-背景：
-- data_modules 下的 CLI 普遍使用 argparse + subparsers。
-- argparse 的全局参数（例如 --project-root）要求出现在子命令之前：
+Bối cảnh:
+- CLI trong data_modules phần lớn dùng argparse + subparsers.
+- Tham số toàn cục của argparse (ví dụ --project-root) phải đứng trước lệnh con:
     python -m data_modules.index_manager --project-root X get-core-entities
-  但实际写作流程里（skills/agents 文档、工具调用）经常把 --project-root 放在子命令之后：
+  Nhưng trong quy trình viết thực tế (tài liệu skills/agents, lệnh gọi công cụ) --project-root hay bị đặt sau lệnh con:
     python -m data_modules.index_manager get-core-entities --project-root X
-  这会直接报 "unrecognized arguments"（见 issues7 日志）。
+  Như vậy sẽ báo ngay "unrecognized arguments" (xem nhật ký issues7).
 
-这里提供一个轻量的 argv 预处理：把 --project-root 从任意位置提取出来并前置，
-让原有 argparse 定义无需大改即可兼容两种写法。
+Ở đây có một bước tiền xử lý argv gọn nhẹ: tách --project-root khỏi vị trí bất kỳ rồi đưa lên đầu,
+để định nghĩa argparse sẵn có không phải sửa nhiều mà vẫn nhận cả hai cách viết.
 """
 
 from __future__ import annotations
@@ -90,11 +90,11 @@ def _resolve_json_arg_file(target: str, *, base_dir: str | Path | None = None) -
 
 def load_json_arg(raw: str, *, base_dir: str | Path | None = None) -> Any:
     """
-    解析 CLI 传入的 JSON 参数，支持两种形式：
-    - 直接 JSON 字符串：'{"a":1}'
-    - @ 文件路径：'@data.json'（从文件读取 JSON，避免 shell 引号地狱）
-      - 特例：'@-' 表示从 stdin 读取
-      - 当传入 base_dir 时，@ 文件必须位于 base_dir 内
+    Phân tích tham số JSON truyền qua CLI, hỗ trợ hai dạng:
+    - Chuỗi JSON trực tiếp: '{"a":1}'
+    - Đường dẫn tệp có @: '@data.json' (đọc JSON từ tệp, khỏi khổ vì dấu nháy trong shell)
+      - Trường hợp riêng: '@-' nghĩa là đọc từ stdin
+      - Khi có base_dir, tệp @ phải nằm trong base_dir
     """
     if raw is None:
         raise ValueError("missing json arg")

@@ -13,7 +13,7 @@ from typing import Any, Dict, List, Optional
 
 class IndexChapterMixin:
     def add_chapter(self, meta: ChapterMeta):
-        """添加/更新章节元数据"""
+        """Thêm/cập nhật siêu dữ liệu chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -34,7 +34,7 @@ class IndexChapterMixin:
             conn.commit()
 
     def get_chapter(self, chapter: int) -> Optional[Dict]:
-        """获取章节元数据"""
+        """Lấy siêu dữ liệu chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute("SELECT * FROM chapters WHERE chapter = ?", (chapter,))
@@ -44,7 +44,7 @@ class IndexChapterMixin:
             return None
 
     def get_recent_chapters(self, limit: int = None) -> List[Dict]:
-        """获取最近章节"""
+        """Lấy các chương gần nhất"""
         if limit is None:
             limit = self.config.query_recent_chapters_limit
         with self._get_conn() as conn:
@@ -62,17 +62,17 @@ class IndexChapterMixin:
                 for row in cursor.fetchall()
             ]
 
-    # ==================== 场景操作 ====================
+    # ==================== Thao tác cảnh ====================
 
     def add_scenes(self, chapter: int, scenes: List[SceneMeta]):
-        """添加章节场景"""
+        """Thêm các cảnh của chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
-            # 先删除该章节旧场景
+            # Xóa các cảnh cũ của chương trước
             cursor.execute("DELETE FROM scenes WHERE chapter = ?", (chapter,))
 
-            # 插入新场景
+            # Chèn cảnh mới
             for scene in scenes:
                 cursor.execute(
                     """
@@ -94,7 +94,7 @@ class IndexChapterMixin:
             conn.commit()
 
     def get_scenes(self, chapter: int) -> List[Dict]:
-        """获取章节场景"""
+        """Lấy các cảnh của chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -111,7 +111,7 @@ class IndexChapterMixin:
             ]
 
     def search_scenes_by_location(self, location: str, limit: int = None) -> List[Dict]:
-        """按地点搜索场景"""
+        """Tìm cảnh theo địa điểm"""
         if limit is None:
             limit = self.config.query_scenes_by_location_limit
         with self._get_conn() as conn:
@@ -130,7 +130,7 @@ class IndexChapterMixin:
                 for row in cursor.fetchall()
             ]
 
-    # ==================== 出场记录操作 ====================
+    # ==================== Thao tác ghi nhận xuất hiện ====================
 
     def record_appearance(
         self,
@@ -140,26 +140,26 @@ class IndexChapterMixin:
         confidence: float = 1.0,
         skip_if_exists: bool = False,
     ):
-        """记录实体出场
+        """Ghi nhận thực thể xuất hiện
 
         Args:
-            entity_id: 实体ID
-            chapter: 章节号
-            mentions: 提及列表
-            confidence: 置信度
-            skip_if_exists: 如果为True，当记录已存在时跳过（避免覆盖已有mentions）
+            entity_id: ID thực thể
+            chapter: số chương
+            mentions: danh sách cách nhắc tới
+            confidence: độ tin cậy
+            skip_if_exists: nếu True thì bỏ qua khi bản ghi đã có (tránh ghi đè mentions đã có)
         """
         with self._get_conn() as conn:
             cursor = conn.cursor()
 
             if skip_if_exists:
-                # 先检查是否已存在
+                # Kiểm tra đã có chưa trước
                 cursor.execute(
                     "SELECT 1 FROM appearances WHERE entity_id = ? AND chapter = ?",
                     (entity_id, chapter),
                 )
                 if cursor.fetchone():
-                    return  # 已存在，跳过
+                    return  # Đã có, bỏ qua
 
             cursor.execute(
                 """
@@ -177,7 +177,7 @@ class IndexChapterMixin:
             conn.commit()
 
     def get_entity_appearances(self, entity_id: str, limit: int = None) -> List[Dict]:
-        """获取实体出场记录"""
+        """Lấy lịch sử xuất hiện của thực thể"""
         if limit is None:
             limit = self.config.query_entity_appearances_limit
         with self._get_conn() as conn:
@@ -197,7 +197,7 @@ class IndexChapterMixin:
             ]
 
     def get_recent_appearances(self, limit: int = None) -> List[Dict]:
-        """获取最近出场的实体"""
+        """Lấy các thực thể xuất hiện gần đây"""
         if limit is None:
             limit = self.config.query_recent_appearances_limit
         with self._get_conn() as conn:
@@ -215,7 +215,7 @@ class IndexChapterMixin:
             return [dict(row) for row in cursor.fetchall()]
 
     def get_chapter_appearances(self, chapter: int) -> List[Dict]:
-        """获取某章所有出场实体"""
+        """Lấy mọi thực thể xuất hiện trong một chương"""
         with self._get_conn() as conn:
             cursor = conn.cursor()
             cursor.execute(
@@ -231,7 +231,7 @@ class IndexChapterMixin:
                 for row in cursor.fetchall()
             ]
 
-    # ==================== v5.1 实体操作 ====================
+    # ==================== Thao tác thực thể v5.1 ====================
 
     def process_chapter_data(
         self,
@@ -243,18 +243,18 @@ class IndexChapterMixin:
         scenes: List[Dict],
     ) -> Dict[str, int]:
         """
-        处理章节数据，批量写入索引
+        Xử lý dữ liệu chương, ghi chỉ mục theo lô
 
-        返回写入统计
+        Trả về thống kê ghi
         """
         from .index_manager import ChapterMeta, SceneMeta
 
         stats = {"chapters": 0, "scenes": 0, "appearances": 0}
 
-        # 提取出场角色
+        # Tách các nhân vật xuất hiện
         characters = [e.get("id") for e in entities if e.get("type") == "nhân vật"]
 
-        # 写入章节元数据
+        # Ghi siêu dữ liệu chương
         self.add_chapter(
             ChapterMeta(
                 chapter=chapter,
@@ -262,12 +262,12 @@ class IndexChapterMixin:
                 location=location,
                 word_count=word_count,
                 characters=characters,
-                summary="",  # 可后续由 Data Agent 生成
+                summary="",  # Data Agent có thể sinh ra sau
             )
         )
         stats["chapters"] = 1
 
-        # 写入场景
+        # Ghi các cảnh
         scene_metas = []
         for s in scenes:
             scene_metas.append(
@@ -284,7 +284,7 @@ class IndexChapterMixin:
         self.add_scenes(chapter, scene_metas)
         stats["scenes"] = len(scene_metas)
 
-        # 写入出场记录
+        # Ghi lịch sử xuất hiện
         for entity in entities:
             entity_id = entity.get("id")
             if entity_id and entity_id != "NEW":
@@ -298,5 +298,5 @@ class IndexChapterMixin:
 
         return stats
 
-    # ==================== 辅助方法 ====================
+    # ==================== Phương thức hỗ trợ ====================
 

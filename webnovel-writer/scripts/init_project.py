@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-网文项目初始化脚本
+Script khởi tạo dự án truyện mạng
 
-目标：
-- 生成可运行的项目结构（webnovel-project）
-- 创建/更新 .webnovel/state.json（初始化配置与兼容读模型）
-- 生成基础设定集与大纲模板文件（供 /webnovel-plan 与 /webnovel-write 使用）
+Mục tiêu:
+- Tạo cấu trúc dự án chạy được (webnovel-project)
+- Tạo/cập nhật .webnovel/state.json (cấu hình khởi tạo và mô hình đọc tương thích)
+- Tạo các tệp mẫu cơ bản của bộ thiết lập và dàn ý (cho /webnovel-plan và /webnovel-write dùng)
 
-说明：
-- 该脚本是命令 /webnovel-init 的“唯一允许的文件生成入口”（与命令文档保持一致）。
-- 生成的内容以“模板骨架”为主，便于 AI/作者后续补全；但保证所有关键文件存在。
+Ghi chú:
+- Script này là "cửa tạo tệp duy nhất được phép" của lệnh /webnovel-init (thống nhất với tài liệu của lệnh).
+- Nội dung sinh ra chủ yếu là "khung mẫu", để AI/tác giả bổ sung sau; nhưng bảo đảm có đủ mọi tệp then chốt.
 """
 
 from __future__ import annotations
@@ -27,7 +27,7 @@ from runtime_compat import enable_windows_utf8_stdio
 from typing import Any, Dict, List
 import re
 
-# 安全修复：导入安全工具函数
+# Sửa lỗi bảo mật: import các hàm tiện ích an toàn
 from security_utils import sanitize_commit_message, atomic_write_json, is_git_available
 from project_locator import write_current_project_pointer
 from genre_taxonomy import (
@@ -39,7 +39,7 @@ from genre_taxonomy import (
 )
 
 
-# Windows 编码兼容性修复
+# Sửa lỗi tương thích mã hóa trên Windows
 if sys.platform == "win32":
     enable_windows_utf8_stdio()
 
@@ -133,17 +133,17 @@ def _render_team_rows(names: List[str], roles: List[str]) -> List[str]:
 
 
 def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
-    """确保 state.json 具备 v5.1 架构所需的字段集合（v5.4 沿用）。
+    """Bảo đảm state.json có đủ tập trường mà kiến trúc v5.1 cần (giữ ở v5.4).
 
-    v5.1 变更:
-    - entities_v3 和 alias_index 已迁移到 index.db，不再存储在 state.json
-    - structured_relationships 已迁移到 index.db relationships 表
-    - state.json 保持精简 (< 5KB)
+    Thay đổi ở v5.1:
+    - entities_v3 và alias_index đã chuyển sang index.db, không còn lưu trong state.json
+    - structured_relationships đã chuyển sang bảng relationships của index.db
+    - state.json giữ gọn (< 5KB)
     """
     state.setdefault("project_info", {})
     state.setdefault("progress", {})
     state.setdefault("protagonist_state", {})
-    state.setdefault("relationships", {})  # update_state.py 需要此字段
+    state.setdefault("relationships", {})  # update_state.py cần trường này
     state.setdefault("disambiguation_warnings", [])
     state.setdefault("disambiguation_pending", [])
     state.setdefault("world_settings", {"power_system": [], "factions": [], "locations": []})
@@ -161,8 +161,8 @@ def _ensure_state_schema(state: Dict[str, Any]) -> Dict[str, Any]:
             "history": [],
         },
     )
-    # v5.1: entities_v3, alias_index, structured_relationships 已迁移到 index.db
-    # 不再在 state.json 中初始化这些字段
+    # v5.1: entities_v3, alias_index, structured_relationships đã chuyển sang index.db
+    # Không còn khởi tạo các trường này trong state.json
 
     # progress schema evolution
     state["progress"].setdefault("current_chapter", 0)
@@ -213,7 +213,7 @@ def _build_master_outline(target_chapters: int, *, chapters_per_volume: int = 50
 
 
 def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_per_volume: int = 50) -> str:
-    """在总纲模板的卷表中只注入首卷行（后续卷由规划完成后写回）。"""
+    """Chỉ chèn hàng của quyển đầu vào bảng quyển trong mẫu tổng cương (các quyển sau được ghi lại khi quy hoạch xong)."""
     lines = template_text.splitlines()
     header_idx = None
     for i, line in enumerate(lines):
@@ -227,7 +227,7 @@ def _inject_volume_rows(template_text: str, target_chapters: int, *, chapters_pe
     end = min(chapters_per_volume, target_chapters) if target_chapters > 0 else chapters_per_volume
     rows = [f"| 1 | | Chương 1-{end} | | |"]
 
-    # 避免重复插入（若模板已有数据行）
+    # Tránh chèn trùng (nếu mẫu đã có hàng dữ liệu)
     existing = {line.strip() for line in lines}
     rows = [r for r in rows if r.strip() not in existing]
     return "\n".join(lines[:insert_idx] + rows + lines[insert_idx:])
@@ -279,7 +279,7 @@ def init_project(
     canonical_genre = genre_resolution.canonical_genre or genre
     project_path.mkdir(parents=True, exist_ok=True)
 
-    # 目录结构（同时兼容“卷目录”与后续扩展）
+    # Cấu trúc thư mục (tương thích cả "thư mục quyển" lẫn mở rộng về sau)
     directories = [
         ".webnovel/backups",
         ".webnovel/archive",
@@ -292,7 +292,7 @@ def init_project(
     for dir_path in directories:
         (project_path / dir_path).mkdir(parents=True, exist_ok=True)
 
-    # state.json（创建或增量补齐）
+    # state.json (tạo mới hoặc bổ sung phần thiếu)
     state_path = project_path / ".webnovel" / "state.json"
     if state_path.exists():
         try:
@@ -323,7 +323,7 @@ def init_project(
             "created_at": created_at,
             "target_words": int(target_words),
             "target_chapters": int(target_chapters),
-            # 下面字段属于“初始化元信息”，不影响运行时脚本
+            # Các trường dưới đây là "siêu thông tin khởi tạo", không ảnh hưởng script lúc chạy
             "golden_finger_name": golden_finger_name,
             "golden_finger_type": golden_finger_type,
             "golden_finger_style": golden_finger_style,
@@ -363,16 +363,16 @@ def init_project(
     elif golden_finger_name:
         state["protagonist_state"]["golden_finger"]["name"] = golden_finger_name
 
-    # 确保 golden_finger 字段存在且可编辑
+    # Bảo đảm trường golden_finger tồn tại và sửa được
     if not state["protagonist_state"]["golden_finger"].get("name"):
         state["protagonist_state"]["golden_finger"]["name"] = "Bàn tay vàng chưa đặt tên"
 
     state["progress"]["last_updated"] = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     state_path.parent.mkdir(parents=True, exist_ok=True)
-    # 使用原子化写入（初始化不需要备份旧文件）
+    # Dùng ghi nguyên tử (khởi tạo thì không cần sao lưu tệp cũ)
     atomic_write_json(state_path, state, use_lock=True, backup=False)
 
-    # 读取内置模板（可选）
+    # Đọc mẫu có sẵn (tùy chọn)
     script_dir = Path(__file__).resolve().parent
     templates_dir = script_dir.parent / "templates"
     output_templates_dir = templates_dir / "output"
@@ -398,7 +398,7 @@ def init_project(
     output_outline = _read_text_if_exists(output_templates_dir / "Dàn-ý-Tổng-cương.md")
     output_antagonist = _read_text_if_exists(output_templates_dir / "Thiết-lập-Thiết-kế-phản-diện.md")
 
-    # 基础文件（只在缺失时生成，避免覆盖已有内容）
+    # Các tệp cơ bản (chỉ tạo khi thiếu, tránh ghi đè nội dung đã có)
     now = datetime.now().strftime("%Y-%m-%d")
 
     worldview_content = output_worldview.strip() if output_worldview else ""
@@ -609,7 +609,7 @@ def init_project(
         outline_content = _build_master_outline(int(target_chapters))
     _write_text_if_missing(project_path / "Dàn-ý" / "Tổng-cương.md", outline_content)
 
-    # 生成环境变量模板（不写入真实密钥）
+    # Tạo mẫu biến môi trường (không ghi khóa thật)
     _write_text_if_missing(
         project_path / ".env.example",
         "\n".join(
@@ -632,7 +632,7 @@ def init_project(
         + "\n",
     )
 
-    # Git 初始化（仅当项目目录内尚无 .git 且 Git 可用）
+    # Khởi tạo Git (chỉ khi trong thư mục dự án chưa có .git và máy có Git)
     git_dir = project_path / ".git"
     if not git_dir.exists():
         if not is_git_available():
@@ -675,7 +675,7 @@ __pycache__/
                     )
 
                 subprocess.run(["git", "add", "."], cwd=project_path, check=True, capture_output=True)
-                # 安全修复：清理 title 防止命令注入
+                # Sửa lỗi bảo mật: làm sạch title để chống chèn lệnh
                 safe_title = sanitize_commit_message(title)
                 subprocess.run(
                     ["git", "commit", "-m", f"Khởi tạo dự án truyện mạng: {safe_title}"],
@@ -687,7 +687,7 @@ __pycache__/
             except subprocess.CalledProcessError as e:
                 print(f"Khởi tạo Git thất bại (không nghiêm trọng): {e}")
 
-    # 记录工作区默认项目指针（非阻断）
+    # Ghi con trỏ dự án mặc định của không gian làm việc (không chặn luồng)
     try:
         pointer_file = write_current_project_pointer(project_path)
         if pointer_file is not None:
@@ -741,7 +741,7 @@ def main() -> None:
     parser.add_argument("--cultivation-chain", default="", help="Chuỗi cảnh giới điển hình")
     parser.add_argument("--cultivation-subtiers", default="", help="Phân chia tiểu cảnh giới (Sơ/Trung/Hậu/Đỉnh...)")
 
-    # 深度模式可选参数（用于预填模板）
+    # Tham số tùy chọn của chế độ sâu (để điền sẵn mẫu)
     parser.add_argument("--protagonist-desire", default="", help="Khát vọng cốt lõi của nhân vật chính (chế độ sâu)")
     parser.add_argument("--protagonist-flaw", default="", help="Điểm yếu tính cách của nhân vật chính (chế độ sâu)")
     parser.add_argument("--protagonist-archetype", default="", help="Hình mẫu nhân vật chính (chế độ sâu)")

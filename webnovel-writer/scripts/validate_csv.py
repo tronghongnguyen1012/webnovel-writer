@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-CSV 数据校验工具。
+Công cụ kiểm tra dữ liệu CSV.
 
-基于 CSV_CONFIG 和 canonical genre 枚举校验 references/csv/ 下所有表的数据质量。
+Kiểm tra chất lượng dữ liệu của mọi bảng trong references/csv/ theo CSV_CONFIG và danh mục thể loại chuẩn.
 """
 from __future__ import annotations
 

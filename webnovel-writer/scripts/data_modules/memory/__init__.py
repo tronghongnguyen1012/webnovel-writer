@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-长期记忆子系统。
+Phân hệ trí nhớ dài hạn.
 """
 
 from .schema import (

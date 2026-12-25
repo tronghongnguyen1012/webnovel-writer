@@ -150,7 +150,7 @@ def normalize_data_agent_output(payload: Dict[str, Any]) -> Dict[str, Any]:
     if not isinstance(payload, dict):
         return {}
 
-    # 操作副本，避免修改调用方原始数据
+    # Thao tác trên bản sao, tránh sửa dữ liệu gốc của nơi gọi
     payload = dict(payload)
 
     def _ensure_list(key: str):

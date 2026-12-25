@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-章节结果 -> 长期记忆项映射。
+Ánh xạ kết quả chương -> mục trí nhớ dài hạn.
 """
 from __future__ import annotations
 
@@ -34,11 +34,11 @@ class MemoryWriter:
 
     @staticmethod
     def _coerce_loop_content(payload: Dict[str, Any], event: Dict[str, Any]) -> str:
-        """从 open_loop 事件 payload 多个候选字段里取出有意义的悬念内容。
+        """Lấy nội dung nghi vấn có nghĩa từ nhiều trường ứng viên trong payload của sự kiện open_loop.
 
-        优先级：content（旧 schema）→ unanswered_question（信息悬疑）
-        → loop_type + description（结构化）→ description → subject 兜底。
-        若兜底到 subject（通常是角色 ID），加上 loop_type 前缀避免变成纯 ID。
+        Thứ tự ưu tiên: content (schema cũ) → unanswered_question (nghi vấn thông tin)
+        → loop_type + description (có cấu trúc) → description → dự phòng là subject.
+        Nếu phải dùng tới subject (thường là ID nhân vật) thì thêm tiền tố loop_type để không thành ID trơ.
         """
         for key in ("content", "unanswered_question"):
             value = str(payload.get(key) or "").strip()
@@ -49,7 +49,7 @@ class MemoryWriter:
         loop_type = str(payload.get("loop_type") or "").strip()
 
         if description and loop_type:
-            return f"{loop_type}：{description}"
+            return f"{loop_type}: {description}"
         if description:
             return description
         if loop_type:
@@ -59,9 +59,9 @@ class MemoryWriter:
         return subject
 
     def _retire_open_loop(self, content: str, chapter: int, stats: Dict[str, Any]) -> None:
-        """同 subject 的活跃伏笔改为 outdated，并在 payload 记下 resolved 与回收章。
+        """Chuyển phục bút đang hoạt động cùng subject thành outdated, và ghi resolved cùng chương thu hồi vào payload.
 
-        顶层 status 不能写 resolved：VALID_STATUSES 不含它，normalized() 会打回 active。
+        status ở tầng ngoài không được ghi resolved: VALID_STATUSES không có giá trị đó, normalized() sẽ trả về active.
         """
         for row in self.store.query(category="open_loop", subject=content, status="active"):
             closed = MemoryItem(
@@ -79,7 +79,7 @@ class MemoryWriter:
             self._upsert(closed, stats)
 
     def _planting_already_closed(self, content: str, chapter: int) -> bool:
-        """重放埋设章时，不要把已经关闭的同一条目重新写成 active。"""
+        """Khi phát lại chương cài phục bút, không ghi mục đã đóng thành active lần nữa."""
         item_id = self._item_id("open_loop", content, "status", chapter)
         for item in self.store.query(category="open_loop", subject=content, status=None):
             if item.id == item_id and item.status == "outdated":
@@ -95,7 +95,7 @@ class MemoryWriter:
             "warnings": [],
         }
 
-        # Stage 2: 零成本结构化映射
+        # Stage 2: ánh xạ có cấu trúc, không tốn chi phí
         for change in result.get("state_changes", []) or []:
             entity_id = str(change.get("entity_id", "") or "").strip()
             field = str(
@@ -199,7 +199,7 @@ class MemoryWriter:
             )
             self._upsert(item, stats)
 
-        # Stage 4: Data Agent 深度提取扩展
+        # Stage 4: mở rộng trích xuất sâu của Data Agent
         memory_facts = result.get("memory_facts") or {}
         if isinstance(memory_facts, dict):
             self._apply_memory_facts(chapter, memory_facts, stats)
