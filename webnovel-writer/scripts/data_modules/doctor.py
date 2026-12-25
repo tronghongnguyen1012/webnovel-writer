@@ -120,7 +120,11 @@ def _preflight_checks(preflight_report: dict[str, Any] | None) -> list[dict[str,
                 path=str(item.get("path") or ""),
                 actual=str(item.get("error") or ""),
                 impact="" if ok else "CLI thống nhất hoặc trình phân giải dự án có thể không khả dụng.",
-                repair="" if ok else "Sửa đường dẫn hoặc vấn đề project_root do preflight báo ra trước.",
+                repair=(
+                    "" if ok
+                    else str(item.get("error")) if name == "project_layout"
+                    else "Sửa đường dẫn hoặc vấn đề project_root do preflight báo ra trước."
+                ),
             )
         )
     return checks

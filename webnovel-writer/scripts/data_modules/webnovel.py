@@ -33,6 +33,7 @@ from typing import Optional
 from runtime_compat import enable_windows_utf8_stdio, normalize_windows_path
 from project_locator import resolve_project_root, write_current_project_pointer, update_global_registry_current_project
 
+from .legacy_zh import find_legacy_markers, legacy_project_message
 from .story_runtime_health import build_story_runtime_health
 
 
@@ -189,6 +190,16 @@ def _build_preflight_report(explicit_project_root: Optional[str]) -> dict:
         resolved_root = _resolve_root(explicit_project_root)
         project_root = str(resolved_root)
         checks.append({"name": "project_root", "ok": True, "path": project_root})
+        legacy_markers = find_legacy_markers(resolved_root)
+        if legacy_markers:
+            checks.append(
+                {
+                    "name": "project_layout",
+                    "ok": False,
+                    "path": project_root,
+                    "error": legacy_project_message(resolved_root, legacy_markers),
+                }
+            )
         story_runtime = build_story_runtime_health(resolved_root)
     except FileNotFoundError as exc:
         project_root_error = _project_root_diagnostic(explicit_project_root, exc)
@@ -235,6 +246,18 @@ def cmd_preflight(args: argparse.Namespace) -> int:
                 f"latest_commit_status={story_runtime.get('latest_commit_status')}"
             )
     return 0 if report["ok"] else 1
+
+
+def cmd_localize_project(args: argparse.Namespace) -> int:
+    from .localize_project import LocalizeError, format_report, localize_project
+
+    try:
+        result = localize_project(_resolve_root(args.project_root), apply=bool(args.apply))
+    except (FileNotFoundError, LocalizeError) as exc:
+        print(f"Không thể chuyển: {exc}", file=sys.stderr)
+        return 2
+    print(json.dumps(result, ensure_ascii=False, indent=2) if args.format == "json" else format_report(result))
+    return 0
 
 
 def cmd_project_status(args: argparse.Namespace) -> int:
@@ -430,6 +453,13 @@ def main() -> None:
     p_preflight.add_argument("--format", choices=["text", "json"], default="text", help="Định dạng đầu ra")
     p_preflight.set_defaults(func=cmd_preflight)
 
+    p_localize = sub.add_parser(
+        "localize-project", help="Chuyển dự án tạo bằng bản tiếng Trung sang cấu trúc tiếng Việt (mặc định chỉ xem trước)"
+    )
+    p_localize.add_argument("--apply", action="store_true", help="Thực hiện chuyển; tự sao lưu trước khi sửa")
+    p_localize.add_argument("--format", choices=["json", "text"], default="text", help="Định dạng đầu ra")
+    p_localize.set_defaults(func=cmd_localize_project)
+
     p_project_status = sub.add_parser("project-status", help="Xuất trạng thái ngắn gọn của dự án ở dạng máy đọc được")
     p_project_status.add_argument("--chapter", type=int, default=None, help="Số chương mục tiêu")
     p_project_status.add_argument("--format", choices=["summary", "json"], default="summary", help="Định dạng đầu ra")
@@ -619,6 +649,10 @@ def main() -> None:
 
     # 其余工具：统一解析 project_root 后前置给下游
     project_root = _resolve_root(args.project_root)
+    legacy_markers = find_legacy_markers(project_root)
+    if legacy_markers:
+        print(legacy_project_message(project_root, legacy_markers), file=sys.stderr)
+        raise SystemExit(2)
     forward_args = ["--project-root", str(project_root)]
 
     if tool == "index":
