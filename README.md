@@ -34,10 +34,10 @@ Mục tiêu cốt lõi của hệ thống chỉ có một: **giúp AI viết đ�
 
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
-<td style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://console.x6.ai/register?code=SP8RFCLR" target="_blank"><img src="docs/assets/sponsors/x6-banner.jpg" alt="x6.ai · Một API Key gọi mọi model · Giảm tới 90%" width="728"/></a><br>
-<a href="https://console.x6.ai/register?code=SP8RFCLR">x6.ai</a>: Một Key gọi mọi model phổ biến, hỗ trợ cả kênh Key chính hãng kết nối trực tiếp (có thể chưng cất) và kênh proxy, giá thấp nhất chỉ 10%, tặng hạn mức miễn phí khi đăng ký. Hỗ trợ Alipay, Google Pay, Apple Pay, Visa, Mastercard.<br>
-<a href="https://console.x6.ai/register?code=SP8RFCLR">x6.ai</a>: One API key for every major model. Official-key and proxy channels, up to 90% off, free credits on sign-up. Pay with Alipay, Google Pay, Apple Pay, Visa or Mastercard.
+<td width="1200" style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
+<a href="https://88api.net/sign-up?aff=xrgA" target="_blank"><img src="docs/assets/sponsors/88api-banner.png" alt="88API - Nền tảng tổng hợp Token" width="728"/></a><br>
+Cảm ơn <strong><a href="https://88api.net/sign-up?aff=xrgA">88API - Nền tảng tổng hợp Token</a></strong> đã tài trợ cho dự án gốc! 88API là nền tảng API đa mô hình trọn gói do một doanh nghiệp Hồng Kông vận hành. Lập trình viên, người sáng tác và người dùng ứng dụng AI có thể gọi các mô hình văn bản, hình ảnh, giọng nói và video qua một giao diện thống nhất, dùng cho lập trình với AI, dịch thuật, sáng tác nội dung, lồng tiếng, tạo ảnh và tạo video. Nền tảng cung cấp năng lực tính toán DeepSeek chất lượng cao cùng dịch vụ ổn định cấp doanh nghiệp, hỗ trợ các phương thức thanh toán quốc tế phổ biến và có xuất hóa đơn.<br>
+<a href="https://88api.net/sign-up?aff=xrgA"><strong>Đăng ký nhận hạn mức tặng riêng</strong></a> · <a href="https://88api.net">Trang chủ 88api.net</a> · Địa chỉ gọi API <code>https://api.88api.net</code>
 </td>
 </tr>
 </table>
