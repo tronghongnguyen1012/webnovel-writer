@@ -1,42 +1,42 @@
-# Context Agent 写作任务书收束 Implementation Plan
+# Implementation Plan: gom phiếu nhiệm vụ viết về Context Agent
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 让 `context-agent` 成为唯一写前入口，代码层只准备 research 底稿，最终由 `context-agent` 按示例直接写出给 Step 2 使用的写作任务书。
+**Goal:** để `context-agent` thành cửa vào duy nhất trước khi viết, tầng mã chỉ chuẩn bị bản nền research, cuối cùng `context-agent` theo ví dụ viết thẳng ra phiếu nhiệm vụ viết cho Step 2 dùng.
 
-**Architecture:** 不再引入模板生成器。`extract_chapter_context.py` 继续负责组装 research 底稿；`context-agent` 基于底稿、固定守则和文档内示例，直接产出最终写作任务书；`webnovel-write` 的 Step 2 只消费这份任务书，不再自己补规则或拼中间块。
+**Architecture:** không đưa bộ sinh theo mẫu vào nữa. `extract_chapter_context.py` tiếp tục lo lắp bản nền research; `context-agent` dựa vào bản nền, quy tắc cố định và ví dụ trong tài liệu để tạo thẳng phiếu nhiệm vụ viết cuối cùng; Step 2 của `webnovel-write` chỉ tiêu dùng phiếu này, không tự bổ sung quy tắc hay ráp khối trung gian nữa.
 
 **Tech Stack:** Python 3、pytest、Markdown agent/skill prompt、`webnovel.py` CLI
 
 ---
 
-## 文件结构
+## Cấu trúc tệp
 
-### 修改文件
+### Tệp cần sửa
 
 - `webnovel-writer/scripts/extract_chapter_context.py`
-  - 保持为底稿组装器，不负责最终文案生成
+  - Giữ vai trò bộ lắp bản nền, không phụ trách sinh văn bản cuối
 - `webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py`
-  - 验证底稿字段与旧文本输出能力
+  - Kiểm chứng trường của bản nền và khả năng xuất văn bản cũ
 - `webnovel-writer/agents/context-agent.md`
-  - 收回 Step 0.5 职责，明确按示例直接输出写作任务书
+  - Thu hồi trách nhiệm Step 0.5, nêu rõ xuất thẳng phiếu nhiệm vụ viết theo ví dụ
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
-  - 删除 Step 0.5，Step 2 改为只消费写作任务书
+  - Xóa Step 0.5, Step 2 đổi thành chỉ tiêu dùng phiếu nhiệm vụ viết
 - `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
-  - 锁定新的提示词边界
+  - Khóa ranh giới prompt mới
 - `webnovel-writer/skills/webnovel-write/evals/evals.json`
-  - 更新流程预期
+  - Cập nhật kỳ vọng quy trình
 - `docs/guides/commands.md`
-  - 更新 `/webnovel-write` 描述
+  - Cập nhật mô tả `/webnovel-write`
 
-### 删除文件
+### Tệp cần xóa
 
 - `webnovel-writer/scripts/data_modules/writing_brief_renderer.py`
 - `webnovel-writer/scripts/data_modules/tests/test_writing_brief_renderer.py`
 
 ---
 
-### Task 1: 删除生成器路线并恢复底稿职责
+### Task 1: Bỏ hướng bộ sinh và khôi phục trách nhiệm bản nền
 
 **Files:**
 - Delete: `webnovel-writer/scripts/data_modules/writing_brief_renderer.py`
@@ -44,27 +44,27 @@
 - Modify: `webnovel-writer/scripts/extract_chapter_context.py`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py`
 
-- [ ] **Step 1: 删除生成器文件**
+- [ ] **Step 1: Xóa tệp bộ sinh**
 
 ```bash
 git rm webnovel-writer/scripts/data_modules/writing_brief_renderer.py
 git rm webnovel-writer/scripts/data_modules/tests/test_writing_brief_renderer.py
 ```
 
-- [ ] **Step 2: 移除 `extract_chapter_context.py` 中的生成器调用**
+- [ ] **Step 2: Gỡ lời gọi bộ sinh trong `extract_chapter_context.py`**
 
 ```python
 # webnovel-writer/scripts/extract_chapter_context.py
-# 删除：
+# Xóa:
 from data_modules.writing_brief_renderer import render_writer_brief
 
-# 删除：
+# Xóa:
 def _plugin_root() -> Path: ...
 def _load_fixed_guides() -> Dict[str, str]: ...
 def _extract_book_title(project_root: Path, state: Dict[str, Any]) -> str: ...
 def _extract_chapter_title(outline: str, chapter_num: int) -> str: ...
 
-# build_chapter_context_payload 保留为底稿输出：
+# build_chapter_context_payload giữ làm đầu ra bản nền:
 return {
     "chapter": chapter_num,
     "outline": outline,
@@ -87,20 +87,20 @@ return {
 }
 ```
 
-- [ ] **Step 3: 删除 `writer_brief` 相关测试，恢复旧文本输出断言**
+- [ ] **Step 3: Xóa test liên quan `writer_brief`, khôi phục khẳng định đầu ra văn bản cũ**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py
-# 删除：
+# Xóa:
 def test_build_chapter_context_payload_includes_writer_brief(...): ...
 def test_render_text_returns_writer_brief_instead_of_old_audit_sections(...): ...
 
-# 保留：
+# Giữ:
 def test_render_text_contains_writing_guidance_section(...): ...
 def test_render_text_contains_contract_first_runtime_section(...): ...
 ```
 
-- [ ] **Step 4: 跑测试确认底稿链恢复正常**
+- [ ] **Step 4: Chạy test xác nhận chuỗi bản nền trở lại bình thường**
 
 Run:
 
@@ -111,10 +111,10 @@ python -m pytest webnovel-writer/scripts/data_modules/tests/test_extract_chapter
 Expected:
 
 ```text
-全部通过，0 失败
+Đạt hết, 0 thất bại
 ```
 
-- [ ] **Step 5: 提交这一块**
+- [ ] **Step 5: Commit phần này**
 
 ```bash
 git add webnovel-writer/scripts/extract_chapter_context.py \
@@ -124,13 +124,13 @@ git commit -m "refactor: keep chapter context as research draft only"
 
 ---
 
-### Task 2: 让 `context-agent` 直接按示例输出写作任务书
+### Task 2: Để `context-agent` xuất thẳng phiếu nhiệm vụ viết theo ví dụ
 
 **Files:**
 - Modify: `webnovel-writer/agents/context-agent.md`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 
-- [ ] **Step 1: 先补静态测试，锁住示例驱动输出**
+- [ ] **Step 1: Bổ sung test tĩnh trước, khóa đầu ra dẫn dắt bằng ví dụ**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py
@@ -138,38 +138,38 @@ def test_context_agent_loads_fixed_guides_and_outputs_writer_brief():
     text = (AGENTS_DIR / "context-agent.md").read_text(encoding="utf-8")
     assert "core-constraints.md" in text
     assert "anti-ai-guide.md" in text
-    assert "写作任务书" in text
-    assert "### 示例" in text
-    assert "你现在要写《凡人修仙传》第47章《坊市试探》。" in text
-    assert "Step 2 直写提示词" not in text
+    assert "phiếu nhiệm vụ viết" in text
+    assert "### Ví dụ" in text
+    assert "Bây giờ bạn viết chương 47 'Dò xét phường thị' của truyện 'Phàm Nhân Tu Tiên Truyện'." in text
+    assert "Prompt viết thẳng Step 2" not in text
     assert "Context Contract" not in text
 ```
 
-- [ ] **Step 2: 改 `context-agent.md`**
+- [ ] **Step 2: Sửa `context-agent.md`**
 
 ```md
 ### webnovel-writer/agents/context-agent.md
 
-## 8. 输出格式
+## 8. Định dạng đầu ra
 
-最终只输出一份写作任务书。
+Cuối cùng chỉ xuất một phiếu nhiệm vụ viết.
 
-任务书固定写成五段，每一段该织入哪些数据源见下方说明和示例。
+Phiếu cố định viết thành năm đoạn, mỗi đoạn nên đan nguồn dữ liệu nào xem giải thích và ví dụ bên dưới.
 
-### 1. 开篇委托
-### 2. 这一章的故事
-### 3. 这章的人物
-### 4. 这章怎么写更顺
-### 5. 这章收在哪里
+### 1. Lời ủy thác mở đầu
+### 2. Câu chuyện của chương này
+### 3. Nhân vật của chương này
+### 4. Chương này viết thế nào cho thuận
+### 5. Chương này khép ở đâu
 
-### 示例
+### Ví dụ
 
-你现在要写《凡人修仙传》第47章《坊市试探》。
+Bây giờ bạn viết chương 47 'Dò xét phường thị' của truyện 'Phàm Nhân Tu Tiên Truyện'.
 ...
-让读者带着"这个人到底是谁"翻到下一章。
+Để độc giả mang theo câu hỏi "rốt cuộc người này là ai" mà lật sang chương sau.
 ```
 
-- [ ] **Step 3: 跑静态测试**
+- [ ] **Step 3: Chạy test tĩnh**
 
 Run:
 
@@ -180,10 +180,10 @@ python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrit
 Expected:
 
 ```text
-相关断言全部通过
+Các khẳng định liên quan đều đạt
 ```
 
-- [ ] **Step 4: 提交这一块**
+- [ ] **Step 4: Commit phần này**
 
 ```bash
 git add webnovel-writer/agents/context-agent.md \
@@ -193,7 +193,7 @@ git commit -m "feat: make context agent write briefs from example"
 
 ---
 
-### Task 3: 收束 `/webnovel-write` 主链
+### Task 3: Gom mạch chính `/webnovel-write`
 
 **Files:**
 - Modify: `webnovel-writer/skills/webnovel-write/SKILL.md`
@@ -201,47 +201,47 @@ git commit -m "feat: make context agent write briefs from example"
 - Modify: `docs/guides/commands.md`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 
-- [ ] **Step 1: 先补静态测试，锁住新流程**
+- [ ] **Step 1: Bổ sung test tĩnh trước, khóa quy trình mới**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py
 def test_webnovel_write_skill_routes_step2_through_writing_brief():
     text = (SKILLS_DIR / "webnovel-write" / "SKILL.md").read_text(encoding="utf-8")
-    assert "写作任务书" in text
+    assert "phiếu nhiệm vụ viết" in text
     assert "context-agent" in text
     assert "Step 0.5" not in text
     assert 'cat "${SKILL_ROOT}/../../references/shared/core-constraints.md"' not in text
     assert 'cat "${SKILL_ROOT}/references/anti-ai-guide.md"' not in text
 ```
 
-- [ ] **Step 2: 改 `webnovel-write/SKILL.md`**
+- [ ] **Step 2: Sửa `webnovel-write/SKILL.md`**
 
 ```md
-### Step 1：调用 Context Agent 生成写作任务书
+### Step 1: Gọi Context Agent sinh phiếu nhiệm vụ viết
 
-### Step 2：起草正文
+### Step 2: Phác thảo chính văn
 
-硬要求：
-- Step 2 只根据 Step 1 生成的写作任务书起草正文
-- Step 2 不再直接加载 `core-constraints.md`
-- Step 2 不再直接加载 `anti-ai-guide.md`
-- Step 2 不再自己拼中间块或旧版直写块
+Yêu cầu cứng:
+- Step 2 chỉ dựa vào phiếu nhiệm vụ viết do Step 1 sinh ra để phác thảo chính văn
+- Step 2 không nạp trực tiếp `core-constraints.md` nữa
+- Step 2 không nạp trực tiếp `anti-ai-guide.md` nữa
+- Step 2 không tự ráp khối trung gian hay khối viết thẳng bản cũ nữa
 ```
 
-- [ ] **Step 3: 改 eval 和命令文档**
+- [ ] **Step 3: Sửa eval và tài liệu lệnh**
 
 ```json
 // webnovel-writer/skills/webnovel-write/evals/evals.json
-"expected_output": "完成 Step 1 到 Step 6 的完整流程，由 context-agent 先生成写作任务书，再起草第4章正文..."
+"expected_output": "Hoàn thành trọn quy trình Step 1 tới Step 6, context-agent sinh phiếu nhiệm vụ viết trước, rồi phác thảo chính văn chương 4..."
 ```
 
 ```md
 ### docs/guides/commands.md
 
-执行完整章节创作流程（`context-agent` 先 research 并生成写作任务书 → 按任务书起草正文 → 审查 → 润色 → 数据落盘）。
+Chạy trọn quy trình sáng tác chương (`context-agent` research trước và sinh phiếu nhiệm vụ viết → phác thảo chính văn theo phiếu → thẩm định → trau chuốt → ghi dữ liệu xuống đĩa).
 ```
 
-- [ ] **Step 4: 跑静态测试**
+- [ ] **Step 4: Chạy test tĩnh**
 
 Run:
 
@@ -252,10 +252,10 @@ python -m pytest webnovel-writer/scripts/data_modules/tests/test_prompt_integrit
 Expected:
 
 ```text
-相关断言全部通过
+Các khẳng định liên quan đều đạt
 ```
 
-- [ ] **Step 5: 提交这一块**
+- [ ] **Step 5: Commit phần này**
 
 ```bash
 git add webnovel-writer/skills/webnovel-write/SKILL.md \
@@ -267,13 +267,13 @@ git commit -m "feat: make write step consume only final brief"
 
 ---
 
-### Task 4: 回归验证
+### Task 4: Kiểm chứng hồi quy
 
 **Files:**
 - Test: `webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py`
 - Test: `webnovel-writer/scripts/data_modules/tests/test_prompt_integrity.py`
 
-- [ ] **Step 1: 跑回归测试**
+- [ ] **Step 1: Chạy test hồi quy**
 
 Run:
 
@@ -287,15 +287,15 @@ python -m pytest \
 Expected:
 
 ```text
-全部通过，0 失败
+Đạt hết, 0 thất bại
 ```
 
-- [ ] **Step 2: grep 自检**
+- [ ] **Step 2: Tự kiểm bằng grep**
 
 Run:
 
 ```bash
-rg -n "Step 0\\.5|writing_brief_renderer|test_writing_brief_renderer|Context Contract|Step 2 直写提示词|cat \\\"\\$\\{SKILL_ROOT\\}/../../references/shared/core-constraints.md\\\"|cat \\\"\\$\\{SKILL_ROOT\\}/references/anti-ai-guide.md\\\"" \
+rg -n "Step 0\\.5|writing_brief_renderer|test_writing_brief_renderer|Context Contract|Prompt viết thẳng Step 2|cat \\\"\\$\\{SKILL_ROOT\\}/../../references/shared/core-constraints.md\\\"|cat \\\"\\$\\{SKILL_ROOT\\}/references/anti-ai-guide.md\\\"" \
   webnovel-writer \
   docs/guides/commands.md
 ```
@@ -303,23 +303,23 @@ rg -n "Step 0\\.5|writing_brief_renderer|test_writing_brief_renderer|Context Con
 Expected:
 
 ```text
-除计划文档历史记录外，无业务代码残留
+Ngoài ghi chép lịch sử trong tài liệu kế hoạch, không còn sót trong mã nghiệp vụ
 ```
 
 ---
 
-## 覆盖检查
+## Kiểm tra độ phủ
 
-这份计划覆盖当前真实方案：
+Kế hoạch này phủ phương án thật hiện tại:
 
-1. 代码层只准备底稿
-2. `context-agent` 直接按示例写任务书
-3. `/webnovel-write` Step 2 只消费任务书
-4. 不再使用模板生成器
-5. `anti-ai-guide.md` 与 `core-constraints.md` 继续存在，但由 `context-agent` 吸收后转写
+1. Tầng mã chỉ chuẩn bị bản nền
+2. `context-agent` viết thẳng phiếu nhiệm vụ theo ví dụ
+3. Step 2 của `/webnovel-write` chỉ tiêu dùng phiếu nhiệm vụ
+4. Không dùng bộ sinh theo mẫu nữa
+5. `anti-ai-guide.md` và `core-constraints.md` vẫn tồn tại, nhưng do `context-agent` hấp thụ rồi viết lại
 
-## 自检
+## Tự kiểm
 
-- 已移除模板生成器路线
-- 没再要求字段映射表
-- 与当前未提交实现方向一致
+- Đã gỡ hướng bộ sinh theo mẫu
+- Không còn đòi bảng ánh xạ trường
+- Khớp hướng hiện thực chưa commit hiện tại

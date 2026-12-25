@@ -202,7 +202,7 @@ _SEARCH_FIELD_WEIGHTS = {
 }
 
 _CONTENT_COLUMNS = [
-    "Tên kỹ thuật", "Tên môtíp", "Kiểu nhân vật", ...
+    "Tên kỹ thuật", "Tên tình tiết", "Loại nhân vật", ...
 ]
 ```
 

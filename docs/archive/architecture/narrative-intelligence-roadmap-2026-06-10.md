@@ -1,140 +1,140 @@
-# 叙事智能升级路线图（2026-06-10）
+# Lộ trình nâng cấp trí tuệ tự sự (2026-06-10)
 
-> **状态（2026-06-11 归档）：** 本路线图已被 v7 story repo 规格吸收，作为独立计划取消。条目归宿：M1-1 被否决（v7 spec §13，信息差/+时间线在场列取代 witnesses 投影）；M1-2 → 承诺派生指标（§5）+ 句式体检；M1-3 → 风格宪法否决入宪（§6.1）；M1-4 → 记忆层卷摘要（§4.6）；M2-1 → 体检事务（§9）；M2-2 → 三镜头评审（§8）；M3-1 → 卷复盘伏笔机会扫描（§9）；M2-3/M3-2/M3-3 随冻结令搁置。本文"不做清单"中的"禁全自动"已被 spec 0.5 撤销（§8.1），以 spec 为准。见 `docs/architecture/story-repo-spec-2026-06-10.md`。
+> **Trạng thái (lưu trữ 2026-06-11):** lộ trình này đã được đặc tả story repo v7 hấp thụ, không còn là kế hoạch độc lập. Nơi về của từng mục: M1-1 bị bác (v7 spec §13, chênh lệch thông tin/+ cột có mặt trong dòng thời gian thay cho projection witnesses); M1-2 → chỉ số phái sinh từ lời hứa (§5) + khám câu văn; M1-3 → đưa điều bị bác vào hiến pháp văn phong (§6.1); M1-4 → tóm tắt quyển ở tầng trí nhớ (§4.6); M2-1 → tác vụ khám (§9); M2-2 → thẩm định ba ống kính (§8); M3-1 → quét cơ hội phục bút khi tổng kết quyển (§9); M2-3/M3-2/M3-3 gác lại theo lệnh đóng băng. Điều "cấm tự động hoàn toàn" trong "Danh sách không làm" của bài này đã bị spec 0.5 thu hồi (§8.1), lấy spec làm chuẩn. Xem `docs/architecture/story-repo-spec-2026-06-10.md`.
 
-> 来源：2026-06-10 全项目审查 + 「AI 写长篇网文系统」架构讨论。
-> 前置依赖：`docs/superpowers/plans/2026-06-10-audit-fix-plan.md`（修复计划）完成 Phase 0/1 后启动本路线图；两者改同一批模块，不要并行。
+> Nguồn: rà soát toàn dự án 2026-06-10 + thảo luận kiến trúc "hệ thống AI viết truyện mạng dài kỳ".
+> Phụ thuộc đi trước: khởi động lộ trình này sau khi `docs/superpowers/plans/2026-06-10-audit-fix-plan.md` (kế hoạch sửa lỗi) xong Phase 0/1; hai bên sửa cùng một nhóm module, đừng chạy song song.
 
-## 设计原则（讨论共识）
+## Nguyên tắc thiết kế (đồng thuận khi thảo luận)
 
-1. **状态分三层**：事实状态（已有：event log + projection + contract）、叙事状态（张力/信息差/爽点节奏——当前最大空白）、文体状态（口癖/声音/漂移——第二空白）。本路线图主攻后两层。
-2. **能机检的不用模型**：节奏规则做成"写完后的度量"而非"写作时的指导"；确定性脚本量出指标，超阈值才打回。
-3. **重脚本、轻模型**：每次模型调用前由确定性代码把上下文压到最小最准；token 成本是真实作者的硬约束。
-4. **作者品味是唯一不可再生资源**：高杠杆决策点（大纲拍板、弧光转折、伏笔埋收）永远留给人；系统从否决中学习而不是要求作者重复纠正。
-
----
-
-## M1 近期（修复计划完成后立即可做，纯增量）
-
-### M1-1 角色知识边界（信息差管理）
-
-**动机**：悬念 = 作者已知/读者已知/角色已知三个集合的差。AI 两类隐蔽错误——泄密（角色说出不该知道的事）和废笔（向读者复述已知信息）——现有 review 维度抓不住。
-
-**设计**：
-- event log 已是事件事实源，为 `story_event_schema` 增加可选字段 `witnesses: [entity_id]`（哪些角色在场/得知）。data-agent 提取事件时顺带标注，无标注默认"仅在场角色"。
-- 新增投影 `knowledge_projection_writer`：按角色累积"已知事件集"，落 `index.db` 新表 `entity_knowledge(entity_id, event_id, learned_chapter)`。
-- prewrite 阶段（`write_gates/prewrite.py` 或 context pack 新 section `knowledge_boundaries`）注入：本章在场角色各自**不知道**的关键事件 top-N（按与本章大纲的实体重叠筛选）。
-- review 新增机检维度 `info_leak`：扫描本章对白/内心戏中出现的实体与事件关键词，比对说话角色的已知集，疑似泄密列为 warning（不自动 blocking——误报率先观察一个月）。
-
-**落点**：`story_event_schema.py`、新 `knowledge_projection_writer.py`、`event_projection_router.py` 注册、`context_manager.py` 新 section、`review_pipeline.py` 新检查器。
-**验收**：构造"角色 A 不在场的密谋事件"测试项目，A 的对白引用该事件时 review 报 info_leak。
-
-### M1-2 叙事节奏度量脚本化（写后量化，不是写前说教）
-
-**动机**：爽点密度/钩子强度目前是 SKILL 里的指导性文字，模型打折执行；`chapter_reading_power` 表已有 hook_type/hook_strength 数据但没人消费成硬门禁。
-
-**设计**：
-- 新增 `pacing_metrics.py`：输入章号，输出确定性指标——距上次主线推进章数（strand_tracker）、距上次 strong hook 章数、本章爽点事件数（event log 中 payoff 类事件）、连续过渡章计数。
-- `write_gates/postcommit.py` 增加软门禁：连续 N 章（默认 3）无 strong hook 或主线停滞超过配置阈值 → commit 通过但输出醒目"节奏债"警告并写入 `chase_debt`（表已存在，复用）。
-- `webnovel-review` SKILL 把"节奏检查"从模型评审项改为：先读 pacing_metrics 输出，模型只解释数字、不重新估计数字。
-
-**落点**：新 `data_modules/pacing_metrics.py`、`write_gates/postcommit.py`、review SKILL Step 调整、dashboard PacingPage 直接展示该指标（前端已有页面骨架）。
-**验收**：构造连续 4 章 weak hook 的测试数据，postcommit 输出节奏债警告。
-
-### M1-3 Override 泛化（从否决中学规则）
-
-**动机**：作者连续改掉同类表达，系统应学到风格规则，而不是等第四次。override ledger 与 `project-memory add-pattern` 机制都已存在，缺的是连接。
-
-**设计**：
-- `override_ledger_service.py` 新增 `summarize_recurring(min_count=3)`：按 override 的 category/target 聚类，输出"同类否决 ≥3 次"的候选规则。
-- `webnovel-review` SKILL 收尾步骤加一条指令：调用上述命令，存在候选时向作者展示"检测到你多次否决 X，是否固化为风格规则？"，确认后写入 `project_memory.json` 的 patterns（已有 add-pattern 命令），后续 context pack 的 preferences section 自动携带。
-
-**落点**：`override_ledger_service.py`、review SKILL、无新存储。
-**验收**：3 条同类 override 后 `summarize_recurring` 返回聚类项。
-
-### M1-4 分层摘要（卷级中间层）
-
-**动机**：现有 recent_summaries（近 3 章全文摘要）+ story_skeleton（间隔采样）之间缺"卷级摘要"，写 800 章时中距离剧情（50-200 章前）的召回靠 RAG 撞运气。
-
-**设计**：
-- 卷完结时（update_master_outline 或 plan skill 的卷复盘步骤）生成 `.webnovel/summaries/volume_NN.md`（500 字内：主线推进、关系变化、未回收伏笔清单）。
-- `context_manager._build_pack` 的 core 增加 `volume_summaries`：当前卷之前的全部卷摘要（每卷 500 字，30 卷也只有 1.5 万字，且随距离可再截断）。
-
-**落点**：plan SKILL 卷复盘步骤、`context_manager.py`、`summary_projection_writer.py` 不动（卷摘要由 skill 流程产出而非投影）。
-**验收**：构造含 volume_01.md 的项目，context pack 出现 volume_summaries section。
+1. **Trạng thái chia ba tầng**: trạng thái dữ kiện (đã có: event log + projection + contract), trạng thái tự sự (độ căng/chênh lệch thông tin/nhịp điểm sảng — khoảng trống lớn nhất hiện nay), trạng thái văn thể (tật nói/giọng/trôi dạt — khoảng trống thứ hai). Lộ trình này tập trung vào hai tầng sau.
+2. **Việc máy kiểm được thì không dùng model**: quy tắc nhịp làm thành "phép đo sau khi viết" thay vì "chỉ dẫn lúc viết"; script tất định đo ra chỉ số, vượt ngưỡng mới trả về.
+3. **Nặng script, nhẹ model**: trước mỗi lần gọi model, để mã tất định ép ngữ cảnh xuống nhỏ nhất và chuẩn nhất; chi phí token là ràng buộc cứng của tác giả thật.
+4. **Gu của tác giả là tài nguyên duy nhất không tái tạo được**: điểm quyết định có đòn bẩy cao (chốt dàn ý, bước ngoặt cung nhân vật, chôn và thu phục bút) luôn để cho người; hệ thống học từ những lần bị bác thay vì bắt tác giả sửa đi sửa lại.
 
 ---
 
-## M2 中期（M1 验证后）
+## M1 Gần hạn (làm được ngay sau khi xong kế hoạch sửa lỗi, thuần bổ sung)
 
-### M2-1 文体指纹与漂移检测
+### M1-1 Ranh giới hiểu biết của nhân vật (quản lý chênh lệch thông tin)
 
-**动机**：千章尺度的声音漂移无法靠上下文策略根治（逐章累积、每步都在容差内），只能靠周期性度量校准。`style_sampler.py` 已有采样底子。
+**Động cơ**: hồi hộp = hiệu của ba tập tác giả đã biết/độc giả đã biết/nhân vật đã biết. Hai loại lỗi kín đáo của AI — lộ bí mật (nhân vật nói ra điều không nên biết) và câu thừa (kể lại cho độc giả thông tin đã biết) — các chiều review hiện có không bắt được.
 
-**设计**：
-- `style_sampler` 扩展 `fingerprint` 子命令：对指定章节区间计算——句长分布（均值/方差/分位）、对白占比、高频口癖词 top-20（按角色分组）、段落长度分布、标点密度。结果存 `index.db` 新表 `style_fingerprints(range_start, range_end, metrics_json)`。
-- 基线 = 第 1-30 章（或作者指定的"手感最好的区间"）；每 50 章自动对比最新窗口 vs 基线，KL 散度/简单百分比偏移超阈值 → doctor 与 dashboard 报警，并输出具体漂移项（"主角对白平均句长 +40%"）。
-- 主角/核心配角的口癖词表进 context pack 的 `voice_contract` section（写前注入），漂移报警时由作者决定校准方向（回拉 or 接受演化并更新基线）。
+**Thiết kế**:
+- event log đã là nguồn sự thật của sự kiện, thêm trường tùy chọn `witnesses: [entity_id]` cho `story_event_schema` (nhân vật nào có mặt/biết tin). data-agent tiện thể đánh dấu khi trích sự kiện, không đánh dấu thì mặc định "chỉ nhân vật có mặt".
+- Thêm projection `knowledge_projection_writer`: cộng dồn "tập sự kiện đã biết" theo từng nhân vật, ghi vào bảng mới `entity_knowledge(entity_id, event_id, learned_chapter)` của `index.db`.
+- Giai đoạn prewrite (`write_gates/prewrite.py` hoặc section mới `knowledge_boundaries` của context pack) chèn: top-N sự kiện then chốt mà từng nhân vật có mặt trong chương này **không biết** (lọc theo độ trùng thực thể với dàn ý chương).
+- review thêm chiều máy kiểm `info_leak`: quét thực thể và từ khóa sự kiện xuất hiện trong đối thoại/độc thoại nội tâm của chương, so với tập đã biết của nhân vật đang nói, nghi lộ bí mật thì xếp warning (không tự blocking — quan sát tỷ lệ báo nhầm một tháng trước).
 
-**验收**：人工构造前后文风差异明显的两批章节，fingerprint diff 报告捕捉到句长与口癖偏移。
+**Điểm triển khai**: `story_event_schema.py`, `knowledge_projection_writer.py` mới, đăng ký ở `event_projection_router.py`, section mới của `context_manager.py`, bộ kiểm tra mới của `review_pipeline.py`.
+**Nghiệm thu**: dựng dự án test "sự kiện mưu mật mà nhân vật A không có mặt", đối thoại của A nhắc tới sự kiện đó thì review báo info_leak.
 
-### M2-2 评审人格拆分
+### M1-2 Script hóa phép đo nhịp tự sự (lượng hóa sau khi viết, không giảng đạo trước khi viết)
 
-**动机**：同一模型写+评共享盲区；单一 reviewer 的注意力平均分配等于都不深。
+**Động cơ**: mật độ điểm sảng/cường độ móc câu hiện là lời chỉ dẫn trong SKILL, model làm theo có chiết khấu; bảng `chapter_reading_power` đã có dữ liệu hook_type/hook_strength nhưng chưa ai tiêu dùng thành cửa chặn cứng.
 
-**设计**：
-- reviewer agent 改为按"镜头"多次调用（不增加 agent 数量，改 prompt 参数化）：`--lens reader`（毒舌白嫖读者：只回答爽不爽、第几段想划走、会不会弃）、`--lens editor`（结构与商业性）、`--lens fact`（只比对事实，输入为机检结果+contract）。
-- 镜头裁决规则：fact 镜头由脚本结果主导（模型只解释）；reader 镜头产出不进 blocking，只进 reading_power/弃书风险标注；editor 镜头维持现有 blocking 语义。
-- review SKILL 流程改为：机检 → 三镜头并行 → 汇总（明确"文笔好坏"不在任何镜头职责内，防止模型口味自我强化）。
+**Thiết kế**:
+- Thêm `pacing_metrics.py`: nhập số chương, xuất chỉ số tất định — số chương kể từ lần đẩy tuyến chính gần nhất (strand_tracker), số chương kể từ strong hook gần nhất, số sự kiện điểm sảng của chương này (sự kiện loại payoff trong event log), số chương chuyển tiếp liên tục.
+- `write_gates/postcommit.py` thêm cửa mềm: N chương liên tiếp (mặc định 3) không có strong hook hoặc tuyến chính đình trệ quá ngưỡng cấu hình → commit vẫn qua nhưng in cảnh báo "nợ nhịp" nổi bật và ghi vào `chase_debt` (bảng đã có, dùng lại).
+- `webnovel-review` SKILL đổi "kiểm tra nhịp" từ mục model thẩm định thành: đọc đầu ra pacing_metrics trước, model chỉ giải thích con số, không ước lượng lại.
 
-**验收**：同一测试章三镜头输出可区分（reader 镜头不含结构术语，editor 镜头不含"这段不够爽"类表述）。
+**Điểm triển khai**: `data_modules/pacing_metrics.py` mới, `write_gates/postcommit.py`, chỉnh Step của review SKILL, PacingPage của dashboard hiển thị thẳng chỉ số này (frontend đã có khung trang).
+**Nghiệm thu**: dựng dữ liệu test 4 chương liên tiếp weak hook, postcommit in cảnh báo nợ nhịp.
 
-### M2-3 Token 成本预算线
+### M1-3 Tổng quát hóa Override (học quy tắc từ những lần bị bác)
 
-**动机**：multi-agent 是拿 token 换确定性，写百万字的成本会劝退真实作者；context 减负重构（refactor/context-minimal-flow 分支）已在做单次调用瘦身，缺总量视角。
+**Động cơ**: tác giả liên tục sửa bỏ cùng một kiểu diễn đạt thì hệ thống phải học được thành quy tắc văn phong, thay vì chờ tới lần thứ tư. Cơ chế override ledger và `project-memory add-pattern` đều đã có, chỉ thiếu mối nối.
 
-**设计**：
-- `run_ledger` 已记录每次 SubagentRun，扩展记录 prompt/output 字符数（近似 token）；`quality_trend_report` 增加"每章成本"曲线。
-- 设定每章字符预算（config 项，默认宽松），超预算章在报告中标黄并列出最大头的调用——给作者看见"钱花在哪"，不做硬限制。
-- 对照实验钩子：同一章纲跑 `--profile minimal/full` 两种 context 模板（TEMPLATE_WEIGHTS 已支持多模板），review 分数与成本一起入库，用数据决定默认模板瘦到什么程度。
+**Thiết kế**:
+- `override_ledger_service.py` thêm `summarize_recurring(min_count=3)`: gom cụm theo category/target của override, xuất quy tắc ứng viên "cùng loại bị bác ≥3 lần".
+- Bước kết của `webnovel-review` SKILL thêm một chỉ thị: gọi lệnh trên, có ứng viên thì hiện cho tác giả "Phát hiện bạn nhiều lần bác X, có cố định thành quy tắc văn phong không?", xác nhận rồi ghi vào patterns của `project_memory.json` (đã có lệnh add-pattern), về sau section preferences của context pack tự mang theo.
 
-**验收**：quality_trend_report 输出含每章成本列与超预算标记。
+**Điểm triển khai**: `override_ledger_service.py`, review SKILL, không có kho lưu trữ mới.
+**Nghiệm thu**: sau 3 override cùng loại, `summarize_recurring` trả về mục gom cụm.
 
----
+### M1-4 Tóm tắt phân tầng (tầng trung gian cấp quyển)
 
-## M3 实验（高风险高回报，单独立项验证）
+**Động cơ**: giữa recent_summaries (tóm tắt toàn văn 3 chương gần nhất) và story_skeleton (lấy mẫu cách quãng) hiện thiếu "tóm tắt cấp quyển"; viết tới chương 800 thì việc gọi lại cốt truyện ở cự ly trung (50-200 chương trước) phải trông vào may rủi của RAG.
 
-### M3-1 长线伏笔机会扫描
+**Thiết kế**:
+- Khi kết thúc quyển (update_master_outline hoặc bước tổng kết quyển của plan skill), sinh `.webnovel/summaries/volume_NN.md` (trong 500 chữ: tuyến chính tiến tới đâu, thay đổi quan hệ, danh sách phục bút chưa thu hồi).
+- core của `context_manager._build_pack` thêm `volume_summaries`: toàn bộ tóm tắt các quyển trước quyển hiện tại (mỗi quyển 500 chữ, 30 quyển cũng chỉ 1,5 vạn chữ, còn cắt tiếp được theo khoảng cách).
 
-**动机**：AI 不会自己起意"这里埋个 300 章后才响的雷"；目前伏笔全部依赖大纲显式声明。这是开放问题，谁解了谁有护城河。
-
-**设计草图**：plan skill 的卷规划步骤新增"机会扫描"：输入 = 未回收伏笔清单 + 总纲远期节点 + 本卷章纲；让模型提议 3-5 个"本卷可顺手埋、N 卷后回收"的候选（必须引用总纲的具体远期节点作为回收点，防止悬空），作者勾选后写入 plot_threads.foreshadowing（带 target_chapter）。**人选 AI 提**，不全自动。
-
-**验证标准**：连续两卷使用后，作者采纳率 ≥1/卷 才值得保留；否则砍掉。
-
-### M3-2 读者模拟器（弃书点预测）
-
-**设计草图**：reader 镜头（M2-2）的延伸——按"白嫖党/老书虫/女频读者"等画像参数化，对每章输出 0-100 弃书风险与触发段落。先只做趋势可视化（dashboard 已有 reading-power 页），积累 100+ 章人工对照后再决定是否进入门禁。明确定位：参考信号，永不 blocking。
-
-### M3-3 review 评分与真实数据对齐（远期）
-
-若作者发书，把章节追读/留存数据（手动导入 CSV 即可）与 review 分数、pacing_metrics 做相关性分析（`quality_trend_report` 扩展）。哪个内部指标与真实留存相关性最高，哪个就升权——让质量闭环最终锚定在读者行为而不是模型口味上。
+**Điểm triển khai**: bước tổng kết quyển của plan SKILL, `context_manager.py`, không đụng `summary_projection_writer.py` (tóm tắt quyển do quy trình skill tạo, không phải projection).
+**Nghiệm thu**: dựng dự án có volume_01.md, context pack xuất hiện section volume_summaries.
 
 ---
 
-## 不做清单（明确否决，避免回潮）
+## M2 Trung hạn (sau khi kiểm chứng M1)
 
-- ❌ 全文向量化作为事实召回主路径（语义相似 ≠ 叙事相关；向量只服务文风/场景参考）。
-- ❌ 让模型自由评"文笔好坏"（口味自我强化，全书越来越 AI 味）。
-- ❌ 全自动无人值守写作模式（作者品味流失 = 系统失去校准源）。
-- ❌ 增加新的常驻 agent（现有 4 个职责已清晰；新能力优先做成脚本或现有 agent 的参数化镜头）。
+### M2-1 Dấu vân tay văn thể và phát hiện trôi dạt
 
-## 里程碑顺序与依赖
+**Động cơ**: ở quy mô nghìn chương, giọng văn trôi dạt không trị tận gốc được bằng chiến lược ngữ cảnh (tích lũy từng chương, bước nào cũng trong dung sai), chỉ có thể hiệu chỉnh bằng phép đo định kỳ. `style_sampler.py` đã có nền lấy mẫu.
+
+**Thiết kế**:
+- `style_sampler` mở rộng lệnh con `fingerprint`: tính cho khoảng chương chỉ định — phân bố độ dài câu (trung bình/phương sai/phân vị), tỷ lệ đối thoại, top-20 từ cửa miệng tần suất cao (nhóm theo nhân vật), phân bố độ dài đoạn, mật độ dấu câu. Kết quả lưu vào bảng mới `style_fingerprints(range_start, range_end, metrics_json)` của `index.db`.
+- Mốc nền = chương 1-30 (hoặc "khoảng viết vào tay nhất" do tác giả chỉ định); cứ 50 chương tự so cửa sổ mới nhất với mốc nền, phân kỳ KL/độ lệch phần trăm đơn giản vượt ngưỡng → doctor và dashboard báo động, in mục trôi dạt cụ thể ("độ dài câu trung bình trong thoại của nhân vật chính +40%").
+- Bảng từ cửa miệng của nhân vật chính/vai phụ cốt lõi vào section `voice_contract` của context pack (chèn trước khi viết), khi báo động trôi dạt thì tác giả quyết hướng hiệu chỉnh (kéo về hay chấp nhận tiến hóa và cập nhật mốc nền).
+
+**Nghiệm thu**: dựng tay hai lô chương trước sau khác hẳn văn phong, báo cáo fingerprint diff bắt được độ lệch về độ dài câu và từ cửa miệng.
+
+### M2-2 Tách nhân cách thẩm định
+
+**Động cơ**: cùng một model vừa viết vừa thẩm thì chung điểm mù; một reviewer duy nhất chia đều chú ý nghĩa là chiều nào cũng không sâu.
+
+**Thiết kế**:
+- reviewer agent đổi thành gọi nhiều lần theo "ống kính" (không tăng số agent, chỉ tham số hóa prompt): `--lens reader` (độc giả đọc chùa mồm độc: chỉ trả lời có sảng không, tới đoạn mấy muốn lướt, có bỏ truyện không), `--lens editor` (cấu trúc và tính thương mại), `--lens fact` (chỉ so dữ kiện, đầu vào là kết quả máy kiểm + contract).
+- Quy tắc phán quyết theo ống kính: ống kính fact do kết quả script chủ đạo (model chỉ giải thích); đầu ra ống kính reader không vào blocking, chỉ vào reading_power/đánh dấu rủi ro bỏ truyện; ống kính editor giữ ngữ nghĩa blocking hiện có.
+- Quy trình review SKILL đổi thành: máy kiểm → ba ống kính song song → tổng hợp (nêu rõ "văn hay dở" không thuộc trách nhiệm ống kính nào, chống việc gu của model tự củng cố).
+
+**Nghiệm thu**: cùng một chương test, đầu ra ba ống kính phân biệt được (ống kính reader không có thuật ngữ cấu trúc, ống kính editor không có kiểu nói "đoạn này chưa đủ sảng").
+
+### M2-3 Vạch ngân sách chi phí token
+
+**Động cơ**: multi-agent là đổi token lấy tính tất định, chi phí viết trăm vạn chữ sẽ làm nản tác giả thật; việc tái cấu trúc giảm tải context (nhánh refactor/context-minimal-flow) đã lo thu gọn từng lần gọi, còn thiếu góc nhìn tổng lượng.
+
+**Thiết kế**:
+- `run_ledger` đã ghi mỗi SubagentRun, mở rộng ghi số ký tự prompt/output (token xấp xỉ); `quality_trend_report` thêm đường cong "chi phí mỗi chương".
+- Đặt ngân sách ký tự cho mỗi chương (mục config, mặc định rộng rãi), chương vượt ngân sách thì tô vàng trong báo cáo và liệt kê lần gọi tốn nhất — cho tác giả thấy "tiền tiêu vào đâu", không giới hạn cứng.
+- Móc cho thí nghiệm đối chứng: cùng một dàn ý chương chạy `--profile minimal/full` hai mẫu context (TEMPLATE_WEIGHTS đã hỗ trợ nhiều mẫu), điểm review và chi phí cùng vào kho, dùng dữ liệu quyết mẫu mặc định gầy tới mức nào.
+
+**Nghiệm thu**: đầu ra quality_trend_report có cột chi phí mỗi chương và dấu vượt ngân sách.
+
+---
+
+## M3 Thử nghiệm (rủi ro cao lợi ích cao, lập đề tài riêng để kiểm chứng)
+
+### M3-1 Quét cơ hội phục bút đường dài
+
+**Động cơ**: AI không tự nảy ý "chỗ này chôn quả mìn 300 chương sau mới nổ"; hiện phục bút hoàn toàn dựa vào khai báo tường minh trong dàn ý. Đây là câu hỏi mở, ai giải được thì người đó có hào lũy.
+
+**Phác thảo thiết kế**: bước quy hoạch quyển của plan skill thêm "quét cơ hội": đầu vào = danh sách phục bút chưa thu hồi + nút xa trong tổng cương + dàn ý chương của quyển này; để model đề xuất 3-5 ứng viên "quyển này tiện tay chôn, N quyển sau thu hồi" (bắt buộc dẫn một nút xa cụ thể trong tổng cương làm điểm thu hồi, chống lơ lửng), tác giả tích chọn rồi ghi vào plot_threads.foreshadowing (kèm target_chapter). **Người chọn, AI đề xuất**, không tự động hoàn toàn.
+
+**Tiêu chuẩn kiểm chứng**: dùng liên tục hai quyển mà tỷ lệ tác giả chấp nhận ≥1/quyển thì mới đáng giữ; không thì bỏ.
+
+### M3-2 Bộ mô phỏng độc giả (dự đoán điểm bỏ truyện)
+
+**Phác thảo thiết kế**: nối dài ống kính reader (M2-2) — tham số hóa theo chân dung "dân đọc chùa/mọt truyện lâu năm/độc giả nữ tần", v.v., xuất rủi ro bỏ truyện 0-100 và đoạn gây ra cho mỗi chương. Trước mắt chỉ làm trực quan hóa xu hướng (dashboard đã có trang reading-power), tích lũy 100+ chương có người đối chiếu rồi mới quyết có đưa vào cửa chặn không. Định vị rõ: tín hiệu tham khảo, không bao giờ blocking.
+
+### M3-3 Căn điểm review với dữ liệu thật (xa hạn)
+
+Nếu tác giả đăng truyện, lấy dữ liệu đọc tiếp/giữ chân theo chương (nhập CSV tay là được) phân tích tương quan với điểm review, pacing_metrics (mở rộng `quality_trend_report`). Chỉ số nội bộ nào tương quan cao nhất với tỷ lệ giữ chân thật thì tăng trọng số cho nó — để vòng khép kín chất lượng cuối cùng neo vào hành vi độc giả chứ không phải gu của model.
+
+---
+
+## Danh sách không làm (bác rõ ràng, tránh quay lại)
+
+- ❌ Vector hóa toàn văn làm đường chính gọi lại dữ kiện (tương tự ngữ nghĩa ≠ liên quan tự sự; vector chỉ phục vụ tham khảo văn phong/cảnh).
+- ❌ Để model tự do chấm "văn hay dở" (gu tự củng cố, cả truyện ngày càng sặc mùi AI).
+- ❌ Chế độ viết tự động hoàn toàn không người trông (mất gu tác giả = hệ thống mất nguồn hiệu chuẩn).
+- ❌ Thêm agent thường trú mới (4 trách nhiệm hiện có đã rõ; năng lực mới ưu tiên làm thành script hoặc ống kính tham số hóa của agent sẵn có).
+
+## Thứ tự và phụ thuộc của các mốc
 
 ```
-修复计划 Phase 0/1 ──> M1-1 知识边界 ──> M2-2 评审人格(fact镜头吃M1-1产出)
-                  ├──> M1-2 节奏度量 ──> M2-3 成本预算线(共用run_ledger/报告)
-                  ├──> M1-3 Override泛化
-                  └──> M1-4 卷级摘要 ──> M2-1 文体指纹(共用采样基建)
-M3 全部独立立项，任一 M2 完成后可启动
+Kế hoạch sửa lỗi Phase 0/1 ──> M1-1 ranh giới hiểu biết ──> M2-2 nhân cách thẩm định (ống kính fact dùng đầu ra M1-1)
+                  ├──> M1-2 đo nhịp ──> M2-3 vạch ngân sách chi phí (dùng chung run_ledger/báo cáo)
+                  ├──> M1-3 tổng quát hóa Override
+                  └──> M1-4 tóm tắt cấp quyển ──> M2-1 dấu vân tay văn thể (dùng chung hạ tầng lấy mẫu)
+M3 đều lập đề tài riêng, bất kỳ mục M2 nào xong là khởi động được
 ```

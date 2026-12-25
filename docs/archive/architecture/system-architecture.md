@@ -1,40 +1,40 @@
-# Webnovel Writer 系统架构图
+# Sơ đồ kiến trúc hệ thống Webnovel Writer
 
-> 生成日期：2026-04-15
-> 覆盖范围：init → plan → write 全链路的读写关系
+> Ngày tạo: 2026-04-15
+> Phạm vi: quan hệ đọc ghi của toàn chuỗi init → plan → write
 
-## 总链路
+## Chuỗi tổng
 
 ```mermaid
 graph TB
-    subgraph USER["用户（User）"]
-        U_INPUT["用户输入"]
+    subgraph USER["Người dùng (User)"]
+        U_INPUT["Người dùng nhập"]
     end
 
-    subgraph INIT["/webnovel-init（项目初始化）"]
-        INIT_COLLECT["Step 1-7: 交互收集"]
-        INIT_GEN["执行生成"]
-        INIT_STORY["story-system 初始化"]
+    subgraph INIT["/webnovel-init (khởi tạo dự án)"]
+        INIT_COLLECT["Step 1-7: thu thập tương tác"]
+        INIT_GEN["Thực hiện sinh"]
+        INIT_STORY["khởi tạo story-system"]
     end
 
-    subgraph PLAN["/webnovel-plan（大纲规划）"]
-        PLAN_LOAD["Step 1: 加载数据"]
-        PLAN_SETTING["Step 2: 补齐设定"]
-        PLAN_VOLUME["Step 3-6: 卷级规划"]
-        PLAN_CHAPTER["Step 7: 拆章纲"]
-        PLAN_WRITEBACK["Step 8: 设定写回"]
-        PLAN_STORY["story-system 刷新"]
+    subgraph PLAN["/webnovel-plan (quy hoạch dàn ý)"]
+        PLAN_LOAD["Step 1: nạp dữ liệu"]
+        PLAN_SETTING["Step 2: bổ sung thiết lập"]
+        PLAN_VOLUME["Step 3-6: quy hoạch cấp quyển"]
+        PLAN_CHAPTER["Step 7: tách dàn ý chương"]
+        PLAN_WRITEBACK["Step 8: ghi ngược thiết lập"]
+        PLAN_STORY["làm mới story-system"]
     end
 
-    subgraph WRITE["/webnovel-write（写章流程）"]
-        W_PREFLIGHT["准备: preflight"]
-        W_STORY["准备: story-system 刷新合同树"]
+    subgraph WRITE["/webnovel-write (quy trình viết chương)"]
+        W_PREFLIGHT["Chuẩn bị: preflight"]
+        W_STORY["Chuẩn bị: story-system làm mới cây hợp đồng"]
         W_STEP1["Step 1: context-agent"]
-        W_STEP2["Step 2: 起草正文"]
-        W_STEP3["Step 3: reviewer 审查"]
-        W_STEP4["Step 4: 润色"]
+        W_STEP2["Step 2: phác thảo chính văn"]
+        W_STEP3["Step 3: reviewer thẩm định"]
+        W_STEP4["Step 4: trau chuốt"]
         W_STEP5["Step 5: data-agent + commit"]
-        W_STEP6["Step 6: git 备份"]
+        W_STEP6["Step 6: sao lưu git"]
     end
 
     U_INPUT --> INIT_COLLECT
@@ -46,39 +46,39 @@ graph TB
     W_PREFLIGHT --> W_STORY --> W_STEP1 --> W_STEP2 --> W_STEP3 --> W_STEP4 --> W_STEP5 --> W_STEP6
 ```
 
-## Init 阶段读写
+## Đọc ghi ở giai đoạn Init
 
 ```mermaid
 graph LR
     subgraph INIT["/webnovel-init"]
-        I1["交互收集（7 步）"]
+        I1["Thu thập tương tác (7 bước)"]
         I2["init_project.py"]
-        I3["Patch 总纲"]
+        I3["Patch tổng cương"]
         I4["story-system CLI"]
     end
 
-    subgraph STORE_INIT["产出文件"]
+    subgraph STORE_INIT["Tệp tạo ra"]
         S_STATE["state.json"]
-        S_SETTING["设定集/*.md"]
-        S_OUTLINE["大纲/总纲.md"]
+        S_SETTING["Thiết-lập/*.md"]
+        S_OUTLINE["Dàn-ý/Tổng-cương.md"]
         S_IDEA["idea_bank.json"]
         S_MASTER["MASTER_SETTING.json"]
         S_ANTI["anti_patterns.json"]
     end
 
-    subgraph REF_INIT["读取参考"]
+    subgraph REF_INIT["Đọc tham khảo"]
         R_GENRE_TROPES["genre-tropes.md"]
         R_GENRE_PROFILE["genre-profiles.md"]
         R_WORLD["worldbuilding/*.md"]
         R_CREATIVE["creativity/*.md"]
-        R_CSV_NAME["命名规则.csv"]
+        R_CSV_NAME["Quy-tắc-đặt-tên.csv"]
     end
 
     R_GENRE_TROPES -->|"Read"| I1
     R_GENRE_PROFILE -->|"Read"| I1
-    R_WORLD -->|"Read（按需）"| I1
-    R_CREATIVE -->|"Read（按需）"| I1
-    R_CSV_NAME -->|"reference_search（命名）"| I1
+    R_WORLD -->|"Read (khi cần)"| I1
+    R_CREATIVE -->|"Read (khi cần)"| I1
+    R_CSV_NAME -->|"reference_search (đặt tên)"| I1
 
     I1 --> I2
     I2 -->|"Write"| S_STATE
@@ -93,71 +93,71 @@ graph LR
     I4 -->|"Write"| S_MASTER
     I4 -->|"Write"| S_ANTI
 
-    subgraph CSV_ENGINE["story-system 引擎"]
-        CSV_ROUTE["题材与调性推理.csv（路由）"]
-        CSV_REASON["裁决规则.csv（裁决）"]
-        CSV_BASE["基础表 x5（命名/人设/技法/设定/场景）"]
-        CSV_DYN["动态表 x2（桥段/爽点）"]
+    subgraph CSV_ENGINE["động cơ story-system"]
+        CSV_ROUTE["Suy-luận-thể-loại-và-tông-truyện.csv (định tuyến)"]
+        CSV_REASON["Quy-tắc-phán-quyết.csv (phán quyết)"]
+        CSV_BASE["Bảng cơ bản x5 (đặt tên/nhân vật/kỹ thuật/thiết lập/cảnh)"]
+        CSV_DYN["Bảng động x2 (môtíp/điểm sảng)"]
     end
 
-    CSV_ROUTE -->|"Read（路由匹配）"| I4
-    CSV_REASON -->|"Read（裁决匹配）"| I4
-    CSV_BASE -->|"Read（BM25 检索）"| I4
-    CSV_DYN -->|"Read（BM25 检索）"| I4
+    CSV_ROUTE -->|"Read (khớp định tuyến)"| I4
+    CSV_REASON -->|"Read (khớp phán quyết)"| I4
+    CSV_BASE -->|"Read (tìm kiếm BM25)"| I4
+    CSV_DYN -->|"Read (tìm kiếm BM25)"| I4
 ```
 
-## Plan 阶段读写
+## Đọc ghi ở giai đoạn Plan
 
 ```mermaid
 graph LR
     subgraph PLAN["/webnovel-plan"]
-        P1["Step 1: 加载"]
-        P2["Step 2: 补设定"]
-        P3["Step 4-5: 节拍表+时间线"]
-        P4["Step 6: 卷纲"]
-        P5["Step 7: 拆章纲"]
-        P6["Step 8: 设定写回"]
+        P1["Step 1: nạp"]
+        P2["Step 2: bổ sung thiết lập"]
+        P3["Step 4-5: bảng tiết tấu + dòng thời gian"]
+        P4["Step 6: dàn ý quyển"]
+        P5["Step 7: tách dàn ý chương"]
+        P6["Step 8: ghi ngược thiết lập"]
         P7["story-system"]
     end
 
-    subgraph READ_PLAN["读取"]
+    subgraph READ_PLAN["Đọc"]
         R_STATE2["state.json"]
-        R_OUTLINE2["大纲/总纲.md"]
-        R_SETTING2["设定集/*.md"]
+        R_OUTLINE2["Dàn-ý/Tổng-cương.md"]
+        R_SETTING2["Thiết-lập/*.md"]
         R_IDEA2["idea_bank.json"]
-        R_SUMMARY["summaries/（跨卷时）"]
-        R_KNOWLEDGE["knowledge query（跨卷时）"]
-        R_LOOPS["memory-contract get-open-loops（跨卷时）"]
+        R_SUMMARY["summaries/ (khi xuyên quyển)"]
+        R_KNOWLEDGE["knowledge query (khi xuyên quyển)"]
+        R_LOOPS["memory-contract get-open-loops (khi xuyên quyển)"]
         R_MASTER2["MASTER_SETTING.json"]
     end
 
-    subgraph WRITE_PLAN["写入"]
-        W_BEAT["大纲/第X卷-节拍表.md"]
-        W_TIMELINE["大纲/第X卷-时间线.md"]
-        W_DETAIL["大纲/第X卷-详细大纲.md"]
-        W_SETTING2["设定集/*.md（增量）"]
+    subgraph WRITE_PLAN["Ghi"]
+        W_BEAT["Dàn-ý/Quyển-X-Bảng-tiết-tấu.md"]
+        W_TIMELINE["Dàn-ý/Quyển-X-Dòng-thời-gian.md"]
+        W_DETAIL["Dàn-ý/Quyển-X-Dàn-ý-chi-tiết.md"]
+        W_SETTING2["Thiết-lập/*.md (bổ sung)"]
         W_VOLUME["volumes/volume_NNN.json"]
         W_CHAP_CONTRACT["chapters/chapter_NNN.json"]
         W_REVIEW_CONTRACT["reviews/chapter_NNN.review.json"]
     end
 
-    subgraph REF_PLAN["参考"]
+    subgraph REF_PLAN["Tham khảo"]
         R_GP["genre-profiles.md"]
         R_STRAND["strand-weave-pattern.md"]
         R_COOL["cool-points-guide.md"]
-        R_CSV_PLAN["CSV 检索（场景/命名）"]
+        R_CSV_PLAN["Tìm kiếm CSV (cảnh/đặt tên)"]
     end
 
     R_STATE2 -->|"Read"| P1
     R_OUTLINE2 -->|"Read"| P1
     R_SETTING2 -->|"Read"| P1
-    R_IDEA2 -->|"Read（按需）"| P1
-    R_SUMMARY -->|"Read（跨卷）"| P1
-    R_KNOWLEDGE -->|"Bash（跨卷）"| P1
-    R_LOOPS -->|"Bash（跨卷）"| P1
-    R_MASTER2 -->|"Read（调性参照）"| P4
+    R_IDEA2 -->|"Read (khi cần)"| P1
+    R_SUMMARY -->|"Read (xuyên quyển)"| P1
+    R_KNOWLEDGE -->|"Bash (xuyên quyển)"| P1
+    R_LOOPS -->|"Bash (xuyên quyển)"| P1
+    R_MASTER2 -->|"Read (đối chiếu tông truyện)"| P4
 
-    P2 -->|"Write（增量）"| W_SETTING2
+    P2 -->|"Write (bổ sung)"| W_SETTING2
     P3 -->|"Write"| W_BEAT
     P3 -->|"Write"| W_TIMELINE
     P4 --> P5
@@ -165,10 +165,10 @@ graph LR
 
     R_GP -->|"Read"| P4
     R_STRAND -->|"Read"| P4
-    R_COOL -->|"Read（按需）"| P4
-    R_CSV_PLAN -->|"Bash（检索）"| P4
+    R_COOL -->|"Read (khi cần)"| P4
+    R_CSV_PLAN -->|"Bash (tìm kiếm)"| P4
 
-    P6 -->|"Write（增量）"| W_SETTING2
+    P6 -->|"Write (bổ sung)"| W_SETTING2
 
     P5 --> P7
     R_STATE2 -->|"Read genre"| P7
@@ -177,43 +177,43 @@ graph LR
     P7 -->|"Write"| W_REVIEW_CONTRACT
 ```
 
-## Write 阶段读写（核心链路）
+## Đọc ghi ở giai đoạn Write (chuỗi cốt lõi)
 
 ```mermaid
 graph TB
-    subgraph PREP["准备阶段"]
+    subgraph PREP["Giai đoạn chuẩn bị"]
         PRE1["preflight + where"]
         PRE2["story-system CLI"]
     end
 
-    subgraph STEP1["Step 1: context-agent（子代理）"]
+    subgraph STEP1["Step 1: context-agent (subagent)"]
         CA_LOAD["load-context"]
-        CA_READ["Read 章纲原文"]
-        CA_QUERY["按需 query-entity / query-rules"]
-        CA_OUT["输出: 写作任务书"]
+        CA_READ["Read nguyên văn dàn ý chương"]
+        CA_QUERY["query-entity / query-rules khi cần"]
+        CA_OUT["Đầu ra: phiếu nhiệm vụ viết"]
     end
 
-    subgraph STEP2["Step 2: 起草正文"]
-        S2_WRITE["Write 正文"]
-        S2_CSV["reference_search（按需）"]
+    subgraph STEP2["Step 2: phác thảo chính văn"]
+        S2_WRITE["Write chính văn"]
+        S2_CSV["reference_search (khi cần)"]
     end
 
-    subgraph STEP3["Step 3: reviewer（子代理）"]
-        REV_READ["Read 正文"]
-        REV_CONTRACT["Read 审查合同"]
+    subgraph STEP3["Step 3: reviewer (subagent)"]
+        REV_READ["Read chính văn"]
+        REV_CONTRACT["Read hợp đồng thẩm định"]
         REV_OUT["Write review_results.json"]
         REV_PIPE["review-pipeline --save-metrics"]
     end
 
-    subgraph STEP4["Step 4: 润色"]
+    subgraph STEP4["Step 4: trau chuốt"]
         S4_REF["Read polish-guide / typesetting / style-adapter"]
-        S4_EDIT["Edit 正文"]
+        S4_EDIT["Edit chính văn"]
     end
 
     subgraph STEP5["Step 5: data-agent + commit"]
-        DA_READ["Read 正文"]
+        DA_READ["Read chính văn"]
         DA_ENTITY["Bash: get-core-entities / recent-appearances"]
-        DA_ARTIFACTS["Write 4份 artifacts"]
+        DA_ARTIFACTS["Write 4 artifacts"]
         COMMIT["chapter-commit CLI"]
         PROJ["projection writers x5"]
     end
@@ -222,19 +222,19 @@ graph TB
         GIT["git add + commit"]
     end
 
-    %% 数据存储
-    subgraph STORES["数据存储"]
-        ST_STATE["state.json（状态）"]
-        ST_INDEX["index.db（实体/关系）"]
-        ST_SUMMARY["summaries/chNNNN.md（摘要）"]
-        ST_MEMORY["memory_scratchpad.json（记忆）"]
-        ST_VECTOR["vector_db（向量索引）"]
-        ST_COMMIT["commits/chapter_NNN.commit.json（写后真源）"]
-        ST_CHAPTER["正文/第NNNN章.md"]
-        ST_TMP["tmp/*.json（中间产物）"]
+    %% Lưu trữ dữ liệu
+    subgraph STORES["Lưu trữ dữ liệu"]
+        ST_STATE["state.json (trạng thái)"]
+        ST_INDEX["index.db (thực thể/quan hệ)"]
+        ST_SUMMARY["summaries/chNNNN.md (tóm tắt)"]
+        ST_MEMORY["memory_scratchpad.json (trí nhớ)"]
+        ST_VECTOR["vector_db (chỉ mục vector)"]
+        ST_COMMIT["commits/chapter_NNN.commit.json (nguồn sự thật sau khi viết)"]
+        ST_CHAPTER["Chính-văn/Chương-NNNN.md"]
+        ST_TMP["tmp/*.json (sản phẩm trung gian)"]
     end
 
-    subgraph CONTRACTS["合同树（.story-system/）"]
+    subgraph CONTRACTS["Cây hợp đồng (.story-system/)"]
         CT_MASTER["MASTER_SETTING.json"]
         CT_VOLUME["volumes/volume_NNN.json"]
         CT_CHAPTER["chapters/chapter_NNN.json"]
@@ -242,26 +242,26 @@ graph TB
         CT_ANTI["anti_patterns.json"]
     end
 
-    subgraph OUTLINE["大纲"]
-        OL_DETAIL["大纲/第X卷-详细大纲.md"]
+    subgraph OUTLINE["Dàn ý"]
+        OL_DETAIL["Dàn-ý/Quyển-X-Dàn-ý-chi-tiết.md"]
     end
 
-    subgraph CSV["CSV 知识层"]
-        CSV_R["题材与调性推理.csv（路由）"]
-        CSV_J["裁决规则.csv（裁决）"]
-        CSV_ALL["基础表+动态表 x7"]
+    subgraph CSV["Tầng tri thức CSV"]
+        CSV_R["Suy-luận-thể-loại-và-tông-truyện.csv (định tuyến)"]
+        CSV_J["Quy-tắc-phán-quyết.csv (phán quyết)"]
+        CSV_ALL["Bảng cơ bản + bảng động x7"]
     end
 
-    subgraph REFS["润色参考"]
+    subgraph REFS["Tham khảo trau chuốt"]
         REF_POLISH["polish-guide.md"]
         REF_TYPE["typesetting.md"]
         REF_STYLE["style-adapter.md"]
     end
 
-    %% 准备阶段
+    %% Giai đoạn chuẩn bị
     ST_STATE -->|"Read genre"| PRE2
-    CSV_R -->|"Read（路由）"| PRE2
-    CSV_J -->|"Read（裁决）"| PRE2
+    CSV_R -->|"Read (định tuyến)"| PRE2
+    CSV_J -->|"Read (phán quyết)"| PRE2
     CSV_ALL -->|"Read（BM25）"| PRE2
     PRE2 -->|"Write"| CT_MASTER
     PRE2 -->|"Write"| CT_VOLUME
@@ -272,13 +272,13 @@ graph TB
     %% Step 1
     PRE2 --> CA_LOAD
     CA_LOAD -->|"Bash: load-context"| ST_STATE
-    CA_LOAD -.->|"内含 contracts"| CT_MASTER
-    CA_LOAD -.->|"内含 summaries"| ST_SUMMARY
-    CA_LOAD -.->|"内含 protagonist"| ST_STATE
-    CA_LOAD -.->|"内含 loops"| ST_STATE
+    CA_LOAD -.->|"gồm sẵn contracts"| CT_MASTER
+    CA_LOAD -.->|"gồm sẵn summaries"| ST_SUMMARY
+    CA_LOAD -.->|"gồm sẵn protagonist"| ST_STATE
+    CA_LOAD -.->|"gồm sẵn loops"| ST_STATE
     CA_READ -->|"Read"| OL_DETAIL
-    CA_QUERY -->|"Bash（按需）"| ST_INDEX
-    CA_OUT -->|"输出任务书"| STEP2
+    CA_QUERY -->|"Bash (khi cần)"| ST_INDEX
+    CA_OUT -->|"xuất phiếu nhiệm vụ"| STEP2
 
     %% Step 2
     S2_CSV -->|"Bash: reference_search"| CSV_ALL
@@ -315,23 +315,23 @@ graph TB
     PROJ --> GIT
 ```
 
-## 六层主链总览
+## Tổng quan mạch chính sáu tầng
 
 ```mermaid
 graph TB
-    subgraph L1["Layer 1: 知识层（Knowledge）"]
-        CSV_TABLES["9 张 CSV 表"]
-        CSV_CONFIG["CSV_CONFIG（per-table 注册）"]
-        REF_MD["reference md 文件"]
+    subgraph L1["Layer 1: Tầng tri thức (Knowledge)"]
+        CSV_TABLES["9 bảng CSV"]
+        CSV_CONFIG["CSV_CONFIG (đăng ký theo từng bảng)"]
+        REF_MD["tệp reference md"]
     end
 
-    subgraph L2["Layer 2: 裁决层（Reasoning）"]
-        ROUTE["题材与调性推理.csv → _route()"]
-        REASON["裁决规则.csv → _load_reasoning()"]
+    subgraph L2["Layer 2: Tầng phán quyết (Reasoning)"]
+        ROUTE["Suy-luận-thể-loại-và-tông-truyện.csv → _route()"]
+        REASON["Quy-tắc-phán-quyết.csv → _load_reasoning()"]
         APPLY["_apply_reasoning() + _rank_anti_patterns()"]
     end
 
-    subgraph L3["Layer 3: 合同层（Contract）"]
+    subgraph L3["Layer 3: Tầng hợp đồng (Contract)"]
         MASTER["MASTER_SETTING.json"]
         VOLUME["VOLUME_BRIEF"]
         CHAPTER["CHAPTER_BRIEF + reasoning"]
@@ -339,19 +339,19 @@ graph TB
         ANTI_P["anti_patterns.json"]
     end
 
-    subgraph L4["Layer 4: 上下文层（Context）"]
-        CTX_MGR["context_manager.py（纯 JSON）"]
-        LOAD_CTX["load-context（轻量基础包）"]
-        KNOW_Q["knowledge_query.py（时序查询）"]
+    subgraph L4["Layer 4: Tầng ngữ cảnh (Context)"]
+        CTX_MGR["context_manager.py (JSON thuần)"]
+        LOAD_CTX["load-context (gói nền gọn nhẹ)"]
+        KNOW_Q["knowledge_query.py (truy vấn theo thời điểm)"]
     end
 
-    subgraph L5["Layer 5: 提交层（Commit）"]
-        DA["data-agent（提取事实）"]
-        COMMIT_SVC["chapter-commit（写后真源）"]
+    subgraph L5["Layer 5: Tầng nộp (Commit)"]
+        DA["data-agent (trích xuất dữ kiện)"]
+        COMMIT_SVC["chapter-commit (nguồn sự thật sau khi viết)"]
         PROJ_ROUTER["EventProjectionRouter"]
     end
 
-    subgraph L6["Layer 6: 投影层（Projection）"]
+    subgraph L6["Layer 6: Tầng projection (Projection)"]
         PW_STATE["state_projection_writer"]
         PW_INDEX["index_projection_writer"]
         PW_SUMMARY["summary_projection_writer"]
@@ -359,7 +359,7 @@ graph TB
         PW_VECTOR["vector_projection_writer"]
     end
 
-    subgraph STORES["存储"]
+    subgraph STORES["Lưu trữ"]
         S_STATE["state.json"]
         S_INDEX["index.db"]
         S_SUMMARY["summaries/"]
@@ -400,31 +400,31 @@ graph TB
     PW_VECTOR -->|"Write"| S_VECTOR
 ```
 
-## 题材流通路径
+## Đường luân chuyển thể loại
 
 ```mermaid
 graph LR
-    INIT_USER["用户选择题材（如'修仙'）"]
-    STATE_GENRE["state.json<br/>project.genre='修仙'<br/>（init 配置快照 / read-model）"]
+    INIT_USER["Người dùng chọn thể loại (như 'Tu tiên')"]
+    STATE_GENRE["state.json<br/>project.genre='Tu tiên'<br/>(ảnh chụp cấu hình init / read-model)"]
     
-    STORY_CLI["story-system CLI<br/>--genre '修仙'"]
+    STORY_CLI["story-system CLI<br/>--genre 'Tu tiên'"]
     
-    ROUTE_TABLE["题材与调性推理.csv<br/>_route(): fallback"]
-    REASON_TABLE["裁决规则.csv<br/>_load_reasoning('修仙')<br/>别名匹配→东方仙侠"]
+    ROUTE_TABLE["Suy-luận-thể-loại-và-tông-truyện.csv<br/>_route(): fallback"]
+    REASON_TABLE["Quy-tắc-phán-quyết.csv<br/>_load_reasoning('Tu tiên')<br/>khớp biệt danh→Tiên hiệp phương Đông"]
     
     MASTER_OUT["MASTER_SETTING.json<br/>route.primary_genre"]
-    CHAPTER_OUT["chapter_NNN.json<br/>reasoning.genre='东方仙侠'<br/>reasoning.style_priority<br/>reasoning.pacing_strategy"]
+    CHAPTER_OUT["chapter_NNN.json<br/>reasoning.genre='Tiên hiệp phương Đông'<br/>reasoning.style_priority<br/>reasoning.pacing_strategy"]
     
-    CTX_AGENT["context-agent<br/>从 load-context 读取<br/>reasoning 字段"]
+    CTX_AGENT["context-agent<br/>đọc trường reasoning<br/>từ load-context"]
     
-    BRIEF["写作任务书 第4段<br/>'保持冷硬算计感...'"]
+    BRIEF["Phiếu nhiệm vụ viết, đoạn 4<br/>'Giữ cảm giác lạnh cứng, toan tính...'"]
 
-    INIT_USER -->|"init 写入"| STATE_GENRE
+    INIT_USER -->|"init ghi vào"| STATE_GENRE
     STATE_GENRE -->|"Read genre"| STORY_CLI
     STORY_CLI -->|"query"| ROUTE_TABLE
     STORY_CLI -->|"genre fallback"| REASON_TABLE
     STORY_CLI -->|"persist"| MASTER_OUT
     STORY_CLI -->|"persist"| CHAPTER_OUT
     CHAPTER_OUT -->|"load-context"| CTX_AGENT
-    CTX_AGENT -->|"翻译为自然语言"| BRIEF
+    CTX_AGENT -->|"dịch thành ngôn ngữ tự nhiên"| BRIEF
 ```

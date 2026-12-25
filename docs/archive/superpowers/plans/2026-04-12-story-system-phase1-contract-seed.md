@@ -2,11 +2,11 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 在不破坏现有 `reference_search.py`、`context_manager.py` 与写作主流程的前提下，落地 Story System Phase 1 合同种子层：`题材与调性推理.csv`、最小 `MASTER_SETTING` / `CHAPTER_BRIEF` / `anti_patterns` 持久化，以及 `context_manager` 的合同读取入口。
+**Goal:** không phá `reference_search.py`, `context_manager.py` và quy trình viết chính hiện có, triển khai tầng hạt giống hợp đồng Story System Phase 1: `Suy-luận-thể-loại-và-tông-truyện.csv`, lưu bền tối thiểu `MASTER_SETTING` / `CHAPTER_BRIEF` / `anti_patterns`, và cửa đọc hợp đồng của `context_manager`.
 
-**Architecture:** 采用“数据层 -> 合同聚合器 -> `.story-system/` 持久化 -> runtime 注入”的四段式。Phase 1 只建立最小合同真源，不引入 `VOLUME_BRIEF`、`REVIEW_CONTRACT`、`CHAPTER_COMMIT`，并继续允许 `genre-profiles.md` 作为回退源存在。
+**Architecture:** theo bốn đoạn "tầng dữ liệu -> bộ tổng hợp hợp đồng -> lưu bền `.story-system/` -> chèn vào runtime". Phase 1 chỉ lập nguồn sự thật hợp đồng tối thiểu, không đưa vào `VOLUME_BRIEF`, `REVIEW_CONTRACT`, `CHAPTER_COMMIT`, và vẫn cho phép `genre-profiles.md` làm nguồn lùi.
 
-**Tech Stack:** Python 3.13, argparse, pytest, CSV（UTF-8 with BOM）, Markdown + JSON 合同文件, unified CLI `webnovel.py`
+**Tech Stack:** Python 3.13, argparse, pytest, CSV (UTF-8 with BOM), tệp hợp đồng Markdown + JSON, unified CLI `webnovel.py`
 
 **Spec:** `docs/superpowers/specs/2026-04-12-story-system-evolution-spec.md`
 
@@ -16,44 +16,44 @@
 
 ## Scope Split
 
-这份 plan **只覆盖 evolution spec 的 Phase 1**，原因如下：
+Kế hoạch này **chỉ phủ Phase 1 của evolution spec**, lý do:
 
-- `Phase 2` 以后会引入 `VOLUME_BRIEF`、`REVIEW_CONTRACT`、大纲履约 diff、review blocking rules。
-- `Phase 3` 会新增 `CHAPTER_COMMIT` 与四类 projection writers。
-- `Phase 4` 会新增 canonical event log。
-- `Phase 5` 才能安全降级旧链路。
+- Từ `Phase 2` sẽ đưa vào `VOLUME_BRIEF`, `REVIEW_CONTRACT`, diff thực hiện dàn ý, review blocking rules.
+- `Phase 3` sẽ thêm `CHAPTER_COMMIT` và bốn loại projection writers.
+- `Phase 4` sẽ thêm canonical event log.
+- Tới `Phase 5` mới hạ cấp chuỗi cũ một cách an toàn.
 
-把这些内容塞进一份实现计划会导致：
+Nhét hết vào một kế hoạch hiện thực sẽ dẫn tới:
 
-- 文件责任边界失真
-- TDD 粒度失控
-- 文档与代码修改无法形成可验证的阶段产物
+- Ranh giới trách nhiệm của tệp bị méo
+- Độ mịn TDD mất kiểm soát
+- Sửa tài liệu và mã không tạo thành sản phẩm giai đoạn kiểm chứng được
 
-因此本计划的退出标准固定为：
+Vì vậy tiêu chuẩn kết thúc của kế hoạch này cố định là:
 
-1. `PROJECT_ROOT/.story-system/` 能生成最小 `MASTER_SETTING`、`chapter_XXX`、`anti_patterns`
-2. `context_manager` 能读取并注入 `story_contract` section
-3. 旧 `genre_profile` 仍可作为回退层保留
-4. 文档已明确 Phase 1 的路径语义、schema 与使用方式
+1. `PROJECT_ROOT/.story-system/` sinh được `MASTER_SETTING`, `chapter_XXX`, `anti_patterns` tối thiểu
+2. `context_manager` đọc được và chèn section `story_contract`
+3. `genre_profile` cũ vẫn giữ làm tầng lùi
+4. Tài liệu đã nêu rõ ngữ nghĩa đường dẫn, schema và cách dùng của Phase 1
 
-后续应另写三份计划：
+Về sau nên viết riêng ba kế hoạch:
 
 - `Phase 2 Contract-First Runtime`
 - `Phase 3 Chapter Commit Chain`
 - `Phase 4 Event Log + Override Ledger`
 
-文档边界也在本阶段定死：
+Ranh giới tài liệu cũng chốt ở giai đoạn này:
 
-- `README.md` 只新增 `Story System` 一级段落与基础目录说明
-- 后续 Phase 2/3/4 只能在既有段落下追加，不重写整段结构
+- `README.md` chỉ thêm mục cấp một `Story System` và giải thích thư mục cơ bản
+- Phase 2/3/4 về sau chỉ được thêm dưới mục có sẵn, không viết lại cấu trúc cả đoạn
 
 ---
 
 ## File Structure
 
-### 要创建的文件
+### Các tệp cần tạo
 
-- `webnovel-writer/references/csv/题材与调性推理.csv`
+- `webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`
 - `webnovel-writer/scripts/data_modules/story_contracts.py`
 - `webnovel-writer/scripts/data_modules/story_system_engine.py`
 - `webnovel-writer/scripts/data_modules/tests/test_story_contracts.py`
@@ -62,10 +62,10 @@
 - `webnovel-writer/scripts/story_system.py`
 - `docs/architecture/story-system-phase1.md`
 
-### 要修改的文件
+### Các tệp cần sửa
 
 - `webnovel-writer/references/csv/README.md`
-- `webnovel-writer/references/csv/桥段套路.csv`
+- `webnovel-writer/references/csv/Môtíp-tình-tiết.csv`
 - `webnovel-writer/scripts/data_modules/config.py`
 - `webnovel-writer/scripts/data_modules/context_manager.py`
 - `webnovel-writer/scripts/data_modules/tests/test_context_manager.py`
@@ -78,25 +78,25 @@
 - `docs/guides/commands.md`
 - `docs/superpowers/README.md`
 
-### 文件职责
+### Trách nhiệm từng tệp
 
-- `story_contracts.py`：合同路径、merge 规则、JSON/Markdown 持久化、marker 安全更新
-- `story_system_engine.py`：题材路由、多表检索编排、anti-pattern 聚合、最小合同字典构造
-- `story_system.py`：CLI 入口，负责 `query -> build -> render -> persist`
-- `context_manager.py`：读取 `MASTER_SETTING` / `chapter_XXX` / `anti_patterns` 并注入 `story_contract` section
-- `extract_chapter_context.py`：把 `story_contract` 纳入可视化文本/JSON 提取结果
-- `docs/architecture/story-system-phase1.md`：Phase 1 合同 schema、目录结构、覆盖规则、迁移说明
+- `story_contracts.py`: đường dẫn hợp đồng, quy tắc merge, lưu bền JSON/Markdown, cập nhật marker an toàn
+- `story_system_engine.py`: định tuyến thể loại, điều phối tìm kiếm nhiều bảng, tổng hợp anti-pattern, dựng từ điển hợp đồng tối thiểu
+- `story_system.py`: cửa vào CLI, phụ trách `query -> build -> render -> persist`
+- `context_manager.py`: đọc `MASTER_SETTING` / `chapter_XXX` / `anti_patterns` và chèn section `story_contract`
+- `extract_chapter_context.py`: đưa `story_contract` vào kết quả trích xuất văn bản/JSON
+- `docs/architecture/story-system-phase1.md`: schema hợp đồng Phase 1, cấu trúc thư mục, quy tắc ghi đè, giải thích chuyển đổi
 
 ---
 
-## Task 1: 建立合同路径层与最小 merge 规则
+## Task 1: Lập tầng đường dẫn hợp đồng và quy tắc merge tối thiểu
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/story_contracts.py`
 - Create: `webnovel-writer/scripts/data_modules/tests/test_story_contracts.py`
 - Modify: `webnovel-writer/scripts/data_modules/config.py`
 
-- [ ] **Step 1: 先写 `story_contracts` 的失败测试**
+- [ ] **Step 1: Viết test thất bại cho `story_contracts` trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_contracts.py
@@ -120,56 +120,56 @@ def test_story_contract_paths_live_under_project_root(tmp_path):
 def test_merge_contract_layers_respects_lock_categories():
     master = {
         "locked": {
-            "core_tone": "冷硬升级",
-            "golden_finger_limit": "每天只能触发一次",
+            "core_tone": "thăng cấp lạnh lùng",
+            "golden_finger_limit": "mỗi ngày chỉ kích hoạt một lần",
         },
         "append_only": {
-            "anti_patterns": ["配角连续抢戏超过 300 字"],
+            "anti_patterns": ["vai phụ cướp diễn liên tục quá 300 chữ"],
         },
         "override_allowed": {
-            "scene_focus": "拍卖会打脸",
+            "scene_focus": "tát mặt ở phiên đấu giá",
         },
     }
     chapter = {
         "locked": {
-            "core_tone": "轻喜日常",
+            "core_tone": "đời thường hài nhẹ",
         },
         "append_only": {
-            "anti_patterns": ["本章禁止解释性旁白"],
+            "anti_patterns": ["chương này cấm lời dẫn giải thích"],
         },
         "override_allowed": {
-            "scene_focus": "退婚当场反杀",
+            "scene_focus": "phản đòn ngay tại lễ từ hôn",
         },
     }
 
     merged = merge_contract_layers(master, chapter)
 
-    assert merged["locked"]["core_tone"] == "冷硬升级"
-    assert merged["locked"]["golden_finger_limit"] == "每天只能触发一次"
+    assert merged["locked"]["core_tone"] == "thăng cấp lạnh lùng"
+    assert merged["locked"]["golden_finger_limit"] == "mỗi ngày chỉ kích hoạt một lần"
     assert merged["append_only"]["anti_patterns"] == [
-        "配角连续抢戏超过 300 字",
-        "本章禁止解释性旁白",
+        "vai phụ cướp diễn liên tục quá 300 chữ",
+        "chương này cấm lời dẫn giải thích",
     ]
-    assert merged["override_allowed"]["scene_focus"] == "退婚当场反杀"
+    assert merged["override_allowed"]["scene_focus"] == "phản đòn ngay tại lễ từ hôn"
 
 
 def test_merge_anti_patterns_deduplicates_by_text():
     rows = merge_anti_patterns(
-        [{"text": "打脸节奏不能缺补刀", "source_table": "题材与调性推理", "source_id": "GR-001"}],
-        [{"text": "打脸节奏不能缺补刀", "source_table": "爽点与节奏", "source_id": "PA-002"}],
+        [{"text": "nhịp tát mặt không được thiếu nhát bồi", "source_table": "Suy-luận-thể-loại-và-tông-truyện", "source_id": "GR-001"}],
+        [{"text": "nhịp tát mặt không được thiếu nhát bồi", "source_table": "Điểm-sảng-và-nhịp-truyện", "source_id": "PA-002"}],
     )
 
-    assert [item["text"] for item in rows] == ["打脸节奏不能缺补刀"]
-    assert rows[0]["source_table"] == "题材与调性推理"
+    assert [item["text"] for item in rows] == ["nhịp tát mặt không được thiếu nhát bồi"]
+    assert rows[0]["source_table"] == "Suy-luận-thể-loại-và-tông-truyện"
 ```
 
-- [ ] **Step 2: 运行测试，确认是正确的红灯**
+- [ ] **Step 2: Chạy test, xác nhận đúng là đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_contracts.py -q --no-cov`
 
 Expected: `ModuleNotFoundError: No module named 'data_modules.story_contracts'`
 
-- [ ] **Step 3: 在 `config.py` 增加 `.story-system` 路径属性**
+- [ ] **Step 3: Thêm thuộc tính đường dẫn `.story-system` vào `config.py`**
 
 ```python
 # webnovel-writer/scripts/data_modules/config.py
@@ -190,7 +190,7 @@ def story_system_anti_patterns_json(self) -> Path:
     return self.story_system_dir / "anti_patterns.json"
 ```
 
-- [ ] **Step 4: 实现 `StoryContractPaths`、merge 规则与 marker 更新工具**
+- [ ] **Step 4: Hiện thực `StoryContractPaths`, quy tắc merge và công cụ cập nhật marker**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_contracts.py
@@ -268,20 +268,20 @@ def read_json_if_exists(path: Path) -> Any | None:
         raise ValueError(f"Bad JSON in {path}") from exc
 ```
 
-同时补一个统一读取约定，供后续 Phase 2-4 复用：
+Đồng thời bổ sung một quy ước đọc thống nhất để Phase 2-4 về sau dùng lại:
 
 - `read_json_if_exists(path) -> dict | list | None`
-- 文件不存在时返回 `None`
-- JSON 格式错误时抛带路径的 `ValueError`
-- 本阶段先在 `story_contracts.py` 落这个 helper，后续 projection / runtime builder 不再各写一套吞错逻辑
+- Tệp không tồn tại thì trả về `None`
+- JSON sai định dạng thì ném `ValueError` kèm đường dẫn
+- Giai đoạn này đặt helper vào `story_contracts.py` trước, projection / runtime builder về sau không tự viết một bộ nuốt lỗi riêng nữa
 
-- [ ] **Step 5: 回跑测试，确认基础层转绿**
+- [ ] **Step 5: Chạy lại test, xác nhận tầng nền đã xanh**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_contracts.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/config.py \
@@ -292,16 +292,16 @@ git commit -m "feat: add story contract path helpers and merge rules"
 
 ---
 
-## Task 2: 落地题材路由表与合同聚合器
+## Task 2: Triển khai bảng định tuyến thể loại và bộ tổng hợp hợp đồng
 
 **Files:**
-- Create: `webnovel-writer/references/csv/题材与调性推理.csv`
+- Create: `webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv`
 - Create: `webnovel-writer/scripts/data_modules/story_system_engine.py`
 - Create: `webnovel-writer/scripts/data_modules/tests/test_story_system_engine.py`
 - Modify: `webnovel-writer/references/csv/README.md`
-- Modify: `webnovel-writer/references/csv/桥段套路.csv`
+- Modify: `webnovel-writer/references/csv/Môtíp-tình-tiết.csv`
 
-- [ ] **Step 1: 先写 `story_system_engine` 的失败测试**
+- [ ] **Step 1: Viết test thất bại cho `story_system_engine` trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_system_engine.py
@@ -325,84 +325,84 @@ def test_story_system_routes_explicit_genre_and_collects_anti_patterns(tmp_path)
     csv_dir.mkdir()
 
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "题材别名", "核心调性",
-            "节奏策略", "强制禁忌/毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp", "Điều cấm/Độc điểm", "Bảng tra cơ bản", "Bảng tra động", "Từ khóa mặc định",
         ],
         [
             {
-                "编号": "GR-001",
-                "适用技能": "write|plan",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "玄幻退婚流|退婚打脸",
-                "意图与同义词": "退婚流|废材逆袭",
-                "适用题材": "玄幻",
-                "大模型指令": "先给压抑，再给爆发兑现。",
-                "核心摘要": "玄幻退婚流需要耻辱起手和强兑现。",
-                "详细展开": "",
-                "题材/流派": "玄幻退婚流",
-                "题材别名": "退婚流|废材逆袭",
-                "核心调性": "压抑蓄势后爆裂反击",
-                "节奏策略": "前压后爆，三章内必须首个反打",
-                "强制禁忌/毒点": "打脸节奏不能缺最后一拍补刀|配角不能压过主角兑现",
-                "推荐基础检索表": "命名规则|人设与关系|金手指与设定",
-                "推荐动态检索表": "桥段套路|爽点与节奏|场景写法",
-                "默认查询词": "退婚|打脸|废材逆袭",
+                "Mã số": "GR-001",
+                "Skill áp dụng": "write|plan",
+                "Phân loại": "định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa": "huyền huyễn dòng từ hôn|từ hôn tát mặt",
+                "Ý định và từ đồng nghĩa": "Dòng từ hôn|phế vật nghịch tập",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM": "Nén cảm xúc trước, rồi mới bùng nổ trả thưởng.",
+                "Tóm tắt cốt lõi": "Huyền huyễn dòng từ hôn cần mở đầu bằng sỉ nhục và trả thưởng thật mạnh.",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện": "huyền huyễn dòng từ hôn",
+                "Tên gọi khác": "Dòng từ hôn|phế vật nghịch tập",
+                "Tông truyện cốt lõi": "kìm nén tích lực rồi bùng nổ phản kích",
+                "Chiến lược nhịp": "trước nén sau nổ, trong ba chương phải có cú phản đòn đầu tiên",
+                "Điều cấm/Độc điểm": "nhịp tát mặt không được thiếu nhát bồi cuối cùng|nhân vật phụ không được lấn át phần trả thưởng của nhân vật chính",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Bàn-tay-vàng-và-thiết-lập",
+                "Bảng tra động": "Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh",
+                "Từ khóa mặc định": "từ hôn|tát mặt|phế vật nghịch tập",
             }
         ],
     )
 
     _write_csv(
-        csv_dir / "桥段套路.csv",
-        ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "桥段名称", "忌讳写法"],
+        csv_dir / "Môtíp-tình-tiết.csv",
+        ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Tên tình tiết", "Cách viết cần tránh"],
         [
             {
-                "编号": "TR-001",
-                "适用技能": "write",
-                "分类": "桥段",
-                "层级": "知识补充",
-                "关键词": "退婚|打脸",
-                "适用题材": "玄幻",
-                "核心摘要": "退婚现场要给足羞辱和反击空间",
-                "桥段名称": "退婚反击",
-                "忌讳写法": "主角还没反打就被配角替他出手",
+                "Mã số": "TR-001",
+                "Skill áp dụng": "write",
+                "Phân loại": "môtíp tình tiết",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa": "từ hôn|tát mặt",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Tóm tắt cốt lõi": "Cảnh từ hôn phải cho đủ sỉ nhục và không gian phản đòn",
+                "Tên tình tiết": "phản đòn từ hôn",
+                "Cách viết cần tránh": "nhân vật chính chưa kịp phản đòn đã bị vai phụ ra tay thay",
             }
         ],
     )
 
     _write_csv(
-        csv_dir / "爽点与节奏.csv",
-        ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "常见崩盘误区", "节奏类型"],
+        csv_dir / "Điểm-sảng-và-nhịp-truyện.csv",
+        ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Lỗi sập nhịp thường gặp", "Loại nhịp"],
         [
             {
-                "编号": "PA-001",
-                "适用技能": "write",
-                "分类": "节奏",
-                "层级": "知识补充",
-                "关键词": "打脸|兑现",
-                "适用题材": "玄幻",
-                "核心摘要": "兑现必须补刀",
-                "常见崩盘误区": "打脸收尾太软，没有读者情绪补刀",
-                "节奏类型": "爆发期",
+                "Mã số": "PA-001",
+                "Skill áp dụng": "write",
+                "Phân loại": "nhịp truyện",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa": "tát mặt|trả thưởng",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Tóm tắt cốt lõi": "Trả thưởng bắt buộc phải có nhát bồi",
+                "Lỗi sập nhịp thường gặp": "tát mặt kết quá mềm, thiếu nhát bồi cảm xúc cho độc giả",
+                "Loại nhịp": "kỳ bùng nổ",
             }
         ],
     )
 
     engine = StorySystemEngine(csv_dir=csv_dir)
-    contract = engine.build(query="玄幻退婚流", genre=None, chapter=None)
+    contract = engine.build(query="huyền huyễn dòng từ hôn", genre=None, chapter=None)
 
-    assert contract["master_setting"]["route"]["primary_genre"] == "玄幻退婚流"
-    assert contract["master_setting"]["master_constraints"]["core_tone"] == "压抑蓄势后爆裂反击"
-    assert "命名规则" in contract["master_setting"]["route"]["recommended_base_tables"]
+    assert contract["master_setting"]["route"]["primary_genre"] == "huyền huyễn dòng từ hôn"
+    assert contract["master_setting"]["master_constraints"]["core_tone"] == "kìm nén tích lực rồi bùng nổ phản kích"
+    assert "Quy-tắc-đặt-tên" in contract["master_setting"]["route"]["recommended_base_tables"]
     assert {
         item["text"] for item in contract["anti_patterns"]
     } >= {
-        "打脸节奏不能缺最后一拍补刀",
-        "主角还没反打就被配角替他出手",
-        "打脸收尾太软，没有读者情绪补刀",
+        "nhịp tát mặt không được thiếu nhát bồi cuối cùng",
+        "nhân vật chính chưa kịp phản đòn đã bị vai phụ ra tay thay",
+        "tát mặt kết quá mềm, thiếu nhát bồi cảm xúc cho độc giả",
     }
 
 
@@ -411,30 +411,30 @@ def test_story_system_falls_back_to_explicit_genre(tmp_path):
     csv_dir.mkdir()
 
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "题材别名", "核心调性",
-            "节奏策略", "强制禁忌/毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp", "Điều cấm/Độc điểm", "Bảng tra cơ bản", "Bảng tra động", "Từ khóa mặc định",
         ],
         [],
     )
 
     engine = StorySystemEngine(csv_dir=csv_dir)
-    contract = engine.build(query="压抑一点，后面爆", genre="现言", chapter=None)
+    contract = engine.build(query="kìm nén một chút, sau bùng nổ", genre="Ngôn tình hiện đại", chapter=None)
 
-    assert contract["master_setting"]["route"]["primary_genre"] == "现言"
+    assert contract["master_setting"]["route"]["primary_genre"] == "Ngôn tình hiện đại"
     assert contract["master_setting"]["route"]["route_source"] == "explicit_genre_fallback"
-    assert contract["master_setting"]["route"]["recommended_dynamic_tables"] == ["桥段套路", "爽点与节奏", "场景写法"]
+    assert contract["master_setting"]["route"]["recommended_dynamic_tables"] == ["Môtíp-tình-tiết", "Điểm-sảng-và-nhịp-truyện", "Cách-viết-cảnh"]
 ```
 
-- [ ] **Step 2: 跑红灯，确认缺的是聚合器而不是测试本身**
+- [ ] **Step 2: Chạy đèn đỏ, xác nhận thiếu là do bộ tổng hợp chứ không phải do test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_system_engine.py -q --no-cov`
 
 Expected: `ModuleNotFoundError: No module named 'data_modules.story_system_engine'`
 
-- [ ] **Step 3: 实现 `StorySystemEngine` 与 anti-pattern 归一化映射**
+- [ ] **Step 3: Hiện thực `StorySystemEngine` và ánh xạ chuẩn hóa anti-pattern**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_system_engine.py
@@ -450,12 +450,12 @@ from .story_contracts import merge_anti_patterns
 
 
 ANTI_PATTERN_SOURCE_FIELDS = {
-    "场景写法": ["反面写法"],
-    "写作技法": ["常见误区"],
-    "爽点与节奏": ["常见崩盘误区"],
-    "人设与关系": ["忌讳写法"],
-    "桥段套路": ["忌讳写法"],
-    "题材与调性推理": ["强制禁忌/毒点"],
+    "Cách-viết-cảnh": ["Cách viết sai mẫu"],
+    "Kỹ-thuật-viết": ["Lỗi thường gặp"],
+    "Điểm-sảng-và-nhịp-truyện": ["Lỗi sập nhịp thường gặp"],
+    "Nhân-vật-và-quan-hệ": ["Cách viết cần tránh"],
+    "Môtíp-tình-tiết": ["Cách viết cần tránh"],
+    "Suy-luận-thể-loại-và-tông-truyện": ["Điều cấm/Độc điểm"],
 }
 
 
@@ -516,13 +516,13 @@ class StorySystemEngine:
         }
 
     def _route(self, query: str, genre: Optional[str]) -> Dict[str, Any]:
-        route_rows = self._load_csv_rows("题材与调性推理")
+        route_rows = self._load_csv_rows("Suy-luận-thể-loại-và-tông-truyện")
         query_text = self._normalize_text(" ".join([query or "", genre or ""]))
 
-        # 命中顺序固定：关键词/同义词命中 -> 显式 genre 回退 -> 默认首行回退
+        # Thứ tự trúng cố định: trúng từ khóa/từ đồng nghĩa -> lùi về genre tường minh -> lùi về dòng đầu mặc định
         matched = None
         for row in route_rows:
-            aliases = self._split_multi_value(row.get("关键词")) + self._split_multi_value(row.get("意图与同义词")) + self._split_multi_value(row.get("题材别名"))
+            aliases = self._split_multi_value(row.get("Từ khóa")) + self._split_multi_value(row.get("Ý định và từ đồng nghĩa")) + self._split_multi_value(row.get("Tên gọi khác"))
             if any(alias and alias in query_text for alias in aliases):
                 matched = row
                 route_source = "keyword_or_alias_match"
@@ -536,23 +536,23 @@ class StorySystemEngine:
         if matched is None:
             return self._empty_route(query=query, genre=genre)
 
-        primary_genre = str(matched.get("题材/流派") or genre or "").strip()
-        genre_filter = str(matched.get("适用题材") or genre or primary_genre).strip()
+        primary_genre = str(matched.get("Thể loại/Dòng truyện") or genre or "").strip()
+        genre_filter = str(matched.get("Thể loại áp dụng") or genre or primary_genre).strip()
         return {
             "meta": {
                 "primary_genre": primary_genre,
                 "route_source": route_source,
                 "genre_filter": genre_filter,
-                "recommended_base_tables": self._split_multi_value(matched.get("推荐基础检索表")),
-                "recommended_dynamic_tables": self._split_multi_value(matched.get("推荐动态检索表")),
+                "recommended_base_tables": self._split_multi_value(matched.get("Bảng tra cơ bản")),
+                "recommended_dynamic_tables": self._split_multi_value(matched.get("Bảng tra động")),
             },
-            "core_tone": str(matched.get("核心调性") or "").strip(),
-            "pacing_strategy": str(matched.get("节奏策略") or "").strip(),
+            "core_tone": str(matched.get("Tông truyện cốt lõi") or "").strip(),
+            "pacing_strategy": str(matched.get("Chiến lược nhịp") or "").strip(),
             "route_anti_patterns": self._extract_route_anti_patterns(matched),
-            "recommended_base_tables": self._split_multi_value(matched.get("推荐基础检索表")),
-            "recommended_dynamic_tables": self._split_multi_value(matched.get("推荐动态检索表")),
+            "recommended_base_tables": self._split_multi_value(matched.get("Bảng tra cơ bản")),
+            "recommended_dynamic_tables": self._split_multi_value(matched.get("Bảng tra động")),
             "genre_filter": genre_filter,
-            "source_trace": [{"table": "题材与调性推理", "id": matched.get("编号", ""), "reason": route_source}],
+            "source_trace": [{"table": "Suy-luận-thể-loại-và-tông-truyện", "id": matched.get("Mã số", ""), "reason": route_source}],
         }
 
     def _collect_tables(self, query: str, tables: List[str], genre: str, top_k: int) -> List[Dict[str, Any]]:
@@ -575,12 +575,12 @@ class StorySystemEngine:
             table_name = str(row.get("_table") or "")
             for field_name in ANTI_PATTERN_SOURCE_FIELDS.get(table_name, []):
                 for text in self._split_multi_value(row.get(field_name)):
-                    extracted.append({"text": text, "source_table": table_name, "source_id": row.get("编号", "")})
+                    extracted.append({"text": text, "source_table": table_name, "source_id": row.get("Mã số", "")})
         return extracted
 
     def _suggest_chapter_focus(self, query: str, dynamic_rows: List[Dict[str, Any]]) -> str:
         for row in dynamic_rows:
-            summary = str(row.get("核心摘要") or "").strip()
+            summary = str(row.get("Tóm tắt cốt lõi") or "").strip()
             if summary:
                 return summary
         return query
@@ -592,8 +592,8 @@ class StorySystemEngine:
                 trace.append(
                     {
                         "table": row.get("_table", ""),
-                        "id": row.get("编号", ""),
-                        "summary": row.get("核心摘要", ""),
+                        "id": row.get("Mã số", ""),
+                        "summary": row.get("Tóm tắt cốt lõi", ""),
                     }
                 )
         return trace
@@ -614,80 +614,80 @@ class StorySystemEngine:
     def _fallback_row_for_genre(self, rows: List[Dict[str, Any]], genre: str) -> Dict[str, Any] | None:
         genre = str(genre or "").strip()
         for row in rows:
-            if genre and genre in self._split_multi_value(row.get("适用题材")):
+            if genre and genre in self._split_multi_value(row.get("Thể loại áp dụng")):
                 return row
         return None
 
     def _extract_route_anti_patterns(self, row: Dict[str, Any]) -> List[Dict[str, Any]]:
         return [
-            {"text": text, "source_table": "题材与调性推理", "source_id": row.get("编号", "")}
-            for text in self._split_multi_value(row.get("强制禁忌/毒点"))
+            {"text": text, "source_table": "Suy-luận-thể-loại-và-tông-truyện", "source_id": row.get("Mã số", "")}
+            for text in self._split_multi_value(row.get("Điều cấm/Độc điểm"))
         ]
 
     def _empty_route(self, query: str, genre: Optional[str]) -> Dict[str, Any]:
-        fallback_genre = str(genre or "未命中题材").strip()
+        fallback_genre = str(genre or "chưa trúng thể loại").strip()
         return {
             "meta": {
                 "primary_genre": fallback_genre,
                 "route_source": "empty_csv_fallback",
                 "genre_filter": fallback_genre,
-                "recommended_base_tables": ["命名规则", "人设与关系"],
-                "recommended_dynamic_tables": ["桥段套路", "爽点与节奏", "场景写法"],
+                "recommended_base_tables": ["Quy-tắc-đặt-tên", "Nhân-vật-và-quan-hệ"],
+                "recommended_dynamic_tables": ["Môtíp-tình-tiết", "Điểm-sảng-và-nhịp-truyện", "Cách-viết-cảnh"],
             },
             "core_tone": "",
             "pacing_strategy": "",
             "route_anti_patterns": [],
-            "recommended_base_tables": ["命名规则", "人设与关系"],
-            "recommended_dynamic_tables": ["桥段套路", "爽点与节奏", "场景写法"],
+            "recommended_base_tables": ["Quy-tắc-đặt-tên", "Nhân-vật-và-quan-hệ"],
+            "recommended_dynamic_tables": ["Môtíp-tình-tiết", "Điểm-sảng-và-nhịp-truyện", "Cách-viết-cảnh"],
             "genre_filter": fallback_genre,
-            "source_trace": [{"table": "题材与调性推理", "id": "", "reason": f"empty_route_for:{query}"}],
+            "source_trace": [{"table": "Suy-luận-thể-loại-và-tông-truyện", "id": "", "reason": f"empty_route_for:{query}"}],
         }
 ```
 
-这里显式约束测试策略：
+Ở đây ràng buộc rõ chiến lược test:
 
-- 直接使用 `tmp_path / csv` 喂给 `reference_search.search()`
-- 不需要 monkeypatch 搜索函数
-- 如果后续 `reference_search.search()` 签名变化，优先同步这里的聚合器封装，不在测试层绕过真实接口
+- Đưa thẳng `tmp_path / csv` cho `reference_search.search()`
+- Không cần monkeypatch hàm tìm kiếm
+- Nếu về sau chữ ký `reference_search.search()` thay đổi, ưu tiên đồng bộ lớp bọc của bộ tổng hợp ở đây, không lách giao diện thật ở tầng test
 
-- [ ] **Step 4: 落地真实 CSV 数据和字段文档**
+- [ ] **Step 4: Triển khai dữ liệu CSV thật và tài liệu trường**
 
-`题材与调性推理.csv` 至少先录入 3 条手工种子数据，覆盖：
+`Suy-luận-thể-loại-và-tông-truyện.csv` trước hết nhập tay ít nhất 3 dòng dữ liệu hạt giống, phủ:
 
 ```csv
-编号,适用技能,分类,层级,关键词,意图与同义词,适用题材,大模型指令,核心摘要,详细展开,题材/流派,题材别名,核心调性,节奏策略,主冲突模板,必选爽点,强制禁忌/毒点,推荐基础检索表,推荐动态检索表,基础检索权重,动态检索权重,默认查询词
-GR-001,write|plan,题材路由,知识补充,玄幻退婚流|退婚打脸,退婚流|废材逆袭,玄幻,先压后爆，首个反打必须有羞辱反弹,玄幻退婚流需要耻辱起手和强兑现,,玄幻退婚流,退婚流|废材逆袭,压抑蓄势后爆裂反击,前压后爆，三章内必须首个反打,退婚羞辱→资源争夺→当场反杀,当众反打|身份翻盘,打脸节奏不能缺最后一拍补刀|配角不能压过主角兑现,命名规则|人设与关系|金手指与设定,桥段套路|爽点与节奏|场景写法,命名规则:1.0|人设与关系:0.9,桥段套路:1.0|爽点与节奏:0.9,退婚|打脸|废材逆袭
-GR-002,write|plan,题材路由,知识补充,规则动物园|怪谈副本,规则怪谈|动物园规则,悬疑|轻小说,规则先立死，代价必须兑现,规则动物园重在规则压迫与试错代价,,规则动物园,规则怪谈|动物园规则,诡异压迫与冷感观察,每章至少一个规则验证或误判后果,入园规则→试错牺牲→发现隐藏规则,规则反转|错误成本兑现,规则解释过量|系统提前剧透真相,命名规则|人设与关系,桥段套路|场景写法|写作技法,命名规则:0.7|人设与关系:0.8,场景写法:1.0|写作技法:0.9,规则|动物园|副本
-GR-003,write|plan,题材路由,知识补充,压抑后爆|后期翻盘,压抑一点后面爆|前面憋屈后面翻盘,现言|都市,压抑不能空耗，必须绑定后续兑现资产,压抑后爆路线需要持续累积反弹势能,,压抑后爆,前憋后爆|后期翻盘,持续压迫后的集中爆发,每 2-3 章必须补一个可见反抗信号,压迫累积→误判反扑→情绪总兑现,情绪爆点|身份反转,压抑没有收益|委屈全靠旁白硬说,命名规则|人设与关系|写作技法,爽点与节奏|场景写法|桥段套路,写作技法:0.9|人设与关系:0.8,爽点与节奏:1.0|场景写法:0.8,压抑|翻盘|反弹
+Mã số,Skill áp dụng,Phân loại,Tầng,Từ khóa,Ý định và từ đồng nghĩa,Thể loại áp dụng,Chỉ dẫn cho LLM,Tóm tắt cốt lõi,Triển khai chi tiết,Thể loại/Dòng truyện,Tên gọi khác,Tông truyện cốt lõi,Chiến lược nhịp,Mẫu xung đột chính,Điểm sảng bắt buộc,Điều cấm/Độc điểm,Bảng tra cơ bản,Bảng tra động,Trọng số bảng cơ bản,Trọng số bảng động,Từ khóa mặc định
+GR-001,write|plan,định tuyến thể loại,bổ sung tri thức,huyền huyễn dòng từ hôn|từ hôn tát mặt,Dòng từ hôn|phế vật nghịch tập,Huyền huyễn,"Trước nén sau nổ, cú phản đòn đầu phải có phản lực từ sỉ nhục",Huyền huyễn dòng từ hôn cần mở đầu bằng sỉ nhục và trả thưởng thật mạnh,,huyền huyễn dòng từ hôn,Dòng từ hôn|phế vật nghịch tập,kìm nén tích lực rồi bùng nổ phản kích,"trước nén sau nổ, trong ba chương phải có cú phản đòn đầu tiên",sỉ nhục từ hôn→tranh đoạt tài nguyên→phản sát tại chỗ,phản đòn trước đám đông|lật ngược thân phận,nhịp tát mặt không được thiếu nhát bồi cuối cùng|nhân vật phụ không được lấn át phần trả thưởng của nhân vật chính,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Bàn-tay-vàng-và-thiết-lập,Môtíp-tình-tiết|Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh,Quy-tắc-đặt-tên:1.0|Nhân-vật-và-quan-hệ:0.9,Môtíp-tình-tiết:1.0|Điểm-sảng-và-nhịp-truyện:0.9,từ hôn|tát mặt|phế vật nghịch tập
+GR-002,write|plan,định tuyến thể loại,bổ sung tri thức,sở thú quy tắc|phó bản quái đàm,quy tắc quái đàm|quy tắc sở thú,Huyền nghi|Light novel,"Dựng cứng quy tắc trước, cái giá bắt buộc phải trả",Sở thú quy tắc nặng ở áp lực quy tắc và cái giá thử sai,,sở thú quy tắc,quy tắc quái đàm|quy tắc sở thú,áp lực quỷ dị và quan sát lạnh,mỗi chương ít nhất một lần kiểm chứng quy tắc hoặc hậu quả phán đoán sai,quy tắc vào vườn→thử sai hy sinh→phát hiện quy tắc ẩn,đảo ngược quy tắc|trả giá cho sai lầm,giải thích quy tắc quá nhiều|hệ thống tiết lộ chân tướng quá sớm,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ,Môtíp-tình-tiết|Cách-viết-cảnh|Kỹ-thuật-viết,Quy-tắc-đặt-tên:0.7|Nhân-vật-và-quan-hệ:0.8,Cách-viết-cảnh:1.0|Kỹ-thuật-viết:0.9,quy tắc|sở thú|phó bản
+GR-003,write|plan,định tuyến thể loại,bổ sung tri thức,trước nén sau nổ|lật kèo về sau,nén một chút sau bùng nổ|đầu uất ức sau lật kèo,Ngôn tình hiện đại|Đô thị,"Kìm nén không được phí công, phải gắn với tài sản trả thưởng về sau",Tuyến trước nén sau nổ cần liên tục tích thế năng phản kích,,trước nén sau nổ,trước uất sau nổ|lật kèo về sau,bùng nổ tập trung sau khi bị dồn ép liên tục,cứ 2-3 chương phải bồi một tín hiệu phản kháng nhìn thấy được,tích lũy dồn ép→phán sai rồi phản công→trả thưởng cảm xúc tổng,điểm nổ cảm xúc|đảo ngược thân phận,kìm nén không có lợi ích|uất ức toàn nhờ lời dẫn nói cứng,Quy-tắc-đặt-tên|Nhân-vật-và-quan-hệ|Kỹ-thuật-viết,Điểm-sảng-và-nhịp-truyện|Cách-viết-cảnh|Môtíp-tình-tiết,Kỹ-thuật-viết:0.9|Nhân-vật-và-quan-hệ:0.8,Điểm-sảng-và-nhịp-truyện:1.0|Cách-viết-cảnh:0.8,kìm nén|lật kèo|phản kích
 ```
 
-同时给 `桥段套路.csv` 增加 `忌讳写法` 列，并在 `references/csv/README.md` 新增：
+Đồng thời thêm cột `Cách viết cần tránh` cho `Môtíp-tình-tiết.csv`, và bổ sung vào `references/csv/README.md`:
 
 ```markdown
-### 题材与调性推理.csv
+### Suy-luận-thể-loại-và-tông-truyện.csv
 
-| 列名 | 说明 |
+| Tên cột | Giải thích |
 |------|------|
-| `题材/流派` | 路由主标签 |
-| `题材别名` | 同义词 / 平台黑话 |
-| `核心调性` | 全局情绪基调 |
-| `节奏策略` | 开局与兑现节奏 |
-| `强制禁忌/毒点` | 题材级绝对红线 |
-| `推荐基础检索表` | 默认基础检索表 |
-| `推荐动态检索表` | 默认动态检索表 |
+| `Thể loại/Dòng truyện` | Nhãn chính của định tuyến |
+| `Tên gọi khác` | Từ đồng nghĩa / tiếng lóng nền tảng |
+| `Tông truyện cốt lõi` | Nền cảm xúc toàn cục |
+| `Chiến lược nhịp` | Nhịp mở đầu và trả thưởng |
+| `Điều cấm/Độc điểm` | Lằn ranh đỏ tuyệt đối cấp thể loại |
+| `Bảng tra cơ bản` | Các bảng tra cơ bản mặc định |
+| `Bảng tra động` | Các bảng tra động mặc định |
 ```
 
-- [ ] **Step 5: 回跑测试，确认路由 + 聚合契约转绿**
+- [ ] **Step 5: Chạy lại test, xác nhận hợp đồng định tuyến + tổng hợp đã xanh**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_system_engine.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
-git add webnovel-writer/references/csv/题材与调性推理.csv \
-        webnovel-writer/references/csv/桥段套路.csv \
+git add webnovel-writer/references/csv/Suy-luận-thể-loại-và-tông-truyện.csv \
+        webnovel-writer/references/csv/Môtíp-tình-tiết.csv \
         webnovel-writer/references/csv/README.md \
         webnovel-writer/scripts/data_modules/story_system_engine.py \
         webnovel-writer/scripts/data_modules/tests/test_story_system_engine.py
@@ -696,7 +696,7 @@ git commit -m "feat: add genre routing csv and story system engine"
 
 ---
 
-## Task 3: 实现 `.story-system` 持久化与统一 CLI 接入
+## Task 3: Hiện thực lưu bền `.story-system` và nối vào CLI thống nhất
 
 **Files:**
 - Create: `webnovel-writer/scripts/story_system.py`
@@ -705,7 +705,7 @@ git commit -m "feat: add genre routing csv and story system engine"
 - Modify: `webnovel-writer/scripts/data_modules/webnovel.py`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py`
 
-- [ ] **Step 1: 先写 `--persist` 和统一 CLI 转发的失败测试**
+- [ ] **Step 1: Viết test thất bại cho `--persist` và chuyển tiếp qua CLI thống nhất trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_system_cli.py
@@ -732,37 +732,37 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
     csv_dir = tmp_path / "csv"
     csv_dir.mkdir()
     _write_csv(
-        csv_dir / "题材与调性推理.csv",
+        csv_dir / "Suy-luận-thể-loại-và-tông-truyện.csv",
         [
-            "编号", "适用技能", "分类", "层级", "关键词", "意图与同义词", "适用题材",
-            "大模型指令", "核心摘要", "详细展开", "题材/流派", "题材别名", "核心调性",
-            "节奏策略", "强制禁忌/毒点", "推荐基础检索表", "推荐动态检索表", "默认查询词",
+            "Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Ý định và từ đồng nghĩa", "Thể loại áp dụng",
+            "Chỉ dẫn cho LLM", "Tóm tắt cốt lõi", "Triển khai chi tiết", "Thể loại/Dòng truyện", "Tên gọi khác", "Tông truyện cốt lõi",
+            "Chiến lược nhịp", "Điều cấm/Độc điểm", "Bảng tra cơ bản", "Bảng tra động", "Từ khóa mặc định",
         ],
         [
             {
-                "编号": "GR-001",
-                "适用技能": "write",
-                "分类": "题材路由",
-                "层级": "知识补充",
-                "关键词": "玄幻退婚流",
-                "意图与同义词": "退婚流",
-                "适用题材": "玄幻",
-                "大模型指令": "先压后爆",
-                "核心摘要": "退婚起手",
-                "详细展开": "",
-                "题材/流派": "玄幻退婚流",
-                "题材别名": "退婚流",
-                "核心调性": "先压后爆",
-                "节奏策略": "三章内反打",
-                "强制禁忌/毒点": "打脸不能软收尾",
-                "推荐基础检索表": "命名规则",
-                "推荐动态检索表": "桥段套路",
-                "默认查询词": "退婚|打脸",
+                "Mã số": "GR-001",
+                "Skill áp dụng": "write",
+                "Phân loại": "định tuyến thể loại",
+                "Tầng": "bổ sung tri thức",
+                "Từ khóa": "huyền huyễn dòng từ hôn",
+                "Ý định và từ đồng nghĩa": "Dòng từ hôn",
+                "Thể loại áp dụng": "Huyền huyễn",
+                "Chỉ dẫn cho LLM": "trước nén sau nổ",
+                "Tóm tắt cốt lõi": "mở đầu bằng từ hôn",
+                "Triển khai chi tiết": "",
+                "Thể loại/Dòng truyện": "huyền huyễn dòng từ hôn",
+                "Tên gọi khác": "Dòng từ hôn",
+                "Tông truyện cốt lõi": "trước nén sau nổ",
+                "Chiến lược nhịp": "phản đòn trong ba chương",
+                "Điều cấm/Độc điểm": "tát mặt không được kết mềm",
+                "Bảng tra cơ bản": "Quy-tắc-đặt-tên",
+                "Bảng tra động": "Môtíp-tình-tiết",
+                "Từ khóa mặc định": "từ hôn|tát mặt",
             }
         ],
     )
-    _write_csv(csv_dir / "命名规则.csv", ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要"], [])
-    _write_csv(csv_dir / "桥段套路.csv", ["编号", "适用技能", "分类", "层级", "关键词", "适用题材", "核心摘要", "忌讳写法"], [])
+    _write_csv(csv_dir / "Quy-tắc-đặt-tên.csv", ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi"], [])
+    _write_csv(csv_dir / "Môtíp-tình-tiết.csv", ["Mã số", "Skill áp dụng", "Phân loại", "Tầng", "Từ khóa", "Thể loại áp dụng", "Tóm tắt cốt lõi", "Cách viết cần tránh"], [])
 
     from story_system import main
 
@@ -771,7 +771,7 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
         "argv",
         [
             "story_system",
-            "玄幻退婚流",
+            "huyền huyễn dòng từ hôn",
             "--project-root",
             str(project_root),
             "--chapter",
@@ -793,7 +793,7 @@ def test_story_system_persist_writes_master_chapter_and_anti_patterns(tmp_path, 
     assert (story_root / "chapters" / "chapter_001.md").is_file()
 
     payload = json.loads((story_root / "MASTER_SETTING.json").read_text(encoding="utf-8"))
-    assert payload["route"]["primary_genre"] == "玄幻退婚流"
+    assert payload["route"]["primary_genre"] == "huyền huyễn dòng từ hôn"
 
 
 def test_markdown_writer_preserves_manual_notes_outside_markers(tmp_path):
@@ -801,20 +801,20 @@ def test_markdown_writer_preserves_manual_notes_outside_markers(tmp_path):
 
     target = tmp_path / "MASTER_SETTING.md"
     target.write_text(
-        "# 手工说明\n手工备注\n<!-- STORY-SYSTEM:BEGIN -->\n旧内容\n<!-- STORY-SYSTEM:END -->\n",
+        "# Ghi chú thủ công\nchú thích thủ công\n<!-- STORY-SYSTEM:BEGIN -->\nnội dung cũ\n<!-- STORY-SYSTEM:END -->\n",
         encoding="utf-8",
     )
 
-    write_marked_markdown(target, "## Auto\n新内容\n")
+    write_marked_markdown(target, "## Auto\nnội dung mới\n")
 
     text = target.read_text(encoding="utf-8")
-    assert "# 手工说明" in text
-    assert "手工备注" in text
+    assert "# Ghi chú thủ công" in text
+    assert "chú thích thủ công" in text
     assert "## Auto" in text
-    assert "旧内容" not in text
+    assert "nội dung cũ" not in text
 ```
 
-在 `test_webnovel_unified_cli.py` 增加：
+Thêm vào `test_webnovel_unified_cli.py`:
 
 ```python
 def test_webnovel_story_system_forwards_with_resolved_project_root(monkeypatch, tmp_path):
@@ -832,7 +832,7 @@ def test_webnovel_story_system_forwards_with_resolved_project_root(monkeypatch, 
         return 0
 
     monkeypatch.setattr(cli, "_run_script", _fake_run_script)
-    monkeypatch.setattr(sys, "argv", ["webnovel", "--project-root", str(project_root), "story-system", "玄幻退婚流"])
+    monkeypatch.setattr(sys, "argv", ["webnovel", "--project-root", str(project_root), "story-system", "huyền huyễn dòng từ hôn"])
 
     cli.main()
 
@@ -840,15 +840,15 @@ def test_webnovel_story_system_forwards_with_resolved_project_root(monkeypatch, 
     assert called["argv"][:2] == ["--project-root", str(project_root.resolve())]
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_system_cli.py webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py -q --no-cov`
 
-Expected: 失败于 `No module named 'story_system'` 或 `write_marked_markdown` 未实现
+Expected: thất bại vì `No module named 'story_system'` hoặc `write_marked_markdown` chưa hiện thực
 
-- [ ] **Step 3: 实现持久化写入器与 `story_system.py` CLI**
+- [ ] **Step 3: Hiện thực bộ ghi lưu bền và CLI `story_system.py`**
 
-在 `story_contracts.py` 增补持久化函数。这里明确一个边界：**每个 `.md` 文件只允许一组 `<!-- STORY-SYSTEM:BEGIN/END -->` marker**；如果检测到多组 marker，直接抛 `ValueError`，避免 Phase 2 以后出现局部覆盖残留。
+Bổ sung hàm lưu bền vào `story_contracts.py`. Ở đây nêu rõ một ranh giới: **mỗi tệp `.md` chỉ được có một cặp marker `<!-- STORY-SYSTEM:BEGIN/END -->`**; phát hiện nhiều cặp thì ném thẳng `ValueError`, tránh từ Phase 2 trở đi còn sót phần ghi đè cục bộ.
 
 ```python
 def write_marked_markdown(path: Path, generated_block: str) -> None:
@@ -871,9 +871,9 @@ def render_master_markdown(master_payload: dict) -> str:
     return "\n".join(
         [
             "# MASTER_SETTING",
-            f"- 题材：{route.get('primary_genre', '')}",
-            f"- 调性：{constraints.get('core_tone', '')}",
-            f"- 节奏：{constraints.get('pacing_strategy', '')}",
+            f"- Thể loại: {route.get('primary_genre', '')}",
+            f"- Tông truyện: {constraints.get('core_tone', '')}",
+            f"- Nhịp: {constraints.get('pacing_strategy', '')}",
         ]
     )
 
@@ -890,7 +890,7 @@ def render_chapter_markdown(chapter_payload: dict) -> str:
     return "\n".join(
         [
             f"# CHAPTER_{int(chapter_payload['meta']['chapter']):03d}",
-            f"- 章节焦点：{focus}",
+            f"- Tiêu điểm chương: {focus}",
         ]
     )
 
@@ -909,19 +909,19 @@ def persist_story_seed(project_root: Path, master_payload: dict, chapter_payload
         write_marked_markdown(paths.chapter_json(chapter_num).with_suffix(".md"), render_chapter_markdown(chapter_payload))
 ```
 
-新增 CLI 入口：
+Cửa vào CLI mới:
 
 ```python
 # webnovel-writer/scripts/story_system.py
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Story System 聚合器")
-    parser.add_argument("query", help="题材描述或当前意图")
-    parser.add_argument("--project-root", help="书项目根目录或工作区根目录")
-    parser.add_argument("--genre", default="", help="显式题材")
-    parser.add_argument("--chapter", type=int, default=0, help="章节号")
-    parser.add_argument("--persist", action="store_true", help="写入 PROJECT_ROOT/.story-system/")
+    parser = argparse.ArgumentParser(description="Bộ tổng hợp Story System")
+    parser.add_argument("query", help="Mô tả thể loại hoặc ý định hiện tại")
+    parser.add_argument("--project-root", help="Thư mục gốc dự án truyện hoặc thư mục gốc workspace")
+    parser.add_argument("--genre", default="", help="Thể loại tường minh")
+    parser.add_argument("--chapter", type=int, default=0, help="Số chương")
+    parser.add_argument("--persist", action="store_true", help="Ghi vào PROJECT_ROOT/.story-system/")
     parser.add_argument("--format", choices=["json", "markdown", "both"], default="json")
-    parser.add_argument("--csv-dir", default="", help="测试时覆写 CSV 目录")
+    parser.add_argument("--csv-dir", default="", help="Ghi đè thư mục CSV khi kiểm thử")
     args = parser.parse_args()
 
     project_root = resolve_project_root(args.project_root) if args.project_root else resolve_project_root()
@@ -933,26 +933,26 @@ def main() -> None:
         persist_story_seed(project_root, payload["master_setting"], payload.get("chapter_brief"), payload["anti_patterns"])
 ```
 
-- [ ] **Step 4: 在统一 CLI `webnovel.py` 中挂接 `story-system`**
+- [ ] **Step 4: Gắn `story-system` vào CLI thống nhất `webnovel.py`**
 
 ```python
 # webnovel-writer/scripts/data_modules/webnovel.py
-p_story_system = sub.add_parser("story-system", help="转发到 story_system.py")
+p_story_system = sub.add_parser("story-system", help="chuyển tiếp tới story_system.py")
 p_story_system.add_argument("args", nargs=argparse.REMAINDER)
 
-# main() 路由分支
+# Nhánh định tuyến trong main()
 elif args.tool == "story-system":
     forward_args = ["--project-root", str(project_root), *(_strip_project_root_args(args.args))]
     raise SystemExit(_run_script("story_system.py", forward_args))
 ```
 
-- [ ] **Step 5: 回跑测试，确认持久化与 CLI 契约转绿**
+- [ ] **Step 5: Chạy lại test, xác nhận hợp đồng lưu bền và CLI đã xanh**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_system_cli.py webnovel-writer/scripts/data_modules/tests/test_webnovel_unified_cli.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add webnovel-writer/scripts/story_system.py \
@@ -965,7 +965,7 @@ git commit -m "feat: persist story system seed contracts and expose unified cli"
 
 ---
 
-## Task 4: 把合同种子接到 `context_manager` 与 `extract_chapter_context`
+## Task 4: Nối hạt giống hợp đồng vào `context_manager` và `extract_chapter_context`
 
 **Files:**
 - Modify: `webnovel-writer/scripts/data_modules/context_manager.py`
@@ -973,15 +973,15 @@ git commit -m "feat: persist story system seed contracts and expose unified cli"
 - Modify: `webnovel-writer/scripts/extract_chapter_context.py`
 - Modify: `webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py`
 
-- [ ] **Step 1: 先写合同读取入口的失败测试**
+- [ ] **Step 1: Viết test thất bại cho cửa đọc hợp đồng trước**
 
-在 `test_context_manager.py` 增加：
+Thêm vào `test_context_manager.py`:
 
 ```python
 def test_context_manager_includes_story_contract_section_before_genre_profile(temp_project):
     state = {
-        "genre": "玄幻",
-        "protagonist_state": {"name": "萧炎"},
+        "genre": "Huyền huyễn",
+        "protagonist_state": {"name": "Tiêu Viêm"},
         "chapter_meta": {},
         "disambiguation_warnings": [],
         "disambiguation_pending": [],
@@ -993,9 +993,9 @@ def test_context_manager_includes_story_contract_section_before_genre_profile(te
     (story_root / "MASTER_SETTING.json").write_text(
         json.dumps(
             {
-                "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING", "query": "玄幻退婚流"},
-                "route": {"primary_genre": "玄幻退婚流"},
-                "master_constraints": {"core_tone": "先压后爆"},
+                "meta": {"schema_version": "story-system/v1", "contract_type": "MASTER_SETTING", "query": "huyền huyễn dòng từ hôn"},
+                "route": {"primary_genre": "huyền huyễn dòng từ hôn"},
+                "master_constraints": {"core_tone": "trước nén sau nổ"},
                 "base_context": [],
                 "source_trace": [],
                 "override_policy": {"locked": ["route.primary_genre"], "append_only": ["anti_patterns"], "override_allowed": []},
@@ -1005,14 +1005,14 @@ def test_context_manager_includes_story_contract_section_before_genre_profile(te
         encoding="utf-8",
     )
     (story_root / "anti_patterns.json").write_text(
-        json.dumps([{"text": "打脸不能软收尾"}], ensure_ascii=False),
+        json.dumps([{"text": "tát mặt không được kết mềm"}], ensure_ascii=False),
         encoding="utf-8",
     )
     (story_root / "chapters" / "chapter_001.json").write_text(
         json.dumps(
             {
                 "meta": {"schema_version": "story-system/v1", "contract_type": "CHAPTER_BRIEF", "chapter": 1},
-                "override_allowed": {"chapter_focus": "退婚现场反打"},
+                "override_allowed": {"chapter_focus": "phản đòn tại lễ từ hôn"},
             },
             ensure_ascii=False,
         ),
@@ -1022,12 +1022,12 @@ def test_context_manager_includes_story_contract_section_before_genre_profile(te
     payload = ContextManager(temp_project).build_context(1, use_snapshot=False, save_snapshot=False)
 
     assert "story_contract" in payload["sections"]
-    assert payload["sections"]["story_contract"]["content"]["route"]["primary_genre"] == "玄幻退婚流"
-    assert payload["sections"]["story_contract"]["content"]["chapter_brief"]["override_allowed"]["chapter_focus"] == "退婚现场反打"
+    assert payload["sections"]["story_contract"]["content"]["route"]["primary_genre"] == "huyền huyễn dòng từ hôn"
+    assert payload["sections"]["story_contract"]["content"]["chapter_brief"]["override_allowed"]["chapter_focus"] == "phản đòn tại lễ từ hôn"
     assert ContextManager.SECTION_ORDER.index("story_contract") < ContextManager.SECTION_ORDER.index("genre_profile")
 ```
 
-在 `test_extract_chapter_context.py` 增加：
+Thêm vào `test_extract_chapter_context.py`:
 
 ```python
 def test_build_chapter_context_payload_includes_story_contract(tmp_path):
@@ -1042,31 +1042,31 @@ def test_build_chapter_context_payload_includes_story_contract(tmp_path):
     story_root = project_root / ".story-system"
     (story_root / "chapters").mkdir(parents=True, exist_ok=True)
     (story_root / "MASTER_SETTING.json").write_text(
-        json.dumps({"route": {"primary_genre": "规则动物园"}}, ensure_ascii=False),
+        json.dumps({"route": {"primary_genre": "sở thú quy tắc"}}, ensure_ascii=False),
         encoding="utf-8",
     )
     (story_root / "anti_patterns.json").write_text(
-        json.dumps([{"text": "不要提前解释真相"}], ensure_ascii=False),
+        json.dumps([{"text": "đừng giải thích chân tướng quá sớm"}], ensure_ascii=False),
         encoding="utf-8",
     )
     (story_root / "chapters" / "chapter_001.json").write_text(
-        json.dumps({"override_allowed": {"chapter_focus": "游客须知初次触发"}}, ensure_ascii=False),
+        json.dumps({"override_allowed": {"chapter_focus": "nội quy du khách được kích hoạt lần đầu"}}, ensure_ascii=False),
         encoding="utf-8",
     )
 
     payload = build_chapter_context_payload(project_root, 1)
 
-    assert payload["story_contract"]["route"]["primary_genre"] == "规则动物园"
-    assert payload["story_contract"]["anti_patterns"][0]["text"] == "不要提前解释真相"
+    assert payload["story_contract"]["route"]["primary_genre"] == "sở thú quy tắc"
+    assert payload["story_contract"]["anti_patterns"][0]["text"] == "đừng giải thích chân tướng quá sớm"
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_context_manager.py webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py -q --no-cov`
 
-Expected: `story_contract` section / payload 字段不存在
+Expected: section / trường payload `story_contract` không tồn tại
 
-- [ ] **Step 3: 在 `context_manager.py` 增加合同加载与 section 注入**
+- [ ] **Step 3: Thêm việc nạp hợp đồng và chèn section vào `context_manager.py`**
 
 ```python
 # webnovel-writer/scripts/data_modules/context_manager.py
@@ -1101,7 +1101,7 @@ def _load_story_contract(self, chapter: int) -> Dict[str, Any]:
         "anti_patterns": anti_patterns,
     }
 
-# 在 _build_pack() 组装 pack 时插入：
+# Chèn khi _build_pack() lắp ráp pack:
 story_contract = self._load_story_contract(chapter)
 pack = {
     "meta": {"chapter": chapter},
@@ -1122,7 +1122,7 @@ if story_contract:
     pack["story_contract"] = story_contract
 ```
 
-- [ ] **Step 4: 在 `extract_chapter_context.py` 中透出 `story_contract`**
+- [ ] **Step 4: Đưa `story_contract` ra trong `extract_chapter_context.py`**
 
 ```python
 # webnovel-writer/scripts/extract_chapter_context.py
@@ -1140,7 +1140,7 @@ def _load_contract_context(project_root: Path, chapter_num: int) -> Dict[str, An
     }
 ```
 
-文本渲染新增一个紧凑章节：
+Phần kết xuất văn bản thêm một mục gọn:
 
 ```python
 story_contract = payload.get("story_contract") or {}
@@ -1148,19 +1148,19 @@ if story_contract:
     lines.append("## Story Contract")
     route = story_contract.get("route") or {}
     if route.get("primary_genre"):
-        lines.append(f"- 主路由题材: {route['primary_genre']}")
+        lines.append(f"- Thể loại định tuyến chính: {route['primary_genre']}")
     anti_patterns = story_contract.get("anti_patterns") or []
     for row in anti_patterns[:5]:
-        lines.append(f"- 红线: {row.get('text')}")
+        lines.append(f"- Lằn ranh đỏ: {row.get('text')}")
 ```
 
-- [ ] **Step 5: 回跑测试**
+- [ ] **Step 5: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_context_manager.py webnovel-writer/scripts/data_modules/tests/test_extract_chapter_context.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 提交**
+- [ ] **Step 6: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/context_manager.py \
@@ -1172,7 +1172,7 @@ git commit -m "feat: load story contract seed into context assembly"
 
 ---
 
-## Task 5: 更新架构文档、命令文档与回归验证
+## Task 5: Cập nhật tài liệu kiến trúc, tài liệu lệnh và kiểm chứng hồi quy
 
 **Files:**
 - Create: `docs/architecture/story-system-phase1.md`
@@ -1181,38 +1181,38 @@ git commit -m "feat: load story contract seed into context assembly"
 - Modify: `docs/guides/commands.md`
 - Modify: `docs/superpowers/README.md`
 
-- [ ] **Step 1: 新建 Phase 1 架构文档**
+- [ ] **Step 1: Tạo tài liệu kiến trúc Phase 1**
 
-`docs/architecture/story-system-phase1.md` 至少写清楚以下四段，避免 Phase 1 代码上线后又变成“隐式约定”：
+`docs/architecture/story-system-phase1.md` ít nhất phải viết rõ bốn đoạn sau, tránh việc mã Phase 1 lên sóng rồi lại thành "quy ước ngầm":
 
 ```markdown
 # Story System Phase 1
 
-## JSON 真源
+## Nguồn sự thật JSON
 - `PROJECT_ROOT/.story-system/MASTER_SETTING.json`
 - `PROJECT_ROOT/.story-system/anti_patterns.json`
 - `PROJECT_ROOT/.story-system/chapters/chapter_XXX.json`
 
-## 覆盖规则
-- `locked`：chapter 不得覆盖
-- `append_only`：chapter 只能补充
-- `override_allowed`：chapter 可局部覆盖
+## Quy tắc ghi đè
+- `locked`: chapter không được ghi đè
+- `append_only`: chapter chỉ được bổ sung
+- `override_allowed`: chapter được ghi đè cục bộ
 
-## 运行时读取顺序
+## Thứ tự đọc lúc chạy
 1. chapter brief
 2. master setting
 3. anti-patterns
 4. genre profile fallback
 
-## 迁移边界
-- Phase 1 不引入 `VOLUME_BRIEF`
-- Phase 1 不改写后回写主链
-- `genre-profiles.md` 继续保留为回退层
+## Ranh giới chuyển đổi
+- Phase 1 không đưa vào `VOLUME_BRIEF`
+- Phase 1 không viết lại mạch chính ghi ngược sau khi viết
+- `genre-profiles.md` tiếp tục giữ làm tầng lùi
 ```
 
-- [ ] **Step 2: 更新命令与总览文档**
+- [ ] **Step 2: Cập nhật tài liệu lệnh và tài liệu tổng quan**
 
-在 `docs/guides/commands.md` 增加：
+Thêm vào `docs/guides/commands.md`:
 
 ````markdown
 ## Story System（Phase 1）
@@ -1220,29 +1220,29 @@ git commit -m "feat: load story contract seed into context assembly"
 ```bash
 python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" \
   --project-root "<WORKSPACE_ROOT>" \
-  story-system "玄幻退婚流" --chapter 1 --persist --format both
+  story-system "huyền huyễn dòng từ hôn" --chapter 1 --persist --format both
 ```
 
-说明：
-- `--project-root` 允许传工作区根或书项目根
-- 真实落盘位置始终是 `PROJECT_ROOT/.story-system/`
-- `*.json` 为真源，`*.md` 为投影视图
+Giải thích:
+- `--project-root` cho phép truyền gốc workspace hoặc gốc dự án truyện
+- Vị trí ghi thật luôn là `PROJECT_ROOT/.story-system/`
+- `*.json` là nguồn sự thật, `*.md` là góc nhìn projection
 ````
 
-在 `README.md` 与 `docs/architecture/overview.md` 补一条 Phase 1 说明：
+Bổ sung một dòng giải thích Phase 1 vào `README.md` và `docs/architecture/overview.md`:
 
 ```markdown
-- Story System Phase 1：新增最小合同种子层（`MASTER_SETTING` / `chapter_XXX` / `anti_patterns`），
-  作为 `context_manager` 的合同输入前置层。
+- Story System Phase 1: thêm tầng hạt giống hợp đồng tối thiểu (`MASTER_SETTING` / `chapter_XXX` / `anti_patterns`),
+  làm tầng đầu vào hợp đồng đi trước của `context_manager`.
 ```
 
-- [ ] **Step 3: 更新 `docs/superpowers/README.md` 导航**
+- [ ] **Step 3: Cập nhật dẫn đường `docs/superpowers/README.md`**
 
 ```markdown
-- [`plans/2026-04-12-story-system-phase1-contract-seed.md`](./plans/2026-04-12-story-system-phase1-contract-seed.md)：Story System Phase 1 合同种子层实施计划
+- [`plans/2026-04-12-story-system-phase1-contract-seed.md`](./plans/2026-04-12-story-system-phase1-contract-seed.md): kế hoạch thực hiện Story System Phase 1, tầng hạt giống hợp đồng
 ```
 
-- [ ] **Step 4: 跑 Phase 1 目标测试集**
+- [ ] **Step 4: Chạy bộ test mục tiêu của Phase 1**
 
 Run:
 
@@ -1257,15 +1257,15 @@ python -m pytest \
   -q --no-cov
 ```
 
-Expected: 全部通过
+Expected: đạt hết
 
-- [ ] **Step 5: 跑 `reference_search.py` 回归，证明没有破坏底层 primitive**
+- [ ] **Step 5: Chạy hồi quy `reference_search.py`, chứng minh không phá primitive tầng dưới**
 
 Run: `python -m pytest webnovel-writer/scripts/tests/test_reference_search.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 6: 最终提交**
+- [ ] **Step 6: Commit cuối**
 
 ```bash
 git add README.md \
@@ -1280,45 +1280,45 @@ git commit -m "docs: document story system phase1 contract seed layer"
 
 ## Spec Coverage Check
 
-本计划对 `2026-04-12-story-system-evolution-spec.md` 的覆盖关系如下：
+Kế hoạch này phủ `2026-04-12-story-system-evolution-spec.md` như sau:
 
-- `13.2 Phase 1：合同种子层`
-  - `题材与调性推理.csv`：Task 2
-  - 最小 `MASTER_SETTING`：Task 3
-  - 最小 `CHAPTER_BRIEF`：Task 3
+- `13.2 Phase 1: tầng hạt giống hợp đồng`
+  - `Suy-luận-thể-loại-và-tông-truyện.csv`: Task 2
+  - `MASTER_SETTING` tối thiểu: Task 3
+  - `CHAPTER_BRIEF` tối thiểu: Task 3
   - `anti_patterns.json`：Task 3
-  - `context_manager` 读取合同：Task 4
+  - `context_manager` đọc hợp đồng: Task 4
 
-- `14.1 / 14.1.1 路径解析约束`
+- `14.1 / 14.1.1 Ràng buộc phân giải đường dẫn`
   - `PROJECT_ROOT/.story-system`：Task 1 / Task 3
-  - `resolve_project_root(args.project_root)` 经 unified CLI 注入：Task 3
+  - `resolve_project_root(args.project_root)` được chèn qua unified CLI: Task 3
 
-- `15.3 当前阶段结论`
-  - 保留 CSV + MD 双体系，不做自动迁移：Task 2
+- `15.3 Kết luận giai đoạn hiện tại`
+  - Giữ hai hệ CSV + MD, không chuyển đổi tự động: Task 2
 
-- `17.1 文档更新要求`
-  - 合同 schema / 目录 / 运行流程 / 迁移说明文档：Task 5
+- `17.1 Yêu cầu cập nhật tài liệu`
+  - Tài liệu schema hợp đồng / thư mục / quy trình chạy / giải thích chuyển đổi: Task 5
 
-- `19. 实施建议`
-  - 明确先做合同种子层，不提前做 `CHAPTER_COMMIT` 或 event log：全计划范围
+- `19. Đề nghị thực hiện`
+  - Nêu rõ làm tầng hạt giống hợp đồng trước, không làm sớm `CHAPTER_COMMIT` hay event log: toàn phạm vi kế hoạch
 
 ---
 
 ## Placeholder Scan
 
-已避免以下占位式写法：
+Đã tránh các cách viết giữ chỗ sau:
 
-- 没有使用 “TODO / TBD / 后续补”
-- 没有把“写测试”写成空泛口号，均给出测试骨架
-- 没有把文档更新写成一句“同步更新文档”，而是明确到目标文件
-- 没有把 Phase 2-4 内容混进 Phase 1 实施任务
+- Không dùng "TODO / TBD / bổ sung sau"
+- Không biến "viết test" thành khẩu hiệu rỗng, đều đưa khung test
+- Không viết việc cập nhật tài liệu thành một câu "đồng bộ cập nhật tài liệu", mà nêu rõ tệp đích
+- Không trộn nội dung Phase 2-4 vào nhiệm vụ thực hiện Phase 1
 
 ---
 
 ## Next Plan
 
-Phase 1 完成并稳定后，再进入下一份计划：
+Phase 1 hoàn thành và ổn định rồi mới vào kế hoạch kế tiếp:
 
-1. `Phase 2 Contract-First Runtime`：`VOLUME_BRIEF`、`REVIEW_CONTRACT`、写前禁区、履约 diff
-2. `Phase 3 Chapter Commit Chain`：`CHAPTER_COMMIT`、accepted/rejected 语义、projection writers
+1. `Phase 2 Contract-First Runtime`: `VOLUME_BRIEF`, `REVIEW_CONTRACT`, vùng cấm trước khi viết, diff thực hiện
+2. `Phase 3 Chapter Commit Chain`: `CHAPTER_COMMIT`, ngữ nghĩa accepted/rejected, projection writers
 3. `Phase 4 Event Log + Override Ledger`：canonical event log、`contract_override` / `amend_proposal`

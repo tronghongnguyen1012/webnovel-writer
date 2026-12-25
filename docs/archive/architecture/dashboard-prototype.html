@@ -309,43 +309,43 @@ body {
   <aside class="sidebar">
     <div class="sidebar-header">
       <h1>PIXEL WRITER<br>HUB</h1>
-      <div class="subtitle">《仙道长青》</div>
+      <div class="subtitle">"Tiên Đạo Trường Thanh"</div>
     </div>
     <nav class="sidebar-nav" id="nav">
-      <button class="nav-item active" data-page="overview"><span class="icon">📊</span><span>总览</span></button>
-      <button class="nav-item" data-page="characters"><span class="icon">👤</span><span>角色图鉴</span></button>
-      <button class="nav-item" data-page="pacing"><span class="icon">📈</span><span>节奏雷达</span></button>
-      <button class="nav-item" data-page="foreshadowing"><span class="icon">🔖</span><span>伏笔追踪</span></button>
-      <button class="nav-item" data-page="files"><span class="icon">📁</span><span>文档浏览</span></button>
-      <button class="nav-item" data-page="system"><span class="icon">⚙️</span><span>系统状态</span></button>
+      <button class="nav-item active" data-page="overview"><span class="icon">📊</span><span>Tổng quan</span></button>
+      <button class="nav-item" data-page="characters"><span class="icon">👤</span><span>Sổ tay nhân vật</span></button>
+      <button class="nav-item" data-page="pacing"><span class="icon">📈</span><span>Ra-đa nhịp truyện</span></button>
+      <button class="nav-item" data-page="foreshadowing"><span class="icon">🔖</span><span>Theo dõi phục bút</span></button>
+      <button class="nav-item" data-page="files"><span class="icon">📁</span><span>Duyệt tài liệu</span></button>
+      <button class="nav-item" data-page="system"><span class="icon">⚙️</span><span>Trạng thái hệ thống</span></button>
     </nav>
     <div class="live-indicator">
       <span class="live-dot"></span>
-      实时同步中
+      Đang đồng bộ thời gian thực
     </div>
   </aside>
 
   <!-- MAIN -->
   <main class="main-content">
 
-    <!-- ==================== PAGE 1: 总览 ==================== -->
+    <!-- ==================== PAGE 1: Tổng quan ==================== -->
     <div class="page active" id="page-overview">
       <div class="page-header">
-        <h2>📊 总览</h2>
-        <span class="badge badge-blue">仙侠</span>
+        <h2>📊 Tổng quan</h2>
+        <span class="badge badge-blue">Tiên hiệp</span>
       </div>
 
       <div class="stat-grid">
         <div class="card stat-card">
-          <span class="stat-label">总字数</span>
-          <span class="stat-value">128.6 万</span>
-          <span class="stat-sub">目标 200 万字 · 64.3%</span>
+          <span class="stat-label">Tổng số chữ</span>
+          <span class="stat-value">128,6 vạn</span>
+          <span class="stat-sub">Mục tiêu 200 vạn chữ · 64,3%</span>
           <div class="progress-track"><div class="progress-fill" style="width:64.3%"></div></div>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">当前章节</span>
-          <span class="stat-value">第 412 章</span>
-          <span class="stat-sub">目标 800 章 · 卷 5</span>
+          <span class="stat-label">Chương hiện tại</span>
+          <span class="stat-value">Chương 412</span>
+          <span class="stat-sub">Mục tiêu 800 chương · Quyển 5</span>
         </div>
         <div class="card stat-card">
           <span class="stat-label">Story Runtime</span>
@@ -353,35 +353,35 @@ body {
           <span class="stat-sub">accepted · projection OK</span>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">审查均分</span>
+          <span class="stat-label">Điểm thẩm định trung bình</span>
           <span class="stat-value">7.8</span>
-          <span class="stat-sub">最近 50 章平均</span>
+          <span class="stat-sub">Trung bình 50 chương gần nhất</span>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">紧急伏笔</span>
+          <span class="stat-label">Phục bút khẩn cấp</span>
           <span class="stat-value" style="color:var(--accent-amber)">4</span>
-          <span class="stat-sub">总计 37 条伏笔</span>
+          <span class="stat-sub">Tổng 37 phục bút</span>
         </div>
       </div>
 
-      <!-- 审查得分折线图 -->
+      <!-- Biểu đồ đường điểm thẩm định -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">审查得分趋势</span>
+          <span class="card-title">Xu hướng điểm thẩm định</span>
           <div>
-            <span class="badge badge-green">最近 50 章</span>
-            <button class="page-btn" style="margin-left:6px">← 前 50</button>
-            <button class="page-btn">跳到最新 →</button>
+            <span class="badge badge-green">50 chương gần nhất</span>
+            <button class="page-btn" style="margin-left:6px">← 50 chương trước</button>
+            <button class="page-btn">Tới mới nhất →</button>
           </div>
         </div>
         <div class="chart-box" id="chart-review-score"></div>
       </div>
 
-      <!-- 字数分布柱状图 -->
+      <!-- Biểu đồ cột phân bố số chữ -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">字数分布（按卷）</span>
-          <span class="badge badge-purple">5 卷</span>
+          <span class="card-title">Phân bố số chữ (theo quyển)</span>
+          <span class="badge badge-purple">5 quyển</span>
         </div>
         <div class="chart-box" id="chart-word-dist"></div>
       </div>
@@ -389,189 +389,189 @@ body {
       <!-- Strand Weave -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Strand Weave 整体分布</span>
+          <span class="card-title">Phân bố tổng thể Strand Weave</span>
           <span class="badge badge-purple">constellation</span>
         </div>
         <div class="chart-box" id="chart-strand-overview" style="height:260px"></div>
       </div>
 
-      <!-- 紧急伏笔 Top 5 -->
+      <!-- Top 5 phục bút khẩn cấp -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">紧急伏笔 Top 5</span>
+          <span class="card-title">Top 5 phục bút khẩn cấp</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>内容</th><th>状态</th><th>埋设章</th><th>目标章</th><th>紧急度</th></tr></thead>
+            <thead><tr><th>Nội dung</th><th>Trạng thái</th><th>Chương chôn</th><th>Chương mục tiêu</th><th>Độ khẩn</th></tr></thead>
             <tbody>
-              <tr><td>青元秘境的钥匙碎片下落</td><td><span class="badge badge-red">超期</span></td><td>285</td><td>350</td><td><span class="badge badge-red">critical</span></td></tr>
-              <tr><td>凤灵儿真实身份暗示</td><td><span class="badge badge-amber">紧急</span></td><td>312</td><td>420</td><td><span class="badge badge-amber">high</span></td></tr>
-              <tr><td>老道士临终遗言中的数字</td><td><span class="badge badge-amber">紧急</span></td><td>356</td><td>430</td><td><span class="badge badge-amber">high</span></td></tr>
-              <tr><td>黑市拍卖会幕后势力</td><td><span class="badge badge-amber">紧急</span></td><td>389</td><td>440</td><td><span class="badge badge-amber">medium</span></td></tr>
-              <tr><td>主角功法异变的真实原因</td><td><span class="badge badge-blue">活跃</span></td><td>401</td><td>500</td><td><span class="badge badge-blue">normal</span></td></tr>
+              <tr><td>Tung tích mảnh chìa khóa bí cảnh Thanh Nguyên</td><td><span class="badge badge-red">Quá hạn</span></td><td>285</td><td>350</td><td><span class="badge badge-red">critical</span></td></tr>
+              <tr><td>Ám chỉ thân phận thật của Phượng Linh Nhi</td><td><span class="badge badge-amber">Khẩn cấp</span></td><td>312</td><td>420</td><td><span class="badge badge-amber">high</span></td></tr>
+              <tr><td>Con số trong lời trăng trối của lão đạo sĩ</td><td><span class="badge badge-amber">Khẩn cấp</span></td><td>356</td><td>430</td><td><span class="badge badge-amber">high</span></td></tr>
+              <tr><td>Thế lực đứng sau phiên đấu giá chợ đen</td><td><span class="badge badge-amber">Khẩn cấp</span></td><td>389</td><td>440</td><td><span class="badge badge-amber">medium</span></td></tr>
+              <tr><td>Nguyên nhân thật khiến công pháp nhân vật chính dị biến</td><td><span class="badge badge-blue">Đang mở</span></td><td>401</td><td>500</td><td><span class="badge badge-blue">normal</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 2: 角色图鉴 ==================== -->
+    <!-- ==================== PAGE 2: Sổ tay nhân vật ==================== -->
     <div class="page" id="page-characters">
       <div class="page-header">
-        <h2>👤 角色图鉴</h2>
-        <span class="badge badge-green">48 / 127 个实体</span>
+        <h2>👤 Sổ tay nhân vật</h2>
+        <span class="badge badge-green">48 / 127 thực thể</span>
       </div>
 
       <div class="filter-group">
-        <button class="filter-btn active">全部</button>
-        <button class="filter-btn">角色</button>
-        <button class="filter-btn">势力</button>
-        <button class="filter-btn">地点</button>
-        <button class="filter-btn">法宝</button>
+        <button class="filter-btn active">Tất cả</button>
+        <button class="filter-btn">Nhân vật</button>
+        <button class="filter-btn">Thế lực</button>
+        <button class="filter-btn">Địa điểm</button>
+        <button class="filter-btn">Pháp bảo</button>
       </div>
 
-      <div class="proto-note">Tab 1: 实体列表 + 详情面板（保留现有逻辑） | Tab 2: 关系图谱（下方预览）</div>
+      <div class="proto-note">Tab 1: danh sách thực thể + bảng chi tiết (giữ logic hiện có) | Tab 2: đồ thị quan hệ (xem trước bên dưới)</div>
 
-      <!-- 关系图谱 -->
+      <!-- Đồ thị quan hệ -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">关系图谱</span>
-          <span class="badge badge-blue">ECharts graph · 力导向 · 时间轴</span>
+          <span class="card-title">Đồ thị quan hệ</span>
+          <span class="badge badge-blue">ECharts graph · dàn theo lực · trục thời gian</span>
         </div>
-        <!-- 时间轴控制器 -->
+        <!-- Bộ điều khiển trục thời gian -->
         <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;flex-wrap:wrap;">
-          <button class="page-btn" id="graph-play-btn" style="min-width:60px">▶ 播放</button>
-          <span style="font-size:13px;font-weight:600;color:var(--text-mute);white-space:nowrap">第 1 章</span>
+          <button class="page-btn" id="graph-play-btn" style="min-width:60px">▶ Phát</button>
+          <span style="font-size:13px;font-weight:600;color:var(--text-mute);white-space:nowrap">Chương 1</span>
           <input type="range" id="graph-timeline" min="1" max="412" value="412"
             style="flex:1;min-width:200px;height:12px;accent-color:#26a8ff;cursor:pointer">
-          <span style="font-size:13px;font-weight:600;color:var(--text-mute);white-space:nowrap">第 412 章</span>
-          <span id="graph-chapter-label" class="badge badge-blue" style="min-width:90px;text-align:center">第 412 章</span>
-          <span id="graph-node-count" class="badge badge-green" style="min-width:60px;text-align:center">8 人</span>
+          <span style="font-size:13px;font-weight:600;color:var(--text-mute);white-space:nowrap">Chương 412</span>
+          <span id="graph-chapter-label" class="badge badge-blue" style="min-width:90px;text-align:center">Chương 412</span>
+          <span id="graph-node-count" class="badge badge-green" style="min-width:60px;text-align:center">8 nút</span>
         </div>
         <div class="chart-box tall" id="chart-relation-graph"></div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 3: 节奏雷达 ==================== -->
+    <!-- ==================== PAGE 3: Ra-đa nhịp truyện ==================== -->
     <div class="page" id="page-pacing">
       <div class="page-header">
-        <h2>📈 节奏雷达</h2>
-        <span class="badge badge-amber">412 章数据</span>
+        <h2>📈 Ra-đa nhịp truyện</h2>
+        <span class="badge badge-amber">Dữ liệu 412 chương</span>
       </div>
 
-      <!-- 钩子强度面积图 -->
+      <!-- Biểu đồ vùng cường độ móc câu -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">钩子强度走势</span>
+          <span class="card-title">Diễn biến cường độ móc câu</span>
           <div>
-            <span class="badge badge-green">第 363-412 章</span>
-            <button class="page-btn" style="margin-left:6px">← 前 50</button>
-            <button class="page-btn">跳到最新 →</button>
+            <span class="badge badge-green">Chương 363-412</span>
+            <button class="page-btn" style="margin-left:6px">← 50 chương trước</button>
+            <button class="page-btn">Tới mới nhất →</button>
           </div>
         </div>
         <div class="chart-box" id="chart-hook-strength"></div>
       </div>
 
-      <!-- Strand 堆叠柱状图 -->
+      <!-- Biểu đồ cột chồng Strand -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">Strand 分布（逐章）</span>
-          <span class="badge badge-purple">堆叠柱状图</span>
+          <span class="card-title">Phân bố Strand (từng chương)</span>
+          <span class="badge badge-purple">Biểu đồ cột chồng</span>
         </div>
         <div class="chart-box" id="chart-strand-stack"></div>
       </div>
 
-      <!-- 字数分布 -->
+      <!-- Phân bố số chữ -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">章节字数分布</span>
-          <span class="badge badge-blue">按卷分组</span>
+          <span class="card-title">Phân bố số chữ theo chương</span>
+          <span class="badge badge-blue">Nhóm theo quyển</span>
         </div>
         <div class="chart-box" id="chart-pacing-words"></div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 4: 伏笔追踪 ==================== -->
+    <!-- ==================== PAGE 4: Theo dõi phục bút ==================== -->
     <div class="page" id="page-foreshadowing">
       <div class="page-header">
-        <h2>🔖 伏笔追踪</h2>
+        <h2>🔖 Theo dõi phục bút</h2>
       </div>
 
       <div class="stat-grid">
         <div class="card stat-card">
-          <span class="stat-label">总伏笔</span>
+          <span class="stat-label">Tổng phục bút</span>
           <span class="stat-value plain">37</span>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">活跃</span>
+          <span class="stat-label">Đang mở</span>
           <span class="stat-value" style="color:var(--accent-blue)">18</span>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">已回收</span>
+          <span class="stat-label">Đã thu hồi</span>
           <span class="stat-value" style="color:var(--accent-green)">15</span>
         </div>
         <div class="card stat-card">
-          <span class="stat-label">紧急/超期</span>
+          <span class="stat-label">Khẩn cấp/quá hạn</span>
           <span class="stat-value" style="color:var(--accent-red)">4</span>
         </div>
       </div>
 
       <div class="filter-group">
-        <button class="filter-btn active">全部</button>
-        <button class="filter-btn">紧急</button>
-        <button class="filter-btn">活跃</button>
-        <button class="filter-btn">已回收</button>
+        <button class="filter-btn active">Tất cả</button>
+        <button class="filter-btn">Khẩn cấp</button>
+        <button class="filter-btn">Đang mở</button>
+        <button class="filter-btn">Đã thu hồi</button>
       </div>
 
-      <!-- 甘特时间线 -->
+      <!-- Dòng thời gian Gantt -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">伏笔时间线</span>
-          <span class="badge badge-cyan">ECharts 自定义 bar · 甘特</span>
+          <span class="card-title">Dòng thời gian phục bút</span>
+          <span class="badge badge-cyan">ECharts bar tùy biến · Gantt</span>
         </div>
         <div class="chart-box gantt" id="chart-foreshadow-gantt"></div>
       </div>
 
-      <!-- 伏笔完整表格 -->
+      <!-- Bảng phục bút đầy đủ -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">完整伏笔列表</span>
+          <span class="card-title">Danh sách phục bút đầy đủ</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>内容</th><th>状态</th><th>埋设章</th><th>目标章</th><th>紧急度</th></tr></thead>
+            <thead><tr><th>Nội dung</th><th>Trạng thái</th><th>Chương chôn</th><th>Chương mục tiêu</th><th>Độ khẩn</th></tr></thead>
             <tbody>
-              <tr><td>青元秘境的钥匙碎片下落</td><td><span class="badge badge-red">超期</span></td><td>285</td><td>350</td><td><span class="badge badge-red">critical</span></td></tr>
-              <tr><td>凤灵儿真实身份暗示</td><td><span class="badge badge-amber">紧急</span></td><td>312</td><td>420</td><td><span class="badge badge-amber">high</span></td></tr>
-              <tr><td>天魔血脉觉醒征兆</td><td><span class="badge badge-blue">活跃</span></td><td>345</td><td>500</td><td><span class="badge badge-blue">normal</span></td></tr>
-              <tr><td>第一卷师门灭门线索</td><td><span class="badge badge-green">已回收</span></td><td>12</td><td>180</td><td>—</td></tr>
+              <tr><td>Tung tích mảnh chìa khóa bí cảnh Thanh Nguyên</td><td><span class="badge badge-red">Quá hạn</span></td><td>285</td><td>350</td><td><span class="badge badge-red">critical</span></td></tr>
+              <tr><td>Ám chỉ thân phận thật của Phượng Linh Nhi</td><td><span class="badge badge-amber">Khẩn cấp</span></td><td>312</td><td>420</td><td><span class="badge badge-amber">high</span></td></tr>
+              <tr><td>Dấu hiệu huyết mạch Thiên Ma thức tỉnh</td><td><span class="badge badge-blue">Đang mở</span></td><td>345</td><td>500</td><td><span class="badge badge-blue">normal</span></td></tr>
+              <tr><td>Manh mối vụ diệt môn ở quyển một</td><td><span class="badge badge-green">Đã thu hồi</span></td><td>12</td><td>180</td><td>—</td></tr>
             </tbody>
           </table>
         </div>
         <div class="pager">
-          <button class="page-btn">上一页</button>
-          <span class="page-info">第 1 / 4 页 · 共 37 条</span>
-          <button class="page-btn">下一页</button>
+          <button class="page-btn">Trang trước</button>
+          <span class="page-info">Trang 1 / 4 · tổng 37 mục</span>
+          <button class="page-btn">Trang sau</button>
         </div>
       </div>
     </div>
 
-    <!-- ==================== PAGE 5: 文档浏览 ==================== -->
+    <!-- ==================== PAGE 5: Duyệt tài liệu ==================== -->
     <div class="page" id="page-files">
       <div class="page-header">
-        <h2>📁 文档浏览</h2>
+        <h2>📁 Duyệt tài liệu</h2>
       </div>
-      <div class="proto-note">逻辑不变，从现有 App.jsx 迁移。左侧文件树 + 右侧内容预览。</div>
+      <div class="proto-note">Logic không đổi, chuyển từ App.jsx hiện có. Cây tệp bên trái + xem trước nội dung bên phải.</div>
       <div class="card" style="height:500px;display:flex;align-items:center;justify-content:center;">
         <span style="font-size:40px;margin-right:12px">📂</span>
-        <span style="color:var(--text-mute);font-size:16px;font-weight:600">文件树 + 内容预览（直接迁移，无变化）</span>
+        <span style="color:var(--text-mute);font-size:16px;font-weight:600">Cây tệp + xem trước nội dung (chuyển thẳng, không thay đổi)</span>
       </div>
     </div>
 
-    <!-- ==================== PAGE 6: 系统状态 ==================== -->
+    <!-- ==================== PAGE 6: Trạng thái hệ thống ==================== -->
     <div class="page" id="page-system">
       <div class="page-header">
-        <h2>⚙️ 系统状态</h2>
+        <h2>⚙️ Trạng thái hệ thống</h2>
       </div>
 
       <div class="stat-grid">
@@ -583,67 +583,67 @@ body {
         <div class="card stat-card">
           <span class="stat-label">Latest Commit</span>
           <span class="stat-value plain">accepted</span>
-          <span class="stat-sub">第 412 章 · 5 路 projection OK</span>
+          <span class="stat-sub">Chương 412 · 5 đường projection OK</span>
         </div>
         <div class="card stat-card">
           <span class="stat-label">RAG Mode</span>
           <span class="stat-value" style="color:var(--accent-green)">full</span>
-          <span class="stat-sub">embed + rerank 就绪</span>
+          <span class="stat-sub">embed + rerank sẵn sàng</span>
         </div>
         <div class="card stat-card">
           <span class="stat-label">Vector DB</span>
           <span class="stat-value plain">2,847</span>
-          <span class="stat-sub">条向量记录</span>
+          <span class="stat-sub">bản ghi vector</span>
         </div>
       </div>
 
-      <!-- 合同树概览 -->
+      <!-- Tổng quan cây hợp đồng -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">合同树概览</span>
+          <span class="card-title">Tổng quan cây hợp đồng</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>类型</th><th>数量</th><th>说明</th></tr></thead>
+            <thead><tr><th>Loại</th><th>Số lượng</th><th>Ghi chú</th></tr></thead>
             <tbody>
-              <tr><td>MASTER_SETTING</td><td><span class="badge badge-green">1</span></td><td>仙侠 · 沉稳厚重</td></tr>
-              <tr><td>VOLUME_BRIEF</td><td><span class="badge badge-blue">5</span></td><td>卷 1-5</td></tr>
-              <tr><td>CHAPTER_BRIEF</td><td><span class="badge badge-blue">412</span></td><td>全章</td></tr>
-              <tr><td>REVIEW_CONTRACT</td><td><span class="badge badge-purple">412</span></td><td>全章审查合同</td></tr>
+              <tr><td>MASTER_SETTING</td><td><span class="badge badge-green">1</span></td><td>Tiên hiệp · trầm ổn dày dặn</td></tr>
+              <tr><td>VOLUME_BRIEF</td><td><span class="badge badge-blue">5</span></td><td>Quyển 1-5</td></tr>
+              <tr><td>CHAPTER_BRIEF</td><td><span class="badge badge-blue">412</span></td><td>Toàn bộ chương</td></tr>
+              <tr><td>REVIEW_CONTRACT</td><td><span class="badge badge-purple">412</span></td><td>Hợp đồng thẩm định toàn bộ chương</td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- 最近 Commit -->
+      <!-- Commit gần đây -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">最近 Commit 历史</span>
+          <span class="card-title">Lịch sử Commit gần đây</span>
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>章节</th><th>状态</th><th>state</th><th>index</th><th>summary</th><th>memory</th><th>dashboard</th></tr></thead>
+            <thead><tr><th>Chương</th><th>Trạng thái</th><th>state</th><th>index</th><th>summary</th><th>memory</th><th>dashboard</th></tr></thead>
             <tbody>
-              <tr><td>第 412 章</td><td><span class="badge badge-green">accepted</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td></tr>
-              <tr><td>第 411 章</td><td><span class="badge badge-green">accepted</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td></tr>
-              <tr><td>第 410 章</td><td><span class="badge badge-red">rejected</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td></tr>
+              <tr><td>Chương 412</td><td><span class="badge badge-green">accepted</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td></tr>
+              <tr><td>Chương 411</td><td><span class="badge badge-green">accepted</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td><td><span class="badge badge-green">OK</span></td></tr>
+              <tr><td>Chương 410</td><td><span class="badge badge-red">rejected</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td><td><span class="badge badge-amber">skip</span></td></tr>
             </tbody>
           </table>
         </div>
       </div>
 
-      <!-- RAG 诊断 -->
+      <!-- Chẩn đoán RAG -->
       <div class="card">
         <div class="card-header">
-          <span class="card-title">RAG 环境</span>
-          <button class="page-btn">运行诊断</button>
+          <span class="card-title">Môi trường RAG</span>
+          <button class="page-btn">Chạy chẩn đoán</button>
         </div>
         <div class="table-wrap">
           <table class="data-table">
-            <thead><tr><th>组件</th><th>状态</th><th>详情</th></tr></thead>
+            <thead><tr><th>Thành phần</th><th>Trạng thái</th><th>Chi tiết</th></tr></thead>
             <tbody>
-              <tr><td>Embedding Key</td><td><span class="badge badge-green">OK</span></td><td>VOYAGE_API_KEY 已配置</td></tr>
-              <tr><td>Rerank Key</td><td><span class="badge badge-green">OK</span></td><td>COHERE_API_KEY 已配置</td></tr>
+              <tr><td>Embedding Key</td><td><span class="badge badge-green">OK</span></td><td>VOYAGE_API_KEY đã cấu hình</td></tr>
+              <tr><td>Rerank Key</td><td><span class="badge badge-green">OK</span></td><td>COHERE_API_KEY đã cấu hình</td></tr>
               <tr><td>Vector DB</td><td><span class="badge badge-green">OK</span></td><td>2,847 records · 128 MB</td></tr>
               <tr><td>RAG Mode</td><td><span class="badge badge-green">full</span></td><td>embed + rerank</td></tr>
             </tbody>
@@ -713,22 +713,22 @@ const reviewScores = [7.2,7.5,6.8,7.9,8.1,7.4,7.0,7.8,8.3,7.6,6.5,7.2,7.8,8.0,7.
 
 // 1. Review Score Line
 px('chart-review-score', {
-  xAxis: { type: 'category', data: chapters50.map(c => '第'+c+'章'), axisLabel: { interval: 9 } },
+  xAxis: { type: 'category', data: chapters50.map(c => 'Chương '+c), axisLabel: { interval: 9 } },
   yAxis: { type: 'value', min: 5, max: 10 },
   series: [{
     type: 'line', data: reviewScores, smooth: false, step: false,
     lineStyle: { width: 3, color: '#26a8ff' },
     itemStyle: { color: '#26a8ff', borderColor: '#2a220f', borderWidth: 2 },
     symbol: 'rect', symbolSize: 8,
-    markLine: { data: [{ type: 'average', label: { formatter: '均值 {c}' } }], lineStyle: { color: '#f5a524', width: 2, type: 'dashed' } },
+    markLine: { data: [{ type: 'average', label: { formatter: 'TB {c}' } }], lineStyle: { color: '#f5a524', width: 2, type: 'dashed' } },
     areaStyle: { color: { type: 'linear', x: 0, y: 0, x2: 0, y2: 1, colorStops: [{ offset: 0, color: 'rgba(38,168,255,.2)' }, { offset: 1, color: 'rgba(38,168,255,0)' }] } }
   }]
 });
 
 // 2. Word Distribution by Volume
 px('chart-word-dist', {
-  xAxis: { type: 'category', data: ['卷一\n求道篇','卷二\n筑基篇','卷三\n历练篇','卷四\n金丹篇','卷五\n元婴篇'] },
-  yAxis: { type: 'value', axisLabel: { formatter: v => (v/10000).toFixed(0)+'万' } },
+  xAxis: { type: 'category', data: ['Quyển 1\nCầu đạo','Quyển 2\nTrúc cơ','Quyển 3\nLịch luyện','Quyển 4\nKim đan','Quyển 5\nNguyên anh'] },
+  yAxis: { type: 'value', axisLabel: { formatter: v => (v/10000).toFixed(0)+' vạn' } },
   series: [{
     type: 'bar', data: [
       { value: 280000, itemStyle: { color: '#26a8ff' } },
@@ -738,7 +738,7 @@ px('chart-word-dist', {
       { value: 141000, itemStyle: { color: '#00b8d4' } }
     ],
     barWidth: '50%',
-    label: { show: true, position: 'top', formatter: p => (p.value/10000).toFixed(1)+'万', fontSize: 12, fontWeight: 700 },
+    label: { show: true, position: 'top', formatter: p => (p.value/10000).toFixed(1)+' vạn', fontSize: 12, fontWeight: 700 },
     itemStyle: { borderColor: '#2a220f', borderWidth: 2 }
   }]
 });
@@ -760,43 +760,43 @@ px('chart-strand-overview', {
 
 // 4. Relation Graph with Timeline
 const graphNodes = [
-  { name: '林长青', category: 0, appear: 1,   symbolSize: [70,35], itemStyle: { color: '#f5a524' } },
-  { name: '老道士', category: 0, appear: 1 },
-  { name: '太虚宗', category: 1, appear: 5 },
-  { name: '凤灵儿', category: 0, appear: 28 },
-  { name: '初代掌门遗物', category: 2, appear: 45 },
-  { name: '青元秘境', category: 2, appear: 80 },
-  { name: '白玉京', category: 0, appear: 120 },
-  { name: '天魔教', category: 1, appear: 150 },
-  { name: '东海仙城', category: 2, appear: 220 },
-  { name: '龙脉封印', category: 2, appear: 260 },
-  { name: '黑市掮客', category: 0, appear: 310 },
-  { name: '剑灵', category: 0, appear: 380 }
+  { name: 'Lâm Trường Thanh', category: 0, appear: 1,   symbolSize: [110,35], itemStyle: { color: '#f5a524' } },
+  { name: 'Lão đạo sĩ', category: 0, appear: 1 },
+  { name: 'Thái Hư Tông', category: 1, appear: 5 },
+  { name: 'Phượng Linh Nhi', category: 0, appear: 28 },
+  { name: 'Di vật chưởng môn đời đầu', category: 2, appear: 45 },
+  { name: 'Bí cảnh Thanh Nguyên', category: 2, appear: 80 },
+  { name: 'Bạch Ngọc Kinh', category: 0, appear: 120 },
+  { name: 'Thiên Ma Giáo', category: 1, appear: 150 },
+  { name: 'Đông Hải Tiên Thành', category: 2, appear: 220 },
+  { name: 'Phong ấn long mạch', category: 2, appear: 260 },
+  { name: 'Kẻ môi giới chợ đen', category: 0, appear: 310 },
+  { name: 'Kiếm linh', category: 0, appear: 380 }
 ];
 const graphLinks = [
-  { source: '林长青', target: '老道士', name: '师徒', appear: 1 },
-  { source: '老道士', target: '太虚宗', name: '前长老', appear: 5 },
-  { source: '林长青', target: '太虚宗', name: '入门', appear: 12 },
-  { source: '林长青', target: '凤灵儿', name: '初识', appear: 28, changeTo: '师兄妹', changeAt: 60 },
-  { source: '林长青', target: '初代掌门遗物', name: '获得', appear: 50 },
-  { source: '太虚宗', target: '青元秘境', name: '管辖', appear: 80 },
-  { source: '林长青', target: '青元秘境', name: '历练', appear: 85 },
-  { source: '凤灵儿', target: '太虚宗', name: '弟子', appear: 35 },
-  { source: '林长青', target: '白玉京', name: '初遇', appear: 120, changeTo: '宿敌', changeAt: 200 },
-  { source: '白玉京', target: '天魔教', name: '加入', appear: 180, changeTo: '长老', changeAt: 300 },
-  { source: '太虚宗', target: '天魔教', name: '敌对', appear: 200 },
-  { source: '老道士', target: '东海仙城', name: '隐居', appear: 220 },
-  { source: '林长青', target: '东海仙城', name: '造访', appear: 235 },
-  { source: '林长青', target: '龙脉封印', name: '发现', appear: 260 },
-  { source: '黑市掮客', target: '天魔教', name: '线人', appear: 320 },
-  { source: '林长青', target: '黑市掮客', name: '交易', appear: 330 },
-  { source: '林长青', target: '剑灵', name: '契约', appear: 385 },
-  { source: '剑灵', target: '初代掌门遗物', name: '寄宿', appear: 390 }
+  { source: 'Lâm Trường Thanh', target: 'Lão đạo sĩ', name: 'sư đồ', appear: 1 },
+  { source: 'Lão đạo sĩ', target: 'Thái Hư Tông', name: 'cựu trưởng lão', appear: 5 },
+  { source: 'Lâm Trường Thanh', target: 'Thái Hư Tông', name: 'nhập môn', appear: 12 },
+  { source: 'Lâm Trường Thanh', target: 'Phượng Linh Nhi', name: 'mới quen', appear: 28, changeTo: 'sư huynh muội', changeAt: 60 },
+  { source: 'Lâm Trường Thanh', target: 'Di vật chưởng môn đời đầu', name: 'có được', appear: 50 },
+  { source: 'Thái Hư Tông', target: 'Bí cảnh Thanh Nguyên', name: 'cai quản', appear: 80 },
+  { source: 'Lâm Trường Thanh', target: 'Bí cảnh Thanh Nguyên', name: 'lịch luyện', appear: 85 },
+  { source: 'Phượng Linh Nhi', target: 'Thái Hư Tông', name: 'đệ tử', appear: 35 },
+  { source: 'Lâm Trường Thanh', target: 'Bạch Ngọc Kinh', name: 'mới gặp', appear: 120, changeTo: 'túc địch', changeAt: 200 },
+  { source: 'Bạch Ngọc Kinh', target: 'Thiên Ma Giáo', name: 'gia nhập', appear: 180, changeTo: 'trưởng lão', changeAt: 300 },
+  { source: 'Thái Hư Tông', target: 'Thiên Ma Giáo', name: 'đối địch', appear: 200 },
+  { source: 'Lão đạo sĩ', target: 'Đông Hải Tiên Thành', name: 'ẩn cư', appear: 220 },
+  { source: 'Lâm Trường Thanh', target: 'Đông Hải Tiên Thành', name: 'ghé thăm', appear: 235 },
+  { source: 'Lâm Trường Thanh', target: 'Phong ấn long mạch', name: 'phát hiện', appear: 260 },
+  { source: 'Kẻ môi giới chợ đen', target: 'Thiên Ma Giáo', name: 'tai mắt', appear: 320 },
+  { source: 'Lâm Trường Thanh', target: 'Kẻ môi giới chợ đen', name: 'giao dịch', appear: 330 },
+  { source: 'Lâm Trường Thanh', target: 'Kiếm linh', name: 'khế ước', appear: 385 },
+  { source: 'Kiếm linh', target: 'Di vật chưởng môn đời đầu', name: 'ký túc', appear: 390 }
 ];
 const graphCategories = [
-  { name: '角色', itemStyle: { color: '#26a8ff' } },
-  { name: '势力', itemStyle: { color: '#7f5af0' } },
-  { name: '地点', itemStyle: { color: '#2ec27e' } }
+  { name: 'Nhân vật', itemStyle: { color: '#26a8ff' } },
+  { name: 'Thế lực', itemStyle: { color: '#7f5af0' } },
+  { name: 'Địa điểm', itemStyle: { color: '#2ec27e' } }
 ];
 
 function getGraphDataAtChapter(ch) {
@@ -830,8 +830,8 @@ let playing = false, playTimer = null;
 
 function renderGraph(ch) {
   const { nodes, links } = getGraphDataAtChapter(ch);
-  chLabel.textContent = '第 ' + ch + ' 章';
-  nodeCount.textContent = nodes.length + ' 人';
+  chLabel.textContent = 'Chương ' + ch;
+  nodeCount.textContent = nodes.length + ' nút';
   graphChart.setOption({
     animationDuration: 300,
     animationEasingUpdate: 'cubicOut',
@@ -856,14 +856,14 @@ playBtn.addEventListener('click', () => {
   if (playing) {
     playing = false;
     clearInterval(playTimer);
-    playBtn.textContent = '▶ 播放';
+    playBtn.textContent = '▶ Phát';
   } else {
     playing = true;
-    playBtn.textContent = '⏸ 暂停';
+    playBtn.textContent = '⏸ Tạm dừng';
     if (parseInt(slider.value) >= 412) slider.value = 1;
     playTimer = setInterval(() => {
       let v = parseInt(slider.value) + 5;
-      if (v > 412) { v = 412; playing = false; clearInterval(playTimer); playBtn.textContent = '▶ 播放'; }
+      if (v > 412) { v = 412; playing = false; clearInterval(playTimer); playBtn.textContent = '▶ Phát'; }
       slider.value = v;
       renderGraph(v);
     }, 120);
@@ -914,7 +914,7 @@ function volBoxData(arr) {
   return [s[0], s[Math.floor(s.length*.25)], s[Math.floor(s.length*.5)], s[Math.floor(s.length*.75)], s[s.length-1]].map(Math.round);
 }
 px('chart-pacing-words', {
-  xAxis: { type: 'category', data: ['卷一','卷二','卷三','卷四','卷五'] },
+  xAxis: { type: 'category', data: ['Quyển 1','Quyển 2','Quyển 3','Quyển 4','Quyển 5'] },
   yAxis: { type: 'value', axisLabel: { formatter: v => (v/1000).toFixed(0)+'k' } },
   series: [{
     type: 'boxplot',
@@ -925,23 +925,23 @@ px('chart-pacing-words', {
 
 // 8. Foreshadowing Gantt
 const foreshadowData = [
-  { name: '青元秘境钥匙碎片', start: 285, end: 350, status: 'overdue' },
-  { name: '凤灵儿真实身份', start: 312, end: 420, status: 'urgent' },
-  { name: '老道士遗言数字', start: 356, end: 430, status: 'urgent' },
-  { name: '黑市幕后势力', start: 389, end: 440, status: 'urgent' },
-  { name: '功法异变原因', start: 401, end: 500, status: 'active' },
-  { name: '天魔血脉觉醒', start: 345, end: 500, status: 'active' },
-  { name: '仙城禁地秘密', start: 220, end: 480, status: 'active' },
-  { name: '师门灭门线索', start: 12, end: 180, status: 'resolved' },
-  { name: '初代掌门遗物', start: 45, end: 150, status: 'resolved' },
-  { name: '龙脉封印', start: 100, end: 260, status: 'resolved' }
+  { name: 'Mảnh chìa khóa bí cảnh Thanh Nguyên', start: 285, end: 350, status: 'overdue' },
+  { name: 'Thân phận thật của Phượng Linh Nhi', start: 312, end: 420, status: 'urgent' },
+  { name: 'Con số trong lời trăng trối của lão đạo sĩ', start: 356, end: 430, status: 'urgent' },
+  { name: 'Thế lực đứng sau chợ đen', start: 389, end: 440, status: 'urgent' },
+  { name: 'Nguyên nhân công pháp dị biến', start: 401, end: 500, status: 'active' },
+  { name: 'Huyết mạch Thiên Ma thức tỉnh', start: 345, end: 500, status: 'active' },
+  { name: 'Bí mật cấm địa Tiên Thành', start: 220, end: 480, status: 'active' },
+  { name: 'Manh mối vụ diệt môn', start: 12, end: 180, status: 'resolved' },
+  { name: 'Di vật chưởng môn đời đầu', start: 45, end: 150, status: 'resolved' },
+  { name: 'Phong ấn long mạch', start: 100, end: 260, status: 'resolved' }
 ];
 const statusColor = { overdue: '#d7263d', urgent: '#f5a524', active: '#26a8ff', resolved: '#2ec27e' };
 const yLabels = foreshadowData.map(d => d.name);
 
 px('chart-foreshadow-gantt', {
   grid: { left: 140, right: 30, top: 10, bottom: 40 },
-  xAxis: { type: 'value', min: 0, max: 520, axisLabel: { formatter: v => '第'+v+'章' }, splitLine: { lineStyle: { color: '#e8dcc4', type: 'dashed' } } },
+  xAxis: { type: 'value', min: 0, max: 520, axisLabel: { formatter: v => 'Chương '+v }, splitLine: { lineStyle: { color: '#e8dcc4', type: 'dashed' } } },
   yAxis: { type: 'category', data: yLabels, inverse: true, axisLabel: { fontSize: 12, fontWeight: 600 } },
   series: [
     {
@@ -966,7 +966,7 @@ px('chart-foreshadow-gantt', {
         silent: true, symbol: 'none',
         lineStyle: { color: '#26a8ff', width: 3, type: 'solid' },
         data: [{ xAxis: 412 }],
-        label: { formatter: '当前 412章', position: 'end', fontSize: 11, fontWeight: 700, color: '#26a8ff' }
+        label: { formatter: 'Hiện tại: chương 412', position: 'end', fontSize: 11, fontWeight: 700, color: '#26a8ff' }
       },
       data: []
     }

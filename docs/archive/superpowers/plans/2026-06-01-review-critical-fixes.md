@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 修复四份 review 报告交叉验证后的关键问题：CLI JSON 文件输入边界、rejected commit 投影、async 测试配置、KnowledgeQuery schema 漂移、StateManager 状态写入分叉、vector summary 覆盖、review 流程文档、安全边界。
+**Goal:** sửa các vấn đề then chốt sau khi kiểm chứng chéo bốn báo cáo review: ranh giới đầu vào tệp JSON của CLI, projection của rejected commit, cấu hình test async, trôi lệch schema của KnowledgeQuery, phân nhánh ghi trạng thái của StateManager, ghi đè vector summary, tài liệu quy trình review, ranh giới an toàn.
 
-**Architecture:** 先恢复写作主链和测试套件可信度，再扩展 RAG 投影覆盖，最后收紧本地 dashboard/backup 的安全默认值。每个任务都包含回归测试，避免只改实现不固定行为。
+**Architecture:** khôi phục độ tin cậy của mạch viết chính và bộ test trước, rồi mở rộng độ phủ projection RAG, cuối cùng siết giá trị mặc định an toàn của dashboard/backup trên máy. Mỗi nhiệm vụ đều kèm test hồi quy, tránh chỉ sửa hiện thực mà không cố định hành vi.
 
 **Tech Stack:** Python 3.10+, pytest/pytest-asyncio, SQLite, FastAPI, Markdown skills
 
@@ -146,11 +146,11 @@ Change the signature and file read branch:
 ```python
 def load_json_arg(raw: str, *, base_dir: str | Path | None = None) -> Any:
     """
-    解析 CLI 传入的 JSON 参数，支持两种形式：
-    - 直接 JSON 字符串：'{"a":1}'
-    - @ 文件路径：'@data.json'（从文件读取 JSON，避免 shell 引号地狱）
-      - 特例：'@-' 表示从 stdin 读取
-      - 当传入 base_dir 时，@ 文件必须位于 base_dir 内
+    Phân tích tham số JSON truyền qua CLI, hỗ trợ hai dạng:
+    - Chuỗi JSON trực tiếp: '{"a":1}'
+    - @ đường dẫn tệp: '@data.json' (đọc JSON từ tệp, tránh địa ngục dấu nháy của shell)
+      - Ngoại lệ: '@-' nghĩa là đọc từ stdin
+      - Khi truyền base_dir, tệp @ phải nằm trong base_dir
     """
     if raw is None:
         raise ValueError("missing json arg")
@@ -263,8 +263,8 @@ def test_apply_projections_updates_state_for_rejected_commit(tmp_path):
         chapter=7,
         review_result={"blocking_count": 1},
         fulfillment_result={
-            "planned_nodes": ["进入坊市"],
-            "covered_nodes": ["进入坊市"],
+            "planned_nodes": ["vào phường thị"],
+            "covered_nodes": ["vào phường thị"],
             "missed_nodes": [],
             "extra_nodes": [],
         },
@@ -470,11 +470,11 @@ Replace inserts with:
 ```python
     conn.execute(
         "INSERT INTO relationship_events (from_entity, to_entity, type, chapter) VALUES (?, ?, ?, ?)",
-        ("hanli", "陈巧倩", "同门", 20),
+        ("hanli", "Trần Xảo Thiến", "đồng môn", 20),
     )
     conn.execute(
         "INSERT INTO relationship_events (from_entity, to_entity, type, chapter) VALUES (?, ?, ?, ?)",
-        ("hanli", "陈巧倩", "合作", 45),
+        ("hanli", "Trần Xảo Thiến", "hợp tác", 45),
     )
 ```
 
@@ -569,7 +569,7 @@ def test_set_chapter_status_preserves_existing_disk_state(temp_project):
         json.dumps(
             {
                 "progress": {"current_chapter": 4, "chapter_status": {"4": "chapter_committed"}},
-                "disambiguation_warnings": [{"chapter": 4, "mention": "宗主"}],
+                "disambiguation_warnings": [{"chapter": 4, "mention": "tông chủ"}],
             },
             ensure_ascii=False,
         ),
@@ -582,7 +582,7 @@ def test_set_chapter_status_preserves_existing_disk_state(temp_project):
     saved = json.loads(temp_project.state_file.read_text(encoding="utf-8"))
     assert saved["progress"]["chapter_status"]["4"] == "chapter_committed"
     assert saved["progress"]["chapter_status"]["5"] == "chapter_drafted"
-    assert saved["disambiguation_warnings"] == [{"chapter": 4, "mention": "宗主"}]
+    assert saved["disambiguation_warnings"] == [{"chapter": 4, "mention": "tông chủ"}]
 ```
 
 - [ ] **Step 2: Run status tests before implementation**
@@ -687,10 +687,10 @@ def test_collect_chunks_includes_summary_and_scenes():
     writer = VectorProjectionWriter.__new__(VectorProjectionWriter)
     payload = {
         "meta": {"chapter": 47, "status": "accepted"},
-        "summary_text": "韩立在坊市发现丹方线索。",
+        "summary_text": "Hàn Lập phát hiện manh mối đan phương ở phường thị.",
         "scenes": [
-            {"index": 1, "summary": "韩立入坊市观察摊位", "location": "坊市"},
-            {"scene_index": 2, "content": "陈巧倩暗中提醒韩立有人跟踪。"},
+            {"index": 1, "summary": "Hàn Lập vào phường thị quan sát các sạp hàng", "location": "phường thị"},
+            {"scene_index": 2, "content": "Trần Xảo Thiến ngầm nhắc Hàn Lập có người bám theo."},
         ],
         "accepted_events": [],
         "entity_deltas": [],
@@ -880,13 +880,13 @@ git commit -m "feat: project summaries and scenes to vectors safely"
 In `webnovel-review/SKILL.md`, replace:
 
 ```markdown
-- ❌ 把 report 文件生成等同于已落库（`save-review-metrics` 未跑）
+- ❌ Coi việc sinh tệp report là đã ghi vào kho (chưa chạy `save-review-metrics`)
 ```
 
 with:
 
 ```markdown
-- ❌ 把 report 文件生成等同于已落库（`review-pipeline --save-metrics` 未跑）
+- ❌ Coi việc sinh tệp report là đã ghi vào kho (chưa chạy `review-pipeline --save-metrics`)
 ```
 
 - [ ] **Step 2: Replace Step 5 command block**
@@ -898,20 +898,20 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" rev
   --chapter {chapter_num} \
   --review-results "${PROJECT_ROOT}/.webnovel/tmp/review_results.json" \
   --metrics-out "${PROJECT_ROOT}/.webnovel/tmp/review_metrics.json" \
-  --report-file "审查报告/第{chapter_num}章审查报告.md" \
+  --report-file "Báo-cáo-thẩm-định/Chương-{chapter_num}-báo-cáo-thẩm-định.md" \
   --save-metrics
 ```
 
 Replace the requirement:
 
 ```markdown
-- `review-pipeline` 生成的 `review_metrics.json` 必须可直接写入 `review_metrics` 表
+- `review_metrics.json` do `review-pipeline` sinh ra phải ghi thẳng được vào bảng `review_metrics`
 ```
 
 with:
 
 ```markdown
-- `review-pipeline --save-metrics` 必须完成报告生成、metrics 文件输出、`review_metrics` 表写入
+- `review-pipeline --save-metrics` phải hoàn thành sinh báo cáo, xuất tệp metrics, ghi bảng `review_metrics`
 ```
 
 - [ ] **Step 3: Grep for obsolete instruction**
@@ -1020,7 +1020,7 @@ In `file_read()`, before `read_text`, add:
 ```python
         max_bytes = 2 * 1024 * 1024
         if resolved.stat().st_size > max_bytes:
-            raise HTTPException(413, "文件过大，无法预览")
+            raise HTTPException(413, "Tệp quá lớn, không xem trước được")
 ```
 
 - [ ] **Step 4: Add backup gitignore test**
@@ -1105,7 +1105,7 @@ def test_style_sampler_ignores_corrupt_tag_json(temp_project):
             (id, chapter, scene_type, content, score, tags, created_at)
             VALUES (?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
             """,
-            ("bad-tags", 1, SceneType.BATTLE.value, "战斗描写" * 50, 0.8, "[bad-json"),
+            ("bad-tags", 1, SceneType.BATTLE.value, "miêu tả chiến đấu" * 50, 0.8, "[bad-json"),
         )
         conn.commit()
 

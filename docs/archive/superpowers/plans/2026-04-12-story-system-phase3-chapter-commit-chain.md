@@ -2,9 +2,9 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** 建立 `CHAPTER_COMMIT` 主链、accepted / rejected 语义与四类 projection writers，让章节事实写后回写统一经过提交对象，而不再散写到 `state / index / summary / memory`。
+**Goal:** lập mạch chính `CHAPTER_COMMIT`, ngữ nghĩa accepted / rejected và bốn loại projection writers, để việc ghi ngược dữ kiện sau khi viết chương thống nhất đi qua đối tượng nộp, không ghi rải rác vào `state / index / summary / memory` nữa.
 
-**Architecture:** 在 Phase 2 的合同优先运行时之上，引入 `CHAPTER_COMMIT.json` 作为写后唯一事实入口。提交阶段先汇总 `review_result / fulfillment_result / disambiguation_result / accepted_events / deltas`，只有 `commit accepted` 才允许投影器分发到下游存储。`state_manager / memory writer / index_manager` 在本阶段重定位为投影写入器底座，而不是章节事实真源。
+**Architecture:** trên nền runtime ưu tiên hợp đồng của Phase 2, đưa vào `CHAPTER_COMMIT.json` làm cửa vào dữ kiện duy nhất sau khi viết. Giai đoạn nộp tổng hợp `review_result / fulfillment_result / disambiguation_result / accepted_events / deltas` trước, chỉ khi `commit accepted` mới cho bộ chiếu phân phối xuống các kho phía sau. Ở giai đoạn này `state_manager / memory writer / index_manager` được định vị lại làm đế cho projection writer, không phải nguồn sự thật của dữ kiện chương.
 
 **Tech Stack:** Python 3.13, Pydantic, argparse, pytest, SQLite (`index.db`), JSON commit artifacts under `.story-system/commits`
 
@@ -16,33 +16,33 @@
 
 ## Scope Split
 
-本计划只覆盖 Phase 3：
+Kế hoạch này chỉ phủ Phase 3:
 
 1. `CHAPTER_COMMIT`
-2. 四类 projection writers
-3. accepted / rejected commit 语义
-4. 写后回写改为 commit 驱动
+2. Bốn loại projection writers
+3. Ngữ nghĩa accepted / rejected commit
+4. Ghi ngược sau khi viết đổi sang dẫn dắt bằng commit
 
-明确不做：
+Nêu rõ không làm:
 
-- 不引入 canonical event log 全局主链
-- 不把 override ledger 扩展成完整审计账本
-- 不做旧链路降级收尾
+- Không đưa vào mạch chính canonical event log toàn cục
+- Không mở rộng override ledger thành sổ cái kiểm toán đầy đủ
+- Không làm phần chốt hạ cấp chuỗi cũ
 
-退出标准：
+Tiêu chuẩn kết thúc:
 
-1. `PROJECT_ROOT/.story-system/commits/chapter_XXX.commit.json` 成为写后事实入口
-2. rejected commit 不写下游存储
-3. accepted commit 才触发 `state / index / summary / memory` 投影，其中 `StateProjectionWriter` 必须真实更新 `state.json`
-4. `projection_status` 可追踪每个 writer 的完成情况；写入失败只记录到对应 writer 状态，不回滚 `commit accepted/rejected` 判定
+1. `PROJECT_ROOT/.story-system/commits/chapter_XXX.commit.json` trở thành cửa vào dữ kiện sau khi viết
+2. rejected commit không ghi vào kho phía sau
+3. Chỉ accepted commit mới kích hoạt projection `state / index / summary / memory`, trong đó `StateProjectionWriter` phải thật sự cập nhật `state.json`
+4. `projection_status` theo dõi được tình trạng hoàn thành của từng writer; ghi lỗi chỉ ghi vào trạng thái writer tương ứng, không quay lui phán định `commit accepted/rejected`
 
-文档更新继续追加到已有 `Story System` 段落，不重写 README 总体结构。
+Tài liệu tiếp tục cập nhật vào mục `Story System` có sẵn, không viết lại cấu trúc tổng thể README.
 
 ---
 
 ## File Structure
 
-### 要创建的文件
+### Các tệp cần tạo
 
 - `webnovel-writer/scripts/chapter_commit.py`
 - `webnovel-writer/scripts/data_modules/story_commit_schema.py`
@@ -56,7 +56,7 @@
 - `webnovel-writer/scripts/data_modules/tests/test_projection_writers.py`
 - `docs/architecture/story-system-phase3.md`
 
-### 要修改的文件
+### Các tệp cần sửa
 
 - `webnovel-writer/scripts/data_modules/story_contracts.py`
 - `webnovel-writer/scripts/data_modules/webnovel.py`
@@ -73,14 +73,14 @@
 
 ---
 
-## Task 1: 定义 `CHAPTER_COMMIT` schema 与落盘路径
+## Task 1: Định nghĩa schema `CHAPTER_COMMIT` và đường dẫn ghi đĩa
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/story_commit_schema.py`
 - Create: `webnovel-writer/scripts/data_modules/tests/test_story_commit_schema.py`
 - Modify: `webnovel-writer/scripts/data_modules/story_contracts.py`
 
-- [ ] **Step 1: 先写 schema 测试**
+- [ ] **Step 1: Viết test schema trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_story_commit_schema.py
@@ -94,7 +94,7 @@ def test_chapter_commit_accepts_required_sections():
     payload = {
         "meta": {"schema_version": "story-system/v1", "chapter": 3, "status": "accepted"},
         "contract_refs": {"master": "MASTER_SETTING.json", "chapter": "chapter_003.json"},
-        "outline_snapshot": {"planned_nodes": ["发现陷阱"]},
+        "outline_snapshot": {"planned_nodes": ["phát hiện cạm bẫy"]},
         "review_result": {"blocking_count": 0},
         "fulfillment_result": {"missed_nodes": []},
         "disambiguation_result": {"pending": []},
@@ -107,13 +107,13 @@ def test_chapter_commit_accepts_required_sections():
     assert model.meta["status"] == "accepted"
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_commit_schema.py -q --no-cov`
 
 Expected: `ModuleNotFoundError: No module named 'data_modules.story_commit_schema'`
 
-- [ ] **Step 3: 实现 schema 与 commit 路径**
+- [ ] **Step 3: Hiện thực schema và đường dẫn commit**
 
 ```python
 # webnovel-writer/scripts/data_modules/story_commit_schema.py
@@ -147,13 +147,13 @@ def commit_json(self, chapter: int) -> Path:
     return self.commits_dir / f"chapter_{chapter:03d}.commit.json"
 ```
 
-- [ ] **Step 4: 回跑测试**
+- [ ] **Step 4: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_story_commit_schema.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/story_commit_schema.py \
@@ -164,14 +164,14 @@ git commit -m "feat: add chapter commit schema and paths"
 
 ---
 
-## Task 2: 实现 `chapter_commit_service` 与提交校验
+## Task 2: Hiện thực `chapter_commit_service` và kiểm tra khi nộp
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/chapter_commit_service.py`
 - Create: `webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py`
 - Modify: `webnovel-writer/scripts/review_pipeline.py`
 
-- [ ] **Step 1: 先写提交通过/阻断测试**
+- [ ] **Step 1: Viết test nộp qua/chặn trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py
@@ -186,7 +186,7 @@ def test_commit_service_rejects_when_missed_nodes_exist(tmp_path):
     payload = service.build_commit(
         chapter=3,
         review_result={"blocking_count": 0},
-        fulfillment_result={"planned_nodes": ["发现陷阱"], "missed_nodes": ["发现陷阱"]},
+        fulfillment_result={"planned_nodes": ["phát hiện cạm bẫy"], "missed_nodes": ["phát hiện cạm bẫy"]},
         disambiguation_result={"pending": []},
         extraction_result={"state_deltas": [], "entity_deltas": [], "accepted_events": []},
     )
@@ -198,23 +198,23 @@ def test_commit_service_accepts_when_all_checks_pass(tmp_path):
     payload = service.build_commit(
         chapter=3,
         review_result={"blocking_count": 0},
-        fulfillment_result={"planned_nodes": ["发现陷阱"], "covered_nodes": ["发现陷阱"], "missed_nodes": [], "extra_nodes": []},
+        fulfillment_result={"planned_nodes": ["phát hiện cạm bẫy"], "covered_nodes": ["phát hiện cạm bẫy"], "missed_nodes": [], "extra_nodes": []},
         disambiguation_result={"pending": []},
         extraction_result={"state_deltas": [], "entity_deltas": [], "accepted_events": []},
     )
     assert payload["meta"]["status"] == "accepted"
     assert payload["contract_refs"]["master"] == "MASTER_SETTING.json"
     assert payload["contract_refs"]["chapter"] == "chapter_003.json"
-    assert payload["outline_snapshot"]["covered_nodes"] == ["发现陷阱"]
+    assert payload["outline_snapshot"]["covered_nodes"] == ["phát hiện cạm bẫy"]
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py -q --no-cov`
 
 Expected: `ModuleNotFoundError: No module named 'data_modules.chapter_commit_service'`
 
-- [ ] **Step 3: 实现提交服务**
+- [ ] **Step 3: Hiện thực service nộp**
 
 ```python
 # webnovel-writer/scripts/data_modules/chapter_commit_service.py
@@ -293,27 +293,27 @@ class ChapterCommitService:
         return payload
 ```
 
-这里补一条 Phase 3 / Phase 4 的职责协议，后续实现必须遵守：
+Ở đây bổ sung một thỏa thuận trách nhiệm Phase 3 / Phase 4, phần hiện thực về sau bắt buộc tuân thủ:
 
-- `ChapterCommitService.apply_projections()` 始终是唯一调度入口
-- Phase 4 引入的 `EventProjectionRouter` 只负责判定“哪些 writer 应被激活”
-- `EventProjectionRouter` **不单独再跑一轮投影**，避免 `state_deltas` 与 `accepted_events` 双重落库
+- `ChapterCommitService.apply_projections()` luôn là cửa điều phối duy nhất
+- `EventProjectionRouter` đưa vào ở Phase 4 chỉ phụ trách phán định "writer nào nên được kích hoạt"
+- `EventProjectionRouter` **không chạy riêng thêm một vòng projection**, tránh `state_deltas` và `accepted_events` ghi kho hai lần
 
-`review_pipeline.py` 在本 Task 必须补一条明确接线：
+Trong Task này `review_pipeline.py` phải bổ sung một đường nối dây rõ ràng:
 
-- 汇总 `review_result / fulfillment_result / disambiguation_result / extraction_result`
-- 调 `ChapterCommitService.build_commit()`
-- 先 `persist_commit()`，再依据 `payload["meta"]["status"]` 决定是否进入投影阶段
+- Tổng hợp `review_result / fulfillment_result / disambiguation_result / extraction_result`
+- Gọi `ChapterCommitService.build_commit()`
+- `persist_commit()` trước, rồi dựa vào `payload["meta"]["status"]` quyết có vào giai đoạn projection không
 
-也就是说，`review_pipeline.py` 不再只是“被列进修改文件”，而是 Phase 3 写后主链真正的调用入口。
+Tức là `review_pipeline.py` không còn chỉ "được liệt kê trong tệp cần sửa", mà là cửa gọi thật của mạch chính sau khi viết ở Phase 3.
 
-- [ ] **Step 4: 回跑测试**
+- [ ] **Step 4: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_chapter_commit_service.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/chapter_commit_service.py \
@@ -324,7 +324,7 @@ git commit -m "feat: add chapter commit service and status semantics"
 
 ---
 
-## Task 3: 落地四类 projection writers
+## Task 3: Triển khai bốn loại projection writers
 
 **Files:**
 - Create: `webnovel-writer/scripts/data_modules/state_projection_writer.py`
@@ -336,7 +336,7 @@ git commit -m "feat: add chapter commit service and status semantics"
 - Modify: `webnovel-writer/scripts/data_modules/state_manager.py`
 - Modify: `webnovel-writer/scripts/data_modules/memory/writer.py`
 
-- [ ] **Step 1: 先写 accepted / rejected 投影测试**
+- [ ] **Step 1: Viết test projection accepted / rejected trước**
 
 ```python
 # webnovel-writer/scripts/data_modules/tests/test_projection_writers.py
@@ -359,10 +359,10 @@ def test_state_projection_writer_applies_accepted_commit(tmp_path):
     (tmp_path / ".webnovel").mkdir(parents=True, exist_ok=True)
     (tmp_path / ".webnovel" / "state.json").write_text("{}", encoding="utf-8")
     writer = StateProjectionWriter(tmp_path)
-    result = writer.apply({"meta": {"status": "accepted"}, "state_deltas": [{"entity_id": "x", "field": "realm", "new": "斗者"}]})
+    result = writer.apply({"meta": {"status": "accepted"}, "state_deltas": [{"entity_id": "x", "field": "realm", "new": "Đấu Giả"}]})
     assert result["applied"] is True
     payload = json.loads((tmp_path / ".webnovel" / "state.json").read_text(encoding="utf-8"))
-    assert payload["entity_state"]["x"]["realm"] == "斗者"
+    assert payload["entity_state"]["x"]["realm"] == "Đấu Giả"
 
 
 def test_accepted_commit_updates_state_json_end_to_end(tmp_path):
@@ -373,23 +373,23 @@ def test_accepted_commit_updates_state_json_end_to_end(tmp_path):
     commit_payload = service.build_commit(
         chapter=3,
         review_result={"blocking_count": 0},
-        fulfillment_result={"planned_nodes": ["发现陷阱"], "covered_nodes": ["发现陷阱"], "missed_nodes": [], "extra_nodes": []},
+        fulfillment_result={"planned_nodes": ["phát hiện cạm bẫy"], "covered_nodes": ["phát hiện cạm bẫy"], "missed_nodes": [], "extra_nodes": []},
         disambiguation_result={"pending": []},
-        extraction_result={"state_deltas": [{"entity_id": "x", "field": "realm", "new": "斗者"}], "entity_deltas": [], "accepted_events": []},
+        extraction_result={"state_deltas": [{"entity_id": "x", "field": "realm", "new": "Đấu Giả"}], "entity_deltas": [], "accepted_events": []},
     )
 
     StateProjectionWriter(tmp_path).apply(commit_payload)
     payload = json.loads((tmp_path / ".webnovel" / "state.json").read_text(encoding="utf-8"))
-    assert payload["entity_state"]["x"]["realm"] == "斗者"
+    assert payload["entity_state"]["x"]["realm"] == "Đấu Giả"
 ```
 
-- [ ] **Step 2: 跑红灯**
+- [ ] **Step 2: Chạy đèn đỏ**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_projection_writers.py -q --no-cov`
 
 Expected: `ModuleNotFoundError` for projection writer modules
 
-- [ ] **Step 3: 实现四类 writer**
+- [ ] **Step 3: Hiện thực bốn loại writer**
 
 ```python
 # webnovel-writer/scripts/data_modules/state_projection_writer.py
@@ -420,7 +420,7 @@ class StateProjectionWriter:
         return {"applied": applied_count > 0, "writer": "state", "applied_count": applied_count}
 ```
 
-其他三个 writer 在 Phase 3 可以先保持“最小投影”，但**不能是 no-op stub**，至少要薄适配到现有底座：
+Ba writer còn lại ở Phase 3 có thể tạm giữ "projection tối thiểu", nhưng **không được là no-op stub**, ít nhất phải có lớp thích ứng mỏng tới đế hiện có:
 
 ```python
 class IndexProjectionWriter:
@@ -447,20 +447,20 @@ class MemoryProjectionWriter:
         return MemoryWriter(self.project_root).apply_commit_projection(commit_payload)
 ```
 
-这里的交付要求写死：
+Yêu cầu giao ở đây chốt cứng:
 
-- `StateProjectionWriter` 必须真实落地
-- `Index / Summary / Memory` 允许是薄适配，但必须调用真实底座或真实文件写入
-- 如果仓库当前不存在 `IndexManager.apply_entity_delta()`、`append_summary_projection()`、`MemoryWriter.apply_commit_projection()`，就在本 Task 一并补最小适配器骨架；函数名可调整，但 writer 层对外协议不变
-- `projection_status` 记录 `"done"` / `"skipped"` / `"failed:..."`，不能一律回 `"pending"`
+- `StateProjectionWriter` phải triển khai thật
+- `Index / Summary / Memory` cho phép là lớp thích ứng mỏng, nhưng phải gọi đế thật hoặc ghi tệp thật
+- Nếu repo hiện chưa có `IndexManager.apply_entity_delta()`, `append_summary_projection()`, `MemoryWriter.apply_commit_projection()`, thì bổ sung luôn khung adapter tối thiểu trong Task này; tên hàm chỉnh được, nhưng giao thức ngoài của tầng writer không đổi
+- `projection_status` ghi `"done"` / `"skipped"` / `"failed:..."`, không được trả hết `"pending"`
 
-- [ ] **Step 4: 回跑测试**
+- [ ] **Step 4: Chạy lại test**
 
 Run: `python -m pytest webnovel-writer/scripts/data_modules/tests/test_projection_writers.py -q --no-cov`
 
-Expected: 通过
+Expected: đạt
 
-- [ ] **Step 5: 提交**
+- [ ] **Step 5: Commit**
 
 ```bash
 git add webnovel-writer/scripts/data_modules/state_projection_writer.py \
@@ -475,7 +475,7 @@ git commit -m "feat: add commit-driven projection writers"
 
 ---
 
-## Task 4: CLI / Skill 接入、文档与验证
+## Task 4: Nối CLI / Skill, tài liệu và kiểm chứng
 
 **Files:**
 - Create: `webnovel-writer/scripts/chapter_commit.py`
@@ -490,7 +490,7 @@ git commit -m "feat: add commit-driven projection writers"
 - Modify: `docs/guides/commands.md`
 - Modify: `docs/superpowers/README.md`
 
-- [ ] **Step 1: 增加统一 CLI 转发测试**
+- [ ] **Step 1: Thêm test chuyển tiếp qua CLI thống nhất**
 
 ```python
 def test_webnovel_commit_forwards(monkeypatch, tmp_path):
@@ -518,7 +518,7 @@ def test_chapter_commit_cli_builds_and_persists_commit(tmp_path, monkeypatch):
     disambiguation_path = tmp_path / "disambiguation.json"
     extraction_path = tmp_path / "extraction.json"
     review_path.write_text('{"blocking_count": 0}', encoding="utf-8")
-    fulfillment_path.write_text('{"planned_nodes": ["发现陷阱"], "covered_nodes": ["发现陷阱"], "missed_nodes": [], "extra_nodes": []}', encoding="utf-8")
+    fulfillment_path.write_text('{"planned_nodes": ["phát hiện cạm bẫy"], "covered_nodes": ["phát hiện cạm bẫy"], "missed_nodes": [], "extra_nodes": []}', encoding="utf-8")
     disambiguation_path.write_text('{"pending": []}', encoding="utf-8")
     extraction_path.write_text('{"state_deltas": [], "entity_deltas": [], "accepted_events": []}', encoding="utf-8")
 
@@ -548,9 +548,9 @@ def test_chapter_commit_cli_builds_and_persists_commit(tmp_path, monkeypatch):
     assert (tmp_path / ".story-system" / "commits" / "chapter_003.commit.json").is_file()
 ```
 
-- [ ] **Step 2: 接入 CLI 与技能**
+- [ ] **Step 2: Nối vào CLI và skill**
 
-在 `webnovel.py` 增加：
+Thêm vào `webnovel.py`:
 
 ```python
 # webnovel-writer/scripts/chapter_commit.py
@@ -582,11 +582,11 @@ def main() -> None:
     print(json.dumps(payload, ensure_ascii=False))
 
 # webnovel-writer/scripts/data_modules/webnovel.py
-p_commit = sub.add_parser("chapter-commit", help="转发到 chapter_commit.py")
+p_commit = sub.add_parser("chapter-commit", help="chuyển tiếp tới chapter_commit.py")
 p_commit.add_argument("args", nargs=argparse.REMAINDER)
 ```
 
-在 `skills/webnovel-write/SKILL.md` 将原先“写完直接 state / index / summaries / memory 回写”替换为：
+Trong `skills/webnovel-write/SKILL.md`, thay phần "viết xong ghi ngược thẳng state / index / summaries / memory" bằng:
 
 ```bash
 python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
@@ -597,13 +597,13 @@ python -X utf8 "${SCRIPTS_DIR}/webnovel.py" --project-root "${PROJECT_ROOT}" \
   --extraction-result "{extraction_json}"
 ```
 
-同时在文档里明确一个运行约束：
+Đồng thời nêu rõ trong tài liệu một ràng buộc vận hành:
 
-- `chapter_commit.py` 是独立人工/CLI 入口
-- `review_pipeline.py` 是 skill 主流程中的集成入口
-- 同一次写后流程只能走其中一个入口，禁止 `review_pipeline.py` 已提交后再补跑 `chapter_commit.py`
+- `chapter_commit.py` là cửa vào thủ công/CLI độc lập
+- `review_pipeline.py` là cửa vào tích hợp trong quy trình chính của skill
+- Cùng một lượt quy trình sau khi viết chỉ được đi một trong hai cửa, cấm `review_pipeline.py` đã nộp rồi còn chạy bù `chapter_commit.py`
 
-- [ ] **Step 3: 新建 Phase 3 文档并跑回归**
+- [ ] **Step 3: Tạo tài liệu Phase 3 và chạy hồi quy**
 
 Run:
 
@@ -617,9 +617,9 @@ python -m pytest \
   -q --no-cov
 ```
 
-Expected: 全部通过
+Expected: đạt hết
 
-- [ ] **Step 4: 最终提交**
+- [ ] **Step 4: Commit cuối**
 
 ```bash
 git add webnovel-writer/scripts/chapter_commit.py \
@@ -640,30 +640,30 @@ git commit -m "docs: document story system phase3 chapter commit chain"
 
 ## Spec Coverage Check
 
-- `13.4 Phase 3：章节提交主链`
+- `13.4 Phase 3: mạch chính nộp chương`
   - `CHAPTER_COMMIT`：Task 1 / Task 2
-  - 四类 projection writers：Task 3
-  - accepted / rejected 语义：Task 2 / Task 3
-  - 写后回写改为 commit 驱动：Task 3 / Task 4
+  - Bốn loại projection writers: Task 3
+  - Ngữ nghĩa accepted / rejected: Task 2 / Task 3
+  - Ghi ngược sau khi viết đổi sang dẫn dắt bằng commit: Task 3 / Task 4
 
 - `9.2 / 9.3 / 9.5`
-  - 最小结构、提交流程、失败语义：Task 1 / Task 2
+  - Cấu trúc tối thiểu, quy trình nộp, ngữ nghĩa thất bại: Task 1 / Task 2
 
 - `11.2 / 11.3`
-  - 履约 / missed nodes 阻断：Task 2
+  - Chặn theo mức thực hiện / missed nodes: Task 2
 
 ---
 
 ## Placeholder Scan
 
-- 没有使用 `TODO / TBD`
-- 没有把 projection writer 写成“后续补齐”
-- 没有提前把 Phase 4 的 canonical event log 混进本阶段
+- Không dùng `TODO / TBD`
+- Không viết projection writer thành "bổ sung sau"
+- Không trộn sớm canonical event log của Phase 4 vào giai đoạn này
 
 ---
 
 ## Next Plan
 
-Phase 3 完成后进入：
+Xong Phase 3 thì vào:
 
 1. `Phase 4 Event Log And Override Ledger`
