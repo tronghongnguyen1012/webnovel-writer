@@ -1,66 +1,66 @@
 # Plugin Best Practices Deep Review
 
-审查对象：`webnovel-writer/` Claude Code 插件源目录  
-审查日期：2026-06-03  
-回滚校正：2026-06-04
+Đối tượng thẩm định: thư mục nguồn plugin Claude Code `webnovel-writer/`  
+Ngày thẩm định: 2026-06-03  
+Hiệu chỉnh sau khi hoàn tác: 2026-06-04
 
-## 当前结论
+## Kết luận hiện tại
 
-**最佳实践符合度：中高。**
+**Mức độ phù hợp với thực hành tốt nhất: khá cao.**
 
-插件的工程基础、目录结构、版本同步、测试覆盖和 source 包装都比较扎实；但按 Anthropic 官方 `plugin-dev` 的严格 agent/skill 元数据口径，仍保留一些非阻断差距。
+Nền tảng kỹ thuật, cấu trúc thư mục, đồng bộ phiên bản, độ phủ kiểm thử và cách đóng gói source của plugin đều khá chắc chắn; nhưng theo tiêu chuẩn siêu dữ liệu agent/skill nghiêm ngặt của `plugin-dev` chính thức từ Anthropic thì vẫn còn vài khoảng cách không gây chặn.
 
-本报告已按 2026-06-04 的回滚结果修正：此前 Codex 额外加入的 agent 英文触发描述、`When to invoke` 小节，以及 `deconstruction-agent` 的 `magenta` 颜色改动已经撤回。
+Báo cáo này đã sửa theo kết quả hoàn tác ngày 2026-06-04: mô tả kích hoạt agent bằng tiếng Anh, mục nhỏ `When to invoke`, và việc đổi màu `deconstruction-agent` sang `magenta` mà Codex tự thêm trước đó đều đã rút lại.
 
-## 已完成/已核实
+## Đã hoàn thành/đã xác minh
 
-- `.claude-plugin/plugin.json` 存在且 manifest 可读取。
-- 版本同步检查通过：`Versions are in sync: 6.0.0`。
-- prompt integrity 测试通过。
-- 全量 pytest 通过。
-- 插件 source 子目录已有 `README.md` 与 `LICENSE`。
-- `webnovel-init` 的初始化采集模型已下沉到 `references/init-collection-schema.md`。
-- `webnovel-plan` 的结构化节点示例已下沉到 `references/outlining/chapter-planning.md`。
-- `webnovel-query/references/system-data-flow.md` 已标注 legacy，并修正旧 `/webnovel-resume` 与“6 个 Agent 并行”漂移描述。
-- `docs/superpowers/` 已归档到 `docs/archive/superpowers/`，活跃入口链接已修正。
-- `docs/architecture/` 的历史快照已归档到 `docs/archive/architecture/`，活跃入口链接已修正。
+- `.claude-plugin/plugin.json` tồn tại và đọc được manifest.
+- Kiểm tra đồng bộ phiên bản đạt: `Versions are in sync: 6.0.0`.
+- Test prompt integrity đạt.
+- Toàn bộ pytest đạt.
+- Thư mục con source của plugin đã có `README.md` và `LICENSE`.
+- Mô hình thu thập thông tin khởi tạo của `webnovel-init` đã chuyển xuống `references/init-collection-schema.md`.
+- Ví dụ nút có cấu trúc của `webnovel-plan` đã chuyển xuống `references/outlining/chapter-planning.md`.
+- `webnovel-query/references/system-data-flow.md` đã gắn nhãn legacy, và sửa các mô tả lệch cũ về `/webnovel-resume` và "6 Agent chạy song song".
+- `docs/superpowers/` đã lưu trữ vào `docs/archive/superpowers/`, liên kết ở các cửa đang dùng đã sửa.
+- Các ảnh chụp lịch sử của `docs/architecture/` đã lưu trữ vào `docs/archive/architecture/`, liên kết ở các cửa đang dùng đã sửa.
 
-## 回滚说明
+## Ghi chú về việc hoàn tác
 
-已撤回以下 Codex 额外改动：
+Đã rút lại các thay đổi Codex tự thêm sau đây:
 
-- 4 个 agent 的英文 `Use this agent when...` 触发描述。
-- 4 个 agent 正文顶部的 `## When to invoke` 场景小节。
-- `deconstruction-agent` 的 `color: magenta`，已恢复为 `color: purple`。
+- Mô tả kích hoạt tiếng Anh `Use this agent when...` của 4 agent.
+- Mục nhỏ tình huống `## When to invoke` ở đầu nội dung của 4 agent.
+- `color: magenta` của `deconstruction-agent`, đã trả về `color: purple`.
 
-当前 agent frontmatter 状态：
+Trạng thái frontmatter agent hiện tại:
 
-- `context-agent`: 短中文 description，`model: inherit`，`color: blue`
-- `data-agent`: 短中文 description，`model: inherit`，`color: green`
-- `deconstruction-agent`: 中文 description，`model: inherit`，`color: purple`
-- `reviewer`: 中文 description，`model: inherit`，`color: yellow`
+- `context-agent`: description ngắn bằng tiếng Trung (bản gốc), `model: inherit`, `color: blue`
+- `data-agent`: description ngắn bằng tiếng Trung (bản gốc), `model: inherit`, `color: green`
+- `deconstruction-agent`: description tiếng Trung (bản gốc), `model: inherit`, `color: purple`
+- `reviewer`: description tiếng Trung (bản gốc), `model: inherit`, `color: yellow`
 
-## 剩余最佳实践差距
+## Khoảng cách còn lại so với thực hành tốt nhất
 
 ### Agent metadata
 
-官方 `agent-development` 文档建议 agent description 使用更明确的触发句式，并在正文提供触发场景。当前已按要求回滚到 Claude 原对话状态，因此仍存在：
+Tài liệu `agent-development` chính thức khuyên description của agent dùng câu kích hoạt rõ ràng hơn, và nêu tình huống kích hoạt trong nội dung. Hiện đã hoàn tác theo yêu cầu về trạng thái của cuộc hội thoại Claude ban đầu, nên vẫn còn:
 
-- description 偏短或偏内部术语。
-- 没有 `When to invoke` 场景。
-- `deconstruction-agent` 的 `purple` 不是官方 `validate-agent.sh` 列出的颜色之一；官方脚本列出的颜色是 `blue`、`cyan`、`green`、`yellow`、`magenta`、`red`。
+- description hơi ngắn hoặc thiên về thuật ngữ nội bộ.
+- Không có tình huống `When to invoke`.
+- Màu `purple` của `deconstruction-agent` không nằm trong các màu mà `validate-agent.sh` chính thức liệt kê; script chính thức liệt kê `blue`, `cyan`, `green`, `yellow`, `magenta`, `red`.
 
-这不是运行时阻断项，但若以后要按官方 validator 严格过检，需要再单独确认是否接受这类 metadata 改动。
+Đây không phải mục gây chặn lúc chạy, nhưng nếu sau này muốn qua validator chính thức ở mức nghiêm ngặt thì cần xác nhận riêng có chấp nhận loại thay đổi metadata này không.
 
 ### Cross-platform shell assumptions
 
-多个 SKILL.md 仍包含 Bash 风格片段，例如 `export`、`${VAR}`、`cat`、`for ch in $(seq ...)`。建议在 README 或 operations 文档中说明这些片段假设在 Claude Code Bash tool 或兼容 shell 中执行。
+Nhiều SKILL.md vẫn có đoạn lệnh kiểu Bash, ví dụ `export`, `${VAR}`, `cat`, `for ch in $(seq ...)`. Nên ghi trong README hoặc tài liệu operations rằng các đoạn này giả định chạy trong Claude Code Bash tool hoặc shell tương thích.
 
-### 真机加载验证
+### Kiểm chứng nạp trên máy thật
 
-文件级与测试级验证已通过，但尚未在干净目录中执行真实 Claude Code 插件 enable/load 流程。
+Kiểm chứng ở cấp tệp và cấp test đã đạt, nhưng chưa chạy quy trình enable/load plugin Claude Code thật trong một thư mục sạch.
 
-## 验证记录
+## Ghi nhận kiểm chứng
 
 ```powershell
 python -X utf8 webnovel-writer\scripts\sync_plugin_version.py --check --expected-version 6.0.0
@@ -68,12 +68,12 @@ $env:PYTHONUTF8='1'; python -m pytest webnovel-writer\scripts\data_modules\tests
 $env:PYTHONUTF8='1'; python -m pytest -q --no-cov
 ```
 
-结果：
+Kết quả:
 
-- 版本同步：通过
-- prompt integrity：通过
-- 全量 pytest：通过
+- Đồng bộ phiên bản: đạt
+- prompt integrity: đạt
+- Toàn bộ pytest: đạt
 
 ## Final Assessment
 
-当前状态已经完成 Claude 原会话提出的 B/C 收尾主线，并保留了回滚后的 agent 元数据。若下一步目标是“严格官方 validator 过检”，需要用户明确同意再调整 agent description、触发场景和 `deconstruction-agent` 颜色。
+Trạng thái hiện tại đã xong mạch chính hoàn thiện B/C mà phiên Claude ban đầu đề ra, và giữ siêu dữ liệu agent sau khi hoàn tác. Nếu mục tiêu bước tiếp theo là "qua validator chính thức nghiêm ngặt", cần người dùng đồng ý rõ ràng rồi mới chỉnh description, tình huống kích hoạt của agent và màu của `deconstruction-agent`.

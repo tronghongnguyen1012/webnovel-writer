@@ -1,61 +1,61 @@
-# 题材模板说明
+# Giải thích mẫu thể loại
 
-## 概述
+## Tổng quan
 
-系统内置 37 个网文题材模板（位于 `templates/genres/`），涵盖主流网文题材。
-支持单题材与复合题材（最多 2 个）。
+Hệ thống có sẵn 37 mẫu thể loại truyện mạng (nằm ở `templates/genres/`), bao trùm các thể loại phổ biến.
+Hỗ trợ một thể loại hoặc thể loại kết hợp (tối đa 2).
 
-## 支持的题材分类
+## Các nhóm thể loại hỗ trợ
 
-### 玄幻修仙类
+### Nhóm huyền huyễn tu tiên
 
-修仙、系统流、高武、西幻、无限流、末世、科幻
+Tu tiên, Dòng hệ thống, Cao võ, Tây huyễn, Dòng vô hạn, Mạt thế, Khoa huyễn
 
-### 都市现代类
+### Nhóm đô thị hiện đại
 
-都市异能、都市日常、都市脑洞、现实题材、电竞、直播文
+Đô thị dị năng, Đô thị đời thường, Đô thị não động, Đề tài hiện thực, eSports, Truyện livestream
 
-### 言情类
+### Nhóm ngôn tình
 
-古言、宫斗宅斗、青春甜宠、豪门总裁、职场婚恋、民国言情、幻想言情、现言脑洞、女频悬疑、种田、年代
+Ngôn tình cổ đại, Cung đấu trạch đấu, Ngọt sủng thanh xuân, Hào môn tổng tài, Chốn công sở hôn luyến, Ngôn tình dân quốc, Ngôn tình kỳ ảo, Hiện ngôn não động, Huyền nghi nữ tần, Điền văn, Niên đại
 
-### 其他题材
+### Thể loại khác
 
-规则怪谈、悬疑脑洞、悬疑灵异、克苏鲁、狗血言情、替身文、知乎短篇 等
+Quy tắc quái đàm, Huyền nghi não động, Huyền nghi linh dị, Cthulhu, Ngôn tình cẩu huyết, Truyện thế thân, Truyện ngắn kiểu Zhihu, v.v.
 
-## 题材别名
+## Biệt danh thể loại
 
-系统会自动识别常见别名，例如：
+Hệ thống tự nhận ra các biệt danh thường gặp, ví dụ:
 
-| 输入 | 自动映射为 |
+| Nhập vào | Tự khớp tới mẫu |
 |------|-----------|
-| 玄幻、修真、玄幻修仙 | 修仙 |
-| 都市修真 | 都市异能 |
-| 游戏电竞、电竞文 | 电竞 |
-| 直播、主播、直播带货 | 直播文 |
-| 克系、克系悬疑 | 克苏鲁 |
+| Huyền huyễn, Tu chân, Huyền huyễn tu tiên | Tu tiên |
+| Đô thị tu chân | Đô thị dị năng |
+| Game eSports, Truyện eSports | eSports |
+| Livestream, Streamer, Bán hàng livestream | Truyện livestream |
+| Dòng Cthulhu, Huyền nghi Cthulhu | Cthulhu |
 
-## 复合题材规则
+## Quy tắc thể loại kết hợp
 
-- 用 `+` 连接两个题材（如 `都市脑洞+规则怪谈`），也支持 `/`、`、`、`与` 分隔
-- 最多组合 2 个题材
-- 建议主辅比例 7:3：主线遵循主题材逻辑，副题材提供钩子/规则/爽点
+- Nối hai thể loại bằng `+` (như `Đô thị não động+Quy tắc quái đàm`), cũng có thể ngăn bằng `/`, `,` hoặc chữ `và`
+- Kết hợp tối đa 2 thể loại
+- Tỷ lệ chính/phụ khuyến nghị 7:3: tuyến chính theo logic của thể loại chính, thể loại phụ cung cấp móc câu/quy tắc/điểm sảng
 
-示例：
+Ví dụ:
 
-- `都市脑洞+规则怪谈`
-- `修仙+系统流`
-- `古言+宫斗宅斗`
+- `Đô thị não động+Quy tắc quái đàm`
+- `Tu tiên+Dòng hệ thống`
+- `Ngôn tình cổ đại+Cung đấu trạch đấu`
 
-## 题材模板产物
+## Sản phẩm của mẫu thể loại
 
-初始化项目时，指定的题材模板内容会自动注入到 `设定集/世界观.md` 的"参考题材模板"章节中。
+Khi khởi tạo dự án, nội dung mẫu thể loại đã chọn được tự động chèn vào mục "Mẫu thể loại tham khảo" của `Thiết-lập/Thế-giới-quan.md`.
 
-另外，系统内还有 6 个精调题材配置目录（`genres/`），用于为特定题材提供更细粒度的写作指导：
+Ngoài ra, `references/genre-profiles.md` có hồ sơ tinh chỉnh cho từng thể loại, cung cấp chỉ dẫn viết chi tiết hơn. Một số mã hồ sơ:
 
-- `xuanhuan`（玄幻）
-- `dog-blood-romance`（狗血言情）
-- `period-drama`（年代）
-- `realistic`（现实题材）
-- `rules-mystery`（规则怪谈）
-- `zhihu-short`（知乎短篇）
+- `xianxia` (Tiên hiệp)
+- `romance` (Ngôn tình)
+- `mystery` (Huyền nghi)
+- `rules-mystery` (Quy tắc quái đàm)
+- `urban-power` (Đô thị dị năng)
+- `zhihu-short` (Truyện ngắn kiểu Zhihu)

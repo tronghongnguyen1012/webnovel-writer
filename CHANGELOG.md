@@ -1,70 +1,70 @@
-# 更新日志
+# Nhật ký thay đổi
 
-这里记录每个正式版本对作者和维护者的影响。发布说明优先面向中文网文作者：先说写作体验有什么变化，再补维护者关心的技术细节。
+Nơi ghi lại ảnh hưởng của từng phiên bản chính thức đối với tác giả và người bảo trì. Ghi chú phát hành ưu tiên viết cho tác giả truyện mạng: nói trước trải nghiệm viết thay đổi ra sao, rồi mới bổ sung chi tiết kỹ thuật mà người bảo trì quan tâm.
 
-## v6.2.1 - 修复 Windows 下写章提交偶发的「拒绝访问」
+## v6.2.1 - Sửa lỗi "từ chối truy cập" ngẫu nhiên khi commit chương trên Windows
 
-发版范围：`v6.2.0..v6.2.1`。
+Phạm vi phát hành: `v6.2.0..v6.2.1`.
 
-### 给作者看的变化
+### Thay đổi dành cho tác giả
 
-- 修复 Windows 上写章提交时偶发的 `WinError 5（拒绝访问）`：`.webnovel/` 下的故事资料文件被 VSCode、杀毒软件或同步盘短暂占用时，系统会自动等待并重试，不再直接失败（#125）。
-- 建议 VSCode 用户把 `**/.webnovel/**` 加入 `files.watcherExclude`，项目尽量不放同步盘目录，可进一步降低占用冲突。
+- Sửa lỗi `WinError 5 (từ chối truy cập)` ngẫu nhiên khi commit chương trên Windows: khi tệp tư liệu truyện trong `.webnovel/` bị VSCode, phần mềm diệt virus hoặc ổ đồng bộ chiếm giữ trong chốc lát, hệ thống tự chờ và thử lại, không còn báo lỗi ngay (#125).
+- Người dùng VSCode nên thêm `**/.webnovel/**` vào `files.watcherExclude`, và cố gắng không đặt dự án trong thư mục đồng bộ, để giảm thêm xung đột chiếm giữ tệp.
 
-### 是否需要改旧项目
+### Có cần sửa dự án cũ không
 
-不需要。已有书项目继续使用，无需任何迁移。
+Không cần. Dự án truyện hiện có dùng tiếp được, không phải chuyển đổi gì.
 
-### 给维护者
+### Dành cho người bảo trì
 
-- `atomic_write_json` 的 `os.replace` 遇 `PermissionError` 改为指数退避重试（约 2.6 秒窗口），穷尽后如实抛错；全部 JSON 投影共用该写入函数，一并受益。
-- 新增 4 个针对性测试，含 Windows 真实句柄占用复现。
+- `os.replace` trong `atomic_write_json` khi gặp `PermissionError` chuyển sang thử lại giãn cách theo cấp số nhân (khoảng 2,6 giây), hết lượt thì ném lỗi đúng như thật; mọi projection JSON dùng chung hàm ghi này nên đều hưởng lợi.
+- Thêm 4 test chuyên biệt, có cả tái hiện việc chiếm handle thật trên Windows.
 
-### 验证
+### Kiểm chứng
 
-- 全量 pytest 通过（774 passed）。
-- 版本同步、发布说明与插件包校验通过。
+- Toàn bộ pytest đạt (774 passed).
+- Kiểm tra đồng bộ phiên bản, ghi chú phát hành và gói plugin đều đạt.
 
-## v6.2.0 - 写章结果更清楚，失败后更好恢复
+## v6.2.0 - Kết quả viết chương rõ ràng hơn, dễ khôi phục hơn sau khi gặp lỗi
 
-发版范围：`v6.1.0..v6.2.0`。
+Phạm vi phát hành: `v6.1.0..v6.2.0`.
 
-### 给作者看的变化
+### Thay đổi dành cho tác giả
 
-- 写章、审查、规划和初始化结束后，最终报告更像写作助手的汇报：会说明已完成、部分完成、需要你处理或未完成。
-- `/webnovel-write` 中断后，重复执行同一章会优先检查可信断点，尽量从失败位置继续，减少重写和误覆盖。
-- 写章过程减少技术细节打扰；只有创作方向、事实取舍、文件覆盖风险或阻断问题需要裁决时才询问。
-- 写作流程的上下文读取更克制，初始化、规划、写章、审查、查询等命令更聚焦，减少无关资料塞满上下文。
-- 章节提交前后的中间结果校验更稳，能更早发现缺失的审查、事实提取或故事资料同步结果。
-- 文档补充了最终报告读法、恢复边界、日志用途和常见运维入口。
+- Khi viết chương, thẩm định, quy hoạch và khởi tạo kết thúc, báo cáo cuối giống lời báo cáo của một trợ lý viết hơn: nói rõ đã hoàn thành, hoàn thành một phần, cần bạn xử lý hay chưa hoàn thành.
+- Sau khi `/webnovel-write` bị ngắt, chạy lại đúng chương đó sẽ kiểm tra điểm dừng tin cậy trước, cố gắng tiếp tục từ chỗ lỗi, giảm viết lại và ghi đè nhầm.
+- Quá trình viết bớt làm phiền bằng chi tiết kỹ thuật; chỉ hỏi khi cần phân xử hướng sáng tác, chọn giữ/bỏ sự kiện, rủi ro ghi đè tệp hoặc vấn đề gây chặn.
+- Luồng viết đọc ngữ cảnh tiết chế hơn; các lệnh khởi tạo, quy hoạch, viết chương, thẩm định, truy vấn tập trung hơn, bớt tư liệu không liên quan nhồi đầy ngữ cảnh.
+- Kiểm tra kết quả trung gian trước và sau khi commit chương chắc chắn hơn, phát hiện sớm hơn việc thiếu thẩm định, thiếu trích xuất dữ kiện hoặc thiếu đồng bộ tư liệu truyện.
+- Tài liệu bổ sung cách đọc báo cáo cuối, ranh giới khôi phục, công dụng của nhật ký và các cửa vận hành thường dùng.
 
-### 是否需要改旧项目
+### Có cần sửa dự án cũ không
 
-不需要。已有书项目可以继续使用，不需要迁移 `.story-system/` 或 `.webnovel/` 数据。
+Không cần. Dự án truyện hiện có dùng tiếp được, không phải chuyển dữ liệu `.story-system/` hay `.webnovel/`.
 
-### 给维护者
+### Dành cho người bảo trì
 
-- 新增作者术语表、异常目录、审查作者视图、最终报告 helper、写章 run ledger、脱敏 run log。
-- 新增 `user-report`、`run-ledger`、`run-log` 统一 CLI 子命令。
-- 收紧 commit artifacts、projection writers、write-gate 和 postcommit 的结构化校验。
-- 轻量化多个 Skill / Agent 的提示词，补充 reference loading map 和 region-read 规则。
-- 增加 prompt integrity、unit tests、behavior eval，覆盖 artifact ownership、最小写章模式、projection retry、blocking review、断点续跑和日志脱敏。
-- `Plugin Release` 工作流改为推送到 `master` 后自动发版，并保留手动兜底入口。
+- Thêm bảng thuật ngữ cho tác giả, danh mục lỗi, góc nhìn tác giả trong thẩm định, helper báo cáo cuối, run ledger viết chương, run log đã khử dữ liệu nhạy cảm.
+- Thêm các lệnh con CLI thống nhất `user-report`, `run-ledger`, `run-log`.
+- Siết chặt kiểm tra có cấu trúc cho commit artifacts, projection writers, write-gate và postcommit.
+- Làm nhẹ prompt của nhiều Skill / Agent, bổ sung reference loading map và quy tắc region-read.
+- Thêm prompt integrity, unit tests, behavior eval, bao phủ artifact ownership, chế độ viết chương tối thiểu, projection retry, blocking review, tiếp tục từ điểm dừng và khử dữ liệu nhạy cảm trong nhật ký.
+- Quy trình `Plugin Release` đổi thành tự phát hành sau khi đẩy lên `master`, và giữ cửa chạy tay dự phòng.
 
-### 验证
+### Kiểm chứng
 
-- 相关 pytest 通过。
-- behavior eval 通过。
-- `compileall` 通过。
-- `git diff --check` 通过。
-- 版本同步和插件包校验通过。
+- pytest liên quan đều đạt.
+- behavior eval đạt.
+- `compileall` đạt.
+- `git diff --check` đạt.
+- Kiểm tra đồng bộ phiên bản và gói plugin đạt.
 
-## v6.1.0 - 项目体检更稳，出问题更容易定位
+## v6.1.0 - Kiểm tra sức khỏe dự án chắc chắn hơn, dễ định vị vấn đề hơn
 
-- 增加 doctor、project-status、write-gate、projection 重放、hooks、行为评估和插件包校验。
-- 强化 Story System 运行时健康检查和 Marketplace 发布校验。
+- Thêm doctor, project-status, write-gate, phát lại projection, hooks, đánh giá hành vi và kiểm tra gói plugin.
+- Tăng cường kiểm tra sức khỏe lúc chạy của Story System và kiểm tra phát hành Marketplace.
 
-## v6.0.0 - Story System 主链上线，长篇事实更不容易写乱
+## v6.0.0 - Ra mắt mạch chính Story System, dữ kiện truyện dài khó bị viết loạn hơn
 
-- 上线合同种子、运行时合同、章节提交、事件审计和投影链路。
-- 补齐主链相关集成测试。
+- Ra mắt hợp đồng hạt giống, hợp đồng lúc chạy, commit chương, kiểm toán sự kiện và đường projection.
+- Bổ sung đủ kiểm thử tích hợp liên quan tới mạch chính.

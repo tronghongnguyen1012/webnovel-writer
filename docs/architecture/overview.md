@@ -1,109 +1,111 @@
-# 系统架构与模块设计
+# Kiến trúc hệ thống và thiết kế module
 
-## 核心理念
+## Ý tưởng cốt lõi
 
-### 真源划分
+### Phân chia nguồn sự thật
 
-- 写前真源：`.story-system/MASTER_SETTING.json`、`volumes/`、`chapters/`、`reviews/`
-- 写后真源：accepted `CHAPTER_COMMIT`
-- `.webnovel/state.json`、`index.db`、`summaries/`、`memory_scratchpad.json`：只作为投影 / read-model
+- Nguồn sự thật trước khi viết: `.story-system/MASTER_SETTING.json`, `volumes/`, `chapters/`, `reviews/`
+- Nguồn sự thật sau khi viết: `CHAPTER_COMMIT` đã accepted
+- `.webnovel/state.json`, `index.db`, `summaries/`, `memory_scratchpad.json`: chỉ là projection / read-model
 - `references/genre-profiles.md`：fallback-only
 
-### 防幻觉三定律
+### Ba định luật chống bịa đặt
 
-| 定律 | 说明 | 执行方式 |
+| Định luật | Giải thích | Cách thực thi |
 |------|------|----------|
-| **大纲即法律** | 遵循大纲，不擅自发挥 | Context Agent 强制加载章节大纲 |
-| **设定即物理** | 遵守设定，不自相矛盾 | Reviewer Agent 内置一致性审查 |
-| **发明需识别** | 新实体必须入库管理 | Data Agent 自动提取并消歧 |
+| **Dàn ý là luật pháp** | Bám theo dàn ý, không tự ý phóng tác | Context Agent bắt buộc nạp dàn ý chương |
+| **Thiết lập là vật lý** | Tuân thủ thiết lập, không tự mâu thuẫn | Reviewer Agent có sẵn phần thẩm định nhất quán |
+| **Sáng tạo mới phải được nhận diện** | Thực thể mới bắt buộc phải vào kho quản lý | Data Agent tự trích xuất và khử nhập nhằng |
 
-### Strand Weave 节奏系统
+### Hệ thống nhịp Strand Weave
 
-| Strand | 含义 | 理想占比 | 说明 |
+| Strand | Ý nghĩa | Tỷ lệ lý tưởng | Giải thích |
 |--------|------|----------|------|
-| **Quest** | 主线剧情 | 60% | 推动核心冲突 |
-| **Fire** | 感情线 | 20% | 人物关系发展 |
-| **Constellation** | 世界观扩展 | 20% | 背景/势力/设定 |
+| **Quest** | Tuyến chính | 60% | Đẩy xung đột cốt lõi |
+| **Fire** | Tuyến tình cảm | 20% | Phát triển quan hệ nhân vật |
+| **Constellation** | Mở rộng thế giới quan | 20% | Bối cảnh/thế lực/thiết lập |
 
-节奏红线：
+Lằn ranh đỏ về nhịp:
 
-- Quest 连续不超过 5 章
-- Fire 断档不超过 10 章
-- Constellation 断档不超过 15 章
+- Quest không liên tục quá 5 chương
+- Fire không đứt quãng quá 10 chương
+- Constellation không đứt quãng quá 15 chương
 
-## 总体架构图
+## Sơ đồ kiến trúc tổng thể
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│                      Claude Code                           │
+│                      Claude Code                            │
 ├─────────────────────────────────────────────────────────────┤
-│  Skills (7个):                                             │
-│    init / plan / write / review / query / learn / dashboard │
+│  Skills (8):                                                │
+│    init / plan / write / review / query / learn /           │
+│    dashboard / doctor                                       │
 ├─────────────────────────────────────────────────────────────┤
-│  Agents (3个):                                             │
-│    Context Agent / Data Agent / Reviewer (含六维审查)        │
+│  Agents (4):                                                │
+│    Context / Data / Reviewer (6 chiều thẩm định) /          │
+│    Deconstruction                                           │
 ├─────────────────────────────────────────────────────────────┤
-│  Data Layer:                                               │
-│    state.json / index.db (SQLite) / vectors.db             │
+│  Data Layer:                                                │
+│    state.json / index.db (SQLite) / vectors.db              │
 ├─────────────────────────────────────────────────────────────┤
-│  Story System:                                             │
-│    .story-system/ (合同·提交·事件)                           │
+│  Story System:                                              │
+│    .story-system/ (hợp đồng · commit · sự kiện)             │
 └─────────────────────────────────────────────────────────────┘
 ```
 
-## Agent 分工
+## Phân công Agent
 
-### Context Agent（读）
+### Context Agent (đọc)
 
-- 文件：`agents/context-agent.md`
-- 职责：在写作前构建"创作任务书"，提供本章上下文、约束和追读力策略。
+- Tệp: `agents/context-agent.md`
+- Nhiệm vụ: trước khi viết, dựng "phiếu nhiệm vụ sáng tác", cung cấp ngữ cảnh, ràng buộc và chiến lược sức hút đọc tiếp của chương này.
 
-### Data Agent（写）
+### Data Agent (ghi)
 
-- 文件：`agents/data-agent.md`
-- 职责：从正文提取 `accepted_events / state_deltas / entity_deltas / summary_text` 等 commit artifacts，交给 `chapter-commit` 驱动 projection writers 更新 `state.json`、`index.db`、摘要与长期记忆。
+- Tệp: `agents/data-agent.md`
+- Nhiệm vụ: trích từ chính văn các commit artifacts như `accepted_events / state_deltas / entity_deltas / summary_text`, giao cho `chapter-commit` để các projection writers cập nhật `state.json`, `index.db`, tóm tắt và trí nhớ dài hạn.
 
-### Reviewer（审）
+### Reviewer (thẩm định)
 
-- 文件：`agents/reviewer.md`
-- 职责：章节质量审查，内部包含以下六个审查维度：
+- Tệp: `agents/reviewer.md`
+- Nhiệm vụ: thẩm định chất lượng chương, bên trong gồm sáu chiều thẩm định sau:
 
-| 审查维度 | 检查重点 |
+| Chiều thẩm định | Trọng tâm kiểm tra |
 |----------|----------|
-| High-point Checker | 爽点密度与质量 |
-| Consistency Checker | 设定一致性（战力/地点/时间线） |
-| Pacing Checker | Strand 比例与断档 |
-| OOC Checker | 人物行为是否偏离人设 |
-| Continuity Checker | 场景与叙事连贯性 |
-| Reader-pull Checker | 钩子强度、期待管理、追读力 |
+| High-point Checker | Mật độ và chất lượng điểm sảng |
+| Consistency Checker | Tính nhất quán của thiết lập (chiến lực/địa điểm/dòng thời gian) |
+| Pacing Checker | Tỷ lệ và đứt quãng của Strand |
+| OOC Checker | Hành vi nhân vật có lệch khỏi hình tượng không |
+| Continuity Checker | Tính liền mạch của cảnh và lời kể |
+| Reader-pull Checker | Độ mạnh móc câu, quản lý kỳ vọng, sức hút đọc tiếp |
 
-## Story System（合同驱动体系）
+## Story System (hệ thống do hợp đồng dẫn dắt)
 
-Story System 以 `.story-system/` 为独立运行面，由以下几部分组成：
+Story System lấy `.story-system/` làm mặt chạy độc lập, gồm các phần sau:
 
-- **合同种子**：`MASTER_SETTING.json` + 章节合同 + 反模式配置
-- **合同优先运行时**：卷合同 (`volumes/`) + 审查合同 (`reviews/`) + 写前校验
-- **章节提交链**：`commits/chapter_XXX.commit.json` + state/index/summary/memory 投影
-- **事件审计链**：`events/chapter_XXX.events.json` + 修订提案 + 覆写账本
+- **Hợp đồng hạt giống**: `MASTER_SETTING.json` + hợp đồng chương + cấu hình anti-pattern
+- **Runtime ưu tiên hợp đồng**: hợp đồng quyển (`volumes/`) + hợp đồng thẩm định (`reviews/`) + kiểm tra trước khi viết
+- **Chuỗi commit chương**: `commits/chapter_XXX.commit.json` + các projection state/index/summary/memory
+- **Chuỗi kiểm toán sự kiện**: `events/chapter_XXX.events.json` + đề xuất sửa đổi + sổ cái ghi đè
 
-当前默认即 contract-first + commit-first：`.story-system/` 为主链真源，旧的 `.webnovel/*` 降级为投影 / read-model，`preflight` 与 dashboard 暴露 runtime health。
+Hiện mặc định là contract-first + commit-first: `.story-system/` là nguồn sự thật của mạch chính, `.webnovel/*` cũ hạ xuống thành projection / read-model, `preflight` và dashboard cho thấy runtime health.
 
-核心链路：
+Đường đi cốt lõi:
 
 ```text
 story-system --persist
-    -> 写入合同种子（MASTER_SETTING.json 等）
+    -> ghi hợp đồng hạt giống (MASTER_SETTING.json, v.v.)
 story-system --emit-runtime-contracts --chapter N
-    -> 生成运行时合同 + 写前校验
+    -> tạo hợp đồng lúc chạy + kiểm tra trước khi viết
 chapter-commit --chapter N
-    -> 提交 accepted commit + 执行各投影写入
+    -> nộp accepted commit + ghi các projection
 story-events --chapter N / --health
-    -> 事件审计与健康检查
+    -> kiểm toán sự kiện và kiểm tra sức khỏe
 preflight / dashboard
-    -> story runtime health / fallback 状态 / latest commit 状态
+    -> story runtime health / trạng thái fallback / trạng thái latest commit
 ```
 
-事件审计链不另起第二套投影循环，事件路由仅负责声明式激活 writer，
-实际执行入口仍是 `ChapterCommitService.apply_projections()`。
+Chuỗi kiểm toán sự kiện không mở thêm vòng lặp projection thứ hai, định tuyến sự kiện chỉ khai báo writer nào được kích hoạt,
+còn cửa chạy thật vẫn là `ChapterCommitService.apply_projections()`.
 
-详细设计见：`docs/archive/architecture/story-system-phase5.md`
+Thiết kế chi tiết xem: `docs/archive/architecture/story-system-phase5.md`

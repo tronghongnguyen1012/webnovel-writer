@@ -1,59 +1,59 @@
-# 插件发版指南
+# Hướng dẫn phát hành plugin
 
-本项目的发布说明优先面向中文网文作者：先说明这版对写书有什么帮助，再补维护者关心的 CLI、schema、测试和 CI 细节。
+Ghi chú phát hành của dự án này ưu tiên viết cho tác giả truyện mạng: nói trước bản này giúp gì cho việc viết truyện, rồi mới bổ sung chi tiết CLI, schema, test và CI mà người bảo trì quan tâm.
 
-## 发版前审计
+## Kiểm tra trước khi phát hành
 
-发布说明必须覆盖“上一个正式版本 tag 到本次发布提交”的全部变化，而不是只写最后一次提交。
+Ghi chú phát hành phải bao gồm toàn bộ thay đổi "từ tag phiên bản chính thức trước tới commit phát hành lần này", chứ không chỉ commit cuối cùng.
 
-发版前先确认版本边界：
+Trước khi phát hành hãy xác nhận ranh giới phiên bản:
 
 ```bash
 git tag --list "v*" --sort=-v:refname
-git log --oneline v上一版本..HEAD
-git diff --stat v上一版本..HEAD
+git log --oneline v<phiên-bản-trước>..HEAD
+git diff --stat v<phiên-bản-trước>..HEAD
 ```
 
-把变化分成四类：
+Chia thay đổi thành bốn loại:
 
-- 给作者看的变化：写章、审查、规划、查询、恢复、文档等用户能感受到的变化。
-- 兼容性：是否需要迁移旧书项目，是否改变现有 `/webnovel-*` 命令习惯。
-- 已知影响：跳过项、限制、需要注意的风险。
-- 给维护者：新增 CLI、schema、helper、测试、CI、内部重构。
+- Thay đổi dành cho tác giả: thay đổi người dùng cảm nhận được ở viết chương, thẩm định, quy hoạch, truy vấn, khôi phục, tài liệu, v.v.
+- Tương thích: có cần chuyển đổi dự án truyện cũ không, có đổi thói quen dùng lệnh `/webnovel-*` hiện có không.
+- Ảnh hưởng đã biết: mục bỏ qua, giới hạn, rủi ro cần lưu ý.
+- Dành cho người bảo trì: CLI, schema, helper, test, CI mới và tái cấu trúc nội bộ.
 
-## 发布说明来源
+## Nguồn của ghi chú phát hành
 
-每个正式版本都必须有两份文档：
+Mỗi phiên bản chính thức phải có hai tài liệu:
 
-- `CHANGELOG.md`：长期更新日志。
-- `releases/vX.Y.Z.md`：GitHub Release 正文的唯一来源。
+- `CHANGELOG.md`: nhật ký thay đổi dài hạn.
+- `releases/vX.Y.Z.md`: nguồn duy nhất của nội dung GitHub Release.
 
-README 只保留一句中文用户收益摘要，例如：
+README chỉ giữ một câu tóm tắt lợi ích cho người dùng, ví dụ:
 
 ```md
-| **v6.2.0 (当前)** | 写章结果更清楚，失败后更好恢复 |
+| **v6.2.0 (hiện tại)** | Kết quả viết chương rõ ràng hơn, dễ khôi phục hơn sau khi gặp lỗi |
 ```
 
-不要把 README 当完整 changelog。
+Đừng dùng README như một changelog đầy đủ.
 
-## 版本同步
+## Đồng bộ phiên bản
 
-写好 `CHANGELOG.md` 和 `releases/vX.Y.Z.md` 后，再同步版本号和 README 摘要：
+Viết xong `CHANGELOG.md` và `releases/vX.Y.Z.md` rồi mới đồng bộ số phiên bản và phần tóm tắt trong README:
 
 ```bash
-python -X utf8 webnovel-writer/scripts/sync_plugin_version.py --version X.Y.Z --release-notes "一句中文用户收益"
+python -X utf8 webnovel-writer/scripts/sync_plugin_version.py --version X.Y.Z --release-notes "Một câu nêu lợi ích cho người dùng"
 ```
 
-该命令会更新：
+Lệnh này cập nhật:
 
 - `webnovel-writer/.claude-plugin/plugin.json`
 - `.claude-plugin/marketplace.json`
-- `README.md` 版本徽章
-- `README.md` 当前版本行
+- Huy hiệu phiên bản trong `README.md`
+- Hàng phiên bản hiện tại trong `README.md`
 
-## 本地校验
+## Kiểm tra trên máy
 
-提交前至少运行：
+Trước khi commit, ít nhất phải chạy:
 
 ```bash
 python -X utf8 webnovel-writer/scripts/sync_plugin_version.py --check --expected-version X.Y.Z
@@ -62,33 +62,33 @@ python -X utf8 webnovel-writer/scripts/validate_plugin_package.py
 git diff --check
 ```
 
-涉及代码或提示词变化时，还要运行对应 pytest、行为评估或 smoke test，并把结果写进 `releases/vX.Y.Z.md` 的“验证”小节。
+Khi có thay đổi mã hoặc prompt, phải chạy thêm pytest, đánh giá hành vi hoặc smoke test tương ứng, rồi ghi kết quả vào mục "Kiểm chứng" của `releases/vX.Y.Z.md`.
 
-## 自动发版
+## Phát hành tự động
 
-1. 确认本地校验通过。
-2. 提交并推送版本说明和版本元数据到 `master`。
-3. `Plugin Release` 工作流会自动：
-   - 校验 `plugin.json`、`marketplace.json`、README 版本一致。
-   - 校验 `CHANGELOG.md` 和 `releases/vX.Y.Z.md` 存在且覆盖上个 tag。
-   - 校验插件包结构。
-   - 创建并推送 `vX.Y.Z` tag。
-   - 使用 `releases/vX.Y.Z.md` 创建 GitHub Release。
+1. Xác nhận kiểm tra trên máy đã đạt.
+2. Commit và đẩy ghi chú phiên bản cùng siêu dữ liệu phiên bản lên `master`.
+3. Quy trình `Plugin Release` sẽ tự động:
+   - Kiểm tra phiên bản trong `plugin.json`, `marketplace.json`, README khớp nhau.
+   - Kiểm tra `CHANGELOG.md` và `releases/vX.Y.Z.md` tồn tại và bao phủ từ tag trước.
+   - Kiểm tra cấu trúc gói plugin.
+   - Tạo và đẩy tag `vX.Y.Z`.
+   - Tạo GitHub Release từ `releases/vX.Y.Z.md`.
 
-如果对应 tag 已存在，工作流不会重复打 tag；如果 GitHub Release 已存在，也会自动跳过。若之前只创建了 tag 但 Release 缺失，重跑工作流会补建 Release。
+Nếu tag tương ứng đã có, quy trình không gắn tag lại; nếu GitHub Release đã có thì cũng tự bỏ qua. Nếu trước đó chỉ tạo được tag mà thiếu Release, chạy lại quy trình sẽ tạo bù Release.
 
-也可以在 Actions 页面手动选择 `Plugin Release` 兜底触发。手动运行时可以输入 `version`，也可以留空让工作流从 `plugin.json` 读取当前版本。
+Cũng có thể vào trang Actions chọn `Plugin Release` để chạy tay dự phòng. Khi chạy tay có thể nhập `version`, hoặc để trống để quy trình đọc phiên bản hiện tại từ `plugin.json`.
 
-## 自动版本校验
+## Tự động kiểm tra phiên bản
 
-`Plugin Version Check` 工作流会在 Push / PR 时自动检查：
+Quy trình `Plugin Version Check` tự kiểm tra khi Push / PR:
 
-- 版本元数据一致。
-- README 版本徽章一致。
-- 当前版本有 release note。
-- `CHANGELOG.md` 包含当前版本。
+- Siêu dữ liệu phiên bản khớp nhau.
+- Huy hiệu phiên bản trong README khớp.
+- Phiên bản hiện tại có release note.
+- `CHANGELOG.md` có phiên bản hiện tại.
 
-触发文件：
+Các tệp kích hoạt:
 
 - `.claude-plugin/marketplace.json`
 - `webnovel-writer/.claude-plugin/plugin.json`

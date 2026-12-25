@@ -72,9 +72,9 @@ Cảm ơn <a href="https://www.packyapi.ai/register?aff=pJpV">PackyCode</a> đã
 <table style="border-collapse: collapse; margin-bottom: 12px;">
 <tr>
 <td style="border: 1px solid #000; padding: 10px 14px; line-height: 1.45;">
-<a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link" target="_blank"><img src="docs/assets/sponsors/infistar-banner.png" alt="Infistar.cc 无限星河 · Nền tảng dịch vụ API đa model toàn cầu" width="728"/></a><br>
-<strong>Webnovel Writer × Infistar.cc 无限星河｜API đa model · Tiếp sức sáng tác tiểu thuyết dài kỳ</strong><br>
-Cảm ơn <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">Infistar.cc 无限星河</a> đã tài trợ và cung cấp dịch vụ model cho Webnovel Writer!
+<a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link" target="_blank"><img src="docs/assets/sponsors/infistar-banner.png" alt="Infistar.cc (Vô Hạn Tinh Hà) · Nền tảng dịch vụ API đa model toàn cầu" width="728"/></a><br>
+<strong>Webnovel Writer × Infistar.cc (Vô Hạn Tinh Hà) | API đa model · Tiếp sức sáng tác tiểu thuyết dài kỳ</strong><br>
+Cảm ơn <a href="https://www.infistar.cc/register?aff=YBE8GGRE&ref_source=link">Infistar.cc (Vô Hạn Tinh Hà)</a> đã tài trợ và cung cấp dịch vụ model cho Webnovel Writer!
 <ul style="margin: 6px 0 0 0; padding-left: 20px; line-height: 1.45;">
 <li>⚡ <strong>Hỗ trợ ổn định cho sáng tác dài kỳ</strong>: Cung cấp kênh model độ khả dụng cao và phản hồi ổn định cho lập dàn ý, viết chương, thẩm định nội dung, trau chuốt câu chữ và viết với ngữ cảnh dài.</li>
 <li>🧠 <strong>Tương thích Claude Code và các model phổ biến</strong>: Hỗ trợ Claude, ChatGPT, Gemini, Kimi, GLM, DeepSeek..., linh hoạt cấu hình model viết chính, thẩm định và hỗ trợ.</li>
@@ -169,17 +169,23 @@ Nhập vào Claude Code:
 /webnovel-init
 ```
 
-Sau khi khởi tạo xong, hệ thống sẽ tạo cấu trúc thư mục dự án truyện như sau (giữ nguyên tên thư mục gốc `正文/`, `大纲/`, `设定集/`, `审查报告/` để các script và Dashboard nhận diện đúng):
+Sau khi khởi tạo xong, hệ thống sẽ tạo cấu trúc thư mục dự án truyện như sau (đừng đổi tên bốn thư mục `Chính-văn/`, `Dàn-ý/`, `Thiết-lập/`, `Báo-cáo-thẩm-định/`, vì script và Dashboard nhận diện theo tên này):
 
 ```text
 project-root/
 ├── .story-system/        # Hợp đồng, bản chốt chương và kiểm toán sự kiện
 ├── .webnovel/            # Trạng thái, chỉ mục, tóm tắt, sao lưu và trí nhớ dài hạn
-├── 正文/                  # Chính văn các chương truyện
-├── 大纲/                  # Tổng cương, dàn ý quyển, dòng thời gian và dàn ý chương
-├── 设定集/                # Bộ thiết lập thế giới quan, nhân vật, hệ thống sức mạnh
-└── 审查报告/              # Báo cáo thẩm định chương
+├── Chính-văn/            # Chính văn các chương truyện
+├── Dàn-ý/                # Tổng cương, dàn ý quyển, dòng thời gian và dàn ý chương
+├── Thiết-lập/            # Bộ thiết lập thế giới quan, nhân vật, hệ thống sức mạnh
+└── Báo-cáo-thẩm-định/    # Báo cáo thẩm định chương
 ```
+
+> **Đã có truyện tạo bằng bản tiếng Trung (thư mục `Chính-văn/`... còn mang tên chữ Hán)?** Bản này không đọc được cấu trúc cũ. Hãy chuyển một lần bằng lệnh sau; lệnh chỉ in kế hoạch, thêm `--apply` thì mới sửa và luôn tự sao lưu vào `.webnovel/backups/` trước:
+>
+> ```bash
+> python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" localize-project
+> ```
 
 ### 4. Cấu hình RAG
 
@@ -201,7 +207,7 @@ RERANK_MODEL=jina-reranker-v3
 RERANK_API_KEY=your_rerank_api_key
 ```
 
-Không điền Embedding Key vẫn dùng được — hệ thống sẽ tự động lùi về tìm kiếm từ khóa BM25, chỉ là khả năng gọi lại theo ngữ nghĩa sẽ yếu hơn. Cả Embedding lẫn Rerank đều có thể thay bằng bất kỳ endpoint nào tương thích chuẩn OpenAI.
+Nên điền Embedding Key trước khi viết. Khi thiếu Key, tìm kiếm tự lùi về từ khóa BM25, nhưng bước tạo embedding sau mỗi chương bị ghi là lỗi và chặn chương kế tiếp; chi tiết và lưu ý về quyền riêng tư xem tại [RAG và cấu hình](docs/guides/rag-and-config.md). Cả Embedding lẫn Rerank đều có thể thay bằng bất kỳ endpoint nào tương thích chuẩn OpenAI.
 
 ### 5. Bắt đầu lập dàn ý và viết truyện
 
@@ -240,10 +246,10 @@ Thiết kế này tách bạch giữa "viết thế nào" và "đã viết nhữ
 
 Khi `/webnovel-init`, `/webnovel-plan`, `/webnovel-write` và `/webnovel-review` kết thúc, hệ thống luôn trả về một báo cáo cuối phiên thân thiện với tác giả thay vì đổ thẳng JSON nội bộ, traceback hoặc log lệnh dài dòng. Báo cáo mở đầu bằng một dòng trạng thái tổng:
 
-- **`已完成` (Đã hoàn thành)**: Sản phẩm mục tiêu và các bước kiểm tra then chốt đều đạt, có thể sang bước kế tiếp.
-- **`部分完成` (Hoàn thành một phần)**: Sản phẩm chính đã được giữ lại, nhưng có mục được bỏ qua, mục hệ thống đã tự xử lý hoặc phần nhỏ chờ xác nhận.
-- **`需要你处理` (Cần bạn xử lý)**: Hệ thống đã dừng tại điểm an toàn, cần bạn quyết định hướng sáng tác, chọn giữ/bỏ sự kiện, ghi đè tệp hay hướng xử lý blocking issue.
-- **`未完成` (Chưa hoàn thành)**: Sản phẩm then chốt chưa tạo được một cách tin cậy; hãy chạy lại hoặc kiểm tra theo hướng dẫn khôi phục trong báo cáo.
+- **Đã hoàn thành**: Sản phẩm mục tiêu và các bước kiểm tra then chốt đều đạt, có thể sang bước kế tiếp.
+- **Hoàn thành một phần**: Sản phẩm chính đã được giữ lại, nhưng có mục được bỏ qua, mục hệ thống đã tự xử lý hoặc phần nhỏ chờ xác nhận.
+- **Cần bạn xử lý**: Hệ thống đã dừng tại điểm an toàn, cần bạn quyết định hướng sáng tác, chọn giữ/bỏ sự kiện, ghi đè tệp hay hướng xử lý blocking issue.
+- **Chưa hoàn thành**: Sản phẩm then chốt chưa tạo được một cách tin cậy; hãy chạy lại hoặc kiểm tra theo hướng dẫn khôi phục trong báo cáo.
 
 Bên dưới cố định 3 phần: (1) tệp đã tạo và tiến độ hoàn thành, (2) vấn đề phát sinh hoặc bước chậm bất thường trong quá trình chạy, và (3) gợi ý bước tiếp theo. Những việc hệ thống tự khắc phục được (chẳng hạn projection bị lỗi nhưng đã chạy bù thành công) cũng được ghi rõ; chỉ khi gặp sự cố không thể tự khôi phục mới nhắc bạn mở `.webnovel/logs/run_last.log`.
 
@@ -255,10 +261,10 @@ Plugin tích hợp sẵn 37 mẫu thể loại tiểu thuyết mạng Trung Qu�
 
 | Nhóm | Thể loại tiêu biểu |
 |------|----------|
-| Huyền huyễn & Tu tiên | Tu tiên (`修仙`), Dòng hệ thống (`系统流`), Cao võ (`高武`), Tây huyễn (`西幻`), Dòng vô hạn (`无限流`), Mạt thế (`末世`), Khoa huyễn (`科幻`) |
-| Đô thị & Hiện đại | Đô thị dị năng (`都市异能`), Đô thị đời thường (`都市日常`), Đô thị não động (`都市脑洞`), Hiện thực (`现实题材`), Thể thao điện tử (`电竞`), Truyện livestream (`直播文`) |
-| Ngôn tình | Ngôn tình cổ đại (`古言`), Cung đấu trạch đấu (`宫斗宅斗`), Ngọt sủng thanh xuân (`青春甜宠`), Hào môn tổng tài (`豪门总裁`), Ngôn tình cẩu huyết (`狗血言情`), Truyện thế thân (`替身文`), Điền văn (`种田`) |
-| Thể loại đặc thù | Quy tắc quái đàm (`规则怪谈`), Huyền nghi não động (`悬疑脑洞`), Huyền nghi linh dị (`悬疑灵异`), Lịch sử cổ đại (`历史古代`), Kháng chiến điệp chiến (`抗战谍战`), Truyện ngắn kiểu Zhihu (`知乎短篇`), Cthulhu (`克苏鲁`) |
+| Huyền huyễn & Tu tiên | Tu tiên, Dòng hệ thống, Cao võ, Tây huyễn, Dòng vô hạn, Mạt thế, Khoa huyễn |
+| Đô thị & Hiện đại | Đô thị dị năng, Đô thị đời thường, Đô thị não động, Đề tài hiện thực, eSports, Truyện livestream |
+| Ngôn tình | Ngôn tình cổ đại, Cung đấu trạch đấu, Ngọt sủng thanh xuân, Hào môn tổng tài, Ngôn tình cẩu huyết, Truyện thế thân, Điền văn |
+| Thể loại đặc thù | Quy tắc quái đàm, Huyền nghi não động, Huyền nghi linh dị, Lịch sử cổ đại, Kháng chiến điệp chiến, Truyện ngắn kiểu Zhihu, Cthulhu |
 
 Danh sách đầy đủ xem tại [Tài liệu mẫu thể loại](docs/guides/genres.md).
 
@@ -301,6 +307,7 @@ Các lệnh con thường dùng:
 | `memory` | Xem, tra cứu, xuất và điền bù trí nhớ dài hạn |
 | `rag` | Quản lý chỉ mục vector và trạng thái truy xuất |
 | `status` | Xuất báo cáo sức khỏe tổng quan của dự án |
+| `localize-project` | Chuyển dự án tạo bằng bản tiếng Trung sang cấu trúc tiếng Việt |
 
 Xem thêm đầy đủ các lệnh tại [Chi tiết lệnh](docs/guides/commands.md).
 
@@ -380,9 +387,9 @@ Các hướng đóng góp phù hợp:
 
 ## Tóm tắt cập nhật
 
-| 版本 | 主要变化 |
+| Phiên bản | Thay đổi chính |
 |------|----------|
-| **v6.2.1 (当前)** | Sửa lỗi từ chối truy cập ngẫu nhiên (WinError 5) trên Windows khi commit chương: tự động thử lại nếu tệp tư liệu đang bị khóa tạm thời |
+| **v6.2.1 (hiện tại)** | Sửa lỗi từ chối truy cập ngẫu nhiên (WinError 5) trên Windows khi commit chương: tự động thử lại nếu tệp tư liệu đang bị khóa tạm thời |
 | **v6.2.0** | Kết quả viết chương rõ ràng hơn, dễ khôi phục hơn sau khi gặp lỗi |
 | **v6.1.0** | Gia cố runtime cho plugin: thêm `doctor` / `project-status` / `write-gate` / phát lại projection, hooks, eval hành vi và kiểm tra phát hành |
 | **v6.0.0** | Ra mắt trọn vẹn chuỗi Story System (hợp đồng hạt giống + runtime contracts + commit chương + kiểm toán sự kiện), bổ sung kiểm thử tích hợp |
