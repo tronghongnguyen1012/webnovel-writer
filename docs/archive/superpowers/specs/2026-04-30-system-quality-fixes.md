@@ -1,61 +1,61 @@
-# 灵石庄测试发现的系统级修复 Spec
+# Spec sửa lỗi cấp hệ thống phát hiện khi thử nghiệm Linh Thạch Trang
 
-> 日期：2026-04-30
-> 范围：webnovel-writer 系统层面问题（与 LLM 模型能力无关）
-> 测试基础：DeepSeek v4pro 在 `D:\wk\xiaoshuo\灵石庄` 上跑完 init / plan / write 第 1-2 章 + 审查
-> 事实校验：本版已对照当前 repo 代码行为与 `D:\wk\xiaoshuo\灵石庄` 实际 artifacts 复核，修正了过度归因和不存在的落点
-> 已交付：commit `f58d657 fix: align projection writers with real LLM commit schema`（schema 漂移系列）
-
----
-
-## 1. 背景与范围
-
-灵石庄项目用 DeepSeek v4pro 跑通 init→plan→write→review→commit 完整链路两章后，对生成产物做端到端审视。本 spec 列出**纯系统侧**的 8 个未修问题（schema 漂移已在 f58d657 修完），按优先级 P0→P3 排序。每条包含：现状证据、影响、根因、修复方案（具体文件 + 行号）、验收标准、工作量估计。
-
-不在本 spec 范围内：
-- LLM 输出本身的写作质量问题（AI 味、排比句、习惯动作过密等）—— 由审查 agent 本职拦截
-- 已在 f58d657 中修复的 schema 漂移问题（state_projection / memory_writer / vector_writer / index_manager schema、protagonist_state 镜像、index 主角识别、entity 别名兜底）
-- 已在历史 commit 修过的（init 项目根 9b8976e、entity alias fallback fc63628、安全写入项目经验记忆 d2571d2 等）
+> Ngày: 2026-04-30
+> Phạm vi: vấn đề ở tầng hệ thống webnovel-writer (không liên quan năng lực mô hình LLM)
+> Cơ sở thử nghiệm: DeepSeek v4pro chạy hết init / plan / write chương 1-2 + thẩm định trên `D:\wk\xiaoshuo\Linh-Thạch-Trang`
+> Đối chiếu dữ kiện: bản này đã đối chiếu lại với hành vi mã của repo hiện tại và artifacts thật ở `D:\wk\xiaoshuo\Linh-Thạch-Trang`, sửa các chỗ quy nguyên nhân quá mức và các điểm đặt không tồn tại
+> Đã giao: commit `f58d657 fix: align projection writers with real LLM commit schema` (loạt sửa trôi lệch schema)
 
 ---
 
-## 2. 执行计划
+## 1. Bối cảnh và phạm vi
 
-本节把下方 8 个已验证问题重新编排成可直接实现的工作流。问题本身仍以下方详细 spec 为事实源；这里负责明确顺序、依赖和落点，避免实现时在 prompt、runtime brief、init 模板、review 回流之间来回跳。
+Sau khi dự án Linh Thạch Trang dùng DeepSeek v4pro chạy thông trọn chuỗi init→plan→write→review→commit cho hai chương, tiến hành rà soát đầu cuối các sản phẩm sinh ra. Spec này liệt kê 8 vấn đề chưa sửa **thuần phía hệ thống** (trôi lệch schema đã sửa xong ở f58d657), xếp theo ưu tiên P0→P3. Mỗi mục gồm: bằng chứng hiện trạng, ảnh hưởng, nguyên nhân gốc, phương án sửa (tệp cụ thể + số dòng), tiêu chuẩn nghiệm thu, ước tính khối lượng.
 
-### Phase 1 — chapter directive / chapter_focus / 写章 prompt 排序（Issues #1 #2 #5）
+Không nằm trong phạm vi spec này:
+- Vấn đề chất lượng viết của chính đầu ra LLM (mùi AI, câu bài tỉ, hành động quen tay quá dày, v.v.) - do agent thẩm định chặn theo đúng bổn phận
+- Các vấn đề trôi lệch schema đã sửa ở f58d657 (state_projection / memory_writer / vector_writer / index_manager schema, gương protagonist_state, nhận diện nhân vật chính trong index, đỡ alias của entity)
+- Các mục đã sửa ở commit lịch sử (gốc dự án init 9b8976e, entity alias fallback fc63628, ghi an toàn trí nhớ kinh nghiệm dự án d2571d2, v.v.)
 
-**Objective**：让详细大纲里的章节执行约束进入 `chapter_brief` 顶层，并在写章任务书中压过 `dynamic_context`；同时切断 `chapter_focus` 从 reference summary 继承的误导链路。
+---
+
+## 2. Kế hoạch thực thi
+
+Mục này sắp xếp lại 8 vấn đề đã kiểm chứng bên dưới thành luồng công việc hiện thực thẳng được. Bản thân vấn đề vẫn lấy phần spec chi tiết bên dưới làm nguồn dữ kiện; ở đây lo nêu rõ thứ tự, phụ thuộc và điểm đặt, tránh khi hiện thực cứ nhảy qua lại giữa prompt, runtime brief, mẫu init, luồng hồi review.
+
+### Phase 1 - thứ tự chapter directive / chapter_focus / prompt viết chương (Issues #1 #2 #5)
+
+**Objective**: để ràng buộc thực thi của chương trong dàn ý chi tiết vào tầng cao nhất của `chapter_brief`, và lấn át `dynamic_context` trong phiếu nhiệm vụ viết chương; đồng thời cắt đường `chapter_focus` kế thừa gây hiểu lầm từ reference summary.
 
 **Files to change**：
 - `webnovel-writer/scripts/chapter_outline_loader.py`
 - `webnovel-writer/scripts/story_system.py`
 - `webnovel-writer/scripts/data_modules/story_system_engine.py`
-- `webnovel-writer/scripts/data_modules/runtime_contract_builder.py`（确认不混写 directive 与 review/runtime contract）
+- `webnovel-writer/scripts/data_modules/runtime_contract_builder.py` (xác nhận không trộn directive với review/runtime contract)
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
-- 相关测试文件（优先沿用现有 story-system / outline loader 测试目录）
+- Các tệp test liên quan (ưu tiên dùng tiếp thư mục test story-system / outline loader hiện có)
 
 **Concrete tasks**：
-- 在 `chapter_outline_loader.py` 增加或扩展 `load_chapter_execution_directive(project_root: Path, chapter: int)`，从 `大纲/第{vol}卷-详细大纲.md` 提取 `goal`、`obstacles`、`cost`、`time_anchor`、`chapter_span`、`countdown`、`cbn`、`cpns`、`cen`、`must_cover_nodes`、`forbidden_zones`、`chapter_end_open_question`、`hook_type`、`hook_strength`、`key_entities`、`strand`、`antagonist_tier`。
-- 在 story-system brief 组装链路中写入顶层 `chapter_directive`；找不到章节块时保持老路径兼容。
-- 修改 `_suggest_chapter_focus()`：优先使用 `chapter_directive.goal`；没有 directive 时使用非占位 query；禁止从 `dynamic_context[0]["核心摘要"]` 派生。
-- 调整 `webnovel-write/SKILL.md` 任务书顺序：`本章硬性约束` → `CBN/CPNs/CEN` → `本章禁区` → `风格指引` → `dynamic_context` 风格参考。
-- 增加测试覆盖：directive 字段落盘、`chapter_focus` 来源、无 directive 时不抄 reference summary、prompt 顺序人工 fixture。
+- Trong `chapter_outline_loader.py` thêm hoặc mở rộng `load_chapter_execution_directive(project_root: Path, chapter: int)`, trích từ `Dàn-ý/Quyển-{vol}-Dàn-ý-chi-tiết.md` các trường `goal`, `obstacles`, `cost`, `time_anchor`, `chapter_span`, `countdown`, `cbn`, `cpns`, `cen`, `must_cover_nodes`, `forbidden_zones`, `chapter_end_open_question`, `hook_type`, `hook_strength`, `key_entities`, `strand`, `antagonist_tier`.
+- Trong chuỗi lắp brief của story-system, ghi `chapter_directive` ở tầng cao nhất; không tìm thấy khối chương thì giữ tương thích đường cũ.
+- Sửa `_suggest_chapter_focus()`: ưu tiên dùng `chapter_directive.goal`; không có directive thì dùng query không phải giữ chỗ; cấm phái sinh từ `dynamic_context[0]["Tóm tắt cốt lõi"]`.
+- Chỉnh thứ tự phiếu nhiệm vụ trong `webnovel-write/SKILL.md`: `Ràng buộc cứng của chương` → `CBN/CPNs/CEN` → `Vùng cấm của chương` → `Chỉ dẫn văn phong` → tham khảo văn phong từ `dynamic_context`.
+- Thêm test phủ: trường directive được ghi, nguồn của `chapter_focus`, không có directive thì không chép reference summary, fixture thủ công cho thứ tự prompt.
 
 **Dependencies**：
-- 依赖现有 `chapter_outline_loader.py` 已能识别 `CBN / CPNs / CEN / mandatory_nodes / prohibitions`。
-- Phase 2 的 reference ranking 会复用本阶段产出的 `chapter_directive.goal/key_entities/strand/antagonist_tier`，所以本阶段必须先做。
+- Dựa vào việc `chapter_outline_loader.py` hiện có đã nhận diện được `CBN / CPNs / CEN / mandatory_nodes / prohibitions`.
+- Việc xếp hạng reference ở Phase 2 sẽ tái dùng `chapter_directive.goal/key_entities/strand/antagonist_tier` của giai đoạn này, nên giai đoạn này phải làm trước.
 
 **Verification/tests**：
-- `pytest --no-cov` 中新增的 outline/story-system 相关测试通过。
-- 抽样生成第 1 章 brief，确认 `chapter_directive.time_anchor`、`must_cover_nodes`、`forbidden_zones` 存在。
-- 人工检查写章任务书，确认 `dynamic_context` 被标注为补充参考且排在 directive 后。
+- Các test mới liên quan outline/story-system trong `pytest --no-cov` đạt.
+- Sinh thử brief chương 1, xác nhận có `chapter_directive.time_anchor`, `must_cover_nodes`, `forbidden_zones`.
+- Người kiểm phiếu nhiệm vụ viết chương, xác nhận `dynamic_context` được ghi là tham khảo bổ sung và xếp sau directive.
 
-**Estimated scope/risk**：中，约 4-6 小时。主要风险是详细大纲 markdown 标题/字段格式变体导致解析漏抓；需要正则兼容 `第1章`、`第一章`、空格变体。
+**Estimated scope/risk**: trung bình, khoảng 4-6 giờ. Rủi ro chính là biến thể tiêu đề/định dạng trường markdown của dàn ý chi tiết làm phân tích bị sót; regex cần tương thích `Chương 1`, `Chương một`, biến thể khoảng trắng.
 
 ### Phase 2 — query truthiness / reference chapter-aware ranking（Issue #3）
 
-**Objective**：保证 story-system 收到真实章节目标 query，并在 reference 检索排序中放大章节语义，避免“题材对、场景错”的卡片压过借贷/调查类卡片。
+**Objective**: bảo đảm story-system nhận query mục tiêu chương thật, và khuếch đại ngữ nghĩa chương trong xếp hạng tìm kiếm reference, tránh thẻ "đúng thể loại, sai cảnh" lấn át thẻ thuộc nhóm vay mượn/điều tra.
 
 **Files to change**：
 - `webnovel-writer/scripts/story_system.py`
@@ -63,540 +63,540 @@
 - `webnovel-writer/skills/webnovel-plan/SKILL.md`
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
 - `webnovel-writer/skills/webnovel-review/SKILL.md`
-- reference/story-system 相关测试 fixture
+- Fixture test liên quan reference/story-system
 
 **Concrete tasks**：
-- 在 `story_system.py` CLI 入口增加 placeholder query 保护：识别 `{章纲目标}`、`第N章章纲目标`、空泛模板文本，输出诊断或降级警告。
-- 更新 plan/write skill：调用 story-system 前必须解析真实章目标；不能把占位字符串传入 `query`。
-- 更新 review skill：审查 brief 时对照 `chapter_brief.meta.query` 与详细大纲目标，把 placeholder query 标成系统问题。
-- 在 `story_system_engine.py` 的 query 扩展/表收集/排序附近加入 chapter-aware scoring，输入来自 `chapter_directive.goal/key_entities/strand/antagonist_tier`。
-- 将最终排序调整为题材匹配 + 章节关键词命中的组合分；同优先级下章节关键词命中更多者靠前。
-- 保留 `reference_search.py` 通用能力，不新增不存在的路由层。
+- Ở cửa CLI `story_system.py` thêm bảo vệ placeholder query: nhận diện `{mục tiêu dàn ý chương}`, `mục tiêu dàn ý chương N`, văn bản mẫu rỗng, xuất chẩn đoán hoặc cảnh báo hạ cấp.
+- Cập nhật skill plan/write: trước khi gọi story-system phải phân tích ra mục tiêu chương thật; không được truyền chuỗi giữ chỗ vào `query`.
+- Cập nhật skill review: khi thẩm định brief thì đối chiếu `chapter_brief.meta.query` với mục tiêu trong dàn ý chi tiết, đánh dấu placeholder query là vấn đề hệ thống.
+- Thêm chấm điểm chapter-aware quanh phần mở rộng query/gom bảng/xếp hạng của `story_system_engine.py`, đầu vào từ `chapter_directive.goal/key_entities/strand/antagonist_tier`.
+- Chỉnh xếp hạng cuối thành điểm tổ hợp của khớp thể loại + trúng từ khóa chương; cùng mức ưu tiên thì mục trúng nhiều từ khóa chương hơn đứng trước.
+- Giữ năng lực chung của `reference_search.py`, không thêm tầng định tuyến không tồn tại.
 
 **Dependencies**：
-- 依赖 Phase 1 提供 `chapter_directive`。如果 Phase 2 先做，只能先使用 query 文本，排序收益会明显降低。
-- 需要一份包含金融/借据/利息关键词的 reference fixture，才能证明第 1 章场景召回改善。
+- Phụ thuộc `chapter_directive` do Phase 1 cung cấp. Nếu làm Phase 2 trước thì chỉ dùng được văn bản query, lợi ích xếp hạng giảm rõ.
+- Cần một reference fixture có từ khóa tài chính/giấy vay/lãi để chứng minh việc gọi lại cảnh chương 1 được cải thiện.
 
 **Verification/tests**：
-- `test_story_system_rejects_or_warns_placeholder_query`：占位 query 被诊断。
-- `test_story_system_reference_matching_prefers_chapter_keywords`：借贷类卡片排在论道/丹药/宗门经营泛卡前。
-- 用灵石庄第 1 章 brief 抽样验证：`dynamic_context` 至少有一条与“借据/利息/复利/债”相关。
+- `test_story_system_rejects_or_warns_placeholder_query`: query giữ chỗ bị chẩn đoán.
+- `test_story_system_reference_matching_prefers_chapter_keywords`: thẻ nhóm vay mượn đứng trước thẻ chung về luận đạo/đan dược/kinh doanh tông môn.
+- Lấy mẫu kiểm chứng bằng brief chương 1 của Linh Thạch Trang: `dynamic_context` có ít nhất một mục liên quan "giấy vay/lãi/lãi kép/nợ".
 
-**Estimated scope/risk**：中，约 4 小时。主要风险是 reference CSV 字段不稳定，需要对 `关键词`、`意图与同义词`、`适用场景` 缺字段做容错。
+**Estimated scope/risk**: trung bình, khoảng 4 giờ. Rủi ro chính là trường của reference CSV không ổn định, cần chịu lỗi khi thiếu trường `Từ khóa`, `Ý định và từ đồng nghĩa`, `Cảnh áp dụng`.
 
 ### Phase 3 — init template pruning / conditional generation（Issue #4）
 
-**Objective**：减少 init 后空壳设定文件和空目录，避免单主角项目生成 `主角组.md`，并把事实源集中到已有主角卡、世界观、卷纲等文件。
+**Objective**: giảm tệp thiết lập vỏ rỗng và thư mục rỗng sau init, tránh dự án một nhân vật chính lại sinh `Nhóm-nhân-vật-chính.md`, và gom nguồn dữ kiện về các tệp đã có như hồ sơ nhân vật chính, thế giới quan, dàn ý quyển.
 
 **Files to change**：
 - `webnovel-writer/scripts/init_project.py`
-- `webnovel-writer/templates/output/设定集-金手指.md`
-- `webnovel-writer/templates/output/复合题材-融合逻辑.md`
-- `webnovel-writer/templates/output/设定集-主角组.md`
-- `webnovel-writer/templates/output/设定集-女主卡.md`
+- `webnovel-writer/templates/output/Thiết-lập-Bàn-tay-vàng.md`
+- `webnovel-writer/templates/output/Thể-loại-kết-hợp-Logic-dung-hợp.md`
+- `webnovel-writer/templates/output/Thiết-lập-Nhóm-nhân-vật-chính.md`
+- `webnovel-writer/templates/output/Thiết-lập-Hồ-sơ-nữ-chính.md`
 - `webnovel-writer/skills/webnovel-init/SKILL.md`
-- init 相关测试
+- Các test liên quan init
 
 **Concrete tasks**：
-- 从默认生成列表中移除被其它文件覆盖的空壳模板：金手指、爽点规划、复合题材融合逻辑（除非项目显式需要）。
-- 按 `idea_bank.protagonist_structure` 条件生成 `主角组.md`：仅 `主角组`、`双主角`、`多主角` 类项目生成。
-- 按 `heroine_config` 条件生成 `女主卡.md`：`无女主` 时不生成。
-- `角色库/`、`物品库/`、`其他设定/` 改为第一次实体增量写入时再创建。
-- 更新 init skill 文档，避免 prompt 继续要求创建已剪掉的模板。
+- Gỡ khỏi danh sách sinh mặc định các mẫu vỏ rỗng đã được tệp khác phủ: bàn tay vàng, kế hoạch điểm sảng, logic dung hợp thể loại kết hợp (trừ khi dự án cần tường minh).
+- Sinh `Nhóm-nhân-vật-chính.md` theo điều kiện `idea_bank.protagonist_structure`: chỉ sinh cho dự án loại `nhóm nhân vật chính`, `hai nhân vật chính`, `nhiều nhân vật chính`.
+- Sinh `Hồ-sơ-nữ-chính.md` theo điều kiện `heroine_config`: `không có nữ chính` thì không sinh.
+- `Kho-nhân-vật/`, `Kho-vật-phẩm/`, `Thiết-lập-khác/` đổi thành tạo khi ghi phần gia tăng thực thể đầu tiên.
+- Cập nhật tài liệu skill init, tránh prompt tiếp tục đòi tạo mẫu đã cắt.
 
 **Dependencies**：
-- 与 Phase 1/2 无代码依赖，可并行实现。
-- 需要先搜索 `init_project.py`、`webnovel-init/SKILL.md`、模板路径中的生成清单，避免只删模板不改调用方。
+- Không phụ thuộc mã với Phase 1/2, hiện thực song song được.
+- Cần tìm trước danh sách sinh trong `init_project.py`, `webnovel-init/SKILL.md`, đường dẫn mẫu, tránh chỉ xóa mẫu mà không sửa bên gọi.
 
 **Verification/tests**：
-- 单主角 fixture 下不生成 `设定集/主角组.md`，仍生成 `设定集/主角卡.md`。
-- `无女主` fixture 下不生成 `设定集/女主卡.md`。
-- 默认 init 后不生成 `金手指设计.md`、`爽点规划.md`、空 `角色库/物品库/其他设定` 目录。
+- Với fixture một nhân vật chính thì không sinh `Thiết-lập/Nhóm-nhân-vật-chính.md`, vẫn sinh `Thiết-lập/Hồ-sơ-nhân-vật-chính.md`.
+- Với fixture `không có nữ chính` thì không sinh `Thiết-lập/Hồ-sơ-nữ-chính.md`.
+- Sau init mặc định không sinh `Bàn-tay-vàng.md`, `Kế-hoạch-điểm-sảng.md`, các thư mục rỗng `Kho-nhân-vật/Kho-vật-phẩm/Thiết-lập-khác`.
 
-**Estimated scope/risk**：小，约 2 小时。主要风险是模板文件名和输出文件名不完全一致，需要以 `init_project.py` 的真实映射为准。
+**Estimated scope/risk**: nhỏ, khoảng 2 giờ. Rủi ro chính là tên tệp mẫu và tên tệp đầu ra không khớp hoàn toàn, cần lấy ánh xạ thật của `init_project.py` làm chuẩn.
 
 ### Phase 4 — placeholder guardrails / cross-volume anchor writeback（Issues #6 #7）
 
-**Objective**：在 plan/write 边界发现 `[待...]`、`暂名`、`{占位}` 等漂移；同时把 Phase 7 定义为当前卷规划完成后的最小跨卷锚点写回：只在 `webnovel-plan` 已完成并验证当前卷规划 artifacts 后，向 `总纲.md` 写回 V+1 的卷名、核心冲突、卷末高潮，以及当前规划产物显式结构化给出的伏笔/开放环。Phase 7 不自动详细规划下一卷。
+**Objective**: phát hiện trôi lệch kiểu `[chờ...]`, `tên tạm`, `{giữ chỗ}` ở ranh giới plan/write; đồng thời định nghĩa Phase 7 là việc ghi ngược mỏ neo xuyên quyển tối thiểu sau khi xong quy hoạch quyển hiện tại: chỉ sau khi `webnovel-plan` đã hoàn thành và kiểm chứng artifacts quy hoạch của quyển hiện tại mới ghi ngược vào `Tổng-cương.md` tên quyển, xung đột cốt lõi, cao trào cuối quyển của V+1, cùng phục bút/vòng mở mà sản phẩm quy hoạch hiện tại đưa ra tường minh có cấu trúc. Phase 7 không tự quy hoạch chi tiết quyển sau.
 
 **Files to change**：
-- `webnovel-writer/scripts/data_modules/placeholder_scanner.py`（新增）
+- `webnovel-writer/scripts/data_modules/placeholder_scanner.py` (thêm mới)
 - `webnovel-writer/scripts/webnovel.py`
 - `webnovel-writer/skills/webnovel-plan/SKILL.md`
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
-- `webnovel-writer/templates/output/大纲-总纲.md`
-- plan/write/CLI 相关测试
+- `webnovel-writer/templates/output/Dàn-ý-Tổng-cương.md`
+- Các test liên quan plan/write/CLI
 
 **Concrete tasks**：
-- 新增 `scan_placeholders(project_root)`，扫描 `大纲/*.md`、`设定集/*.md` 中的 `\[待[^\]]*\]`、`（暂名）`、`(暂名)`、`（待补充）`、全字段 `{占位}` / `<占位>`。
-- 在 `webnovel.py` 增加 `placeholder-scan --project-root <dir>` CLI。
-- 在 plan skill 开始/结束处加入占位扫描：plan 阶段警告但不阻断。
-- 在 write skill 开始处加入章节相关实体的占位阻断：当前章涉及实体的设定文件仍有 pending 标记时阻断。
-- 调整 `大纲-总纲.md` 模板：init 不预生成 V2-V20 空行。
-- 在 `webnovel-plan` 成功完成当前卷规划且 artifacts 已完整/通过验证后，向 `总纲.md` 写回 V+1 的最小跨卷锚点：卷名、核心冲突、卷末高潮。
-- 伏笔表只追加当前规划输出中显式结构化产出的新伏笔/持续开放环；禁止从自由文本推断伏笔。
-- Phase 7 禁止生成下一卷详细大纲、beat sheet、timeline 或章节级规划。
+- Thêm `scan_placeholders(project_root)`, quét trong `Dàn-ý/*.md`, `Thiết-lập/*.md` các mẫu `\[chờ[^\]]*\]`, `(tên tạm)`, `(chờ bổ sung)`, trường đầy đủ `{giữ chỗ}` / `<giữ chỗ>`.
+- Trong `webnovel.py` thêm CLI `placeholder-scan --project-root <dir>`.
+- Thêm quét giữ chỗ ở đầu/cuối skill plan: giai đoạn plan cảnh báo nhưng không chặn.
+- Thêm chặn giữ chỗ với thực thể liên quan chương ở đầu skill write: tệp thiết lập của thực thể xuất hiện trong chương hiện tại vẫn còn nhãn pending thì chặn.
+- Chỉnh mẫu `Dàn-ý-Tổng-cương.md`: init không sinh sẵn dòng trống V2-V20.
+- Sau khi `webnovel-plan` hoàn thành quy hoạch quyển hiện tại và artifacts đã đầy đủ/qua kiểm chứng, ghi ngược vào `Tổng-cương.md` mỏ neo xuyên quyển tối thiểu của V+1: tên quyển, xung đột cốt lõi, cao trào cuối quyển.
+- Bảng phục bút chỉ thêm phục bút mới/vòng mở kéo dài mà đầu ra quy hoạch hiện tại đưa ra tường minh có cấu trúc; cấm suy ra phục bút từ văn bản tự do.
+- Phase 7 cấm sinh dàn ý chi tiết, beat sheet, timeline hoặc quy hoạch cấp chương của quyển sau.
 
 **Dependencies**：
-- 与 Phase 3 有模板交叉：如果两者并行，必须协调 `templates/output/大纲-总纲.md` 与 init 生成逻辑。
-- write 阻断要复用 Phase 1 的 `chapter_directive.key_entities` 或现有章节实体解析结果，否则只能做全项目扫描，误报风险较高。
+- Có giao cắt mẫu với Phase 3: nếu làm song song phải phối hợp `templates/output/Dàn-ý-Tổng-cương.md` với logic sinh của init.
+- Việc chặn ở write phải tái dùng `chapter_directive.key_entities` của Phase 1 hoặc kết quả phân giải thực thể chương hiện có, nếu không chỉ quét được toàn dự án, rủi ro báo nhầm cao.
 
 **Verification/tests**：
-- `test_placeholder_scanner_finds_pending_marks` 覆盖 `[待...]`、`暂名`、`{占位}`。
-- `test_write_chapter_blocks_on_pending_related_entity`：本章涉及实体有占位则阻断，不涉及则不阻断。
-- `test_plan_flow_writes_minimal_next_volume_anchor`：完成并验证 V1 规划后只补 V2 的卷名、核心冲突、卷末高潮，不预填 V3-V20 空表，也不生成 V2 详细大纲/beat sheet/timeline。
-- CLI smoke test：`webnovel.py placeholder-scan --project-root <fixture>` 返回结构化结果。
+- `test_placeholder_scanner_finds_pending_marks` phủ `[chờ...]`, `tên tạm`, `{giữ chỗ}`.
+- `test_write_chapter_blocks_on_pending_related_entity`: thực thể liên quan chương này còn giữ chỗ thì chặn, không liên quan thì không chặn.
+- `test_plan_flow_writes_minimal_next_volume_anchor`: xong và kiểm chứng quy hoạch V1 thì chỉ bổ sung tên quyển, xung đột cốt lõi, cao trào cuối quyển của V2, không điền sẵn bảng trống V3-V20, cũng không sinh dàn ý chi tiết/beat sheet/timeline của V2.
+- Smoke test CLI: `webnovel.py placeholder-scan --project-root <fixture>` trả về kết quả có cấu trúc.
 
-**Estimated scope/risk**：中，约 6 小时。主要风险是占位误报和“当前章节涉及实体”判定不准；应优先做警告/阻断分级。
+**Estimated scope/risk**: trung bình, khoảng 6 giờ. Rủi ro chính là báo nhầm giữ chỗ và phán định "thực thể liên quan chương hiện tại" chưa chuẩn; nên ưu tiên phân cấp cảnh báo/chặn.
 
 ### Phase 5 — anti-pattern feedback loop（Issue #8）
 
-**Objective**：把 review 抓到的中高严重度 `ai_flavor` 问题回流到 `.story-system/anti_patterns.json`，让后续写章 brief 主动避开已发现句式。
+**Objective**: cho các vấn đề `ai_flavor` mức trung bình trở lên mà review bắt được chảy ngược về `.story-system/anti_patterns.json`, để brief viết chương về sau chủ động né mẫu câu đã phát hiện.
 
 **Files to change**：
 - `webnovel-writer/scripts/data_modules/review_schema.py`
 - `webnovel-writer/scripts/data_modules/story_system_engine.py`
 - `webnovel-writer/skills/webnovel-review/SKILL.md`
 - `webnovel-writer/skills/webnovel-write/SKILL.md`
-- review/story-system 相关测试
+- Các test liên quan review/story-system
 
 **Concrete tasks**：
-- 在审查报告持久化后增加 hook：`category == "ai_flavor"` 且 `severity in {"medium", "high", "critical"}` 时追加 anti-pattern。
-- anti-pattern 记录包含 `text`、`source_table="review_extracted"`、`source_id="ch0002_issue_N"`、`category`、`added_at`。
-- 增加去重：同一 evidence/text 不重复写入。
-- brief 构建时读取 review-extracted anti-pattern，并在写章任务书中作为“避雷模式”输入。
-- 更新 review/write skill 文档，明确哪些审查发现会进入后续写章约束。
+- Sau khi lưu bền báo cáo thẩm định thì thêm hook: `category == "ai_flavor"` và `severity in {"medium", "high", "critical"}` thì thêm anti-pattern.
+- Bản ghi anti-pattern gồm `text`, `source_table="review_extracted"`, `source_id="ch0002_issue_N"`, `category`, `added_at`.
+- Thêm khử trùng: cùng evidence/text thì không ghi lặp.
+- Khi dựng brief thì đọc anti-pattern trích từ review, và đưa vào phiếu nhiệm vụ viết chương làm đầu vào "mẫu cần né".
+- Cập nhật tài liệu skill review/write, nêu rõ phát hiện thẩm định nào sẽ vào ràng buộc viết chương về sau.
 
 **Dependencies**：
-- 与 Phase 1 无硬依赖，但 Phase 1 的 prompt 排序完成后，anti-pattern 更容易被放到正确位置。
-- 需要确认现有 `.story-system/anti_patterns.json` schema，不要破坏 reference 初始化写入的旧字段。
+- Không phụ thuộc cứng Phase 1, nhưng khi thứ tự prompt của Phase 1 xong thì anti-pattern dễ đặt đúng vị trí hơn.
+- Cần xác nhận schema `.story-system/anti_patterns.json` hiện có, đừng phá trường cũ do khởi tạo reference ghi vào.
 
 **Verification/tests**：
-- `test_ai_flavor_review_issue_added_to_anti_patterns`：中等以上 ai_flavor 被追加。
-- `test_anti_pattern_review_feedback_dedupes_evidence`：重复 evidence 不重复入库。
-- brief fixture 验证 review-extracted text 能出现在后续写章避雷列表。
+- `test_ai_flavor_review_issue_added_to_anti_patterns`: ai_flavor từ mức trung bình trở lên được thêm vào.
+- `test_anti_pattern_review_feedback_dedupes_evidence`: evidence trùng thì không nhập kho lặp.
+- Fixture brief kiểm chứng văn bản trích từ review xuất hiện được trong danh sách cần né khi viết chương về sau.
 
-**Estimated scope/risk**：小，约 2 小时。主要风险是 review report 保存入口不唯一，需要先定位所有审查持久化路径。
+**Estimated scope/risk**: nhỏ, khoảng 2 giờ. Rủi ro chính là cửa lưu review report không duy nhất, cần định vị trước mọi đường lưu bền báo cáo thẩm định.
 
 ---
 
-## 3. 待办问题清单（速览）
+## 3. Danh sách vấn đề chờ làm (xem nhanh)
 
-| # | 优先级 | 问题 | 影响面 | 工作量 |
+| # | Ưu tiên | Vấn đề | Diện ảnh hưởng | Khối lượng |
 |---|--------|------|--------|--------|
-| 1 | **P0** | chapter_brief 缺少详细大纲的丰富执行约束 | 每一章质量 | 中 |
-| 2 | **P0** | 写章 prompt 中 dynamic_context 占主位、大纲约束次要 | 每一章质量 | 小 |
-| 3 | P1 | reference 检索对真实章目标感知不足，导致题材路由压过章节语义 | 每一章 brief 相关性 | 中 |
-| 4 | P1 | 设定模板批量生成空壳；单主角项目仍生成主角组文件 | init 后用户混淆、占位 noise | 小 |
-| 5 | P1 | `chapter_focus` 字段被错塞 dynamic_context 里的无关 summary | brief 误导 | 小 |
-| 6 | P2 | 设定文件缺少占位/漂移防护（卷纲 `[待...]` 占位 vs 主角卡已具名） | plan 阶段不一致 | 小 |
-| 7 | P2 | 当前卷完成后缺少 V+1 最小锚点 / 结构化伏笔写回 | 跨卷承诺易脱节 | 中 |
-| 8 | P2 | 审查抓到的 ai_flavor 模式不回流 `anti_patterns.json` | 同类问题反复出现 | 小 |
+| 1 | **P0** | chapter_brief thiếu các ràng buộc thực thi phong phú của dàn ý chi tiết | Chất lượng mọi chương | Trung bình |
+| 2 | **P0** | Trong prompt viết chương, dynamic_context chiếm vị trí chính, ràng buộc dàn ý thành phụ | Chất lượng mọi chương | Nhỏ |
+| 3 | P1 | Tìm kiếm reference chưa cảm nhận đủ mục tiêu chương thật, khiến định tuyến thể loại lấn át ngữ nghĩa chương | Độ liên quan của brief mọi chương | Trung bình |
+| 4 | P1 | Mẫu thiết lập sinh hàng loạt vỏ rỗng; dự án một nhân vật chính vẫn sinh tệp nhóm nhân vật chính | Người dùng bối rối sau init, nhiễu giữ chỗ | Nhỏ |
+| 5 | P1 | Trường `chapter_focus` bị nhét nhầm summary không liên quan từ dynamic_context | brief gây hiểu lầm | Nhỏ |
+| 6 | P2 | Tệp thiết lập thiếu lớp chống giữ chỗ/trôi lệch (giữ chỗ `[chờ...]` trong dàn ý quyển vs hồ sơ nhân vật chính đã có tên) | Không nhất quán ở giai đoạn plan | Nhỏ |
+| 7 | P2 | Xong quyển hiện tại thì thiếu việc ghi ngược mỏ neo tối thiểu V+1 / phục bút có cấu trúc | Cam kết xuyên quyển dễ đứt | Trung bình |
+| 8 | P2 | Mẫu ai_flavor thẩm định bắt được không chảy ngược về `anti_patterns.json` | Vấn đề cùng loại lặp lại | Nhỏ |
 
 ---
 
-## 4. 详细修复 Spec
+## 4. Spec sửa chi tiết
 
-### Issue #1 — chapter_brief 缺少详细大纲的丰富执行约束（P0）
+### Issue #1 - chapter_brief thiếu các ràng buộc thực thi phong phú của dàn ý chi tiết (P0)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-`D:\wk\xiaoshuo\灵石庄\.story-system\chapters\chapter_001.json`（136 行）字段构成：
+Cấu thành trường của `D:\wk\xiaoshuo\Linh-Thạch-Trang\.story-system\chapters\chapter_001.json` (136 dòng):
 
 ```json
 {
   "meta": {...},
-  "override_allowed": {"chapter_focus": "<从 SP-087 卡片抄来>"},
+  "override_allowed": {"chapter_focus": "<chép từ thẻ SP-087>"},
   "dynamic_context": [SP-087, NR-077, SY-009, CH-072],
   "source_trace": [...],
   "reasoning": {...}
 }
 ```
 
-`D:\wk\xiaoshuo\灵石庄\大纲\第1卷-详细大纲.md` 的第 1 章节有完整的：目标 / 阻力 / 代价 / 时间锚点 / 倒计时状态 / Strand / 反派层级 / **CBN / CPNs / CEN / 必须覆盖节点 / 本章禁区 / 章末未闭合问题 / 钩子类型**。
+Tiết chương 1 của `D:\wk\xiaoshuo\Linh-Thạch-Trang\Dàn-ý\Quyển-1-Dàn-ý-chi-tiết.md` có đầy đủ: mục tiêu / chướng ngại / cái giá / mốc thời gian / trạng thái đếm ngược / Strand / tầng phản diện / **CBN / CPNs / CEN / nút bắt buộc phải chạm / vùng cấm của chương / câu hỏi bỏ ngỏ cuối chương / loại móc câu**.
 
-其中 `CBN / CPNs / CEN / 必须覆盖节点 / 本章禁区` 已能被下游结构化解析器识别，但 **chapter brief 本身没有携带目标 / 阻力 / 代价 / 时间锚点 / 倒计时 / 章末未闭合问题等执行约束**。
+Trong đó `CBN / CPNs / CEN / nút bắt buộc phải chạm / vùng cấm của chương` đã được bộ phân tích có cấu trúc ở hạ nguồn nhận diện, nhưng **bản thân chapter brief không mang các ràng buộc thực thi như mục tiêu / chướng ngại / cái giá / mốc thời gian / đếm ngược / câu hỏi bỏ ngỏ cuối chương**.
 
-**影响**：
+**Ảnh hưởng**:
 
-- 第 2 章审查报告抓到的"孙旺说'明儿个' vs 时间线表 D-Day 傍晚"矛盾 —— 写作前没有把时间锚点、章内跨度、倒计时状态放进主任务书
-- "本章禁区"可进入 review contract 的阻断规则，但没有作为写作前的正向执行约束展示，仍偏事后发现
-- fulfillment_result.json 是事后履约校验，等正文写完才发现节点缺失
+- Mâu thuẫn mà báo cáo thẩm định chương 2 bắt được "Tôn Vượng nói 'ngày mai' vs bảng dòng thời gian chạng vạng D-Day" - trước khi viết chưa đưa mốc thời gian, khoảng thời gian trong chương, trạng thái đếm ngược vào phiếu nhiệm vụ chính
+- "Vùng cấm của chương" vào được quy tắc chặn của review contract, nhưng không được trình bày làm ràng buộc thực thi chính diện trước khi viết, vẫn thiên về phát hiện sau
+- fulfillment_result.json là kiểm tra thực hiện sau sự việc, viết xong chính văn mới thấy thiếu nút
 
-**根因**：
+**Nguyên nhân gốc**:
 
-当前链路是分裂的：
+Chuỗi hiện tại bị tách rời:
 
-- `webnovel-writer/scripts/chapter_outline_loader.py` 已能从详细大纲中提取 `cbn / cpns / cen / mandatory_nodes / prohibitions`
-- `webnovel-writer/scripts/data_modules/runtime_contract_builder.py` 也已经消费了这些结构化字段，用于 `selected_scenes / must_check / blocking_rules`
-- 但 `CHAPTER_BRIEF` 本身仍主要来自 story-system 的 `dynamic_context + chapter_focus`，没有把章节执行约束字段提升为写作主输入
+- `webnovel-writer/scripts/chapter_outline_loader.py` đã trích được `cbn / cpns / cen / mandatory_nodes / prohibitions` từ dàn ý chi tiết
+- `webnovel-writer/scripts/data_modules/runtime_contract_builder.py` cũng đã tiêu dùng các trường có cấu trúc này cho `selected_scenes / must_check / blocking_rules`
+- Nhưng bản thân `CHAPTER_BRIEF` vẫn chủ yếu đến từ `dynamic_context + chapter_focus` của story-system, chưa nâng các trường ràng buộc thực thi của chương thành đầu vào chính khi viết
 
-问题不是“完全没读详细大纲”，而是**只读了结构化骨架，没有把章节执行指令注入 chapter brief 主链**。
+Vấn đề không phải "hoàn toàn không đọc dàn ý chi tiết", mà là **chỉ đọc bộ khung có cấu trúc, chưa chèn chỉ thị thực thi của chương vào mạch chính chapter brief**.
 
-**修复方案**：
+**Phương án sửa**:
 
-1. 在现有 `webnovel-writer/scripts/chapter_outline_loader.py` 能力之上补一层执行约束提取，优先扩展同一模块或新增相邻 helper：
+1. Trên năng lực hiện có của `webnovel-writer/scripts/chapter_outline_loader.py`, bổ sung một lớp trích ràng buộc thực thi, ưu tiên mở rộng cùng module hoặc thêm helper kề cận:
    - `load_chapter_execution_directive(project_root: Path, chapter: int) -> dict`
-   - 从 `大纲/第{vol}卷-详细大纲.md` 解析章节 markdown 块，提取字段：
+   - Phân tích khối markdown của chương từ `Dàn-ý/Quyển-{vol}-Dàn-ý-chi-tiết.md`, trích các trường:
      - `goal` / `obstacles` / `cost` / `time_anchor` / `chapter_span` / `countdown`
      - `cbn` / `cpns: list[str]` / `cen`
-     - `must_cover_nodes: list[str]`（"必须覆盖节点"行）
-     - `forbidden_zones: list[str]`（"本章禁区"行，分号分隔）
+     - `must_cover_nodes: list[str]` (dòng "Nút bắt buộc phải chạm")
+     - `forbidden_zones: list[str]` (dòng "Vùng cấm của chương", ngăn cách bằng dấu chấm phẩy)
      - `chapter_end_open_question` / `hook_type` / `hook_strength`
      - `key_entities: list[str]`、`strand`、`antagonist_tier`
-   - 解析容错：找不到本章块返回 None，让上层走老路径
+   - Chịu lỗi khi phân tích: không tìm thấy khối chương này thì trả về None, để tầng trên đi đường cũ
 
-2. 修改 story-system 持久化的 chapter brief 组装链路（`webnovel-writer/scripts/story_system.py` + `webnovel-writer/scripts/data_modules/story_system_engine.py`，并让 `runtime_contract_builder.py` 继续负责 volume/review runtime contracts）：
+2. Sửa chuỗi lắp chapter brief lưu bền của story-system (`webnovel-writer/scripts/story_system.py` + `webnovel-writer/scripts/data_modules/story_system_engine.py`, và để `runtime_contract_builder.py` tiếp tục lo volume/review runtime contracts):
    ```python
    from chapter_outline_loader import load_chapter_execution_directive
    directive = load_chapter_execution_directive(project_root, chapter)
-   brief["chapter_directive"] = directive  # 新增顶层字段
+   brief["chapter_directive"] = directive  # trường mới ở tầng cao nhất
    if directive and directive.get("goal"):
-       # 用大纲目标覆盖从 dynamic_context 抄来的 chapter_focus
+       # Dùng mục tiêu dàn ý ghi đè chapter_focus chép từ dynamic_context
        brief["override_allowed"]["chapter_focus"] = directive["goal"]
    ```
 
-3. 修改写章 skill (`webnovel-writer/skills/webnovel-write/SKILL.md`) 中 prompt 模板，把 `chapter_directive` 摆在 dynamic_context **之前**，并加显式约束语：
+3. Sửa mẫu prompt trong skill viết chương (`webnovel-writer/skills/webnovel-write/SKILL.md`), đặt `chapter_directive` **trước** dynamic_context, và thêm câu ràng buộc tường minh:
    ```markdown
-   ## 本章硬性约束（优先级最高）
-   - 时间锚点：{directive.time_anchor}
-   - 倒计时状态：{directive.countdown}
-   - 必须覆盖节点：{directive.must_cover_nodes}
-   - 章末必须留下：{directive.chapter_end_open_question}
-   - 本章禁区（违反即不通过）：{directive.forbidden_zones}
+   ## Ràng buộc cứng của chương (ưu tiên cao nhất)
+   - Mốc thời gian: {directive.time_anchor}
+   - Trạng thái đếm ngược: {directive.countdown}
+   - Nút bắt buộc phải chạm: {directive.must_cover_nodes}
+   - Cuối chương bắt buộc để lại: {directive.chapter_end_open_question}
+   - Vùng cấm của chương (vi phạm là không đạt): {directive.forbidden_zones}
    ```
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_chapter_brief_contains_outline_directive(tmp_path):
-    # 准备测试用大纲文件，写一章节块
-    outline = tmp_path / "大纲" / "第1卷-详细大纲.md"
+    # Chuẩn bị tệp dàn ý kiểm thử, viết một khối chương
+    outline = tmp_path / "Dàn-ý" / "Quyển-1-Dàn-ý-chi-tiết.md"
     outline.parent.mkdir(parents=True)
     outline.write_text(SAMPLE_OUTLINE_CHAPTER_1, encoding="utf-8")
-    # 跑 brief 构建
+    # Chạy dựng brief
     brief = build_chapter_brief(tmp_path, chapter=1)
-    # 关键字段必须存在
-    assert brief["chapter_directive"]["time_anchor"] == "D-Day 清晨"
-    assert "杂役不能随意离开宗门" in brief["chapter_directive"]["forbidden_zones"][0]
+    # Trường then chốt bắt buộc có
+    assert brief["chapter_directive"]["time_anchor"] == "D-Day sáng sớm"
+    assert "tạp dịch không được tùy ý rời tông môn" in brief["chapter_directive"]["forbidden_zones"][0]
     assert len(brief["chapter_directive"]["cpns"]) >= 1
-    # chapter_focus 来自大纲目标，不是 SP 卡 summary
-    assert "搞清楚" in brief["override_allowed"]["chapter_focus"]
+    # chapter_focus đến từ mục tiêu dàn ý, không phải summary của thẻ SP
+    assert "làm rõ" in brief["override_allowed"]["chapter_focus"]
 ```
 
-**工作量**：中（约 4-6 小时含测试）
+**Khối lượng**: trung bình (khoảng 4-6 giờ gồm cả test)
 
 ---
 
-### Issue #2 — 写章 prompt 中 dynamic_context 占主位（P0）
+### Issue #2 - trong prompt viết chương, dynamic_context chiếm vị trí chính (P0)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-`webnovel-writer/skills/webnovel-write/SKILL.md` 现在已经声明 `chapter_focus` 仅为 CSV 参考、本章目标以章纲为准，并要求有结构化节点时围绕 `CBN→CPNs→CEN` 展开。但任务书生成仍没有一个稳定的 `chapter_directive` 展示模板，`dynamic_context` 这类 reference 补充容易在实际任务书里比大纲执行约束更显眼。
+`webnovel-writer/skills/webnovel-write/SKILL.md` nay đã tuyên bố `chapter_focus` chỉ là tham khảo CSV, mục tiêu chương lấy dàn ý chương làm chuẩn, và yêu cầu khi có nút có cấu trúc thì triển khai quanh `CBN→CPNs→CEN`. Nhưng việc sinh phiếu nhiệm vụ vẫn chưa có mẫu trình bày `chapter_directive` ổn định, phần bổ sung reference kiểu `dynamic_context` dễ nổi bật hơn ràng buộc thực thi của dàn ý trong phiếu nhiệm vụ thật.
 
-**影响**：与 #1 联动 —— 即使 brief 里加了 directive，如果 context-agent / 写章任务书没有明确排序，LLM 仍可能把 generic reference 当成主要写作方向。
+**Ảnh hưởng**: liên động với #1 - dù brief đã có directive, nếu context-agent / phiếu nhiệm vụ viết chương không có thứ tự rõ ràng, LLM vẫn có thể lấy generic reference làm hướng viết chính.
 
-**修复方案**：
+**Phương án sửa**:
 
-修改 `webnovel-writer/skills/webnovel-write/SKILL.md` prompt 段落顺序：
+Sửa thứ tự đoạn prompt trong `webnovel-writer/skills/webnovel-write/SKILL.md`:
 
-1. 标题：`# 第N章 写作任务`
-2. **本章硬性约束**（来自 chapter_directive，新增）—— 列点形式
-3. **本章必须覆盖节点**（CBN/CPNs/CEN）—— 编号列表
-4. **本章禁区**（禁区项目）—— 显眼提示
-5. **风格指引**（来自 reasoning + 主角卡 OOC 警戒，从 master setting 抽取）
-6. **场景写法补充**（dynamic_context，**仅作风格参考**，明确标注非强制）
+1. Tiêu đề: `# Nhiệm vụ viết chương N`
+2. **Ràng buộc cứng của chương** (từ chapter_directive, thêm mới) - dạng gạch đầu dòng
+3. **Nút bắt buộc phải chạm của chương** (CBN/CPNs/CEN) - danh sách đánh số
+4. **Vùng cấm của chương** (các mục cấm) - nhắc nổi bật
+5. **Chỉ dẫn văn phong** (từ reasoning + cảnh giới OOC trong hồ sơ nhân vật chính, rút từ master setting)
+6. **Bổ sung cách viết cảnh** (dynamic_context, **chỉ tham khảo văn phong**, ghi rõ không bắt buộc)
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
-人工 review 一次写章 prompt，确认 directive > dynamic_context 顺序与权重。
+Người review prompt viết chương một lần, xác nhận thứ tự và trọng số directive > dynamic_context.
 
-**工作量**：小（约 1 小时，纯改 markdown 模板 + 1 个 fixture 测试）
+**Khối lượng**: nhỏ (khoảng 1 giờ, chỉ sửa mẫu markdown + 1 test fixture)
 
 ---
 
-### Issue #3 — reference 检索对真实章目标感知不足（P1）
+### Issue #3 - tìm kiếm reference chưa cảm nhận đủ mục tiêu chương thật (P1)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-第 1 章 brief 注入：
-- SP-087 论道场景 → 第 1 章是杂役通铺醒来，无关
-- NR-077 丹药法宝命名 → 第 1 章无丹药法宝
-- SY-009 宗门经营 → 第 1 章不涉及组织经营
-- CH-072 宗门天骄 → 第 1 章无天骄出场
+brief chương 1 chèn:
+- SP-087 cảnh luận đạo → chương 1 là tạp dịch tỉnh dậy ở phòng ngủ chung, không liên quan
+- NR-077 đặt tên đan dược pháp bảo → chương 1 không có đan dược pháp bảo
+- SY-009 kinh doanh tông môn → chương 1 không đụng việc vận hành tổ chức
+- CH-072 thiên kiêu tông môn → chương 1 không có thiên kiêu ra sân
 
-当前产物表现为：被注入的卡片高度偏向“仙侠通用写法”，与第 1-2 章的借贷调查场景不对位。
+Sản phẩm hiện tại biểu hiện là: thẻ được chèn nghiêng nặng về "cách viết tiên hiệp chung", lệch với cảnh điều tra vay mượn ở chương 1-2.
 
-**影响**：每章 brief 中无关知识占位，挤走真正有用的卡片（金融/经济类 reference 完全没出现），同时 `chapter_focus` 还会被这些误召回卡片继续放大偏差。
+**Ảnh hưởng**: tri thức không liên quan chiếm chỗ trong brief mỗi chương, đẩy mất thẻ thật sự hữu ích (reference nhóm tài chính/kinh tế hoàn toàn không xuất hiện), đồng thời `chapter_focus` còn bị các thẻ gọi nhầm này khuếch đại thêm sai lệch.
 
-**根因**：
+**Nguyên nhân gốc**:
 
-这是两个问题叠加：
+Đây là hai vấn đề chồng nhau:
 
-1. **上游章目标注入不实**：现有 `webnovel-plan` / `webnovel-write` skill 文档把 story-system 调用写成 `story-system "{章纲目标}" ...`。灵石庄实际落盘的 `MASTER_SETTING.json` 里，`query` 甚至是字面量 `"第2章章纲目标"`，说明运行链路并未稳定传入真实章目标；`webnovel-review` 则在后续审查中暴露这种弱 query 带来的偏差。
-2. **下游检索仍偏题材路由**：`webnovel-writer/scripts/data_modules/story_system_engine.py` 虽然会把 `query` 传给 `reference_search.py`，但检索入口先由题材路由决定推荐表，再做简化 BM25。上游 query 一旦是占位或泛词，结果就会退化为“题材对了、场景不对”。
+1. **Mục tiêu chương truyền vào từ thượng nguồn không thật**: tài liệu skill `webnovel-plan` / `webnovel-write` hiện viết lời gọi story-system thành `story-system "{mục tiêu dàn ý chương}" ...`. Trong `MASTER_SETTING.json` ghi đĩa thật của Linh Thạch Trang, `query` thậm chí là chuỗi nguyên văn `"mục tiêu dàn ý chương 2"`, cho thấy chuỗi chạy chưa truyền ổn định mục tiêu chương thật; `webnovel-review` về sau khi thẩm định mới lộ sai lệch do query yếu này gây ra.
+2. **Tìm kiếm hạ nguồn vẫn nghiêng về định tuyến thể loại**: `webnovel-writer/scripts/data_modules/story_system_engine.py` tuy có truyền `query` cho `reference_search.py`, nhưng cửa tìm kiếm trước hết để định tuyến thể loại quyết bảng gợi ý, rồi mới làm BM25 giản lược. Một khi query thượng nguồn là giữ chỗ hoặc từ chung chung, kết quả sẽ thoái hóa thành "đúng thể loại, sai cảnh".
 
-所以根因不是“只按 genre_filter 检索”，而是**真实章目标没有稳定进入 query，且现有排序对章节语义的放大不够**。
+Nên nguyên nhân gốc không phải "chỉ tìm theo genre_filter", mà là **mục tiêu chương thật chưa vào query ổn định, và xếp hạng hiện có khuếch đại ngữ nghĩa chương chưa đủ**.
 
-**修复方案**：
+**Phương án sửa**:
 
-1. 先修上游 query 真值：
-   - 在 `webnovel-writer/skills/webnovel-plan/SKILL.md`、`webnovel-writer/skills/webnovel-write/SKILL.md` 中，把 `story-system "{章纲目标}" ...` 从占位提示升级为**必须先解析真实章目标再调用**
-   - 在 `webnovel-writer/skills/webnovel-review/SKILL.md` 的审查输入说明里强调需对照真实 `chapter_brief.meta.query` / 大纲目标，避免把 placeholder query 产物当正常 brief
-   - 在 `webnovel-writer/scripts/story_system.py` 入口附近补一层保护：若 query 仍是 `{章纲目标}`、`第N章章纲目标` 这类占位文本，给出诊断或降级警告
-2. 在 reference 检索阶段加入 chapter-aware 信号：
-   - 输入：`chapter_directive.goal`、`chapter_directive.key_entities`、`chapter_directive.strand`、`chapter_directive.antagonist_tier`
-   - 提取关键词（jieba 分词或简单 split）
-   - 与 reference 卡片的 `关键词` / `意图与同义词` / `适用场景` 字段做 token overlap 评分
-3. 在 `webnovel-writer/scripts/data_modules/story_system_engine.py` 的 `_collect_tables` / `_expand_query` 周边补排序信号：
-   - 最终排序：`(genre_match_score * 0.4) + (chapter_keyword_score * 0.6)`
-   - 同 `priority_rank` 的卡片优先取章节关键词命中数高的
-4. 保留 `reference_search.py` 的通用 BM25 能力，不另造不存在的 `genre_router.py`
+1. Sửa giá trị thật của query thượng nguồn trước:
+   - Trong `webnovel-writer/skills/webnovel-plan/SKILL.md`, `webnovel-writer/skills/webnovel-write/SKILL.md`, nâng `story-system "{mục tiêu dàn ý chương}" ...` từ gợi ý giữ chỗ thành **bắt buộc phân tích ra mục tiêu chương thật rồi mới gọi**
+   - Trong phần giải thích đầu vào thẩm định của `webnovel-writer/skills/webnovel-review/SKILL.md`, nhấn mạnh phải đối chiếu `chapter_brief.meta.query` thật / mục tiêu dàn ý, tránh coi sản phẩm placeholder query là brief bình thường
+   - Gần cửa vào `webnovel-writer/scripts/story_system.py` bổ sung một lớp bảo vệ: nếu query vẫn là văn bản giữ chỗ kiểu `{mục tiêu dàn ý chương}`, `mục tiêu dàn ý chương N` thì đưa chẩn đoán hoặc cảnh báo hạ cấp
+2. Thêm tín hiệu chapter-aware ở giai đoạn tìm kiếm reference:
+   - Đầu vào: `chapter_directive.goal`, `chapter_directive.key_entities`, `chapter_directive.strand`, `chapter_directive.antagonist_tier`
+   - Trích từ khóa (tách từ hoặc split đơn giản)
+   - Chấm điểm token overlap với trường `Từ khóa` / `Ý định và từ đồng nghĩa` / `Cảnh áp dụng` của thẻ reference
+3. Bổ sung tín hiệu xếp hạng quanh `_collect_tables` / `_expand_query` của `webnovel-writer/scripts/data_modules/story_system_engine.py`:
+   - Xếp hạng cuối: `(genre_match_score * 0.4) + (chapter_keyword_score * 0.6)`
+   - Thẻ cùng `priority_rank` thì ưu tiên thẻ trúng nhiều từ khóa chương
+4. Giữ năng lực BM25 chung của `reference_search.py`, không tự dựng `genre_router.py` không tồn tại
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_story_system_reference_matching_prefers_chapter_keywords():
-    directive = {"goal": "看穿借据条款的荒谬", "key_entities": ["借据", "利息", "复利"]}
+    directive = {"goal": "nhìn thấu sự hoang đường của điều khoản giấy vay", "key_entities": ["giấy vay", "tiền lãi", "lãi kép"]}
     result = StorySystemEngine(csv_dir=fixture_csv_dir).build(
-        query="看穿借据条款的荒谬 借据 利息 复利",
-        genre="仙侠",
+        query="nhìn thấu sự hoang đường của điều khoản giấy vay, giấy vay, tiền lãi, lãi kép",
+        genre="Tiên hiệp",
         chapter=1,
     )
     selected = result["chapter_brief"]["dynamic_context"]
-    # 借贷类卡片应排在论道类前面
-    assert selected[0]["编号"] == "FIN-001"
+    # Thẻ nhóm vay mượn phải đứng trước nhóm luận đạo
+    assert selected[0]["Mã số"] == "FIN-001"
 ```
 
-**工作量**：中（约 4 小时，含一份金融场景 reference 卡片样例）
+**Khối lượng**: trung bình (khoảng 4 giờ, gồm một thẻ reference mẫu cho cảnh tài chính)
 
 ---
 
-### Issue #4 — 设定模板空壳 + 单主角误生成主角组（P1）
+### Issue #4 - mẫu thiết lập vỏ rỗng + một nhân vật chính vẫn sinh nhầm nhóm nhân vật chính (P1)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-灵石庄设定集：
-- `金手指设计.md`：全是 `{占位}` 和空字段（信息已在主角卡 §金手指 + 总纲 §创意约束）
-- `复合题材-融合逻辑.md`：全空（信息已在世界观 §融合逻辑 + 总纲 §复合题材融合）
-- `主角组.md`：全空，**且 `state.protagonist_structure="单主角+辅助视角"`**
-- `爽点规划.md`：只有 1-5/6-10 两条示例（卷纲 §爽点密度规划已有更详细的）
-- `角色库/{次要角色,反派角色,主要角色}/`、`物品库/`、`其他设定/`：全是空目录
+Bộ thiết lập của Linh Thạch Trang:
+- `Bàn-tay-vàng.md`: toàn `{giữ chỗ}` và trường rỗng (thông tin đã có ở hồ sơ nhân vật chính § bàn tay vàng + tổng cương § ràng buộc sáng tạo)
+- `Thể-loại-kết-hợp-Logic-dung-hợp.md`: rỗng hết (thông tin đã có ở thế giới quan § logic dung hợp + tổng cương § dung hợp thể loại kết hợp)
+- `Nhóm-nhân-vật-chính.md`: rỗng hết, **trong khi `state.protagonist_structure="một nhân vật chính + góc nhìn phụ"`**
+- `Kế-hoạch-điểm-sảng.md`: chỉ có hai dòng ví dụ 1-5/6-10 (dàn ý quyển § kế hoạch mật độ điểm sảng đã có bản chi tiết hơn)
+- `Kho-nhân-vật/{nhân vật thứ yếu,nhân vật phản diện,nhân vật chủ yếu}/`, `Kho-vật-phẩm/`, `Thiết-lập-khác/`: đều là thư mục rỗng
 
-**影响**：
+**Ảnh hưởng**:
 
-- 用户 init 后看一堆空文件不知是该填还是不该填
-- brief 里的 master setting 提取器若无脑读所有设定文件会误解空字段为"未确定"
-- 项目目录显得冗余
+- Sau init người dùng thấy một đống tệp rỗng, không biết nên điền hay không
+- Bộ rút master setting trong brief nếu đọc máy móc mọi tệp thiết lập sẽ hiểu nhầm trường rỗng là "chưa xác định"
+- Thư mục dự án trông thừa thãi
 
-**根因**：
+**Nguyên nhân gốc**:
 
-`webnovel-writer/skills/webnovel-init/SKILL.md` 里硬编码生成所有模板，没按 `idea_bank` 的 `protagonist_structure / heroine_config / 复合题材标志` 做分支。
+`webnovel-writer/skills/webnovel-init/SKILL.md` viết cứng việc sinh mọi mẫu, không rẽ nhánh theo `protagonist_structure / heroine_config / cờ thể loại kết hợp` của `idea_bank`.
 
-**修复方案**：
+**Phương án sửa**:
 
-1. **删除以下"已被其他文件覆盖"的模板**（不再生成）：
-   - `金手指设计.md` —— 信息在主角卡 §金手指
-   - `复合题材-融合逻辑.md` —— 信息在世界观 §复合题材融合（且仅复合题材项目才有意义）
-   - `爽点规划.md` —— 卷纲爽点表是单一事实源
-2. **按项目配置条件生成**：
-   - `主角组.md`：仅当 `protagonist_structure ∈ {"主角组", "双主角", "多主角"}` 时生成
-   - `女主卡.md`：仅当 `heroine_config != "无女主"` 时生成
-   - `反派设计.md` 始终生成（必填）
-   - `复合题材-融合逻辑.md`（如果保留）：仅当 `genre_combination` 标记非空时生成
-3. **空目录改为按需创建**：
-   - `角色库/` 在第一次 `apply_entity_delta` 写新角色时创建（按 entity_type/tier 分子目录）
-   - `物品库/`、`其他设定/` 同理
+1. **Xóa các mẫu "đã được tệp khác phủ" sau** (không sinh nữa):
+   - `Bàn-tay-vàng.md` - thông tin ở hồ sơ nhân vật chính § bàn tay vàng
+   - `Thể-loại-kết-hợp-Logic-dung-hợp.md` - thông tin ở thế giới quan § dung hợp thể loại kết hợp (và chỉ có nghĩa với dự án thể loại kết hợp)
+   - `Kế-hoạch-điểm-sảng.md` - bảng điểm sảng trong dàn ý quyển là nguồn dữ kiện duy nhất
+2. **Sinh có điều kiện theo cấu hình dự án**:
+   - `Nhóm-nhân-vật-chính.md`: chỉ sinh khi `protagonist_structure ∈ {"nhóm nhân vật chính", "hai nhân vật chính", "nhiều nhân vật chính"}`
+   - `Hồ-sơ-nữ-chính.md`: chỉ sinh khi `heroine_config != "không có nữ chính"`
+   - `Thiết-kế-phản-diện.md` luôn sinh (bắt buộc)
+   - `Thể-loại-kết-hợp-Logic-dung-hợp.md` (nếu giữ): chỉ sinh khi cờ `genre_combination` không rỗng
+3. **Thư mục rỗng đổi thành tạo khi cần**:
+   - `Kho-nhân-vật/` tạo khi `apply_entity_delta` ghi nhân vật mới lần đầu (chia thư mục con theo entity_type/tier)
+   - `Kho-vật-phẩm/`, `Thiết-lập-khác/` tương tự
 
-修改文件：`webnovel-writer/scripts/init_project.py`、`webnovel-writer/templates/output/` 中仍需保留的模板，以及 `webnovel-writer/skills/webnovel-init/SKILL.md` 生成步骤段。
+Tệp sửa: `webnovel-writer/scripts/init_project.py`, các mẫu vẫn cần giữ trong `webnovel-writer/templates/output/`, và đoạn bước sinh của `webnovel-writer/skills/webnovel-init/SKILL.md`.
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_init_skips_protagonist_group_for_single_protagonist(tmp_path):
-    init_project(tmp_path, idea_bank={"protagonist_structure": "单主角+辅助视角", ...})
-    assert not (tmp_path / "设定集" / "主角组.md").exists()
-    assert (tmp_path / "设定集" / "主角卡.md").exists()
+    init_project(tmp_path, idea_bank={"protagonist_structure": "một nhân vật chính + góc nhìn phụ", ...})
+    assert not (tmp_path / "Thiết-lập" / "Nhóm-nhân-vật-chính.md").exists()
+    assert (tmp_path / "Thiết-lập" / "Hồ-sơ-nhân-vật-chính.md").exists()
 
 def test_init_skips_dead_template_files(tmp_path):
     init_project(tmp_path, idea_bank={...})
-    for dead in ("金手指设计.md", "爽点规划.md"):
-        assert not (tmp_path / "设定集" / dead).exists()
+    for dead in ("Bàn-tay-vàng.md", "Kế-hoạch-điểm-sảng.md"):
+        assert not (tmp_path / "Thiết-lập" / dead).exists()
 ```
 
-**工作量**：小（约 2 小时）
+**Khối lượng**: nhỏ (khoảng 2 giờ)
 
 ---
 
-### Issue #5 — chapter_focus 字段被错塞无关 summary（P1）
+### Issue #5 - trường chapter_focus bị nhét nhầm summary không liên quan (P1)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-`chapter_002.json:override_allowed.chapter_focus = "文斗场面的张力来自观点击中修行根基。"`
+`chapter_002.json:override_allowed.chapter_focus = "Sức căng của cảnh văn đấu đến từ quan điểm đánh trúng căn cơ tu hành."`
 
-这是从 dynamic_context 里 SP-087 卡的 `核心摘要` 直抄。但第 2 章是"井边对话收集借贷情报"，不是文斗场景。
+Câu này chép thẳng từ `Tóm tắt cốt lõi` của thẻ SP-087 trong dynamic_context. Nhưng chương 2 là "trò chuyện bên giếng để gom tin tức vay mượn", không phải cảnh văn đấu.
 
-**影响**：当 LLM 把 chapter_focus 当本章核心方向时，会被误导走偏。
+**Ảnh hưởng**: khi LLM lấy chapter_focus làm hướng cốt lõi của chương thì sẽ bị dẫn lệch.
 
-**根因**：
+**Nguyên nhân gốc**:
 
-`webnovel-writer/scripts/data_modules/story_system_engine.py` 的 `_suggest_chapter_focus()` 在没有显式大纲目标时，直接返回第一条 `dynamic_context` 的 `核心摘要`。由于 reasoning 排序会把 SP-087 这类泛题材卡排到前面，`chapter_focus` 就被无关 summary 污染；这不是 `runtime_contract_builder.py` 的行为。
+`_suggest_chapter_focus()` của `webnovel-writer/scripts/data_modules/story_system_engine.py` khi không có mục tiêu dàn ý tường minh thì trả thẳng `Tóm tắt cốt lõi` của `dynamic_context` đầu tiên. Do xếp hạng reasoning đẩy các thẻ thể loại chung như SP-087 lên trước, `chapter_focus` bị summary không liên quan làm bẩn; đây không phải hành vi của `runtime_contract_builder.py`.
 
-**修复方案**：
+**Phương án sửa**:
 
-与 #1 联动 —— 一旦 chapter_directive 接入，chapter_focus 取自 `directive.goal`。**没有 directive 时取 query（前提是非占位）或留空，绝不从 dynamic_context 抄**。
+Liên động với #1 - một khi chapter_directive được nối vào, chapter_focus lấy từ `directive.goal`. **Không có directive thì lấy query (với điều kiện không phải giữ chỗ) hoặc để trống, tuyệt đối không chép từ dynamic_context**.
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
-`test_chapter_brief_contains_outline_directive` 已涵盖（chapter_focus 来自大纲目标）。补充：
+`test_chapter_brief_contains_outline_directive` đã phủ (chapter_focus đến từ mục tiêu dàn ý). Bổ sung:
 
 ```python
 def test_chapter_focus_never_taken_from_dynamic_context_summary(tmp_path):
-    brief = build_chapter_brief(tmp_path, chapter=99)  # 大纲没有第 99 章
-    # 没大纲时 chapter_focus 应为空字符串或 None，而非 SP 卡 summary
+    brief = build_chapter_brief(tmp_path, chapter=99)  # dàn ý không có chương 99
+    # Không có dàn ý thì chapter_focus phải là chuỗi rỗng hoặc None, không phải summary của thẻ SP
     assert brief["override_allowed"].get("chapter_focus", "") == ""
 ```
 
-**工作量**：小（约 30 分钟，包含在 #1 改动里）
+**Khối lượng**: nhỏ (khoảng 30 phút, gộp trong thay đổi #1)
 
 ---
 
-### Issue #6 — 设定文件缺少占位/漂移防护（P2）
+### Issue #6 - tệp thiết lập thiếu lớp chống giữ chỗ/trôi lệch (P2)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-- 卷纲 `第1卷-卷纲.md:25` 行：`第一位女主（暂名） | 女主 | [待章纲拆分时具体设计] | 第20章起`
-- 主角卡：`苏云——第一位女主...`
-- 女主卡：完整 `苏云` 人物卡
+- Dàn ý quyển, dòng `Quyển-1-Dàn-ý-quyển.md:25`: `Nữ chính thứ nhất (tên tạm) | nữ chính | [chờ thiết kế cụ thể khi tách dàn ý chương] | từ chương 20`
+- Hồ sơ nhân vật chính: `Tô Vân - nữ chính thứ nhất...`
+- Hồ sơ nữ chính: thẻ nhân vật `Tô Vân` đầy đủ
 
-主角卡 / 女主卡是 plan 阶段的某次产出后填好的，**卷纲表格停留在较早版本，没有后续一致性检查**。
+Hồ sơ nhân vật chính / hồ sơ nữ chính được điền sau một lần chạy của giai đoạn plan, **bảng trong dàn ý quyển dừng ở bản sớm hơn, không có kiểm tra nhất quán về sau**.
 
-主角卡里还有：
-- `[待补充]：能打但脑子不够用的兄弟型角色（后续卷引入）`
+Trong hồ sơ nhân vật chính còn có:
+- `[chờ bổ sung]: nhân vật kiểu huynh đệ đánh giỏi nhưng đầu óc không đủ dùng (đưa vào ở quyển sau)`
 
-未来发现这个角色没填，到写到该卷时才暴露。
+Tương lai nếu nhân vật này không được điền thì viết tới quyển đó mới lộ.
 
-**影响**：plan 阶段产出文件之间数据漂移；写章前没提醒导致用户没意识到未填项。
+**Ảnh hưởng**: dữ liệu trôi lệch giữa các tệp do giai đoạn plan cho ra; trước khi viết chương không nhắc nên người dùng không nhận ra mục chưa điền.
 
-**根因**：
+**Nguyên nhân gốc**:
 
-这不是某条“自动回填流水线失效”，而是**当前系统只有“增量写回现有设定集”的流程承诺，没有占位扫描、跨文件一致性检查、也没有写章前的 pending blocker**。`webnovel-plan/SKILL.md` 明确要求“卷纲完成后，把新增设定增量写回现有设定集”，但仓库里没有对应的 placeholder guardrail。
+Đây không phải "dây chuyền tự điền ngược bị hỏng", mà là **hệ thống hiện chỉ có cam kết quy trình "ghi ngược phần gia tăng vào bộ thiết lập hiện có", chưa có quét giữ chỗ, kiểm tra nhất quán xuyên tệp, cũng chưa có pending blocker trước khi viết chương**. `webnovel-plan/SKILL.md` yêu cầu rõ "xong dàn ý quyển thì ghi ngược phần thiết lập mới vào bộ thiết lập hiện có", nhưng trong repo không có placeholder guardrail tương ứng.
 
-**修复方案**：
+**Phương án sửa**:
 
-1. 新增 `webnovel-writer/scripts/data_modules/placeholder_scanner.py`：
-   - 扫描 `大纲/*.md`、`设定集/*.md` 中匹配以下模式的占位：
-     - `\[待[^\]]*\]`（如 `[待补充]`、`[待章纲拆分时具体设计]`、`[待定]`）
-     - `（暂名）`、`(暂名)`、`（待补充）`
-     - 全字段 `{占位}`、`<占位>` 块
-   - 输出每条占位的 `{file, line, context, suggested_fill_phase}`
+1. Thêm `webnovel-writer/scripts/data_modules/placeholder_scanner.py`:
+   - Quét trong `Dàn-ý/*.md`, `Thiết-lập/*.md` các giữ chỗ khớp mẫu sau:
+     - `\[chờ[^\]]*\]` (như `[chờ bổ sung]`, `[chờ thiết kế cụ thể khi tách dàn ý chương]`, `[chờ chốt]`)
+     - `(tên tạm)`, `(chờ bổ sung)`, `(chờ điền)`
+     - Khối trường đầy đủ `{giữ chỗ}`, `<giữ chỗ>`
+   - Xuất cho mỗi giữ chỗ `{file, line, context, suggested_fill_phase}`
 
-2. 在以下流程**前**加阻断检查：
-   - `webnovel-plan` 开始或结束时：扫所有 plan 文件，警告但不阻断
-   - `webnovel-write` 开始时：扫**当前章节涉及的实体**对应的设定文件，**有 `[待...]` 阻断写章**
-3. 加一个 CLI 命令 `webnovel.py placeholder-scan --project-root <dir>` 让用户主动检查
+2. Thêm kiểm tra chặn **trước** các quy trình sau:
+   - Khi `webnovel-plan` bắt đầu hoặc kết thúc: quét mọi tệp plan, cảnh báo nhưng không chặn
+   - Khi `webnovel-write` bắt đầu: quét tệp thiết lập tương ứng của **thực thể liên quan chương hiện tại**, **có `[chờ...]` thì chặn viết chương**
+3. Thêm một lệnh CLI `webnovel.py placeholder-scan --project-root <dir>` để người dùng chủ động kiểm tra
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_placeholder_scanner_finds_pending_marks(tmp_path):
-    f = tmp_path / "大纲" / "第1卷-卷纲.md"
-    f.write_text("第一位女主（暂名）| [待章纲拆分时具体设计]")
+    f = tmp_path / "Dàn-ý" / "Quyển-1-Dàn-ý-quyển.md"
+    f.write_text("Nữ chính thứ nhất (tên tạm) | [chờ thiết kế cụ thể khi tách dàn ý chương]")
     results = scan_placeholders(tmp_path)
     assert len(results) == 2
-    assert any("（暂名）" in r["pattern"] for r in results)
-    assert any("[待章纲" in r["pattern"] for r in results)
+    assert any("(tên tạm)" in r["pattern"] for r in results)
+    assert any("[chờ thiết kế" in r["pattern"] for r in results)
 
 def test_write_chapter_blocks_on_pending_protagonist_card(tmp_path):
-    # 主角卡有 [待补充] 但本章没涉及该实体 → 不阻断
-    # 主角卡有 [待补充] 且本章涉及该实体 → 阻断
+    # Hồ sơ nhân vật chính có [chờ bổ sung] nhưng chương này không đụng thực thể đó → không chặn
+    # Hồ sơ nhân vật chính có [chờ bổ sung] và chương này đụng thực thể đó → chặn
     ...
 ```
 
-**工作量**：小（约 2 小时）
+**Khối lượng**: nhỏ (khoảng 2 giờ)
 
 ---
 
-### Issue #7 — 当前卷完成后的最小跨卷锚点缺失（P2）
+### Issue #7 - thiếu mỏ neo xuyên quyển tối thiểu sau khi xong quyển hiện tại (P2)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-`大纲/总纲.md:46-62`：
+`Dàn-ý/Tổng-cương.md:46-62`:
 
 ```
-| 卷号 | 卷名 | 章节范围 | 核心冲突 | 卷末高潮 |
-| 1 | 阎王债 | 第1-50章 | <已填> | <已填> |
-| 2 | | 第51-100章 | | |
+| Số quyển | Tên quyển | Phạm vi chương | Xung đột cốt lõi | Cao trào cuối quyển |
+| 1 | Nợ Diêm Vương | Chương 1-50 | <đã điền> | <đã điền> |
+| 2 | | Chương 51-100 | | |
 ...
-| 20 | | 第951-1000章 | | |
+| 20 | | Chương 951-1000 | | |
 ```
 
-伏笔表只有 2 条核心伏笔 + 1 行空。
+Bảng phục bút chỉ có 2 phục bút cốt lõi + 1 dòng trống.
 
-**影响**：plan 阶段的 LLM 没有跨卷视野，每次开新卷都从头规划，可能跟前期承诺/伏笔脱节。
+**Ảnh hưởng**: LLM ở giai đoạn plan không có tầm nhìn xuyên quyển, mỗi lần mở quyển mới đều quy hoạch từ đầu, có thể đứt với cam kết/phục bút giai đoạn trước.
 
-**修复方案**：
+**Phương án sửa**:
 
-1. **不在 init 时就生成 V2-V20 行**（避免一堆空表格视觉污染）
-2. 把 Phase 7 定义为当前卷规划成功后的**最小跨卷锚点写回**，不是自动详细规划下一卷：
-   - 触发条件：`webnovel-plan` 已成功完成当前卷规划，且当前卷规划 artifacts 已完整/通过验证
-   - 写回内容：只填 V+1 的 `卷名`、`核心冲突`、`卷末高潮`
-   - 写入位置：`大纲/总纲.md` 的下一卷行；若不存在则追加一行
-3. 伏笔表加受限追加：每次 `webnovel-plan` 完成一卷规划时，只追加当前规划输出中显式结构化产出的：
-   - 新伏笔
-   - 继续开放的 open loops
-4. 明确禁止：
-   - 不从自由文本推断伏笔或开放环
-   - 不生成下一卷详细大纲
-   - 不生成下一卷 beat sheet
-   - 不生成下一卷 timeline
-   - 不预生成 V2-V20 空行
+1. **Không sinh dòng V2-V20 ngay lúc init** (tránh một đống bảng trống gây rối mắt)
+2. Định nghĩa Phase 7 là việc **ghi ngược mỏ neo xuyên quyển tối thiểu** sau khi quy hoạch quyển hiện tại thành công, không phải tự quy hoạch chi tiết quyển sau:
+   - Điều kiện kích hoạt: `webnovel-plan` đã hoàn thành quy hoạch quyển hiện tại, và artifacts quy hoạch của quyển đã đầy đủ/qua kiểm chứng
+   - Nội dung ghi ngược: chỉ điền `Tên quyển`, `Xung đột cốt lõi`, `Cao trào cuối quyển` của V+1
+   - Vị trí ghi: dòng quyển sau trong `Dàn-ý/Tổng-cương.md`; chưa có thì thêm một dòng
+3. Bảng phục bút thêm có giới hạn: mỗi lần `webnovel-plan` xong quy hoạch một quyển, chỉ thêm các mục mà đầu ra quy hoạch hiện tại đưa ra tường minh có cấu trúc:
+   - Phục bút mới
+   - open loops tiếp tục mở
+4. Cấm rõ ràng:
+   - Không suy ra phục bút hay vòng mở từ văn bản tự do
+   - Không sinh dàn ý chi tiết quyển sau
+   - Không sinh beat sheet quyển sau
+   - Không sinh timeline quyển sau
+   - Không sinh sẵn dòng trống V2-V20
 
-这一路径最贴合写作流：当前卷规划完成时，系统只把必要的跨卷承诺固化到总纲，保留下一卷正式规划时的创作空间。
+Đường này hợp luồng viết nhất: khi xong quy hoạch quyển hiện tại, hệ thống chỉ cố định các cam kết xuyên quyển cần thiết vào tổng cương, chừa không gian sáng tạo cho lúc quy hoạch chính thức quyển sau.
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_plan_flow_writes_minimal_next_volume_anchor(tmp_path):
-    plan_volume(tmp_path, volume=1)  # 这里代表 webnovel-plan 完成 V1 规划
-    # 完成后总纲应自动多了 V2 最小锚点（V3-V20 不存在/不预填）
-    summary = (tmp_path / "大纲" / "总纲.md").read_text(encoding="utf-8")
+    plan_volume(tmp_path, volume=1)  # ở đây đại diện cho việc webnovel-plan hoàn thành quy hoạch V1
+    # Xong thì tổng cương phải tự có thêm mỏ neo tối thiểu V2 (V3-V20 không có/không điền sẵn)
+    summary = (tmp_path / "Dàn-ý" / "Tổng-cương.md").read_text(encoding="utf-8")
     assert "| 2 |" in summary
     v2_line = [l for l in summary.split("\n") if l.startswith("| 2 |")][0]
     assert v2_line.count("|") == 6
-    assert "第2卷-详细大纲.md" not in list_outline_files(tmp_path)
-    assert "第2卷-beat-sheet.md" not in list_outline_files(tmp_path)
-    assert "第2卷-timeline.md" not in list_outline_files(tmp_path)
+    assert "Quyển-2-Dàn-ý-chi-tiết.md" not in list_outline_files(tmp_path)
+    assert "Quyển-2-Bảng-tiết-tấu.md" not in list_outline_files(tmp_path)
+    assert "Quyển-2-Dòng-thời-gian.md" not in list_outline_files(tmp_path)
 
 def test_plan_flow_appends_only_structured_foreshadow_items(tmp_path):
     plan_volume(tmp_path, volume=1, structured_foreshadow=[
-        {"type": "new_foreshadowing", "text": "债契背面的红印仍未解释"},
-        {"type": "continued_open_loop", "text": "苏云身份与阎王债源头仍未闭合"},
+        {"type": "new_foreshadowing", "text": "dấu đỏ ở mặt sau khế ước nợ vẫn chưa được giải thích"},
+        {"type": "continued_open_loop", "text": "thân phận Tô Vân và nguồn gốc Nợ Diêm Vương vẫn chưa khép"},
     ])
-    summary = (tmp_path / "大纲" / "总纲.md").read_text(encoding="utf-8")
-    assert "债契背面的红印仍未解释" in summary
-    assert "苏云身份与阎王债源头仍未闭合" in summary
+    summary = (tmp_path / "Dàn-ý" / "Tổng-cương.md").read_text(encoding="utf-8")
+    assert "dấu đỏ ở mặt sau khế ước nợ vẫn chưa được giải thích" in summary
+    assert "thân phận Tô Vân và nguồn gốc Nợ Diêm Vương vẫn chưa khép" in summary
 ```
 
-**工作量**：中（约 4 小时，包含 `webnovel-plan` prompt / 流程改动）
+**Khối lượng**: trung bình (khoảng 4 giờ, gồm sửa prompt / quy trình `webnovel-plan`)
 
 ---
 
-### Issue #8 — 审查发现的 ai_flavor 模式不回流 anti_patterns（P2）
+### Issue #8 - mẫu ai_flavor thẩm định phát hiện không chảy ngược về anti_patterns (P2)
 
-**现状证据**：
+**Bằng chứng hiện trạng**:
 
-`灵石庄/.story-system/anti_patterns.json`：10 条全部来自 reference 库初始化（GR-011 / NR-077 / CH-072 / SP-087 / RS-002 的"毒点"字段）。
+`Linh-Thạch-Trang/.story-system/anti_patterns.json`: cả 10 mục đều từ khởi tạo kho reference (trường "Độc điểm" của GR-011 / NR-077 / CH-072 / SP-087 / RS-002).
 
-第 2 章审查报告 抓到的 ai_flavor：
-- "唯一一个知道 X 的人" 三连排比
-- "第一片 / 第二片 / 第三片" 三段式枚举
+Các ai_flavor mà báo cáo thẩm định chương 2 bắt được:
+- Bài tỉ ba lần liên tiếp "người duy nhất biết X"
+- Liệt kê ba đoạn "mảnh thứ nhất / mảnh thứ hai / mảnh thứ ba"
 
-**这些模式没进入 anti_patterns.json**。后续章节没有"上一章已经被点出的句式不要重复"的避雷清单。
+**Các mẫu này không vào anti_patterns.json**. Chương về sau không có danh sách cần né kiểu "mẫu câu chương trước đã bị chỉ ra thì đừng lặp lại".
 
-**修复方案**：
+**Phương án sửa**:
 
-1. `webnovel-writer/scripts/data_modules/review_schema.py`（或对应处）在持久化审查报告后，新增 hook：
+1. Trong `webnovel-writer/scripts/data_modules/review_schema.py` (hoặc chỗ tương ứng), sau khi lưu bền báo cáo thẩm định thì thêm hook:
    ```python
    if issue["category"] == "ai_flavor" and issue["severity"] in ("medium", "high", "critical"):
        anti_patterns_store.append({
@@ -607,75 +607,75 @@ def test_plan_flow_appends_only_structured_foreshadow_items(tmp_path):
            "added_at": now_iso(),
        })
    ```
-2. 写章前 brief 注入 anti_patterns 的 `text` 列表作为"避雷模式"
-3. 加去重机制（同一 evidence 不重复入库）
+2. Trước khi viết chương, brief chèn danh sách `text` của anti_patterns làm "mẫu cần né"
+3. Thêm cơ chế khử trùng (cùng evidence không nhập kho lặp)
 
-**验收标准**：
+**Tiêu chuẩn nghiệm thu**:
 
 ```python
 def test_ai_flavor_review_issue_added_to_anti_patterns(tmp_path):
     save_review_report(tmp_path, chapter=2, issues=[{
         "category": "ai_flavor",
         "severity": "medium",
-        "evidence": "唯一一个知道复利公式的人。唯一一个知道..."
+        "evidence": "Người duy nhất biết công thức lãi kép. Người duy nhất biết..."
     }])
     patterns = json.loads((tmp_path / ".story-system" / "anti_patterns.json").read_text())
-    assert any("唯一一个知道" in p["text"] for p in patterns)
+    assert any("Người duy nhất biết" in p["text"] for p in patterns)
     assert any(p["source_id"].startswith("ch0002_") for p in patterns)
 ```
 
-**工作量**：小（约 2 小时）
+**Khối lượng**: nhỏ (khoảng 2 giờ)
 
 ---
 
-## 5. 整体回归方案
+## 5. Phương án hồi quy tổng thể
 
-完成后必须通过：
+Xong việc bắt buộc phải đạt:
 
-1. `pytest --no-cov` 全过（当前 508 个用例）
-2. 灵石庄目录用 init 流程重跑（新建 `灵石庄2`）—— 验证：
-   - 不生成 `主角组.md`、`金手指设计.md`、`复合题材-融合逻辑.md`、`爽点规划.md`
-   - 不生成空目录
-3. 第 1 章重写一次，对比 brief：
-   - 必须包含 `chapter_directive` 字段
-   - dynamic_context 至少有 1 条与"借贷/借据/利息"相关
-   - chapter_focus 来自大纲第 1 章的 goal
-4. 写完第 1 章后审查 → 故意制造 ai_flavor 句式 → 确认 anti_patterns.json 有新增
-5. 完成并验证第 1 卷规划后 → 总纲只应写回 V2 的卷名 / 核心冲突 / 卷末高潮；不得生成 V2 详细大纲、beat sheet、timeline，也不得预填 V3-V20 空行
-6. 当前卷规划输出含显式结构化的新伏笔 / 持续开放环时 → 总纲伏笔表追加这些结构化条目；自由文本里的暗示不得被推断追加
-7. 主角卡保留 `[待补充]` 然后写第 50 章（涉及该角色） → 应阻断
-
----
-
-## 6. 风险与已知限制
-
-- #1 的 outline 解析依赖 markdown 章节块格式稳定。若 plan agent 输出格式变体（如标题用 `第1章` vs `第一章`），需要兼容。建议在 outline_extractor 用 regex 匹配 `第\s*\d+\s*章` 全部变体。
-- #6 的占位扫描可能误报真实文本里的方括号（如"\[原文\]"）。建议白名单 + 模式严格化（必须含中文"待"字才算占位）。
-- #7 的 V+1 写回必须保持最小锚点边界。建议只接受当前规划产物中结构化输出的卷名 / 核心冲突 / 卷末高潮，不从自由文本扩写，也不生成下一卷详细规划；真正的下一卷详细大纲、beat sheet、timeline 留到用户进入下一卷规划时再产出。
-- 与已修的 protagonist_state 镜像（f58d657）可能在 #1 启用 directive 后有交互：directive 里有 time_anchor，state.protagonist_state 里有 location.last_chapter，两者不应被混写。需在 #1 实现时显式分离命名空间。
+1. `pytest --no-cov` đạt hết (hiện 508 test)
+2. Chạy lại thư mục Linh Thạch Trang bằng quy trình init (tạo mới `Linh-Thạch-Trang-2`) - kiểm chứng:
+   - Không sinh `Nhóm-nhân-vật-chính.md`, `Bàn-tay-vàng.md`, `Thể-loại-kết-hợp-Logic-dung-hợp.md`, `Kế-hoạch-điểm-sảng.md`
+   - Không sinh thư mục rỗng
+3. Viết lại chương 1 một lần, so sánh brief:
+   - Bắt buộc có trường `chapter_directive`
+   - dynamic_context có ít nhất 1 mục liên quan "vay mượn/giấy vay/tiền lãi"
+   - chapter_focus đến từ goal của chương 1 trong dàn ý
+4. Viết xong chương 1 thì thẩm định → cố ý tạo mẫu câu ai_flavor → xác nhận anti_patterns.json có thêm mục mới
+5. Xong và kiểm chứng quy hoạch quyển 1 → tổng cương chỉ được ghi ngược tên quyển / xung đột cốt lõi / cao trào cuối quyển của V2; không được sinh dàn ý chi tiết, beat sheet, timeline của V2, cũng không được điền sẵn dòng trống V3-V20
+6. Khi đầu ra quy hoạch quyển hiện tại có phục bút mới / vòng mở kéo dài có cấu trúc tường minh → bảng phục bút của tổng cương thêm các mục có cấu trúc đó; ám chỉ trong văn bản tự do không được suy ra rồi thêm vào
+7. Hồ sơ nhân vật chính giữ `[chờ bổ sung]` rồi viết chương 50 (đụng nhân vật đó) → phải chặn
 
 ---
 
-## 7. 不在本 spec 范围
+## 6. Rủi ro và hạn chế đã biết
 
-| 类型 | 例子 | 责任 |
+- Việc phân tích outline ở #1 phụ thuộc định dạng khối chương markdown ổn định. Nếu plan agent xuất biến thể định dạng (như tiêu đề dùng `Chương 1` vs `Chương một`) thì cần tương thích. Đề nghị outline_extractor dùng regex khớp mọi biến thể `Chương\s*\d+`.
+- Quét giữ chỗ ở #6 có thể báo nhầm dấu ngoặc vuông trong văn bản thật (như "\[nguyên văn\]"). Đề nghị có danh sách trắng + siết mẫu (phải có chữ "chờ" mới tính là giữ chỗ).
+- Việc ghi ngược V+1 ở #7 phải giữ ranh giới mỏ neo tối thiểu. Đề nghị chỉ nhận tên quyển / xung đột cốt lõi / cao trào cuối quyển mà sản phẩm quy hoạch hiện tại xuất có cấu trúc, không viết rộng từ văn bản tự do, cũng không sinh quy hoạch chi tiết quyển sau; dàn ý chi tiết, beat sheet, timeline thật sự của quyển sau để tới khi người dùng vào quy hoạch quyển đó mới cho ra.
+- Có thể tương tác với phần gương protagonist_state đã sửa (f58d657) sau khi #1 bật directive: trong directive có time_anchor, trong state.protagonist_state có location.last_chapter, hai thứ không được ghi lẫn. Khi hiện thực #1 cần tách không gian tên tường minh.
+
+---
+
+## 7. Không nằm trong phạm vi spec này
+
+| Loại | Ví dụ | Trách nhiệm |
 |------|------|------|
-| LLM 输出本身的写作瑕疵 | AI 味、习惯动作过密、句式重复 | 审查 agent 已抓 |
-| init 时用户未填的项目元数据 | heroine_names 空 | 用户责任，UI 应提示 |
-| 模型选型 / 上下文窗口大小 | 一次生成不下大章 → 增量更新 | 模型/平台层 |
-| 数据 agent 调用慢（NOT_FOUND 重试） | 见 `data_agent_timing.jsonl` | 已在 f58d657 修主因 |
+| Lỗi văn của chính đầu ra LLM | Mùi AI, hành động quen tay quá dày, lặp mẫu câu | Agent thẩm định đã bắt |
+| Siêu dữ liệu dự án người dùng chưa điền lúc init | heroine_names rỗng | Trách nhiệm người dùng, UI nên nhắc |
+| Chọn mô hình / cỡ cửa sổ ngữ cảnh | Sinh một lần không đủ chương dài → cập nhật gia tăng | Tầng mô hình/nền tảng |
+| Gọi data agent chậm (thử lại do NOT_FOUND) | Xem `data_agent_timing.jsonl` | Đã sửa nguyên nhân chính ở f58d657 |
 
 ---
 
-## 8. 推荐实施顺序（可直接开工）
+## 8. Thứ tự thực hiện đề nghị (khởi công được ngay)
 
-1. 在 `chapter_outline_loader.py` 先实现 `load_chapter_execution_directive()`，用最小 fixture 覆盖详细大纲第 1 章字段提取。
-2. 把 `chapter_directive` 接入 `story_system.py` / `story_system_engine.py` 的 brief 组装，并让 `chapter_focus` 优先取 `directive.goal`。
-3. 更新 `webnovel-write/SKILL.md`，把“本章硬性约束 / CBN-CPNs-CEN / 本章禁区”排到 `dynamic_context` 前。
-4. 给 `story_system.py` 增加 placeholder query 诊断，并同步更新 `webnovel-plan`、`webnovel-write`、`webnovel-review` 三个 skill 的真实 query 要求。
-5. 在 `story_system_engine.py` 增加 chapter-aware reference ranking，用 `goal/key_entities/strand/antagonist_tier` 影响排序。
-6. 修改 `init_project.py` 与 `webnovel-init/SKILL.md` 的模板生成清单，先完成单主角 / 无女主 / 死模板剪枝测试。
-7. 新增 `placeholder_scanner.py` 与 `webnovel.py placeholder-scan`，先实现全项目扫描，再接入 plan 警告。
-8. 将 placeholder guardrail 接入 write 前检查，使用当前章节相关实体缩小阻断范围。
-9. 修改总纲模板与 `webnovel-plan/SKILL.md`，移除 V2-V20 预生成空行；在当前卷规划完成并验证后，只写回 V+1 的卷名 / 核心冲突 / 卷末高潮，并仅追加当前规划输出显式结构化给出的新伏笔 / 持续开放环。
-10. 在 `review_schema.py` 增加 `ai_flavor` → `anti_patterns.json` 回流与去重，再验证下一章 brief 能读到 review-extracted 避雷模式。
+1. Hiện thực `load_chapter_execution_directive()` trong `chapter_outline_loader.py` trước, dùng fixture tối thiểu phủ việc trích trường của chương 1 trong dàn ý chi tiết.
+2. Nối `chapter_directive` vào phần lắp brief của `story_system.py` / `story_system_engine.py`, và để `chapter_focus` ưu tiên lấy `directive.goal`.
+3. Cập nhật `webnovel-write/SKILL.md`, xếp "Ràng buộc cứng của chương / CBN-CPNs-CEN / Vùng cấm của chương" trước `dynamic_context`.
+4. Thêm chẩn đoán placeholder query cho `story_system.py`, và cập nhật đồng bộ yêu cầu query thật trong ba skill `webnovel-plan`, `webnovel-write`, `webnovel-review`.
+5. Thêm xếp hạng reference chapter-aware trong `story_system_engine.py`, dùng `goal/key_entities/strand/antagonist_tier` ảnh hưởng thứ tự.
+6. Sửa danh sách sinh mẫu của `init_project.py` và `webnovel-init/SKILL.md`, xong trước các test một nhân vật chính / không có nữ chính / cắt mẫu chết.
+7. Thêm `placeholder_scanner.py` và `webnovel.py placeholder-scan`, hiện thực quét toàn dự án trước, rồi nối cảnh báo ở plan.
+8. Nối placeholder guardrail vào kiểm tra trước khi write, dùng thực thể liên quan chương hiện tại để thu hẹp phạm vi chặn.
+9. Sửa mẫu tổng cương và `webnovel-plan/SKILL.md`, bỏ dòng trống V2-V20 sinh sẵn; sau khi quy hoạch quyển hiện tại xong và được kiểm chứng, chỉ ghi ngược tên quyển / xung đột cốt lõi / cao trào cuối quyển của V+1, và chỉ thêm phục bút mới / vòng mở kéo dài mà đầu ra quy hoạch hiện tại đưa ra tường minh có cấu trúc.
+10. Thêm luồng `ai_flavor` → `anti_patterns.json` và khử trùng trong `review_schema.py`, rồi kiểm chứng brief chương sau đọc được mẫu cần né trích từ review.

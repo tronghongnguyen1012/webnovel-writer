@@ -19,6 +19,11 @@ Thư mục `docs/` được sắp theo khu vực chức năng để dễ tra c�
 - [`guides/rag-and-config.md`](./guides/rag-and-config.md): đường tìm kiếm RAG, biến môi trường và cấu hình
 - [`guides/genres.md`](./guides/genres.md): 37 mẫu thể loại và quy tắc thể loại kết hợp
 
+### Bản Việt hóa
+
+- [`../viet-hoa/README.md`](../viet-hoa/README.md): khác bản gốc ở điểm nào, cách chuyển từ bản tiếng Trung, quy tắc khi sửa repo
+- [`../viet-hoa/Bảng-thuật-ngữ.md`](../viet-hoa/Bảng-thuật-ngữ.md): nghĩa của các thuật ngữ dùng trong plugin
+
 ### Vận hành
 
 - [`operations/operations.md`](./operations/operations.md): cấu trúc thư mục dự án, lệnh vận hành, sao lưu và khôi phục

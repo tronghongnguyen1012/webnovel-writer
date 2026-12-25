@@ -1,6 +1,6 @@
 # Webnovel Writer
 
-> **Bản Việt hóa (Vietnamese Edition):** Đây là bản Việt hóa của [lingfengQAQ/webnovel-writer](https://github.com/lingfengQAQ/webnovel-writer), phát triển tại fork [tronghongnguyen1012/webnovel-writer](https://github.com/tronghongnguyen1012/webnovel-writer) (nhánh `viet-hoa`) và giữ nguyên giấy phép mã nguồn mở **[GPL-3.0](LICENSE)**.
+> **Bản Việt hóa (Vietnamese Edition):** Đây là bản Việt hóa của [lingfengQAQ/webnovel-writer](https://github.com/lingfengQAQ/webnovel-writer), phát triển tại fork [tronghongnguyen1012/webnovel-writer](https://github.com/tronghongnguyen1012/webnovel-writer) và giữ nguyên giấy phép mã nguồn mở **[GPL-3.0](LICENSE)**.
 
 **Bạn đang tìm bàn làm việc viết truyện DeepSeek Harness (v8)? [🌐 Trang chủ sản phẩm](https://lingfengqaq.github.io/webnovel-writer/) · [📖 Hướng dẫn cho người mới](https://lingfengqaq.github.io/webnovel-writer/docs/beginner.html) · [Hướng dẫn cài đặt](https://lingfengqaq.github.io/webnovel-writer/docs/install.html)**
 
@@ -24,7 +24,7 @@ Mục tiêu cốt lõi của hệ thống chỉ có một: **giúp AI viết đ�
 >
 > | Nhánh | Phiên bản | Trạng thái |
 > |---|---|---|
-> | `viet-hoa` (bản Việt hóa) / `master` | v6 · Plugin Claude Code | Đang bảo trì (chỉ sửa lỗi nghiêm trọng); người dùng Claude Code nên dùng phiên bản này |
+> | `master` | v6 · Plugin Claude Code, đã Việt hóa toàn bộ | Đang bảo trì (chỉ sửa lỗi nghiêm trọng); người dùng Claude Code nên dùng phiên bản này |
 > | `v7` | v7 · Viết lại CLI đa nền tảng | Đã đóng băng, không phát hành, chỉ lưu trữ làm tư liệu phát triển |
 > | [v8](https://github.com/lingfengQAQ/webnovel-writer/tree/v8) | v8 · Bàn làm việc viết truyện trên [DeepSeek Harness](https://www.deepseek.com/harness/) | Bản chính thức; xem [Trang chủ & hướng dẫn](https://lingfengqaq.github.io/webnovel-writer/) |
 >
@@ -142,21 +142,23 @@ Chuỗi chính mặc định từ v6.0.0 gọi là **Story System**, gồm các 
 
 ### 1. Cài đặt plugin
 
-Cài đặt bản Việt hóa từ fork `tronghongnguyen1012/webnovel-writer` (nhánh `viet-hoa`) qua Claude Code Marketplace:
+Cài đặt bản Việt hóa từ fork `tronghongnguyen1012/webnovel-writer` qua Claude Code Marketplace:
 
 ```bash
-claude plugin marketplace add tronghongnguyen1012/webnovel-writer#viet-hoa --scope user
+claude plugin marketplace add tronghongnguyen1012/webnovel-writer --scope user
 claude plugin install webnovel-writer@webnovel-writer-marketplace --scope user
 ```
 
 Nếu chỉ muốn kích hoạt cho dự án hiện tại, hãy đổi `--scope user` thành `--scope project`.
+
+> Đang cài bản gốc tiếng Trung thì chạy `claude plugin marketplace remove webnovel-writer-marketplace` trước, vì hai bản dùng chung tên marketplace. Xem [Ghi chú về bản Việt hóa](viet-hoa/README.md).
 
 > Nếu muốn cài bản gốc tiếng Trung, thay nguồn marketplace thành `lingfengQAQ/webnovel-writer`. Để xem thêm cách cài đặt, bật tắt và quản lý plugin hằng ngày, tham khảo tài liệu chính thức của Claude Code: [Plugins](https://docs.claude.com/en/docs/claude-code/plugins) · [Plugin Marketplaces](https://docs.claude.com/en/docs/claude-code/plugin-marketplaces).
 
 ### 2. Cài đặt gói phụ thuộc Python
 
 ```bash
-python -m pip install -r https://raw.githubusercontent.com/tronghongnguyen1012/webnovel-writer/viet-hoa/requirements.txt
+python -m pip install -r https://raw.githubusercontent.com/tronghongnguyen1012/webnovel-writer/master/requirements.txt
 ```
 
 > Lưu ý trên Windows: nếu lệnh `python` mặc định trỏ tới Microsoft Store stub, hãy dùng `py -X utf8 -m pip install -r ...`.
@@ -181,7 +183,7 @@ project-root/
 └── Báo-cáo-thẩm-định/    # Báo cáo thẩm định chương
 ```
 
-> **Đã có truyện tạo bằng bản tiếng Trung (thư mục `Chính-văn/`... còn mang tên chữ Hán)?** Bản này không đọc được cấu trúc cũ. Hãy chuyển một lần bằng lệnh sau; lệnh chỉ in kế hoạch, thêm `--apply` thì mới sửa và luôn tự sao lưu vào `.webnovel/backups/` trước:
+> **Đã có truyện tạo bằng bản tiếng Trung (tên thư mục trong truyện còn là chữ Hán)?** Bản này không đọc được cấu trúc cũ. Hãy chuyển một lần bằng lệnh sau; lệnh chỉ in kế hoạch, thêm `--apply` thì mới sửa và luôn tự sao lưu vào `.webnovel/backups/` trước:
 >
 > ```bash
 > python -X utf8 "<CLAUDE_PLUGIN_ROOT>/scripts/webnovel.py" --project-root "<PROJECT_ROOT>" localize-project

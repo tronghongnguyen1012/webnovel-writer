@@ -15,6 +15,11 @@ Phạm vi phát hành: `v6.2.0..v6.2.1`.
 
 Không cần. Dự án truyện hiện có dùng tiếp được, không phải chuyển đổi gì.
 
+### Riêng bản Việt hóa
+
+- Toàn bộ lệnh, agent, prompt, kho tri thức, mẫu tệp, tên thư mục của dự án truyện, Dashboard và tài liệu đã chuyển sang tiếng Việt.
+- Dự án truyện tạo bằng bản gốc tiếng Trung phải chuyển một lần bằng lệnh `localize-project` (mặc định chỉ xem trước, thêm `--apply` để thực hiện, luôn tự sao lưu trước). Xem [Ghi chú về bản Việt hóa](viet-hoa/README.md).
+
 ### Dành cho người bảo trì
 
 - `os.replace` trong `atomic_write_json` khi gặp `PermissionError` chuyển sang thử lại giãn cách theo cấp số nhân (khoảng 2,6 giây), hết lượt thì ném lỗi đúng như thật; mọi projection JSON dùng chung hàm ghi này nên đều hưởng lợi.

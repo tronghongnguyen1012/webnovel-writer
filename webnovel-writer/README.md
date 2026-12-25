@@ -2,7 +2,7 @@
 
 Gói cài đặt Claude Code cho plugin sáng tác tiểu thuyết mạng dài kỳ. Bản giới thiệu đầy đủ, hướng dẫn cài đặt và điều hướng tài liệu xem tại [README ở thư mục gốc kho mã nguồn](../README.md).
 
-> Đây là bản **Việt hóa** của `lingfengQAQ/webnovel-writer` (fork tại `https://github.com/tronghongnguyen1012/webnovel-writer`, nhánh `viet-hoa`), giữ nguyên giấy phép **GPL-3.0**. Tài liệu này dành cho người dùng và người bảo trì đang làm việc trực tiếp với gói plugin, liệt kê các thành phần bên trong và cách kiểm chứng tối thiểu.
+> Đây là bản **Việt hóa** của `lingfengQAQ/webnovel-writer` (fork tại `https://github.com/tronghongnguyen1012/webnovel-writer`), giữ nguyên giấy phép **GPL-3.0**. Tài liệu này dành cho người dùng và người bảo trì đang làm việc trực tiếp với gói plugin, liệt kê các thành phần bên trong và cách kiểm chứng tối thiểu.
 
 ## Thành phần trong gói
 
@@ -38,10 +38,10 @@ Gói cài đặt Claude Code cho plugin sáng tác tiểu thuyết mạng dài k
 
 ## Phụ thuộc và cài đặt
 
-Cài đặt bản Việt hóa từ fork `tronghongnguyen1012/webnovel-writer` (nhánh `viet-hoa`) qua Claude Code Marketplace (khuyến nghị):
+Cài đặt bản Việt hóa từ fork `tronghongnguyen1012/webnovel-writer` qua Claude Code Marketplace (khuyến nghị):
 
 ```bash
-claude plugin marketplace add tronghongnguyen1012/webnovel-writer#viet-hoa --scope user
+claude plugin marketplace add tronghongnguyen1012/webnovel-writer --scope user
 claude plugin install webnovel-writer@webnovel-writer-marketplace --scope user
 ```
 
